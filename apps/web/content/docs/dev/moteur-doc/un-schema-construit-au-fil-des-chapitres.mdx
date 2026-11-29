@@ -1,0 +1,170 @@
+---
+title: "Un schéma construit au fil des chapitres"
+description: "Comment la doc fait naître le schéma Prisma au rythme de la lecture : un en-tête qui déclare ce que le chapitre ajoute, un état du schéma calculé dans l’ordre de la barre latérale, trois composants qui lisent le vrai schema.prisma (le modèle, la migration, le diagramme), et une garde qui tient l’ensemble cohérent sans exiger que tout soit déjà raconté."
+section: "Étude de cas (2) : le moteur de la documentation"
+order: 4
+---
+
+import { Callout } from "#features/docs/ui/Callout.tsx"
+import DocsTable from "#features/docs/ui/DocsTable.tsx"
+
+> **Précédemment.** Un chapitre renvoie à un autre par une promesse dont le numéro est calculé, et un terme renvoie à sa définition par un glossaire en données.
+
+## Concevoir avec le lecteur 🧱
+
+Le schéma Prisma du projet compte une cinquantaine de modèles. Le montrer d’un bloc au début de la doc serait exact, et inutile : le lecteur verrait des centaines de lignes dont il ne comprend encore aucune.
+
+La doc fait donc l’inverse. Chaque modèle et chaque propriété **naissent dans le chapitre qui en a besoin**. Le chapitre montre le modèle tel que le lecteur le connaît à ce moment, surligne ce qui s’ajoute, donne la commande qui met la base à jour, et dessine les relations qui viennent de naître. Le lecteur ne découvre pas un schéma fini : il le construit avec nous.
+
+Cet ordre est celui dans lequel le schéma **se comprend**, pas celui dans lequel il a été écrit. L’historique réel des migrations du dépôt est ailleurs, dans `prisma/migrations`.
+
+## Ce qu’un chapitre déclare
+
+Un chapitre dit, dans son en-tête, ce qu’il ajoute :
+
+```yaml
+schema:
+  migration: comments
+  adds:
+    Comment: [id, content, authorId, author, postId, post, parentId, parent, replies, createdAt, updatedAt]
+    Post: [comments]
+    User: [comments]
+```
+
+- `adds` liste, par modèle, les propriétés qui naissent ici, relations comprises ;
+- `migration` donne le nom de la migration qui les crée.
+
+Un modèle qui n’était pas encore né **naît** avec ce chapitre ; un modèle déjà né **s’enrichit**. Le texte, lui, ne recopie aucune ligne du schéma : il place trois composants.
+
+## L’état du schéma, dans l’ordre de lecture
+
+Pour savoir ce que le lecteur connaît déjà, il suffit de parcourir les chapitres **dans l’ordre de la barre latérale** et d’accumuler leurs ajouts jusqu’au chapitre courant :
+
+<CodeExample
+  language="ts"
+  filepath="apps/web/src/features/docs/entities/schemaTimeline.ts"
+  filename="schemaTimeline.ts"
+  snippetStart="export const getSchemaStage"
+  snippetEnd="^});"
+  snippetTitle="getSchemaStage"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+L’état d’un chapitre tient en trois données :
+
+- `before` : ce que les chapitres précédents ont présenté ;
+- `adds` : ce que celui-ci ajoute ;
+- `migration` : le nom de sa migration.
+
+Comme la navigation, ce calcul suit `SECTION_ORDER` puis le champ `order`. Déplacer une partie déplace donc la naissance de ses modèles, sans rien réécrire. `cache` évite de refaire le parcours pour chaque composant d’une même page.
+
+La page calcule cet état une fois, et le donne aux trois composants en les déclarant pour ce chapitre :
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/app/docs/[...slug]/page.tsx"
+  filename="page.tsx"
+  snippetStart="  // Le schéma tel que la doc l'a construit jusqu'ici"
+  snippetEnd="      SchemaDiagram: () =>"
+  snippetTitle="Un état par page"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+## Le modèle, tel que le lecteur le connaît
+
+`SchemaModel` (avec `model` et `shows`) affiche un modèle à l’état du chapitre. Ses lignes viennent du **vrai** `prisma/schema.prisma`, commentaires `///` compris : rien n’est recopié, rien ne peut dériver.
+
+Il montre trois sortes de propriétés :
+
+- **celles qui naissent ici**, surlignées, sauf à la naissance du modèle, où tout est nouveau et où un badge « Nouveau modèle » le dit ;
+- **celles déjà présentées que le chapitre cite** dans `shows`, parce qu’elles servent à la compréhension ;
+- **les autres propriétés déjà présentées**, qui tiennent en une ligne : « // … N propriétés déjà présentées, sans rôle ici ».
+
+Les propriétés pas encore nées n’apparaissent pas du tout.
+
+Voici le composant à l’œuvre, ici même. Ce chapitre n’ajoute rien, et le lecteur connaît déjà tout le schéma : rien n’est surligné, et seules les propriétés demandées par `shows` sont détaillées.
+
+<SchemaModel model="PollVote" shows="optionId,pollId,userId" title="Le modèle PollVote, à ce chapitre" />
+
+Un modèle n’est pas qu’une liste de propriétés : il a aussi des lignes de bloc, comme `@@unique` ou `@@index`. Une telle ligne s’affiche dès que toutes les propriétés qu’elle cite sont nées.
+
+## La migration, et son piège
+
+`SchemaMigration` résume les ajouts du chapitre, modèle par modèle, puis donne les commandes dans l’ordre du projet, vu dans la partie « Données (2) » :
+
+1. écrire la migration sans l’appliquer (`--create-only`) ;
+2. la relire ;
+3. l’appliquer (`pnpm db:migrate`) ;
+4. régénérer le client.
+
+Il fait aussi une vérification. Une propriété **obligatoire**, **sans valeur par défaut**, ajoutée à un modèle **déjà né**, vise une table qui a peut-être déjà des lignes. La migration ne peut pas la créer telle quelle :
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/docs/entities/SchemaModel.tsx"
+  filename="SchemaModel.tsx"
+  snippetStart="function needsDefault(field: EntityField): boolean {"
+  snippetEnd="^}"
+  snippetTitle="needsDefault"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Une relation, une propriété facultative ou une liste ne posent pas ce problème, et un `@default`, un `@updatedAt` ou un `@id` le règlent. Dans les autres cas, le composant avertit : la migration doit donner une valeur aux lignes existantes. À la naissance d’un modèle, la table est neuve, et il n’y a rien à signaler.
+
+## Le diagramme : ce qui vient de naître
+
+`SchemaDiagram` dessine le chapitre et son voisinage : les modèles qui naissent ou s’enrichissent, les modèles déjà nés qui leur sont reliés, et les relations entre eux. Ce qui naît ici est en vert.
+
+Les relations suivent deux règles :
+
+- **la flèche est du côté de la destination** : elle va du modèle qui porte la clé étrangère vers le modèle qu’elle désigne ;
+- **la cardinalité est écrite en clair** de chaque côté : « N » (plusieurs), « 1 » (un) ou « 0..1 » (un, facultatif).
+
+Un modèle qui pointe vers lui-même, comme un commentaire vers son parent, a une boucle. Deux relations entre les deux mêmes modèles ont chacune leur courbe.
+
+Le diagramme ne montre pas toutes les relations des modèles présents :
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/docs/entities/SchemaDiagram.tsx"
+  filename="SchemaDiagram.tsx"
+  snippetStart="  // Les modèles du chapitre, puis leurs voisins déjà nés."
+  snippetEnd="  const names = "
+  snippetTitle="Quelles relations dessiner"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Un modèle qui **naît** montre toutes ses relations. Un modèle seulement **enrichi** ne montre que ses relations nouvelles. Sans cette règle, `User`, que presque tout désigne, ramènerait le schéma entier à chaque chapitre qui lui ajoute une propriété.
+
+Les boîtes sont placées par la même simulation de forces que la carte des entités. Ce placement dépend de l’ordre de départ, alors le diagramme en essaie **vingt-quatre**, chacun dans un ordre fixe, et garde le moins encombré. L’encombrement compte deux choses : une relation qui traverse une boîte pèse lourd, deux relations qui se croisent pèsent moins. Le même chapitre se dessine toujours de la même façon.
+
+## Une garde, pas un juge
+
+`scripts/check-doc-schema.mjs`, lancé par `pnpm check`, refait le parcours dans l’ordre de lecture et vérifie que l’histoire se tient :
+
+<DocsTable columnsJson='["Règle", "Ce qu’elle évite"]' rowsJson='[["Chaque modèle et chaque propriété déclarés existent dans schema.prisma.", "Un chapitre qui fait naître une propriété renommée ou supprimée depuis."], ["Une propriété ne naît qu’une fois.", "Deux chapitres qui revendiquent la même naissance."], ["Un modèle naît avec sa clé (@id ou @@id).", "Un modèle montré sans ce qui l’identifie."], ["Une relation ne naît qu’avec, ou après, le modèle à l’autre bout.", "Une flèche vers un modèle que le lecteur ne connaît pas encore."], ["Un chapitre qui ajoute a un nom de migration et un SchemaMigration, et réciproquement.", "Des ajouts sans la commande qui met la base à jour."], ["SchemaDiagram ne sert que dans un chapitre qui ajoute.", "Un diagramme vide."], ["SchemaModel ne montre qu’un modèle né, et que des propriétés présentées.", "Un shows qui cite ce que le lecteur ne connaît pas."]]' />
+
+Elle affiche enfin la **couverture** : combien de modèles et de propriétés la doc a déjà présentés. Une propriété que nul chapitre ne présente n’est **pas** une erreur.
+
+<Callout type="concept">
+Ce choix est volontaire. Une propriété toute neuve doit avoir le temps de mûrir dans le code avant d’être racontée. Exiger qu’elle soit documentée dans le même commit pousserait à l’écrire vite, donc mal. La garde refuse ce qui rendrait l’histoire **fausse** ; elle laisse l’histoire **incomplète** le temps qu’il faut, et la couverture dit où en est la doc.
+</Callout>
+
+## Récapitulatif
+
+<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Où un chapitre dit-il ce qu’il ajoute au schéma ?", "Dans son en-tête : schema.migration et schema.adds."], ["Comment sait-on ce que le lecteur connaît déjà ?", "getSchemaStage accumule les ajouts des chapitres précédents, dans l’ordre de la barre latérale."], ["D’où viennent les lignes affichées ?", "Du vrai prisma/schema.prisma, commentaires compris."], ["Que signale SchemaMigration ?", "Une propriété obligatoire, sans valeur par défaut, ajoutée à une table qui existe déjà."], ["Pourquoi un modèle enrichi ne montre-t-il que ses relations nouvelles ?", "Pour que les modèles centraux, comme User, ne ramènent pas tout le schéma."], ["Une propriété non présentée fait-elle échouer pnpm check ?", "Non : la garde refuse les incohérences, pas les manques ; elle affiche la couverture."]]' />
+
+## Ce que nous devons savoir expliquer
+
+Avant de refermer la documentation, nous devrions pouvoir expliquer :
+
+- pourquoi l’ordre de naissance du schéma n’est pas celui des migrations du dépôt ;
+- comment `getSchemaStage` sait ce que le lecteur connaît, et pourquoi déplacer une partie suffit à déplacer des naissances ;
+- les trois sortes de propriétés qu’affiche `SchemaModel` ;
+- dans quel cas `SchemaMigration` avertit, et pourquoi pas à la naissance d’un modèle ;
+- pourquoi le diagramme essaie plusieurs placements ;
+- pourquoi la garde ne refuse pas une propriété encore non documentée.
+
+## Fin du parcours
+
+Les deux études de cas ferment la documentation du développeur. La seconde a montré que la documentation suit les règles du code qu’elle décrit : elle **cite** au lieu de recopier, **calcule** ce qui se dérive au lieu de l’écrire, et fait **vérifier** par une garde tout ce qui pourrait se mettre à mentir en silence. Un chapitre écrit aujourd’hui doit rester juste quand le code et l’ordre des chapitres auront changé ; c’est ce que tout ce moteur cherche à garantir.

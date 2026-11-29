@@ -127,6 +127,10 @@ La garde `check-doc-components.mjs` vérifie enfin le glossaire lui-même : chaq
 
 <DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Comment renvoyer à un chapitre plus loin ?", "Par une promesse : une explication courte, et un lien dont le numéro est calculé."], ["Qui vérifie qu’une promesse ne pointe pas dans le vide ?", "check-doc-components.mjs, à chaque pnpm check."], ["Où vivent les définitions du glossaire ?", "Dans glossary.dev.json : une définition courte, ses variantes, le chapitre qui la définit."], ["Quand les termes sont-ils repérés ?", "À la compilation, par un plugin remark qui parcourt l’arbre du texte."], ["Comment le glossaire ramène-t-il au bon endroit ?", "Le clic note l’ancre de l’occurrence dans le sessionStorage de l’onglet ; le bouton Retour y mène."], ["Pourquoi l’index des citations est-il toujours juste ?", "Il est calculé par la même fonction de repérage que la page."]]' />
 
-## Fin du parcours
+## À suivre
 
-Les deux études de cas ferment la documentation du développeur. La seconde a montré que la documentation suit les règles du code qu’elle décrit : elle **cite** au lieu de recopier, **calcule** ce qui se dérive au lieu de l’écrire, et fait **vérifier** par une garde tout ce qui pourrait se mettre à mentir en silence. Un chapitre écrit aujourd’hui doit rester juste quand le code et l’ordre des chapitres auront changé ; c’est ce que tout ce moteur cherche à garantir.
+Les chapitres se relient entre eux, et les mots à leurs définitions. Reste ce que la doc construit d’un chapitre à l’autre : le schéma de la base, qui naît au rythme de la lecture.
+
+<Callout type="tip">
+**Chapitre suivant : un schéma construit au fil des chapitres.** Un en-tête qui déclare les ajouts, un état du schéma calculé dans l’ordre de lecture, trois composants qui lisent le vrai schema.prisma, et une garde qui tient l’histoire cohérente.
+</Callout>
