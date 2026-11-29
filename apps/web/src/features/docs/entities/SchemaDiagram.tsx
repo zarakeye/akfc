@@ -32,6 +32,26 @@ function border(a: Point, b: Point, h: number): Point {
   return { x: a.x + dx * s, y: a.y + dy * s };
 }
 
+/**
+ * Une extrémité de relation. Côté destination (le modèle que désigne la clé étrangère), une flèche ;
+ * des deux côtés, la cardinalité en clair : « N » (plusieurs), « 1 » (un), « 0..1 » (un, facultatif).
+ * `at` est sur le bord de la boîte, `toward` vers l'autre bout.
+ */
+function RelationEnd({ at, toward, arrow, label, cls, textCls }: { at: Point; toward: Point; arrow: boolean; label: string; cls: string; textCls: string }): JSX.Element {
+  const len = Math.hypot(toward.x - at.x, toward.y - at.y) || 1;
+  const u = { x: (toward.x - at.x) / len, y: (toward.y - at.y) / len };
+  const n = { x: -u.y, y: u.x };
+  const pt = (along: number, side: number) => `${at.x + u.x * along + n.x * side},${at.y + u.y * along + n.y * side}`;
+  return (
+    <g>
+      {arrow ? <polygon points={`${pt(0, 0)} ${pt(14, -7)} ${pt(14, 7)}`} className={cls} /> : null}
+      <text x={at.x + u.x * 26 + n.x * 14} y={at.y + u.y * 26 + n.y * 14 + 4} textAnchor="middle" className={textCls}>
+        {label}
+      </text>
+    </g>
+  );
+}
+
 export function SchemaDiagram({ stage }: { stage: SchemaStage | null }): JSX.Element {
   if (!stage || stage.adds.size === 0) {
     return (
@@ -69,7 +89,7 @@ export function SchemaDiagram({ stage }: { stage: SchemaStage | null }): JSX.Ele
 
   const xs = names.flatMap((n) => [pos.get(n)!.x - W / 2, pos.get(n)!.x + W / 2]);
   const ys = names.flatMap((n) => [pos.get(n)!.y - boxes.get(n)!.h / 2, pos.get(n)!.y + boxes.get(n)!.h / 2]);
-  const pad = 30;
+  const pad = links.some((l) => l.from === l.to) ? 110 : 30;
   const minX = Math.min(...xs) - pad;
   const minY = Math.min(...ys) - pad;
   const width = Math.max(...xs) - minX + pad;
@@ -81,14 +101,35 @@ export function SchemaDiagram({ stage }: { stage: SchemaStage | null }): JSX.Ele
         {links.map((l) => {
           const a = pos.get(l.from)!;
           const b = pos.get(l.to)!;
+          const fresh0 = linkNew(l);
+          if (l.from === l.to) {
+            // Relation d'un modèle vers lui-même (un groupe parent) : une boucle sur le bord droit.
+            const h = boxes.get(l.from)!.h;
+            const x = a.x + W / 2;
+            const y1 = a.y - h / 4;
+            const y2 = a.y + h / 4;
+            return (
+              <g key={l.id}>
+                <path d={`M ${x} ${y1} C ${x + 70} ${y1 - 30}, ${x + 70} ${y2 + 30}, ${x} ${y2}`} fill="none" className={fresh0 ? "stroke-success" : "stroke-muted-foreground/50"} strokeWidth={fresh0 ? 2.5 : 1.5} />
+                <RelationEnd at={{ x, y: y1 }} toward={{ x: x + 40, y: y1 - 18 }} arrow={false} label="N" cls="" textCls={fresh0 ? "fill-success text-[12px] font-semibold" : "fill-muted-foreground text-[12px] font-semibold"} />
+                <RelationEnd at={{ x, y: y2 }} toward={{ x: x + 40, y: y2 + 18 }} arrow label={l.required ? "1" : "0..1"} cls={fresh0 ? "fill-success" : "fill-muted-foreground"} textCls={fresh0 ? "fill-success text-[12px] font-semibold" : "fill-muted-foreground text-[12px] font-semibold"} />
+                <text x={x + 58} y={a.y + 4} paintOrder="stroke" strokeWidth={5} className={fresh0 ? "fill-success stroke-card text-[12px]" : "fill-muted-foreground stroke-card text-[12px]"}>
+                  {l.fromField}
+                </text>
+              </g>
+            );
+          }
           const p = border(a, b, boxes.get(l.from)!.h);
           const q = border(b, a, boxes.get(l.to)!.h);
           const fresh = linkNew(l);
           return (
             <g key={l.id}>
               <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} className={fresh ? "stroke-success" : "stroke-muted-foreground/50"} strokeWidth={fresh ? 2.5 : 1.5} />
+              {/* La flèche va du modèle qui porte la clé (from) vers celui qu'elle désigne (to). */}
+              <RelationEnd at={p} toward={q} arrow={false} label={l.cardinality === "1-1" ? "1" : "N"} cls="" textCls={fresh ? "fill-success text-[12px] font-semibold" : "fill-muted-foreground text-[12px] font-semibold"} />
+              <RelationEnd at={q} toward={p} arrow label={l.cardinality === "N-N" ? "N" : l.required ? "1" : "0..1"} cls={fresh ? "fill-success" : "fill-muted-foreground"} textCls={fresh ? "fill-success text-[12px] font-semibold" : "fill-muted-foreground text-[12px] font-semibold"} />
               <text x={(p.x + q.x) / 2} y={(p.y + q.y) / 2 - 6} textAnchor="middle" paintOrder="stroke" strokeWidth={5} className={fresh ? "fill-success stroke-card text-[12px]" : "fill-muted-foreground stroke-card text-[12px]"}>
-                {`${l.fromField} · ${l.cardinality === "N-1" ? "N–1" : l.cardinality === "1-1" ? "1–1" : "N–N"}`}
+                {l.fromField}
               </text>
             </g>
           );
@@ -114,7 +155,7 @@ export function SchemaDiagram({ stage }: { stage: SchemaStage | null }): JSX.Ele
         })}
       </svg>
       <figcaption className="mt-2 text-center text-xs text-muted-foreground">
-        Le schéma à ce chapitre : en vert, ce qui naît ici ; les relations portent le nom de leur propriété.
+        Le schéma à ce chapitre, en vert ce qui naît ici. Une flèche va du modèle qui porte la clé étrangère vers celui qu’elle désigne ; à chaque bout, combien : N (plusieurs), 1 (un), 0..1 (un, facultatif). Une session désigne son membre (1) ; un membre a plusieurs sessions (N). Chaque relation porte le nom de sa propriété.
       </figcaption>
     </figure>
   );

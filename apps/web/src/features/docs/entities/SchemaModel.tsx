@@ -78,7 +78,8 @@ export async function SchemaModel({ model, shows, title, stage }: SchemaModelPro
       continue;
     }
     if (line.kind === "field" && line.field && visible(line.field)) {
-      const isNew = added.has(line.field);
+      // À la naissance du modèle, tout est nouveau : rien à surligner, le badge le dit.
+      const isNew = added.has(line.field) && before.size > 0;
       for (const d of [...docs, line.text]) {
         code.push(d);
         if (isNew) highlight.push(code.length);
@@ -87,7 +88,7 @@ export async function SchemaModel({ model, shows, title, stage }: SchemaModelPro
       placeholder();
     } else if (line.kind === "block" && line.blockFields?.length && line.blockFields.every((f) => born.has(f))) {
       placeholder();
-      const isNew = line.blockFields.some((f) => added.has(f));
+      const isNew = before.size > 0 && line.blockFields.some((f) => added.has(f));
       code.push(line.text);
       if (isNew) highlight.push(code.length);
     }

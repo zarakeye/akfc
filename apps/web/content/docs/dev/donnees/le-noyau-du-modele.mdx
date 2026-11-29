@@ -8,6 +8,13 @@ entities:
   Session: [userId, expiresAt]
   MemberGroup: [name, isCollaborative, isAdminGroup, systemKind, parentGroupId]
   MemberGroupMembership: [groupId, userId, access]
+schema:
+  migration: noyau
+  adds:
+    User: [id, firstName, lastName, email, password, isFirstLogin, createdAt, updatedAt, sessions, memberGroupMemberships]
+    Session: [id, userId, createdAt, expiresAt, user]
+    MemberGroup: [id, name, isCollaborative, isAdminGroup, systemKind, createdAt, parentGroupId, parentGroup, childGroups, memberships]
+    MemberGroupMembership: [id, groupId, group, userId, user, access]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -64,6 +71,10 @@ Commençons par `User`, l’entité que l’on regarde presque toujours en premi
 
 C’est une bonne décision de modélisation : elle évite un backend figé où tous les droits seraient câblés sur le membre. Nommer un administrateur ou un instructeur, retirer un droit d’écriture, créer un espace pour le bureau : rien de tout cela ne touche à `User`. Le système peut évoluer sans qu’on lui recouse des champs.
 
+Voici `User` tel qu’il naît : de quoi identifier un membre, le connecter, et le relier à ses sessions et à ses groupes. Rien de plus. Le modèle complet compte aujourd’hui plus de soixante-dix propriétés ; chacune arrivera avec le chapitre qui en a eu besoin, et la carte de la page « Entités » les montre toutes dès maintenant.
+
+<SchemaModel model="User" />
+
 ### 3.3 — `MemberGroup` : la charnière entre identité et autorisation
 
 Vu de loin, un groupe ressemble à une simple liste de noms. Dans notre modèle, il joue un rôle de charnière : il sépare **qui est le membre** de **ce qu’il a le droit de faire**. Un membre n’est pas « admin » par nature : il appartient au groupe « Administrateurs », et c’est ce groupe qui porte un niveau d’autorité dans le système. Deux champs repèrent les groupes à part :
@@ -110,6 +121,8 @@ Cela prépare la suite du projet :
 
 Tout cela devient naturel parce que le schéma a été pensé ainsi.
 
+<SchemaModel model="MemberGroup" />
+
 ### 3.4 — `MemberGroupAccess` : exprimer les capacités, pas les personnes
 
 Le groupe donne une vision large : on en fait partie, ou non. Le **niveau d’accès**, lui, exprime une capacité concrète, et il est porté par l’adhésion, pas par le groupe :
@@ -152,6 +165,8 @@ Elle porte une ligne par adhésion : un groupe, un membre, et le niveau d’acc�
 
 Il faut pourtant distinguer deux niveaux de lecture : techniquement, la table de jointure est fondamentale ; pour comprendre le système, elle ne doit pas devenir le centre de l’attention. C’est pour cela que ce chapitre a deux diagrammes : le premier respecte la réalité technique, le second aide à retenir le système sans que la mécanique relationnelle prenne toute la place.
 
+<SchemaModel model="MemberGroupMembership" />
+
 ### 3.6 — `Session` : la présence persistée du membre
 
 Beaucoup de développeurs ne voient l’authentification qu’à travers le JWT (un jeton signé que le navigateur présente à chaque requête) ou le cookie. Le modèle de données de ce projet montre autre chose : la session est aussi une entité en base. Nous avons lu son modèle au chapitre précédent ; son commentaire dit l’essentiel :
@@ -173,6 +188,8 @@ L’authentification n’est donc pas un simple jeton flottant côté client : e
 Pour lire ce chapitre, une idée suffit : une **session** est la période pendant laquelle le serveur reconnaît un membre déjà connecté, sans lui redemander son mot de passe. Une ligne de `Session` en garde la trace ; la supprimer met fin à la session.
 </Promesse>
 
+<SchemaModel model="Session" />
+
 ### 3.7 — Deuxième lecture : ce que nous devons retenir
 
 Après la structure technique, simplifions volontairement la représentation pour en extraire l’image mentale juste. Cette seconde vue retire le bruit technique, à commencer par la table de jointure, et ne garde que les entités à conserver en tête pour raisonner sur le système.
@@ -190,6 +207,30 @@ Si cette image est claire, toute la suite du projet devient beaucoup plus lisibl
 
 <Callout type="info">
 Le premier diagramme respecte la vérité technique, le second stabilise l’image mentale : il faut savoir passer de l’un à l’autre sans les confondre.
+</Callout>
+
+### 3.8 — Du schéma à la base : la première migration
+
+Jusqu’ici, le noyau n’existe que dans `schema.prisma`. Pour que PostgreSQL le connaisse, il faut une **migration** : un fichier SQL que Prisma écrit en comparant le schéma à la base, et qui crée les tables, leurs colonnes, leurs clés et leurs index. Ce sont les quatre premiers modèles du projet :
+
+<SchemaDiagram />
+
+<SchemaMigration />
+
+La première commande écrit le SQL sans l’appliquer : nous le relisons avant qu’il ne touche la base. La seconde l’applique. La dernière, `generate`, produit le client Prisma qui connaît ces modèles ; elle mérite un chapitre à elle seule :
+
+<Promesse vers="dev/donnees/le-modele-executable">
+`prisma generate` transforme le schéma en un client typé : des méthodes pour chaque modèle, et des types TypeScript qui suivent le schéma au lieu d’être réécrits à la main.
+</Promesse>
+
+Chaque chapitre qui fait naître un modèle, ou qui en enrichit un d’une propriété, se terminera par la même étape, avec son propre nom de migration. La vie des migrations elle-même (les relire, corriger une migration déjà appliquée, ce qui se lance en production) a sa place plus loin :
+
+<Promesse vers="dev/donnees/ecrire-et-faire-evoluer" section="Faire évoluer la base : les migrations">
+Une migration appliquée ne se modifie plus : on corrige par une nouvelle. En production, on ne lance jamais que `migrate deploy`, qui applique sans rien créer.
+</Promesse>
+
+<Callout type="concept">
+Un modèle naît avec ce dont le projet a besoin aujourd’hui, pas avec tout ce qu’il aura un jour. Chaque besoin nouveau ajoute une propriété, un modèle ou une relation, et une migration. Dans le dépôt, les premières migrations ont été regroupées en une seule, `0_init` : l’ordre que suit cette documentation est celui dans lequel le schéma se comprend, pas l’historique de nos fichiers.
 </Callout>
 
 ## Ce que ce noyau raconte déjà
