@@ -1,0 +1,174 @@
+---
+title: "Commenter et répondre"
+description: "Le modèle Comment et ses réponses : une auto-relation, une liste plate renvoyée par le serveur et remise en arbre par le front ; un éditeur bridé et un rendu qui ne fait confiance qu’à ce qu’il connaît ; des droits d’auteur, une modération par les administrateurs, et une suppression qui nettoie les réactions de tout un sous-arbre."
+section: "Les actualités et leur vie sociale"
+order: 2
+entities:
+  Comment: [id, content, authorId, postId, parentId, createdAt, updatedAt]
+  Post: [id]
+schema:
+  migration: comments
+  adds:
+    Comment: [id, content, authorId, author, postId, post, parentId, parent, replies, createdAt, updatedAt]
+    Post: [comments]
+    User: [comments]
+---
+
+import { Callout } from "#features/docs/ui/Callout.tsx"
+import DocsTable from "#features/docs/ui/DocsTable.tsx"
+
+> **Précédemment.** Une actualité se publie, se lit et se supprime ; sa suppression nettoie déjà des réactions que la base ne relie pas.
+
+## Le premier contenu écrit par tous 💬
+
+Jusqu’ici, tout ce que le site publie est écrit par un administrateur. Le commentaire est le premier contenu que **n’importe quel membre connecté** peut écrire. Pour la base, cela ne change pas grand-chose. Pour le code, cela change tout : ce qui arrive par l’API ne vient plus seulement de personnes de confiance.
+
+## Un commentaire, et ses réponses
+
+<SchemaModel model="Comment" />
+
+Un commentaire appartient à une actualité (`postId`) et a un auteur (`authorId`). Il peut aussi **répondre** à un autre commentaire : `parentId` désigne alors son parent, et un commentaire sans parent est une racine.
+
+C’est une **auto-relation** : `Comment` pointe vers `Comment`. Les deux champs portent le même nom de relation (`"CommentReplies"`) : c’est ainsi que Prisma sait que `parent` et `replies` sont les deux bouts d’un même lien. Rien ne limite la profondeur : une réponse peut avoir ses propres réponses.
+
+Les deux autres liens ne réagissent pas de la même façon à une suppression :
+
+- l’actualité supprimée emporte ses commentaires (`onDelete: Cascade`), et un parent supprimé emporte ses réponses ;
+- l’auteur supprimé, lui, **n’emporte rien** (`onDelete: SetNull`). Le commentaire reste, sans auteur, et s’affiche « Ancien membre ». Une discussion ne perd pas ses messages parce qu’un membre est parti.
+
+L’actualité et le membre reçoivent leur côté de la relation :
+
+<SchemaModel model="Post" shows="id,title" />
+
+<SchemaModel model="User" shows="id,firstName,lastName" />
+
+<SchemaDiagram />
+
+La flèche qui revient sur `Comment` est l’auto-relation : une réponse vers son parent.
+
+<SchemaMigration />
+
+Les deux index (`postId` et `parentId`) servent les deux lectures fréquentes : tous les commentaires d’une actualité, et les réponses d’un commentaire.
+
+## Une liste plate, un arbre au front
+
+Le serveur ne construit pas d’arbre. `getByPost` renvoie **tous** les commentaires de l’actualité, à plat, du plus ancien au plus récent :
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/comments/router.ts"
+  filename="router.ts"
+  snippetStart="  getByPost: publicProcedure"
+  snippetEnd="    }),"
+  snippetTitle="Une seule requête, à plat"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+La lecture est publique : un visiteur lit la discussion sans compte. L’auteur est donc choisi champ par champ (`authorSelect`) : un nom, un pseudo, un avatar, **jamais d’adresse e-mail**.
+
+C’est le front qui remet la liste en arbre :
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/social/CommentsSection.tsx"
+  filename="CommentsSection.tsx"
+  snippetStart="function buildTree(comments: FlatComment[]): CommentNodeData[] {"
+  snippetEnd="^}"
+  snippetTitle="buildTree"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Deux passes suffisent :
+
+1. la première indexe chaque commentaire par son identifiant ;
+2. la seconde accroche chacun à son parent, ou aux racines.
+
+Comme la liste est déjà triée par date, chaque branche reste dans l’ordre chronologique. Un parent introuvable fait retomber le commentaire en racine : on ne perd jamais un message.
+
+Pourquoi ne pas construire l’arbre en base ? Une requête par niveau coûterait autant de requêtes que de niveaux. Une requête récursive figerait la forme de la réponse. La liste plate est **une** requête, et le front en fait ce qu’il veut.
+
+## Un éditeur bridé, un rendu méfiant
+
+Le texte d’un commentaire est un document ProseMirror, comme un bloc de texte du constructeur. Mais ce n’est pas le même éditeur. `CommentEditor` est une instance Tiptap à part, **bridée** : gras, italique et liens, rien d’autre. Pas de titres, pas de listes, pas d’images. Un commentaire n’est pas une page.
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/social/CommentEditor.tsx"
+  filename="CommentEditor.tsx"
+  snippetStart="      StarterKit.configure({"
+  snippetEnd="      }),"
+  snippetTitle="Le bridage"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Sur le mur, l’éditeur est compact : une ligne, sans barre d’outils, qui s’ouvre au focus. Le bouton d’envoi reste désactivé tant que le texte est vide.
+
+Côté serveur, en revanche, le contenu est **opaque**. `proseMirrorContentSchema` vérifie seulement que c’est un objet. La grammaire de ProseMirror dépend des extensions chargées, qui diffèrent d’un éditeur à l’autre, et la valider en entier reviendrait à réécrire Tiptap.
+
+Il en découle une règle : le bridage de l’éditeur est un confort, pas une protection. Un membre connecté peut appeler l’API sans passer par l’éditeur et envoyer n’importe quel JSON, par exemple un lien vers `javascript:…`. C’est pourquoi `CommentContent` n’utilise pas le `generateHTML` de Tiptap :
+
+<Callout type="warning">
+`CommentContent` est un petit moteur de rendu maison qui ne fait **confiance qu’à ce qu’il connaît** : paragraphes, texte, retours à la ligne, gras, italique, liens en `http`, `https` ou `mailto`. Tout le reste est ignoré sans bruit. Il n’y a aucun `dangerouslySetInnerHTML`. Puisque le serveur ne valide pas la forme, c’est l’affichage qui porte la sécurité.
+</Callout>
+
+## Qui écrit, qui modifie, qui supprime
+
+<DocsTable columnsJson='["Action", "Qui", "Contrôle"]' rowsJson='[["Lire", "Tout le monde", "getByPost est public."], ["Commenter, répondre", "Tout membre connecté", "L’actualité doit exister ; un parent doit appartenir à la même actualité."], ["Modifier", "L’auteur seulement", "authorId comparé à la session, sinon FORBIDDEN."], ["Supprimer", "L’auteur, ou un administrateur", "La modération : sans elle, le commentaire d’un compte supprimé ne pourrait plus être retiré."]]' />
+
+Comme pour l’actualité, l’auteur vient de la session et non de l’entrée.
+
+La création vérifie que la réponse vise **un commentaire de la même actualité**. Sans ce contrôle, on pourrait accrocher une réponse sous un commentaire d’une autre actualité : elle serait comptée ici et affichée là-bas.
+
+La suppression ouverte aux administrateurs n’est pas un détail. Un commentaire dont l’auteur a supprimé son compte a un `authorId` à `null`. Personne n’en est plus l’auteur, et sans modération il resterait en ligne pour toujours.
+
+## Supprimer un sous-arbre
+
+Supprimer un commentaire supprime ses réponses, et les réponses de ses réponses : la cascade de `parent` s’en charge. Mais chacun de ces commentaires peut avoir des réactions, et les réactions n’ont pas de clé étrangère. Il faut donc connaître **tout** le sous-arbre avant de le supprimer :
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/comments/router.ts"
+  filename="router.ts"
+  snippetStart="      // Sous-arborescence (le commentaire + tous ses descendants)."
+  snippetEnd="      ]);"
+  snippetTitle="Une requête récursive, puis une transaction"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Prisma ne sait pas parcourir une auto-relation sur une profondeur inconnue. On écrit donc la requête en SQL : un `WITH RECURSIVE` part du commentaire et ajoute, à chaque tour, les commentaires dont le parent est déjà dans la liste.
+
+Une fois les identifiants connus, une transaction efface leurs réactions puis supprime la racine, et la cascade fait le reste. La réponse indique combien de commentaires sont partis (`deletedCount`).
+
+## Sur la carte
+
+Au pied de chaque carte du mur, `PostInteractions` affiche le nombre de commentaires. Un clic **déplie la discussion sur place**, sans navigation. `CommentsSection` charge alors la liste, construit l’arbre et affiche chaque nœud :
+
+- son contenu, rendu par `CommentContent` ;
+- sa barre de réactions (`ReactionsBar`, sur la cible `COMMENT`) ;
+- un bouton « Répondre » pour un membre connecté ;
+- les actions de modification et de suppression, selon les droits.
+
+Après chaque écriture, la section relit simplement la liste. Le compteur de la carte suit.
+
+## Récapitulatif
+
+<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Comment un commentaire répond-il à un autre ?", "Par parentId, une auto-relation nommée CommentReplies."], ["Que devient un commentaire quand son auteur part ?", "Il reste, sans auteur (SetNull), affiché « Ancien membre »."], ["Qui construit l’arbre ?", "Le front (buildTree), à partir d’une liste plate triée par date."], ["Le serveur valide-t-il le texte ?", "Seulement que c’est un objet : la sécurité est dans le rendu (CommentContent)."], ["Qui peut supprimer ?", "L’auteur, ou un administrateur pour la modération."], ["Comment nettoyer les réactions d’un sous-arbre ?", "Une requête WITH RECURSIVE collecte les identifiants, puis une transaction efface réactions et racine."]]' />
+
+## Ce que nous devons savoir expliquer
+
+Avant de passer à la suite, nous devrions pouvoir expliquer :
+
+- ce que sont `parent` et `replies`, et ce qui les relie ;
+- pourquoi l’auteur est en `SetNull` quand l’actualité et le parent sont en `Cascade` ;
+- pourquoi le serveur renvoie une liste plate, et comment le front en fait un arbre ;
+- pourquoi brider l’éditeur ne suffit pas, et ce que fait `CommentContent` à la place ;
+- pourquoi une réponse doit viser un commentaire de la même actualité ;
+- pourquoi la suppression d’un commentaire passe par du SQL récursif.
+
+## À suivre
+
+Les membres peuvent répondre. Il leur reste à réagir d’un emoji, et à voter quand le club leur pose une question.
+
+<Callout type="tip">
+**Chapitre suivant : réagir et voter.** Des réactions qui visent une actualité ou un commentaire sans clé étrangère, un interrupteur, un regroupement par emoji ; et des sondages à un ou plusieurs choix, avec une date de clôture.
+</Callout>
