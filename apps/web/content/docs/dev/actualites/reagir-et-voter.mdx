@@ -1,0 +1,218 @@
+---
+title: "Réagir et voter"
+description: "Des réactions emoji qui visent une actualité ou un commentaire sans clé étrangère : ce que coûte un lien polymorphe, un interrupteur, un regroupement par emoji partagé avec la page d’accueil. Puis des sondages : un au plus par actualité, à un ou plusieurs choix, avec une clôture facultative, et un vote qui remplace toujours le précédent."
+section: "Les actualités et leur vie sociale"
+order: 3
+entities:
+  Reaction: [emoji, userId, targetType, targetId]
+  Poll: [postId, question, multiple, closesAt]
+  PollOption: [pollId, label, sortOrder]
+  PollVote: [optionId, pollId, userId]
+schema:
+  migration: reactions_et_sondages
+  adds:
+    Reaction: [id, emoji, userId, user, targetType, targetId, createdAt]
+    User: [reactions, pollVotes]
+    Poll: [id, postId, post, question, multiple, closesAt, createdAt, options]
+    PollOption: [id, pollId, poll, label, sortOrder, votes]
+    PollVote: [id, optionId, option, pollId, userId, user, createdAt]
+    Post: [poll]
+---
+
+import { Callout } from "#features/docs/ui/Callout.tsx"
+import DocsTable from "#features/docs/ui/DocsTable.tsx"
+
+> **Précédemment.** Les membres commentent et se répondent ; supprimer un commentaire nettoie les réactions de tout son sous-arbre, sans que nous ayons encore vu une seule réaction.
+
+## Deux gestes plus courts qu’un commentaire 👍
+
+Tout le monde n’a pas envie d’écrire. Un emoji suffit parfois pour dire qu’on a aimé, ri ou applaudi. Quand le club pose une question (« quel samedi pour le stage ? »), mieux vaut un vote que vingt commentaires.
+
+Ce chapitre construit ces deux gestes : la **réaction** et le **sondage**. Avec eux, le modèle de données du projet est complet.
+
+## Une réaction, deux cibles possibles
+
+<SchemaModel model="Reaction" />
+
+Une réaction est un emoji posé par un membre sur une **cible**. Il n’y a pas de modèle à part pour le « j’aime » : un pouce levé n’est qu’une réaction dont l’emoji est « 👍 ».
+
+La cible peut être une actualité ou un commentaire. La réaction garde donc deux informations :
+
+- **la nature de la cible** (`targetType`) ;
+- **son identifiant** (`targetId`).
+
+La nature est une énumération :
+
+```prisma
+enum ReactionTarget {
+  POST
+  COMMENT
+}
+```
+
+C’est un lien **polymorphe** : `targetId` désigne une ligne de `Post` ou de `Comment` selon `targetType`. Une clé étrangère, elle, ne peut viser qu’une seule table. Il n’y en a donc pas : rien, dans la base, ne garantit que la cible existe.
+
+D’autres choix étaient possibles :
+
+<DocsTable columnsJson='["Façon de faire", "Ce qu’elle garantit", "Ce qu’elle coûte"]' rowsJson='[["Deux tables (PostReaction, CommentReaction)", "Une vraie clé étrangère chacune, et la cascade.", "Deux modèles, deux routeurs et deux requêtes pour un même geste."], ["Deux clés facultatives (postId?, commentId?)", "Des clés étrangères.", "Une règle « exactement une des deux » que Prisma n’exprime pas, et une colonne de plus à chaque nouvelle cible."], ["Nature + identifiant (le choix du projet)", "Un seul modèle, une seule procédure, et une nouvelle cible coûte une valeur d’énumération.", "Aucune clé étrangère : ce sont les routeurs qui suppriment les réactions de ce qu’ils suppriment."]]' />
+
+Le projet a choisi la souplesse, et il en paie le prix là où on l’attend : nous l’avons vu, la suppression d’une actualité et celle d’un commentaire nettoient elles-mêmes les réactions. L’index `[targetType, targetId]` sert la seule lecture qui compte : toutes les réactions d’une cible.
+
+Côté membre, en revanche, la clé étrangère existe :
+
+<SchemaModel model="User" shows="id,firstName,lastName" />
+
+Un membre supprimé emporte ses réactions (`onDelete: Cascade`). Contrairement à un commentaire, une réaction n’a pas de sens sans celui qui l’a posée.
+
+## Un interrupteur, et des groupes
+
+La contrainte d’unicité `[userId, targetType, targetId, emoji]` dit qu’un membre pose **un même emoji au plus une fois** sur une cible. Il peut cependant en poser plusieurs différents.
+
+Cette contrainte rend possible la seule écriture du routeur, `toggle`, qui fonctionne comme un interrupteur :
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/reactions/router.ts"
+  filename="router.ts"
+  snippetStart="  toggle: protectedProcedure"
+  snippetEnd="      return { active: true };"
+  snippetTitle="toggle"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+La procédure cherche la réaction par la clé composée que Prisma tire de la contrainte (`userId_targetType_targetId_emoji`). Si elle existe, elle la supprime ; sinon, elle la crée. Elle renvoie l’état final. Si deux clics se croisent, c’est la contrainte qui empêche le doublon.
+
+L’emoji est validé comme une chaîne de 1 à 32 caractères. L’interface en propose six, mais le serveur ne connaît pas cette liste : on peut la changer sans migration.
+
+La lecture `getByTarget` est publique. Elle ne renvoie pas une liste de réactions, mais des **groupes**, un par emoji :
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/reactions/router.ts"
+  filename="router.ts"
+  snippetStart="export function groupReactions("
+  snippetEnd="^}"
+  snippetTitle="groupReactions"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Chaque groupe donne :
+
+- l’emoji ;
+- le nombre de réactions ;
+- les membres qui l’ont posé, pour le survol ;
+- `reactedByMe`, pour surligner les emojis du membre connecté.
+
+Les emojis restent dans l’ordre où ils sont apparus.
+
+`groupReactions` est **exportée**, et ce n’est pas un hasard. La page d’accueil l’appelle elle-même pour préparer les réactions de toutes ses cartes en une requête (chapitre 22.1). Elle produit ainsi exactement la forme que renverrait `getByTarget`. Seule différence : sans session côté serveur, `reactedByMe` y est toujours faux, et `ReactionsBar` relit les groupes une fois la page chargée pour un membre connecté.
+
+Comme pour les commentaires, l’auteur est choisi champ par champ (`userSelect`) : jamais d’adresse e-mail dans une lecture publique.
+
+## Un sondage par actualité
+
+Un sondage, c’est trois modèles :
+
+- **la question** (`Poll`) ;
+- **les réponses proposées** (`PollOption`) ;
+- **les votes** (`PollVote`).
+
+<SchemaModel model="Poll" />
+
+Le sondage appartient à une actualité, et `postId` est **unique** : une actualité a au plus un sondage. Côté `Post`, la relation est donc facultative et au singulier (`poll Poll?`), et non une liste. Sa présence suffit à dire « le vote est ouvert sur cette actualité ».
+
+<SchemaModel model="Post" shows="id,title" />
+
+Deux réglages le décrivent :
+
+- `multiple` dit si l’on peut cocher plusieurs réponses ;
+- `closesAt`, facultatif, fixe une clôture : une fois la date passée, le vote est refusé.
+
+<SchemaModel model="PollOption" />
+
+Une option a un libellé et un rang (`sortOrder`), donné à la création dans l’ordre de saisie.
+
+<SchemaModel model="PollVote" />
+
+Un vote relie un membre à une **option** : un membre qui coche trois réponses laisse trois votes. La contrainte `[optionId, userId]` l’empêche de voter deux fois pour la même option.
+
+`PollVote` garde aussi `pollId`, une copie du sondage de l’option, **sans clé étrangère**. Ce n’est pas un lien polymorphe, c’est une dénormalisation. La question « quels sont les votes de ce membre dans ce sondage ? » revient sans cesse : il faut l’afficher, et il faut effacer ces votes avant d’enregistrer les nouveaux. Avec `pollId` et l’index `[pollId, userId]`, elle se pose sans jointure. Le prix : la copie doit toujours être juste, et c’est le routeur qui l’écrit à partir d’une option qu’il vient de vérifier.
+
+Toutes les suppressions sont en cascade :
+
+- l’actualité emporte son sondage ;
+- le sondage emporte ses options ;
+- une option emporte ses votes ;
+- un membre supprimé emporte ses votes.
+
+## Le schéma complet de la vie sociale
+
+<SchemaDiagram />
+
+`Reaction` ne pointe que vers `User` : aucune flèche ne la relie à `Post` ou à `Comment`, et c’est précisément ce que nous venons d’expliquer. De même, la copie `pollId` de `PollVote` n’a pas de flèche : seule une relation en a une.
+
+<SchemaMigration />
+
+## Voter
+
+<DocsTable columnsJson='["Procédure", "Qui", "Ce qu’elle fait"]' rowsJson='[["getByPost", "Tout le monde", "Le sondage de l’actualité (ou null) : options triées, nombre de votes de chacune, total, isClosed, et les votes du membre connecté."], ["create", "Administrateurs", "Refuse une actualité qui a déjà un sondage (CONFLICT) ; de 2 à 20 options, créées dans la même écriture."], ["vote", "Tout membre connecté", "Vérifie la clôture, le nombre de choix et chaque option, puis remplace les votes du membre."], ["delete", "Administrateurs", "Supprime le sondage ; options et votes partent en cascade."]]' />
+
+Le vote fait trois vérifications avant d’écrire :
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/polls/router.ts"
+  filename="router.ts"
+  snippetStart="      if (poll.closesAt != null && poll.closesAt.getTime() < Date.now()) {"
+  snippetEnd="      return { ok: true };"
+  snippetTitle="Vérifier, puis remplacer"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+1. **Le sondage est-il clos ?** Après `closesAt`, plus de vote.
+2. **Combien de choix ?** Un seul si `multiple` est faux.
+3. **Chaque option appartient-elle à ce sondage ?** Sans ce contrôle, on pourrait voter ici pour l’option d’un autre sondage, et la copie `pollId` mentirait.
+
+Ensuite, une transaction efface **tous** les votes du membre dans ce sondage, puis écrit les nouveaux. Il n’y a donc pas de cas particulier : un premier vote, un changement d’avis ou une case cochée en plus suivent tous le même chemin. Le vote envoyé est toujours le vote complet.
+
+Il n’y a pas de modification d’un sondage. Pour corriger une option, l’administrateur le supprime et le recrée. `PollEditor`, sur la page d’édition de l’actualité, reflète ce choix : il affiche un formulaire de création, ou le sondage existant avec un bouton de suppression.
+
+## À l’écran
+
+Sur le mur, `PostInteractions` assemble les deux gestes au pied de la carte :
+
+- à gauche, `ReactionsBar`, limitée à cinq emojis visibles ;
+- à droite, le compteur de commentaires.
+
+La même `ReactionsBar` se retrouve sous chaque commentaire, avec la cible `COMMENT`. Les six emojis proposés vivent dans une seule constante (`EMOJI_SET`). Un visiteur voit les réactions, mais ne peut pas en poser.
+
+`PollWidget` se place hors du repli de la carte et choisit entre deux modes :
+
+- **vote**, avec des boutons radio ou des cases selon `multiple`, tant que le membre connecté n’a pas voté et que le sondage est ouvert ;
+- **résultats**, avec des barres proportionnelles, dès qu’il a voté, que le sondage est clos, ou pour un visiteur.
+
+Un bouton « Modifier mon vote » repasse en mode vote, jusqu’à la clôture. `isClosed` vient du serveur : le composant ne lit pas l’heure pendant son rendu.
+
+## Récapitulatif
+
+<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Qu’est-ce qu’un « j’aime » ?", "Une réaction dont l’emoji est « 👍 » : pas de modèle à part."], ["Pourquoi pas de clé étrangère vers la cible ?", "Une clé étrangère ne vise qu’une table ; la réaction vise un post ou un commentaire (targetType + targetId)."], ["Qui supprime les réactions d’une cible ?", "Le routeur qui supprime la cible."], ["Comment pose-t-on et retire-t-on une réaction ?", "Par toggle, appuyé sur l’unicité [userId, targetType, targetId, emoji]."], ["Combien de sondages par actualité ?", "Un au plus : Poll.postId est unique."], ["Que fait un nouveau vote ?", "Il remplace tous les votes du membre dans le sondage, dans une transaction."], ["Pourquoi pollId dans PollVote ?", "Une copie, sans clé étrangère, pour lire et effacer les votes d’un membre sans jointure."]]' />
+
+## Ce que nous devons savoir expliquer
+
+Avant de passer à la suite, nous devrions pouvoir expliquer :
+
+- ce qu’est un lien polymorphe, pourquoi il n’a pas de clé étrangère, et qui paie pour cela ;
+- comment une contrainte d’unicité fait de `toggle` un interrupteur ;
+- pourquoi `groupReactions` est exportée ;
+- pourquoi `Post.poll` est au singulier, et ce qui le garantit ;
+- ce qui distingue la copie `pollId` d’un lien polymorphe ;
+- pourquoi un vote remplace toujours tous les votes précédents ;
+- pourquoi `vote` vérifie que chaque option appartient au sondage.
+
+## À suivre
+
+Les actualités ont leur vie sociale, et chaque modèle du schéma a été présenté dans le chapitre qui en avait besoin. Il est temps de revenir au domaine du club, laissé au moment où le site public le montrait.
+
+<Callout type="tip">
+**Partie suivante : le domaine du club (2), un modèle qui s’ouvre.** L’origine devenue une entité, l’événement distinct du stage, la règle « au moins un des trois », le renommage de `Stage` en `Seminar`, et des dossiers de fichiers qui ne dépendent plus d’un nom affiché.
+</Callout>
