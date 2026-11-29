@@ -1,0 +1,114 @@
+---
+title: "Montrer les galeries"
+description: "Ce que le site public fait d’une galerie : seulement les fichiers validés, les photos refusées par une personne taguée masquées sans toucher à la galerie, un index qui dépend de la session, des adresses publiques, un regroupement par discipline puis par catégorie avec un filtre par origine, la visionneuse, et le carrousel d’accueil."
+section: "Les galeries"
+order: 2
+entities:
+  Gallery: [slug, title, visibility, sortOrder, date, disciplineId, categoryId, originId]
+  GalleryItem: [galleryId, mediaAssetId, sortOrder]
+  MediaAsset: [status, fullPath, mimeType, width, height]
+---
+
+import { Callout } from "#features/docs/ui/Callout.tsx"
+import DocsTable from "#features/docs/ui/DocsTable.tsx"
+
+> **Précédemment.** Une galerie désigne des fichiers de la bibliothèque, dans un ordre ; elle est publique ou réservée aux membres, rattachée à ce qu’elle montre, et le carrousel d’accueil en est une. Son contenu s’enregistre en une seule opération, sous la garde du droit à l’image.
+
+## Ne montrer que ce qui peut l’être 👀
+
+Une galerie enregistrée n’est pas encore ce que voit le visiteur. Entre les deux, deux filtres, appliqués à chaque lecture :
+
+- **seuls les fichiers validés** passent. Un fichier remis en attente après coup disparaît des galeries sans que personne n’ait à les rouvrir (la garde de « Servir un fichier » empêche d’ailleurs de dépublier un fichier qu’une galerie affiche) ;
+- **les photos qu’une personne taguée a refusées** pour le site public sont sautées.
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/galleries/router.ts"
+  filename="router.ts"
+  snippetStart="function mapPublicItems("
+  snippetEnd="(fin du bloc)"
+  snippetHighlight="3,7"
+  snippetTitle="mapPublicItems : filtrer, puis donner une adresse publique"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Le second filtre ne **modifie pas** la galerie : la photo reste dans sa liste, à sa place. L’affichage la saute, c’est tout. Si la personne change d’avis, ou si son tag est retiré parce qu’il était faux, la photo revient d’elle-même, à son rang. Retirer la photo de la galerie aurait été irréversible, et aurait perdu l’ordre choisi par le club.
+
+<Callout type="insight">
+Ce qui dépend d’un consentement qui peut changer ne s’écrit pas dans le contenu : il se **calcule à la lecture**. La galerie dit ce que le club veut montrer ; le droit à l’image décide, à chaque affichage, de ce qui peut l’être.
+</Callout>
+
+## Un index qui dépend de la session
+
+La page `/gallery` demande toutes les galeries d’un coup, par une procédure publique qui regarde qui la demande :
+
+<CodeWalkthrough
+  language="ts"
+  filepath="packages/backend/src/modules/galleries/router.ts"
+  filename="router.ts"
+  snippetStart="getPublicIndex: publicProcedure.query(async ({ ctx }) => {"
+  snippetLines="41"
+  title="gallery.getPublicIndex — ce que chacun peut voir"
+  stepsJson='[{"title": "Sans le carrousel", "body": "La galerie au slug réservé a sa place sur l’accueil ; elle n’apparaît pas dans la liste des galeries.", "scope": "1-6", "focus": "4-4"}, {"title": "Anonyme ou connecté", "body": "Une procédure publique peut quand même lire la session, si elle existe. Un visiteur anonyme ne reçoit que les galeries `PUBLIC` ; un membre connecté reçoit aussi les `MEMBERS`. Le filtre est dans la requête : une galerie réservée ne quitte jamais la base pour un anonyme.", "scope": "3-6", "focus": "5-5"}, {"title": "Les plus récentes d’abord", "body": "Par date décroissante, les galeries sans date à la fin (`nulls: last`), puis par rang à date égale.", "scope": "7-10", "focus": "8-8"}, {"title": "Les facettes, avec la galerie", "body": "La discipline (avec sa famille, pour la ranger comme le menu), la catégorie (par sa clé) et l’origine viennent dans la même requête : la page regroupe et filtre sans en refaire.", "scope": "11-20", "focus": "16-18"}, {"title": "Les refus, en une requête", "body": "Les identifiants de tous les fichiers des galeries publiques, d’un coup : `refusedMediaIds` rend ceux qu’une personne taguée a refusés pour le site public. Une requête pour toute la page, pas une par galerie.", "scope": "22-28", "focus": "26-26"}, {"title": "Un masque pour les seules galeries publiques", "body": "Une galerie réservée aux membres garde ses photos : entre membres, un refus avertit l’administrateur à l’enregistrement, il ne masque pas. Le masque ne s’applique qu’aux galeries publiques.", "scope": "30-41", "focus": "39-39"}]'
+/>
+
+La visibilité se décide donc **par galerie**, côté serveur, au moment de la requête. Le navigateur ne reçoit jamais ce qu’il ne doit pas montrer, puis ne le cache pas : il ne l’a simplement pas.
+
+Côté page, la liste est redemandée quand la session change : un membre qui se connecte sur `/gallery` voit apparaître les galeries réservées sans recharger la page.
+
+## Des adresses publiques
+
+Chaque élément arrive avec son adresse, construite pour l’audience publique (`buildMediaProxyUrl`), et, pour une vidéo, l’adresse de son affiche (`&as=poster`). Le navigateur ne connaît ni la clé de stockage ni le fournisseur : il demande une image à la route publique du site, qui vérifie à son tour que le fichier peut être servi.
+
+<Promesse vers="dev/stockage/servir-un-fichier" section="Servir un fichier public">
+Un fichier n’est servi à un visiteur que s’il est validé, placé dans un contenu ou une galerie publique, et que ce contenu est publié. La route publique le vérifie à chaque requête.
+</Promesse>
+
+## Regrouper et filtrer
+
+La page reçoit toutes les galeries et les range en quatre niveaux, tous dépliables : la **discipline** (rangée comme le menu du site : par famille, puis par nom ; « Divers » en dernier pour ce qui n’en a pas), puis la **catégorie** (cours, stages, événements, reconnue par sa clé, jamais par son libellé, qu’on peut renommer), puis la **galerie**, puis ses **photos**.
+
+Un filtre par **origine** réduit l’ensemble avant le regroupement. Il ne propose que les origines qui ont au moins une galerie : on ne choisit pas « Philippines » pour obtenir une page vide.
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/gallery-public/GalleryGroupedView.tsx"
+  filename="GalleryGroupedView.tsx"
+  snippetStart=" * Vue publique groupée des galeries — Structure Y :"
+  snippetLead="1"
+  snippetEnd=" */"
+  snippetTitle="GalleryGroupedView : quatre niveaux, construits depuis les données"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Un groupe sans galerie n’est pas masqué : il **n’existe pas**, puisque les groupes sont construits à partir des galeries reçues. Le regroupement ne demande rien au serveur : les facettes sont arrivées avec les galeries (section précédente).
+
+## La visionneuse
+
+Un clic sur une photo ouvre la visionneuse (`GalleryLightbox`) : plein écran sur un fond assombri, chevrons de part et d’autre, flèches du clavier, Échap ou un clic sur le fond pour fermer, un compteur, et une lecture automatique qu’on active ou non. Chaque image entre et sort en fondu, et zoome très lentement pendant qu’elle est affichée ; une vidéo garde ses proportions et ses contrôles.
+
+## Le carrousel d’accueil
+
+L’accueil lit sa galerie par `gallery.getCarousel` : la galerie au slug réservé, avec le même `mapPublicItems`, donc les mêmes filtres. Ses photos vont toujours sur le site public, quelle que soit la visibilité de la galerie : le masque des refus s’y applique toujours. Le composant de l’accueil (`HomeCarousel`) n’a rien de particulier à savoir des galeries : il reçoit une liste de photos prêtes à afficher.
+
+## Récapitulatif
+
+<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Quels fichiers une galerie montre-t-elle ?", "Ses fichiers validés, sauf ceux qu’une personne taguée a refusés pour le site public (galeries publiques et carrousel)."], ["Une photo refusée est-elle retirée de la galerie ?", "Non : l’affichage la saute ; elle revient si la personne change d’avis ou si le tag est retiré."], ["Qui voit une galerie réservée ?", "Les membres connectés : le filtre est dans la requête, un anonyme ne la reçoit jamais."], ["Dans quel ordre ?", "Par date décroissante, sans date à la fin, puis par rang."], ["Comment la page regroupe-t-elle ?", "Discipline, puis catégorie (par sa clé), puis galerie, avec un filtre par origine ; sans autre requête."], ["Comment le carrousel est-il lu ?", "getCarousel : la galerie réservée, avec les mêmes filtres que les autres."]]' />
+
+## Ce que nous devons savoir expliquer
+
+Avant de passer à la suite, nous devrions pouvoir expliquer :
+
+- pourquoi une photo refusée est masquée à la lecture plutôt que retirée de la galerie ;
+- comment une procédure publique adapte sa réponse à la session, et pourquoi le filtre est dans la requête ;
+- pourquoi les refus se calculent en une requête pour toute la page ;
+- comment la page regroupe et filtre sans redemander au serveur ;
+- pourquoi le carrousel subit toujours le masque des refus.
+
+## À suivre
+
+Une galerie montre des photos telles quelles, dans un ordre. Les pages du site, elles, mêlent texte, images et mise en page, écrits par le club et relus avant d’être publiés.
+
+<Callout type="tip">
+**Partie suivante : le contenu éditorial.** Le constructeur de pages : un format de blocs commun aux pages, aux actualités et aux fiches, son éditeur, son rendu serveur, et le recensement des fichiers qui relie une page à ce qu’elle affiche.
+</Callout>
