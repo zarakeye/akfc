@@ -1,0 +1,124 @@
+---
+title: "La page d’accueil"
+description: "Une page assemblée plutôt qu’écrite : cinq sections lues chacune à sa source. L’introduction (HomeHero), une ligne unique avec son texte de repli ; le bandeau d’annonces (BreakingNews), la voix du club, publiée, programmée ou échue ; le ruban et son panneau ; et le centre de publication des pages éditoriales."
+section: "Contenu éditorial"
+order: 8
+entities:
+  HomeHero: [id, title, body]
+  BreakingNews: [title, body, href, publicationDate, expiresAt]
+  PageVisibility: [key, published]
+schema:
+  migration: accueil_et_annonces
+  adds:
+    HomeHero: [id, title, body]
+    BreakingNews: [id, title, body, href, publicationDate, expiresAt, createdAt, updatedAt]
+---
+
+import { Callout } from "#features/docs/ui/Callout.tsx"
+import DocsTable from "#features/docs/ui/DocsTable.tsx"
+
+> **Précédemment.** Les réglages du site vivent dans une ligne unique, lue partout avec une valeur de repli ; ce qui peut casser l’application reste dans l’environnement.
+
+## Une page assemblée 🏠
+
+Les pages « L’association » ou « S’inscrire » s’écrivent dans le constructeur, bloc par bloc. L’accueil, non. Sa structure est **fixe**, et chacune de ses sections vient d’ailleurs :
+
+<DocsTable columnsJson='["Section", "D’où elle vient", "Qui la modifie"]' rowsJson='[["Le carrousel", "La galerie au slug réservé (partie « Les galeries »).", "Un administrateur, en composant la galerie."], ["L’introduction", "HomeHero, une ligne unique (ce chapitre).", "Un administrateur, dans « Pages éditoriales »."], ["Nos disciplines", "Les présentations synthétiques des disciplines publiées.", "Chaque discipline, dans sa fiche."], ["Actualités du club", "Les actualités publiées, avec leurs réactions et le nombre de commentaires.", "Leurs auteurs."], ["Envie de nous rejoindre ?", "Le code de la page.", "Personne, sans déploiement."]]' />
+
+Une page d’accueil écrite d’un bloc dans le constructeur aurait été plus libre, et vite fausse : il aurait fallu la réécrire à chaque discipline ajoutée, à chaque actualité. Assemblée, elle se met à jour d’elle-même, et le club ne rédige que ce qui lui est propre : l’introduction.
+
+Comme les autres pages éditoriales, l’accueil peut être « en construction » : la page commence par `isEditorialPageGated("home")`, et un visiteur voit l’écran d’attente tant qu’un administrateur ne l’a pas publiée (dernière section de ce chapitre).
+
+## L’introduction : `HomeHero`
+
+Un titre et un texte, sous le logo. Ils ont leur table, une ligne unique comme `SiteStyle` et `SiteSettings`, d’identifiant fixe `home` :
+
+<SchemaModel model="HomeHero" />
+
+Du texte simple, pas des blocs : c’est une accroche, pas une page, et sa mise en forme est celle de la section. Le router tient en trente lignes :
+
+<CodeWalkthrough
+  language="ts"
+  filepath="packages/backend/src/modules/homeHero/router.ts"
+  filename="router.ts"
+  title="homeHero — lire pour tous, écrire pour les administrateurs"
+  stepsJson='[{"title": "Un identifiant fixe", "body": "Il n’y a qu’un accueil : la ligne a l’identifiant `home`, comme les réglages ont `site`. Aucune liste, aucun identifiant à transmettre.", "scope": "1-6", "focus": "6-6"}, {"title": "Une lecture publique", "body": "La page d’accueil est vue de tous : `get` est une procédure publique. Elle peut ne rien trouver (une base neuve) : c’est la page qui choisit alors son texte de repli.", "scope": "8-16", "focus": "14-16"}, {"title": "Une écriture réservée", "body": "`save` exige une session et le groupe des administrateurs, comme l’enregistrement d’une page ou des styles.", "scope": "18-19", "focus": "19-19"}, {"title": "Des longueurs bornées", "body": "Un titre de 1 à 120 caractères, un texte de 2 000 au plus, espaces de début et de fin retirés (`trim`). Le formulaire le dit ; le serveur l’exige.", "scope": "20-25", "focus": "22-23"}, {"title": "Créer ou remplacer", "body": "Un `upsert` sur l’identifiant fixe : la ligne naît au premier enregistrement, aucune étape d’installation n’a à la préparer.", "scope": "26-32", "focus": "27-31"}]'
+/>
+
+Sans ligne, la page affiche « Bienvenue à l’AKFC » et un texte de départ : un site tout neuf a un accueil lisible avant que quiconque l’ait rédigé.
+
+## Le bandeau d’annonces : `BreakingNews`
+
+Un cours annulé, un stage qui approche, une salle qui change. Ces messages ne sont pas des actualités : ils n’ont pas d’auteur affiché, n’appellent ni commentaire ni réaction, et n’ont plus d’intérêt passé une date. C’est la **voix du club**, dans un seul sens. Ils ont leur table :
+
+<SchemaModel model="BreakingNews" />
+
+Leur cycle de vie reprend la convention de publication du domaine (pas de date : brouillon ; une date future : programmée ; une date passée : publiée), avec une **échéance** en plus : passée `expiresAt`, l’annonce disparaît. Le corps est en texte brut, parce qu’un ruban qui défile affiche mal du texte mis en forme. Le lien (`href`) est facultatif : c’est le bouton d’action de l’annonce dans le panneau, pas la cible d’un clic sur le ruban.
+
+<SchemaMigration />
+
+Les deux tables naissent seules : ni l’une ni l’autre n’a de relation. Une seule lecture est publique :
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/breakingNews/router.ts"
+  filename="router.ts"
+  snippetStart="getActive: publicProcedure.query(async ({ ctx }) => {"
+  snippetLines="11"
+  snippetHighlight="5,6,9"
+  snippetTitle="getActive : publiées, pas échues, vingt au plus"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Un brouillon ou une annonce échue n’existe pas pour le public : le filtre est dans la requête. Les vingt plus récentes au plus : le ruban n’a pas à faire défiler l’histoire du club. Tout le reste (la liste complète, l’écriture, la suppression) est réservé aux administrateurs.
+
+<Callout type="insight">
+Une date de fin vaut mieux qu’un geste de fin. Le club n’a pas à se souvenir de retirer l’annonce du cours annulé : elle part seule, le lendemain, parce qu’elle le disait dès sa création.
+</Callout>
+
+## Le ruban et son panneau
+
+Le layout des pages publiques lit les annonces actives et les passe à `BreakingNewsShell`, présent sur **toutes** les pages publiques. Le ruban (`BreakingNewsTicker`) fait défiler les titres en haut de l’écran ; un clic ouvre un panneau latéral (`BreakingNewsSidebar`) qui montre chaque annonce en entier, avec son bouton d’action. Sans annonce active, rien ne s’affiche : pas de bandeau vide.
+
+## Quand une page devient visible : le centre de publication
+
+Les pages au contenu propre (l’accueil, « L’association », « Nous contacter », « S’inscrire ») sont listées dans le registre des pages (`pageRegistry`). Le panneau « Pages éditoriales » (`/dashboard/pages`) les montre toutes, avec leur état, un accès à leur éditeur, et un bouton pour les publier ou les remettre en brouillon :
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/pageVisibility/router.ts"
+  filename="router.ts"
+  snippetStart="setPublished: protectedProcedure"
+  snippetLines="10"
+  snippetHighlight="2,6-9"
+  snippetTitle="setPublished : une ligne par page, créée au premier geste"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Le même router compte les **brouillons** du domaine (disciplines, événements, stages sans date de publication) pour la cloche des administrateurs : un contenu préparé puis oublié ne reste pas invisible sans que personne le sache.
+
+<Promesse vers="dev/auth/les-droits-par-les-groupes" section="Les pages en construction">
+Ce que voit le visiteur d’une page non publiée se décide dans la page elle-même : « en construction » pour un visiteur, le vrai contenu pour un administrateur, qui peut ainsi la relire avant de la publier.
+</Promesse>
+
+## Récapitulatif
+
+<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["L’accueil s’écrit-il dans le constructeur ?", "Non : sa structure est fixe, et chaque section est lue à sa source."], ["Où vit l’introduction ?", "HomeHero, une ligne unique d’identifiant home ; un texte de repli sans elle."], ["Qu’est-ce qu’une annonce ?", "Un message du club, sans auteur ni réaction, publié, programmé ou en brouillon, qui disparaît à son échéance."], ["Qui voit les annonces ?", "Tout le monde, mais seulement celles publiées et non échues (getActive), vingt au plus."], ["Où se publie une page éditoriale ?", "Dans « Pages éditoriales » : pageVisibility.setPublished, une ligne par page."]]' />
+
+## Ce que nous devons savoir expliquer
+
+Avant de passer à la suite, nous devrions pouvoir expliquer :
+
+- pourquoi l’accueil est assemblé plutôt qu’écrit, et d’où vient chacune de ses sections ;
+- pourquoi `HomeHero` est une ligne unique, et ce que la page fait sans elle ;
+- ce qui distingue une annonce d’une actualité, et pourquoi elle a une échéance ;
+- pourquoi le filtre des annonces actives est dans la requête ;
+- ce que fait le centre de publication, et où se décide ce que voit le visiteur.
+
+## À suivre
+
+Un nom manque encore à l’accueil et au pied de page : ceux des partenaires du club. Et la page « S’inscrire » ne peut rien dire d’utile sans eux, puisque c’est la MJC qui inscrit.
+
+<Callout type="tip">
+**Chapitre suivant : les partenaires et la page « S’inscrire ».** Un partenaire, son rôle, son logo et ses liens utiles ; une liste ordonnée en une opération ; et une page d’inscription qui renvoie là où l’on s’inscrit vraiment.
+</Callout>
