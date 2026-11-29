@@ -35,6 +35,13 @@ stories:
       - label: Lien perdu ou expiré, un administrateur le renvoie
         call: imageConsent.resendGuardianForUser
         section: Le lien envoyé au parent
+schema:
+  migration: consentement_en_ligne
+  adds:
+    ImageConsentForm: [textVersion, signerName, signerQuality, signerEmail, memberBirthDate, memberWishes]
+    ImageConsentRequest: [id, userId, user, usages, keepAfterLeave, tokenHash, sentTo, sentAt, expiresAt, createdAt, updatedAt]
+    BirthDateRequest: [id, userId, user, tokenHash, sentTo, sentAt, expiresAt, createdAt]
+    User: [guardianRelation, imageConsentRequest, birthDateRequest]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -146,6 +153,11 @@ Le récapitulatif est produit à partir du formulaire vierge lui-même :
 
 Il n’y a pas de formulaire pré-rempli à imprimer : tout se fait en ligne, et le PDF n’est produit qu’une fois les choix validés, par le majeur ou par le parent. Ce que le club garde est donc toujours un document qui correspond à une décision enregistrée. Les noms de champs sont ceux du PDF : un PDF retouché sans mettre ce fichier à jour remplirait des champs qui n’existent plus.
 
+
+Une autorisation signée en ligne porte plus qu’un formulaire papier : la version du texte accepté, qui a signé et en quelle qualité, et, pour un mineur, sa date de naissance et ses souhaits tels qu’il les avait cochés. Six colonnes de `ImageConsentForm`, vides pour un formulaire papier :
+
+<SchemaModel model="ImageConsentForm" shows="id,userId,usages,keepAfterLeave,signedAt,source" />
+
 ## Et les mineurs : le parent valide
 
 Pour un mineur, l’autorisation est donnée par son **parent référent**. Son nom, sa qualité (mère, père, tuteur…) et son adresse sont saisis par le club, d’après le dossier d’inscription de la MJC : jamais par le mineur, qui ne peut donc pas faire partir le lien vers sa propre boîte. Le mineur, lui, coche ses **souhaits** ; ils n’ont aucun effet tant que son parent n’a pas validé. Sa date de naissance n’est pas un préalable : le parent peut la confirmer, ou la donner si le club ne l’a pas, en validant ; elle reste facultative.
@@ -166,6 +178,11 @@ Le parent n’a pas de compte : ce qui prouve que c’est lui, c’est l’accè
 />
 
 Un délai de deux minutes sépare deux envois. Le lien vaut sept jours et ne sert qu’une fois ; en renvoyer un (le mineur, ou un administrateur depuis la fiche) remplace l’empreinte, donc grille l’ancien. Si l’e-mail ne part pas, la demande est remise à zéro : rien ne laisse croire qu’elle attend le parent.
+
+
+Le lien en attente est une ligne par mineur : ses souhaits, l’empreinte du jeton (jamais le jeton, comme pour le mot de passe oublié), l’adresse et les dates d’envoi et d’expiration. La qualité du parent, saisie par le club avec son nom et son adresse, rejoint `User` (`guardianRelation`).
+
+<SchemaModel model="ImageConsentRequest" />
 
 ### La validation par le parent
 
@@ -214,6 +231,11 @@ Une date de **majeur** est le cas délicat : une faute de frappe ferait sortir l
 
 Reste le jeune qui a 18 ans sans que le site le sache (pas de date, ou une fausse). Sur justificatif, un administrateur le passe majeur (`user.markAdultWithProof`) : sans date, la date connue étant celle qui le disait mineur.
 
+
+La demande de date de naissance suit le même modèle, sans les usages : un mineur, un jeton haché, une adresse, des dates.
+
+<SchemaModel model="BirthDateRequest" />
+
 ### À 18 ans
 
 Chaque nuit, avec les purges, `promoteNewAdults` passe majeurs les mineurs dont la date vérifiée atteint 18 ans. Le passage lui-même, `makeAdult`, sert aussi quand un parent confirme une date de majeur, ou quand un administrateur passe un compte majeur sur justificatif : les coordonnées du parent sont effacées, les demandes encore ouvertes supprimées, et le jeune reçoit un e-mail. Ses droits ne changent pas d’un coup : ceux que son parent a signés restent valables jusqu’à ce qu’il confirme ou modifie les siens, depuis « Mon droit à l’image ». Entre l’anniversaire et la nuit, `effectiveLegalAge` le traite déjà en majeur.
@@ -232,6 +254,13 @@ Chaque nuit, avec les purges, `promoteNewAdults` passe majeurs les mineurs dont 
 <Callout type="info">
 Une signature électronique « simple » (le mot de passe du titulaire, une date, un document figé et versionné) prouve moins qu’une signature manuscrite, mais plus qu’une case cochée. Ce qui la rend probante, c’est ce qu’on garde : le document, le texte accepté, qui, quand, et la certitude que c’était lui.
 </Callout>
+
+
+## Ce que ce chapitre ajoute au schéma
+
+<SchemaDiagram />
+
+<SchemaMigration />
 
 ## Récapitulatif
 

@@ -53,6 +53,12 @@ stories:
       - label: Une photo ne lui plaît pas ; il la refuse, elle seule passe au rouge
         call: mediaPeople.setMyRefusal
         section: Refuser une photo précise
+schema:
+  migration: tags_de_personnes
+  adds:
+    MediaPerson: [id, mediaAssetId, mediaAsset, userId, user, taggedById, taggedBy, createdAt, notifiedAt, refusedAt]
+    MediaAsset: [people, noRecognizablePerson]
+    User: [mediaTags, mediaTagsPosted, imageConsentRemindedAt]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -108,6 +114,15 @@ La modale envoie la liste complète des personnes cochées ; le serveur supprime
 <Callout type="info">
 Tous les médias déjà publiés sont « à taguer » : la migration n’en retire aucun du site. Un média non tagué n’a aucun effet ; c’est le tag qui fait agir le droit à l’image de la personne (section « Destinations, blocages et masquage », plus bas).
 </Callout>
+
+
+Le tag est une ligne de `MediaPerson` : la personne, le média, qui l’a posé et quand, puis deux dates que la suite du chapitre utilise, celle de l’e-mail envoyé à la personne et celle de son refus de cette photo précise. La case « aucune personne reconnaissable » est une colonne du média, et la date de la dernière relance une colonne du membre.
+
+<SchemaModel model="MediaPerson" />
+
+<SchemaDiagram />
+
+<SchemaMigration />
 
 ## Le tableau des galeries
 

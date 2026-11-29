@@ -31,6 +31,11 @@ stories:
       - label: Cinq ans après le détachement, la purge de la nuit supprime la fiche et le fichier
         call: purgeExpiredData
         section: Après le départ, une preuve gardée cinq ans
+schema:
+  migration: droit_a_l_image
+  adds:
+    ImageConsentForm: [id, userId, user, memberName, detachedAt, storageKey, mimeType, fileName, size, usages, keepAfterLeave, signedAt, source, uploadedById, uploadedBy, createdAt]
+    User: [imageConsent, imageConsentAt, imageConsentForms, imageConsentFormsUploaded]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -82,6 +87,11 @@ Chaque autorisation validée, par le membre majeur ou par le parent d’un mineu
 
 `_private/image-consent/<identifiant>/` est hors de la racine de l’application (`AKFC/…`) : aucun finder ne le liste, aucune route de la bibliothèque ne le sert. Comme le logo du site, et pour une raison plus forte : ce document porte une signature et parfois l’identité d’un parent.
 
+
+Chaque formulaire est une ligne : le fichier rangé (sa clé, son type, sa taille), les usages et le choix « après le départ », la date de signature et la voie par laquelle il est arrivé. Le nom du membre y est recopié : à la suppression de son compte, la ligne s’en détache (`detachedAt`) et reste une preuve lisible, cinq ans.
+
+<SchemaModel model="ImageConsentForm" />
+
 ## Un statut qui découle du formulaire
 
 Chaque membre a un statut, `imageConsent` : **Non recueillie**, **Accordée** ou **Refusée**. Il n’est pas saisi à côté du formulaire, il en est **déduit** :
@@ -125,6 +135,15 @@ Une règle qui dépend du temps se décide sur la date **de ce qu’elle décrit
 <Callout type="warning">
 Le statut **informe**, il ne bloque rien. La visibilité d’une photo se décide par galerie (publique, ou réservée aux membres connectés), et le site ne sait pas qui figure sur une image. C’est à l’administrateur qui publie de consulter la colonne « Photos » avant de rendre une galerie publique.
 </Callout>
+
+
+Le statut et sa date vivent sur le membre ; ils sont recalculés à chaque formulaire, jamais saisis à côté :
+
+<SchemaModel model="User" shows="id,firstName,lastName" />
+
+<SchemaDiagram />
+
+<SchemaMigration />
 
 ## Servi aux seuls ayants droit
 
