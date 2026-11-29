@@ -26,6 +26,10 @@ stories:
       - label: La page liste les titulaires qui ont une présentation, dans l’ordre fixé par le club
         call: page /about/instructeurs
         section: L’ordre reste au club
+schema:
+  migration: presentation_des_instructeurs
+  adds:
+    User: [instructorBio, instructorOrder]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -48,6 +52,12 @@ La présentation d’un instructeur est différente. Elle est rédigée par **l�
 <DocsTable columnsJson='["Ce qu’un membre pourrait poser", "Ce que cela publierait"]' rowsJson='[["Un fichier de l’espace d’un groupe", "Une photo que les autres membres du groupe partageaient entre eux, sans avoir choisi de la rendre publique."], ["Un fichier de l’espace d’un autre membre", "Ses fichiers personnels."], ["Un fichier validé quelconque, dont il connaît l’identifiant", "N’importe quel fichier de la bibliothèque qu’aucune page ne montre encore."], ["L’avatar d’un autre membre", "Le visage de quelqu’un d’autre, peut-être mineur, sur une page qui ne le concerne pas."]]' />
 
 Avant ce chapitre, tout cela était possible, et même un membre qui n’était pas instructeur pouvait enregistrer une présentation : aucune page ne l’affichait, mais ses fichiers devenaient servis au public. Les règles qui suivent sont celles d’un contenu public écrit par un membre ; elles valent pour tout contenu de ce genre qu’on ajouterait.
+
+La présentation vit sur le membre lui-même : un contenu en blocs, comme les autres, et un rang pour la page « Nos instructeurs ». Toutes deux facultatives : un membre qui n’enseigne pas n’a ni l’une ni l’autre.
+
+<SchemaModel model="User" shows="id,firstName,lastName,avatar" />
+
+<SchemaMigration />
 
 <Callout type="warning">
 Une procédure qui **déclare** des fichiers (un recensement, une galerie) est une procédure qui **publie**. Ses droits ne sont pas ceux de l’écriture d’un texte, mais ceux de la publication de chaque fichier qu’elle déclare.

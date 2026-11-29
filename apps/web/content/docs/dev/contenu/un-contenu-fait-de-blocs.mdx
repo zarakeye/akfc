@@ -11,6 +11,10 @@ entities:
   Seminar: [description, program, summary]
   Event: [content, summary]
   User: [instructorBio]
+schema:
+  migration: pages_du_site
+  adds:
+    SitePage: [slug, title, content, updatedAt]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -29,6 +33,12 @@ Il existe trois façons courantes d’enregistrer un tel texte.
 <DocsTable columnsJson='["Format enregistré", "Ce qu’il permet", "Ce qu’il coûte"]' rowsJson='[["Une chaîne HTML", "S’affiche telle quelle.", "Rien n’est vérifiable : on enregistre ce que le navigateur a envoyé, script compris. Une image y est une URL figée, qui casse au premier déplacement du fichier."], ["Du Markdown", "Lisible et léger.", "Pas de mise en page (deux colonnes, image enrobée), et les mêmes URLs figées."], ["Un document structuré (JSON)", "Chaque élément a un type et des propriétés connues ; une image est un identifiant.", "Il faut un éditeur qui le produit, un schéma qui le valide et un rendu qui le transforme."]]' />
 
 Le projet a choisi la troisième. Le coût est payé une fois — un éditeur, un schéma, un rendu — puis partagé par tous les contenus.
+
+Les contenus des disciplines, des stages ou des actualités ont leurs colonnes depuis le domaine du club. Les pages éditoriales, elles (« L’association », l’accueil), n’appartiennent à aucune entité : elles ont leur propre table, une ligne par page, désignée par son adresse.
+
+<SchemaModel model="SitePage" />
+
+<SchemaMigration />
 
 ## Un seul format pour tous les contenus
 

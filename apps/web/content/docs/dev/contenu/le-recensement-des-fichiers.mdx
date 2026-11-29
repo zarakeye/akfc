@@ -29,6 +29,11 @@ stories:
       - label: Il repasse un fichier affiché en attente ; refusé pour la même raison
         call: media.setStatus
         section: Ce qui s’appuie sur le recensement
+schema:
+  migration: recensement_des_fichiers
+  adds:
+    PageMediaReference: [id, mediaAssetId, pageType, pageId, createdAt, mediaAsset]
+    MediaAsset: [pageReferences]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -50,23 +55,13 @@ Un contenu ne désigne ses fichiers que par leur identifiant, rangé quelque par
 
 La réponse est donc **précalculée** : une table relie chaque fichier à chaque contenu qui l’affiche.
 
-```prisma
-// prisma/schema.prisma (extrait)
-model PageMediaReference {
-  /// Identifiant CUID.
-  id           String             @id @default(cuid())
-  /// Fichier référencé.
-  mediaAssetId String
-  /// Type de contenu qui utilise le fichier (voir PageReferencerKind).
-  pageType     PageReferencerKind
-  /// Identifiant du contenu, en texte (les identifiants numériques sont
-  /// …
-  pageId       String
-  // …
-  mediaAsset   MediaAsset         @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
-```
+<SchemaModel model="PageMediaReference" />
 
 Une ligne par fichier et par contenu. `pageType` dit **quelle colonne** (chapitre 1 : `SITE_PAGE`, `POST`, `DISCIPLINE`, `INSTRUCTOR_BIO`…), `pageId` **quelle ligne** — en texte, parce que certains contenus ont un identifiant numérique, d’autres un slug, d’autres un cuid. La relation vers le fichier est en `onDelete: Restrict` : la base refuse de supprimer un fichier encore recensé (partie « Données (1) »).
+
+<SchemaDiagram />
+
+<SchemaMigration />
 
 Une table précalculée n’est utile que si elle est **juste**. Deux conditions : savoir extraire, sans en oublier, les fichiers d’un contenu ; et tenir la table à jour à chaque enregistrement, sans fenêtre où elle ment.
 

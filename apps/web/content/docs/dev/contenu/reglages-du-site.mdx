@@ -33,6 +33,10 @@ stories:
       - label: La page « Nous contacter » lit la même ligne
         call: page /contacts
         section: Qui lit quoi
+schema:
+  migration: identite_et_coordonnees
+  adds:
+    SiteSettings: [shortTitle, longTitle, tagline, supportEmail, defaultLocale, logoAssetId, contactEmail, contactPhones, contactAddress, legalName, legalAddress, legalPhone, legalEmail]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -50,22 +54,9 @@ Trois cas d'utilisation traversent ce chapitre : régler l'identité du site, re
 
 ## Une seule ligne en base
 
-Les réglages tiennent dans une table qui n'a qu'une ligne, d'identifiant fixe `"site"` :
+Les réglages tiennent dans une table qui n'a qu'une ligne, d'identifiant fixe `"site"`. Elle est née avec la durée de la corbeille, a reçu la clé du logo ; elle reçoit ici l'identité du club et ses coordonnées :
 
-```prisma
-// prisma/schema.prisma (extrait)
-model SiteSettings {
-  /// Identifiant fixe : « site ».
-  id            String   @id @default("site")
-  /// Libellé court : en-tête, onglet, pied de page (copyright), texte
-  /// alternatif du logo.
-  shortTitle    String   @default("AKFC")
-  // …
-  /// Coordonnées PUBLIQUES (page « Nous contacter », Réglages du site) : e-mail du club.
-  contactEmail       String? @default("contact@akfc.fr")
-  // …
-}
-```
+<SchemaModel model="SiteSettings" shows="id,logoKey,updatedAt" />
 
 Une ligne avec des colonnes typées, plutôt qu'une table clé / valeur : chaque réglage a son type (texte, entier, JSON), sa valeur par défaut, et le client Prisma les connaît tous. Une faute de frappe dans un nom de réglage est une erreur de compilation, pas une valeur silencieusement absente.
 
@@ -81,6 +72,10 @@ await ctx.prisma.siteSettings.upsert({
 ```
 
 La lecture (`siteSettings.get`) est **publique** : le header, l'onglet et les e-mails en ont besoin, y compris pour un visiteur anonyme. Toutes les écritures sont déclarées `protectedProcedure.use(isAdmin)` : la garde fait partie de leur définition, avant même la lecture de l'entrée.
+
+Deux colonnes de cette migration sont des traces, signalées ⚠ dans le schéma : `defaultLocale`, qu'aucun code ne lit, et `logoAssetId`, l'ancien logo pris dans la bibliothèque, lu seulement en repli. Elles y sont : la migration les crée.
+
+<SchemaMigration />
 
 ## Ce qui va en base, ce qui reste dans l'environnement
 

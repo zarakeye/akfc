@@ -27,6 +27,14 @@ stories:
       - label: Il change le nom ; le slug et le dossier des fichiers ne bougent pas, le finder affiche le nouveau nom
         call: discipline.update
         section: Le nom affiché n’est pas une identité
+schema:
+  migration: le_modele_s_ouvre
+  adds:
+    Origin: [country, region, flag, historicalPeriod, sortOrder, seminars, events]
+    DisciplineFamily: [sortOrder]
+    Seminar: [originId, origin]
+    Event: [originId, origin]
+    Category: [key]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -61,18 +69,9 @@ Un texte libre laisse coexister des doublons orthographiques. « Chine », « ch
   codeJson='"SELECT DISTINCT origin FROM \"Discipline\";\n-- \"Chine\"\n-- \"chine\"\n-- \"China\"\n-- \"Fujian\"   ← rattaché à la Chine, mais comment le savoir ?"'
 />
 
-Une entité dédiée règle tout cela d’un coup :
+Une entité dédiée règle tout cela d’un coup. Le chapitre « Ce que le club modélise » a présenté `Origin` sous sa forme minimale, rattachée aux disciplines ; elle gagne ici ses métadonnées, son rang, et s’ouvre aux stages et aux événements :
 
-<CodeExample
-  language="prisma"
-  filepath="prisma/schema.prisma"
-  filename="schema.prisma"
-  snippetStart="model Origin {"
-  snippetEnd="(fin du bloc)"
-  snippetHighlight="6,9,16,19,22,25,37,41,45"
-  snippetTitle="Le modèle Origin"
-  fullFileTitle="Voir le fichier complet"
-/>
+<SchemaModel model="Origin" shows="id,name,slug,description,disciplines" />
 
 **L’unicité** du nom et du slug élimine les doublons par construction : le formulaire propose un sélecteur, et on ne crée pas une origine en tapant son nom une deuxième fois. **Les métadonnées** culturelles (pays, région, drapeau, période historique) servent à l’affichage — le drapeau apparaît à côté de l’origine sur la fiche d’un stage. **Le regroupement transverse** devient possible : disciplines, stages et événements pointent vers la même `Origin`, et une seule requête répond à « tous les événements de cette origine » (`where: { originId }`).
 
@@ -80,16 +79,7 @@ La séparation du nom, du pays et de la région permet une nuance utile : « Fuj
 
 La **famille** de disciplines a suivi le même chemin, pour la même raison : « Kung-fu », « Kung Fu » et « kungfu » auraient fait trois entrées de menu. Son rang (`sortOrder`) donne aussi l’ordre des disciplines sur tout le site : les familles par rang puis par nom, les disciplines par nom, celles sans famille à la fin. Le menu « Nos disciplines » et la page Galeries le lisent dans une seule fonction (`disciplineOrder.ts`) ; la galerie suivait auparavant une liste de noms écrite dans le code, où une discipline renommée tombait en fin de liste.
 
-<CodeExample
-  language="prisma"
-  filepath="prisma/schema.prisma"
-  filename="schema.prisma"
-  snippetStart="model DisciplineFamily {"
-  snippetEnd="(fin du bloc)"
-  snippetHighlight="5,9"
-  snippetTitle="Le modèle DisciplineFamily"
-  fullFileTitle="Voir le fichier complet"
-/>
+<SchemaModel model="DisciplineFamily" shows="id,name,slug,disciplines" />
 
 Supprimer une origine ou une famille **détache** ce qui y était rattaché (`SetNull`), sans rien supprimer d’autre ; les routeurs refusent pourtant la suppression tant qu’elles sont utilisées, pour que l’administrateur sache ce qu’il défait.
 
@@ -328,6 +318,14 @@ Pour les catégories existantes, la migration attribue la clé **sans deviner** 
 />
 
 Une catégorie que la migration n’a pas su attribuer garde une clé vide : la liste des catégories la signale « hors liste », et son édition propose de la rattacher. Un cas ambigu bloque un affichage visible, jamais le déploiement.
+
+## Ce que ce chapitre ajoute au schéma
+
+Une seule migration réunit ces évolutions : les métadonnées et le rang des origines, le rang des familles, l’origine d’un stage et d’un événement, la clé des catégories. Sa dernière partie, l’attribution des clés, a été complétée à la main (section précédente) : Prisma sait ajouter la colonne, pas deviner sa valeur.
+
+<SchemaDiagram />
+
+<SchemaMigration />
 
 ## Récapitulatif
 
