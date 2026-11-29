@@ -10,6 +10,13 @@ entities:
   MemberGroup: [name, isAdminGroup, isCollaborative, parentGroupId]
   MemberGroupMembership: [groupId, userId, access]
   Verification: [identifier, value, expiresAt]
+schema:
+  migration: authentification
+  adds:
+    User: [emailVerified, lastLoginAt, image, preferences, passwordResetTokens]
+    PasswordResetToken: [id, createdAt, expiresAt, usedAt, tokenHash, userId, user, requestIp, userAgent]
+    Verification: [id, identifier, value, expiresAt, createdAt, updatedAt]
+    Preferences: [id, displayEmail, displayPhone, darkMode, userId, description, user]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -111,6 +118,10 @@ Enfin, les relations du membre vers les tables de l’authentification, regroup�
 />
 
 Sessions et jetons sont effacés avec le membre (`Cascade`, posé de l’autre côté de la relation). `preferences` fait exception : un modèle prévu, jamais branché, dont la relation bloquerait la suppression d’un membre s’il existait une ligne. Nous y revenons plus bas.
+
+Voici `User` à la fin de ce chapitre : le noyau qui sert à se connecter, et ce que l’authentification lui ajoute.
+
+<SchemaModel model="User" shows="id,email,password,isFirstLogin" />
 
 <Callout type="insight">
 Un champ d’authentification se reconnaît à ce qu’il change : l’adresse retrouve le compte, l’empreinte vérifie le mot de passe, `isFirstLogin` décide d’une redirection, `lastLoginAt` d’une durée de conservation. Tout le reste du membre, l’authentification ne le lit pas.
@@ -216,6 +227,14 @@ Un schéma qui a vécu garde des traces. Les voici, toutes signalées dans `sche
 <Callout type="warning">
 Supprimer une trace, c’est une migration, donc une décision : vérifier d’abord qu’aucune donnée de production n’y vit (une table vide se supprime sans regret), et supprimer champ et code dans le même commit. Le commentaire ⚠ du schéma est là pour que personne ne bâtisse dessus en attendant.
 </Callout>
+
+## Ce que ce chapitre ajoute au schéma
+
+Ce chapitre fait naître ce que l’authentification garde en plus du noyau : la dernière connexion, le jeton de réinitialisation, et les traces de la section précédente. Ces traces sont arrivées dans notre base avec une librairie d’authentification abandonnée depuis ; nous les créons ici parce qu’elles y sont, et une migration de nettoyage les retirera. Taire une table qui existe ferait un schéma de documentation plus propre que le vrai : un mauvais guide.
+
+<SchemaDiagram />
+
+<SchemaMigration />
 
 ---
 

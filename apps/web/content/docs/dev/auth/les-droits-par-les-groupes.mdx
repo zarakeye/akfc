@@ -8,6 +8,10 @@ entities:
   MemberGroup: [name, isCollaborative, isAdminGroup, parentGroupId]
   MemberGroupMembership: [groupId, userId, access]
   PageVisibility: [key, published]
+schema:
+  migration: pages_en_construction
+  adds:
+    PageVisibility: [key, published, updatedAt]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -149,6 +153,14 @@ Une dernière forme d’autorisation concerne les pages éditoriales (accueil, a
 />
 
 La même règle — administrateur ou non — sert ici à choisir **quoi afficher**, et non à refuser une action. Elle passe par la même source : la session et son `isAdmin`.
+
+Où vit l’état « publiée » d’une page ? Dans une petite table, une ligne par page éditoriale, que la clé désigne (`home`, `association`, `contacts`) :
+
+<SchemaModel model="PageVisibility" />
+
+Une page sans ligne est une page qui n’a jamais été publiée : le site la montre « en construction ». Pas de relation, pas d’identifiant technique : la clé suffit, et elle est lisible dans la base.
+
+<SchemaMigration />
 
 ## À suivre
 

@@ -106,7 +106,10 @@ export function SchemaDiagram({ stage }: { stage: SchemaStage | null }): JSX.Ele
 
   // Les modèles du chapitre, puis leurs voisins déjà nés.
   const focus = [...stage.adds.keys()];
-  const links = map.links.filter((l) => linkBorn(l) && (focus.includes(l.from) || focus.includes(l.to)));
+  // Un modèle qui naît ici montre toutes ses relations ; un modèle seulement enrichi, ses relations
+  // nouvelles : sinon `User`, que presque tout désigne, ramènerait tout le schéma à chaque chapitre.
+  const bornHere = (m: string) => !stage.before.has(m) && stage.adds.has(m);
+  const links = map.links.filter((l) => linkBorn(l) && (linkNew(l) || bornHere(l.from) || bornHere(l.to)));
   const names = [...new Set([...focus, ...links.flatMap((l) => [l.from, l.to])])];
 
   const boxes = new Map<string, Box>();
