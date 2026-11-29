@@ -15,6 +15,14 @@ stories:
       - label: L’adaptateur relit l’objet chez le stockage, refuse et supprime ce qui ne correspond pas, puis écrit la ligne, en attente
         call: storage.registerR2Upload
         section: Relire chez le stockage
+schema:
+  migration: media_asset
+  adds:
+    MediaAsset: [id, fullPath, mimeType, format, originalFileName, bytes, width, height, duration, appRoot, status, categoryId, category, disciplineId, discipline, proposedDisciplineName, eventDate, eventId, event, uploaderUserId, uploader, createdAt, updatedAt, legacyCloudinaryPublicId]
+    Category: [mediaAssets]
+    Discipline: [mediaAssets]
+    Event: [mediaAssets]
+    User: [uploadedMediaAssets]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -172,7 +180,17 @@ Une image doit être chargée **en mémoire** pour être mesurée. Sans borne, u
 
 ## Écrire la ligne
 
-Tout a été vérifié ; la ligne peut s’écrire.
+Tout a été vérifié ; la ligne peut s’écrire. Encore faut-il une table pour la recevoir : `MediaAsset`, la fiche d’un fichier du stockage. Elle naît ici, avec tout ce que l’admission sait d’un fichier :
+
+<SchemaModel model="MediaAsset" />
+
+`fullPath` est la clé de l’objet dans le stockage, unique : c’est par elle que la ligne et l’objet se retrouvent. `status` dit si le fichier est validé ; il naît `pending` (nous y venons). Taille, format et dimensions viennent du stockage, relu. Un fichier peut servir une catégorie, une discipline ou un événement : trois relations facultatives, qui disent où il ira, et une quatrième vers le membre qui l’a déposé.
+
+<SchemaDiagram />
+
+<SchemaMigration />
+
+La table existe ; voici l’écriture elle-même.
 
 <CodeExample
   language="ts"

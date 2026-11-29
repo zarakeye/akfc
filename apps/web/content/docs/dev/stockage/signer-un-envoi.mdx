@@ -17,6 +17,11 @@ stories:
       - label: Pour chaque fichier, le navigateur décrit une destination ; le serveur vérifie, calcule la clé et signe une URL d’envoi
         call: storage.createR2Upload
         section: La procédure qui signe
+schema:
+  migration: segments_de_stockage
+  adds:
+    Category: [storageSegment]
+    Discipline: [storageSegment]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -102,6 +107,14 @@ Dans tous les cas, le chemin ne vient pas du client : il est **dérivé** de la 
 <Callout type="info">
 Le nom `resolvePendingUploadFolder` est historique. Au temps de Cloudinary, tout envoi atterrissait sous un dossier `pending/`, et la validation **déplaçait** le fichier vers `published/`. Aujourd’hui, le statut vit dans une colonne (`MediaAsset.status`) et le dossier rendu ici est l’emplacement définitif du fichier : valider ne déplace plus rien.
 </Callout>
+
+Le dossier d’une catégorie et celui d’une discipline ne sont pas recalculés à partir de leur nom : la base garde, pour chacune, le segment qui la désigne dans le stockage. Deux colonnes naissent ici, une sur `Category`, une sur `Discipline` :
+
+<SchemaModel model="Discipline" shows="id,name,slug,categoryId" />
+
+`storageSegment` reçoit le slug du nom à la création, puis ne bouge plus : renommer la discipline ne déplace aucun fichier. La colonne est facultative pour une raison concrète : les lignes déjà en base, nées avant elle, la reçoivent au démarrage du site (`ensureStorageSegments`), avec le segment qu’elles utilisaient déjà.
+
+<SchemaMigration />
 
 ### Un espace personnel qui survit à un changement de nom
 
