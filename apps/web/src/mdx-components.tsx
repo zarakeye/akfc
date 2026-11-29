@@ -28,6 +28,8 @@ import PrismaCoreErdDiagram from "#features/docs/diagrams/PrismaCoreErdDiagram.t
 import PrismaCoreMemoryDiagram from "#features/docs/diagrams/PrismaCoreMemoryDiagram.tsx"
 import PropsProbe from "#features/docs/ui/PropsProbe.tsx"
 import DocsTable from "#features/docs/ui/DocsTable.tsx"
+import { SchemaMigration, SchemaModel, type SchemaModelProps } from "#features/docs/entities/SchemaModel.tsx"
+import { SchemaDiagram } from "#features/docs/entities/SchemaDiagram.tsx"
 import { TourStartButton } from "#features/tours/TourStartButton.tsx"
 import { TourList } from "#features/tours/TourList.tsx"
 import { StoryTabs } from "#features/docs/entities/EntityExplorer.tsx"
@@ -97,6 +99,12 @@ export const mdxComponents: MDXComponents = {
   PrismaCoreMemoryDiagram,
   PropsProbe,
   DocsTable,
+  // Un modèle Prisma tel que le chapitre le montre, et la migration de ce qu'il ajoute. La page d'un
+  // chapitre les remplace par des versions qui connaissent l'état du schéma (getSchemaStage) ; ici,
+  // hors d'un chapitre, ils le disent.
+  SchemaModel: (props: SchemaModelProps) => <SchemaModel {...props} stage={null} />,
+  SchemaMigration: () => <SchemaMigration stage={null} />,
+  SchemaDiagram: () => <SchemaDiagram stage={null} />,
   // Onglets des parcours d'un chapitre (rien hors d'un chapitre qui déclare ses entités).
   Parcours: StoryTabs,
   // Commandes par système (macOS, Linux, Windows via WSL 2), choix du lecteur retenu.

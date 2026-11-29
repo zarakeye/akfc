@@ -9,6 +9,20 @@ export interface DocFrontmatter {
   entities?: ChapterEntities | null
   /** Parcours du chapitre, tels qu'écrits dans l'en-tête (résolus par features/docs/entities/stories). */
   stories?: unknown
+  /**
+   * Ce que le chapitre ajoute au schéma Prisma, dans l'ordre de lecture de la doc : les propriétés
+   * qu'il fait naître, par modèle (un modèle naît avec ses premières propriétés), et le nom de la
+   * migration correspondante. Lu par features/docs/entities/schemaTimeline.ts, vérifié par
+   * scripts/check-doc-schema.mjs.
+   */
+  schema?: ChapterSchema | null
+}
+
+export interface ChapterSchema {
+  /** Nom de la migration (`prisma migrate dev --name …`) : minuscules, chiffres et `_`. */
+  migration?: string
+  /** Propriétés que le chapitre fait naître, par modèle. */
+  adds?: Record<string, string[]>
 }
 
 export interface DocPage extends DocFrontmatter {

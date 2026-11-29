@@ -270,6 +270,11 @@ function isJoinModel(m: EntityModel, links: EntityLink[], uniques: string[][]): 
   });
 }
 
+/** Texte brut du schéma (pour montrer un modèle tel qu'il est écrit : features/docs/entities/SchemaModel). */
+export function readSchemaSource(): string {
+  return fs.readFileSync(resolveSchemaPath(), "utf8");
+}
+
 let cache: { mtimeMs: number; map: EntityMap } | null = null;
 
 /** Carte des entités du projet (relue si le schéma a changé). */

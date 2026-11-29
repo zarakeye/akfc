@@ -21,6 +21,9 @@ import { getEntityMap } from "#features/docs/entities/prismaSchema.ts"
 import { buildChapterGraph } from "#features/docs/entities/chapterGraph.ts"
 import { EntityCode, EntityExplorer } from "#features/docs/entities/EntityExplorer.tsx"
 import { readChapterStories } from "#features/docs/entities/stories.ts"
+import { getSchemaStage } from "#features/docs/entities/schemaTimeline.ts"
+import { SchemaMigration, SchemaModel, type SchemaModelProps } from "#features/docs/entities/SchemaModel.tsx"
+import { SchemaDiagram } from "#features/docs/entities/SchemaDiagram.tsx"
 import { remarkGlossary } from "#features/docs/glossary/remarkGlossary.ts"
 
 interface PageProps {
@@ -85,10 +88,16 @@ export default async function Page({ params }: PageProps) {
     ? buildChapterGraph(getEntityMap(), frontmatter.entities, storyModels)
     : null
 
+  // Le schéma tel que la doc l'a construit jusqu'ici : ce que montrent <SchemaModel> et <SchemaMigration>.
+  const schemaStage = getSchemaStage(space.id, slug.join("/"))
+
   const compiled = await compileMDX<DocFrontmatter>({
     source,
     components: {
       ...mdxComponents,
+      SchemaModel: (props: SchemaModelProps) => <SchemaModel {...props} stage={schemaStage} />,
+      SchemaMigration: () => <SchemaMigration stage={schemaStage} />,
+      SchemaDiagram: () => <SchemaDiagram stage={schemaStage} />,
       ...(entityGraph ? { code: EntityCode } : {}),
       pre: (props) => <MdxCodeFence index={fenceIndex}>{props.children}</MdxCodeFence>,
     },
