@@ -19,6 +19,10 @@ stories:
       - label: La page présente les traitements décrits une seule fois, avec les durées réglées
         call: page /infos/confidentialite
         section: Le registre des traitements, décrit une seule fois
+schema:
+  migration: informations_legales
+  adds:
+    SiteSettings: [legalRna, legalSiret, publicationDirector, publicationDirectorTitle, hostName, hostAddress, hostPhone, hostUrl, storageRegion, credits, accountRetentionMonths, ticketRetentionMonths, backupRetentionDays, legalUpdatedAt]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -91,6 +95,13 @@ L’enregistrement des informations est réservé aux administrateurs et date la
 />
 
 Un champ vidé redevient `null` (et la page l’annonce manquant). Les numéros RNA et SIRET sont enregistrés **compactés** (`compactId` retire les espaces et met en majuscules) : saisis « w 731 000 123 » ou « W731000123 », ils sont enregistrés et affichés pareil.
+
+
+Les réglages reçoivent donc ce que les pages légales demandent : les identifiants de l’association, le directeur de la publication, l’hébergeur, la région du stockage, les durées de conservation, et la date de dernière mise à jour. Presque tout est facultatif : une information pas encore connue laisse sa ligne vide, et la page le montre.
+
+<SchemaModel model="SiteSettings" shows="id,legalName,legalAddress,legalEmail" />
+
+<SchemaMigration />
 
 ## Le registre des traitements, décrit une seule fois
 

@@ -26,6 +26,10 @@ stories:
       - label: Il supprime un groupe dont l'espace est vide ; ses sous-groupes remontent d'un cran ; jamais Administrateurs ni un groupe système
         call: memberGroup.delete
         section: Supprimer un groupe
+schema:
+  migration: description_des_groupes
+  adds:
+    MemberGroup: [description]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -43,33 +47,19 @@ Un parcours traverse ce chapitre : l’administrateur qui organise les groupes d
 
 Un groupe (`MemberGroup`) sert d’abord de **liste de diffusion** : on lui adresse des documents, et ses membres les reçoivent (chapitre 3). Un groupe marqué `isCollaborative` reçoit en plus un **espace de fichiers**, un dossier du stockage qui lui est propre (plus loin, chapitre 5).
 
-<CodeExample
-  language="prisma"
-  filepath="prisma/schema.prisma"
-  filename="schema.prisma"
-  snippetStart="model MemberGroup {"
-  snippetEnd="(fin du bloc)"
-  snippetHighlight="11,16,20,26"
-  snippetTitle="MemberGroup"
-  fullFileTitle="Voir le fichier complet"
-/>
+<SchemaModel model="MemberGroup" shows="id,name,isCollaborative,isAdminGroup,systemKind,parentGroupId,parentGroup,childGroups,memberships,documents" />
 
 Trois champs comptent ici. `isCollaborative` ouvre l’espace. `isAdminGroup` marque **le** groupe des administrateurs : c’est l’appartenance à ce groupe, et rien d’autre, qui fait d’un membre un administrateur du site (partie « Authentification et droits »). `parentGroupId` range le groupe dans un arbre.
+
+Seule nouveauté du chapitre pour le schéma : la description d’un groupe, un texte libre et facultatif, affiché dans le panneau de contrôle.
+
+<SchemaMigration />
 
 ## Lecteur ou éditeur
 
 L’appartenance à un groupe porte un niveau d’accès à son espace :
 
-<CodeExample
-  language="prisma"
-  filepath="prisma/schema.prisma"
-  filename="schema.prisma"
-  snippetStart="model MemberGroupMembership {"
-  snippetEnd="(fin du bloc)"
-  snippetHighlight="14"
-  snippetTitle="MemberGroupMembership"
-  fullFileTitle="Voir le fichier complet"
-/>
+<SchemaModel model="MemberGroupMembership" shows="id,groupId,group,userId,user,access" />
 
 <DocsTable columnsJson='["Accès", "Ce qu’il permet dans l’espace du groupe"]' rowsJson='[["VIEWER", "Consulter les dossiers et ouvrir les fichiers."], ["EDITOR", "Consulter, déposer des fichiers, les valider pour le groupe, et les mettre à la corbeille."]]' />
 

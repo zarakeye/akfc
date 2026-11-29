@@ -48,6 +48,16 @@ stories:
       - label: Les demandes en attente sont rassemblées et envoyées aux adresses des catégories
         call: sendTicketRecaps
         section: Le récapitulatif quotidien
+schema:
+  migration: demandes
+  adds:
+    TicketCategory: [id, key, label, replyTo, groupId, group, position, isActive, tickets]
+    Ticket: [id, number, subject, status, categoryId, category, requesterId, requester, requesterEmail, requesterName, assigneeId, assignee, dueAt, firstResponseAt, closedAt, createdAt, updatedAt, messages, events]
+    TicketMessage: [id, ticketId, ticket, direction, authorId, author, authorName, fromEmail, body, emailMessageId, createdAt]
+    TicketEvent: [id, ticketId, ticket, type, actorId, actor, toUserId, toUser, note, createdAt]
+    MemberGroup: [ticketCategories]
+    User: [ticketsRequested, ticketsAssigned, ticketMessages, ticketEventsAsActor, ticketEventsAsTarget]
+    SiteSettings: [ticketResponseDays]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -87,9 +97,19 @@ Une demande contient ses **messages** (`TicketMessage`), entrants (`IN`, du dema
 
 <DocsTable columnsJson='["Statut","Signification","La balle est chez…"]' rowsJson='[["WAITING","Personne ne s’en occupe encore.","le club"],["IN_PROGRESS","Un responsable s’en occupe.","le club"],["ANSWERED","Le club a répondu.","le demandeur"],["CLOSED","Terminée. Un nouveau message du demandeur la rouvre.","personne"]]' />
 
+Les quatre modèles naissent ensemble :
+
+<SchemaModel model="Ticket" />
+
+Le demandeur est un membre (`requester`), mais son adresse et son nom sont recopiés sur la demande : les réponses partent à cette adresse, et la demande reste lisible si le compte est supprimé (le lien devient vide). Un message garde l’identifiant de l’e-mail (`emailMessageId`) qui servira à rattacher une réponse.
+
+<SchemaDiagram />
+
+<SchemaMigration />
+
 ## Le délai : fixé une fois pour toutes
 
-L'échéance (`dueAt`) est celle de la **première réponse**. Elle est calculée à la création, à partir du délai réglé par les administrateurs (sept jours par défaut), et elle n'est **jamais repoussée** : ni par une prise en charge, ni par un transfert.
+L'échéance (`dueAt`) est celle de la **première réponse**. Elle est calculée à la création, à partir du délai réglé par les administrateurs (`SiteSettings.ticketResponseDays`, né avec ce chapitre) (sept jours par défaut), et elle n'est **jamais repoussée** : ni par une prise en charge, ni par un transfert.
 
 ```ts
 // packages/backend/src/modules/tickets/tickets.service.ts (extrait)

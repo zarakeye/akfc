@@ -175,7 +175,7 @@ export function SchemaDiagram({ stage }: { stage: SchemaStage | null }): JSX.Ele
           const pair = links.filter((x) => (x.from === l.from && x.to === l.to) || (x.from === l.to && x.to === l.from));
           const rank = pair.indexOf(l);
           const sign = l.from < l.to ? 1 : -1;
-          const offset = (rank - (pair.length - 1) / 2) * 60 * sign;
+          const offset = (rank - (pair.length - 1) / 2) * 100 * sign;
           const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
           const c = { x: (a.x + b.x) / 2 - ((b.y - a.y) / len) * offset, y: (a.y + b.y) / 2 + ((b.x - a.x) / len) * offset };
           const p = border(a, c, boxes.get(l.from)!.h);

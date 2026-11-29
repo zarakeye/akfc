@@ -35,6 +35,10 @@ stories:
       - label: Le compte part avec ses liens, sa présentation et son portrait ; jamais le sien
         call: user.delete
         section: Un compte qui part
+schema:
+  migration: profil_du_membre
+  adds:
+    User: [clubEmail, phone, birthDate, birthDateVerified, aboutMe, pseudo]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -165,6 +169,12 @@ Le formulaire du profil (prénom, nom, pseudo, présentation, téléphone, date 
   title="updateMeFormAction — un seul profil possible"
   stepsJson='[{"title": "Le titulaire vient de la session", "body": "L’action ne reçoit aucun identifiant d’utilisateur : elle prend celui de la session. Une server action est un point d’accès public, que n’importe qui peut appeler avec les données de son choix ; si le formulaire envoyait l’identifiant du compte à modifier, il suffirait d’en changer la valeur pour modifier le profil d’un autre.", "scope": "5-13", "focus": "5-6"}, {"title": "Les champs, convertis un à un", "body": "Un `FormData` ne contient que des chaînes. Chaque champ est lu, nettoyé, et une chaîne vide devient `undefined` (« non renseigné »), pas une valeur.", "scope": "15-31", "focus": "24-30"}, {"title": "Le même schéma que le formulaire", "body": "`updateMeFormSchema` (packages/contracts) affiche les erreurs pendant la saisie, et valide ici ce qui arrive : le serveur ne croit jamais le navigateur. Les erreurs repartent champ par champ.", "scope": "33-50", "focus": "33-33"}, {"title": "Une date de naissance verrouillée", "body": "Le membre voit toujours sa date. Mineur, il ne la modifie pas : c’est elle qui le dit mineur, et qui le fera passer majeur ; il demande à son parent de la renseigner ou de la corriger (chapitre « Le consentement en ligne »). Majeur, il la corrige, mais une date qui le rendrait mineur est refusée. Corrigée par lui, elle n’est plus « vérifiée ». Le verrou se décide ici, côté serveur : un champ grisé n’empêcherait personne d’envoyer une autre valeur.", "scope": "54-80", "focus": "61-64"}, {"title": "Le drapeau retombe", "body": "Enregistrer le profil le complète : `isFirstLogin` passe à faux, et la redirection cesse (après la relecture de la session).", "scope": "81-81", "focus": "81-81"}]'
 />
+
+Ce formulaire écrit des colonnes que `User` n’avait pas encore : le pseudo, la présentation, le téléphone, la date de naissance et la marque qui dit si elle a été vérifiée. L’adresse du club (`clubEmail`), elle, n’est pas modifiable par le membre : c’est le club qui l’attribue.
+
+<SchemaModel model="User" shows="id,firstName,lastName,email" />
+
+<SchemaMigration />
 
 `satisfies Prisma.UserUpdateInput` fait vérifier l’objet d’écriture par le type de Prisma sans en perdre la forme exacte : un champ mal nommé ne compile pas.
 

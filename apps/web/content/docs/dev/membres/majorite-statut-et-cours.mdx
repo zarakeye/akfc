@@ -48,6 +48,12 @@ stories:
       - label: Il coche les autres cours qu’il suit, sans être compté comme élève
         call: user.setCourses
         section: Donner un cours, en suivre un autre
+schema:
+  migration: majorite_et_inscriptions
+  adds:
+    User: [legalAge, guardianName, guardianEmail, guardianPhone, courseEnrollments]
+    CourseEnrollment: [id, userId, courseId, createdAt, user, course]
+    Course: [enrollments]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -68,6 +74,10 @@ Pendant longtemps, le site n’avait pas besoin de savoir l’âge d’un membre
 La réponse tient dans un champ à trois valeurs, `legalAge` : `ADULT`, `MINOR`, et `UNKNOWN`, « non renseignée ». La troisième n’est pas un oubli de conception : c’est l’état honnête des comptes ouverts avant que la question existe. Le site ne devine pas ; tant que la majorité n’est pas renseignée, un membre ne peut pas signer en ligne, et sa page lui dit pourquoi.
 
 Trois sources peuvent renseigner cette réponse, et ce chapitre les met en ordre : la **date de naissance**, quand on la connaît ; l’appartenance à un **groupe de majeurs** ; et, à défaut, le **choix** de l’administrateur.
+
+Le site doit désormais savoir si un compte est celui d’un mineur, et qui joindre pour lui. `User` gagne le statut légal (majeur, mineur, ou inconnu) et les coordonnées du responsable :
+
+<SchemaModel model="User" shows="id,firstName,lastName,birthDate,birthDateVerified" />
 
 ## Une date qui décide
 
@@ -188,16 +198,7 @@ La condition `legalAge: "UNKNOWN"` est une sécurité : un mineur coché par err
 
 Un compte peut être rattaché aux cours que le membre suit (`CourseEnrollment`) :
 
-<CodeExample
-  language="prisma"
-  filepath="prisma/schema.prisma"
-  filename="schema.prisma"
-  snippetStart="model CourseEnrollment {"
-  snippetEnd="(fin du bloc)"
-  snippetHighlight="6,9"
-  snippetTitle="CourseEnrollment"
-  fullFileTitle="Voir le fichier complet"
-/>
+<SchemaModel model="CourseEnrollment" />
 
 Ces inscriptions servent d’abord au club. Elles servent aussi d’**indice** : le Tchoy Lee Fut du jeudi est un cours pour les 12-16 ans, tous ses inscrits sont mineurs. À la création d’un compte, cocher un cours pour enfants ou adolescents pré-coche « Mineur » (l’administrateur garde le dernier mot), et grise les cours d’adultes, sauf ceux « Tous publics » : un adolescent ne suit pas le cours du mardi soir.
 
@@ -213,6 +214,10 @@ Ces inscriptions servent d’abord au club. Elles servent aussi d’**indice** :
 />
 
 Cette exclusion ne vaut que pour un simple membre : un instructeur, majeur d’office, n’a pas d’indice à donner.
+
+<SchemaDiagram />
+
+<SchemaMigration />
 
 ## Donner un cours, en suivre un autre
 
