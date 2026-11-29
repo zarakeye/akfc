@@ -1,0 +1,143 @@
+---
+title: "Une galerie, une sélection"
+description: "Une galerie ne contient aucun fichier : elle désigne, dans un ordre, des fichiers de la bibliothèque. Les modèles Gallery et GalleryItem, la visibilité, cinq rattachements cumulables, le carrousel d’accueil qui est une galerie, et une liste d’éléments remplacée en une seule opération, sous la garde du droit à l’image."
+section: "Les galeries"
+order: 1
+entities:
+  Gallery: [slug, title, visibility, sortOrder, date, disciplineId, seminarId, eventId, categoryId, originId]
+  GalleryItem: [galleryId, mediaAssetId, sortOrder]
+  MediaAsset: [status]
+schema:
+  migration: galeries
+  adds:
+    Gallery: [id, slug, title, visibility, sortOrder, date, disciplineId, discipline, seminarId, seminar, eventId, event, categoryId, category, originId, origin, items]
+    GalleryItem: [id, galleryId, gallery, mediaAssetId, mediaAsset, sortOrder]
+    MediaAsset: [galleryItems]
+    Discipline: [galleries]
+    Seminar: [galleries]
+    Event: [galleries]
+    Category: [galleries]
+    Origin: [galleries]
+---
+
+import { Callout } from "#features/docs/ui/Callout.tsx"
+import DocsTable from "#features/docs/ui/DocsTable.tsx"
+
+> **Précédemment.** Un fichier arrive par l’une des portes d’envoi, il est contrôlé, recadré s’il le faut, enregistré, puis validé par un administrateur. Validé, il n’est pourtant montré à personne : il faut encore le **placer** quelque part.
+
+## Une sélection, pas un dossier 🖼️
+
+Le club veut montrer les photos d’un stage, d’un forum, d’une saison. La première idée serait un **dossier** : tout ce qui est rangé dans `stages/2026/` s’afficherait. Elle échoue vite. La même photo du salut final sert à la fois la galerie du stage et celle de la discipline ; un dossier l’obligerait à exister deux fois, en deux copies qui divergeraient au premier recadrage. Et l’ordre d’un dossier est celui des noms, pas celui que le club veut raconter.
+
+Une galerie est donc une **sélection** : elle ne contient aucun fichier, elle en **désigne**, dans un ordre choisi. Les fichiers restent où ils sont, dans la bibliothèque ; une galerie n’est qu’une liste de leurs identifiants. Un fichier peut figurer dans trois galeries sans être copié, et le corriger dans le finder le corrige partout.
+
+Deux modèles naissent. La galerie elle-même :
+
+<SchemaModel model="Gallery" />
+
+Et ses éléments, une table de liaison qui porte l’ordre :
+
+<SchemaModel model="GalleryItem" />
+
+`@@unique([galleryId, mediaAssetId])` interdit d’inscrire deux fois le même fichier dans la même galerie. Le rang (`sortOrder`) est celui que l’administrateur a choisi en glissant les vignettes. Supprimer une galerie supprime ses éléments (`Cascade`), jamais les fichiers : ils appartiennent à la bibliothèque, pas à la galerie.
+
+<Callout type="concept">
+Une **table de liaison** relie deux modèles quand le lien a lui-même quelque chose à dire. Une galerie et un fichier se rencontrent dans `GalleryItem`, qui ajoute ce que ni l’un ni l’autre ne sait : la place du fichier dans cette galerie-là.
+</Callout>
+
+## Qui peut voir une galerie
+
+`visibility` vaut `PUBLIC` ou `MEMBERS`. Une galerie publique est montrée à tous ; une galerie réservée aux membres n’existe pas pour un visiteur anonyme, qui reçoit « introuvable ». Le choix se fait **par galerie**, pas par photo : c’est ce qui permet au club de garder entre membres les photos d’un repas de fin d’année tout en publiant celles d’une démonstration.
+
+La date (`date`) est celle de ce qui a été photographié, le jour du stage ou de l’événement, et non celle de la création de la galerie. C’est elle qui ordonne la page publique (chapitre suivant).
+
+## Cinq rattachements, tous facultatifs
+
+Une galerie peut être rattachée à une discipline, une catégorie, un stage, un événement et une origine, **à la fois** : la galerie du stage de Tchoy Lee Fut d’octobre est rattachée au stage, à la discipline et à l’origine chinoise. Aucun n’est obligatoire, et chacun se détache sans rien emporter si sa cible disparaît (`SetNull`) : supprimer un stage ne supprime pas ses photos.
+
+Ces rattachements ne servent pas à ranger : les fichiers n’en bougent pas. Ils servent à **retrouver** et à **regrouper**, sur la page publique, par discipline, par catégorie, par origine.
+
+<SchemaDiagram />
+
+<SchemaMigration />
+
+## Le carrousel d’accueil est une galerie
+
+La page d’accueil fait défiler quelques grandes photos. Plutôt qu’un mécanisme à part, c’est une galerie comme les autres, reconnue à son slug, réservé :
+
+<CodeExample
+  language="ts"
+  filepath="packages/contracts/src/legal/mediaPeople.ts"
+  filename="mediaPeople.ts"
+  snippetStart="/** Slug réservé de la galerie du carrousel d'accueil (destination : site public, toujours). */"
+  snippetLines="15"
+  snippetHighlight="2,12-15"
+  snippetTitle="Le slug réservé, et la destination d’une galerie"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+La constante vit dans les **contrats**, partagés par le site et le backend : l’écran d’administration et le serveur reconnaissent le carrousel par la même valeur. `galleryDestinations` dit où les photos d’une galerie seront vues : sur le site public pour le carrousel et une galerie publique, dans l’espace membres sinon. Le carrousel n’a pas le choix : même marqué « membres », il s’affiche sur l’accueil, devant tout le monde.
+
+Gérer le carrousel, c’est donc gérer une galerie : le même formulaire, le même éditeur, les mêmes gardes. Le site n’a pas un mécanisme de plus à maintenir.
+
+## Remplacer la liste en une fois
+
+L’écran d’édition d’une galerie permet d’ajouter des fichiers, d’en retirer, et de les réordonner. On pourrait écrire trois procédures, une par geste ; le serveur n’en a qu’une, qui reçoit la **liste complète**, dans l’ordre voulu :
+
+<CodeWalkthrough
+  language="ts"
+  filepath="packages/backend/src/modules/galleries/router.ts"
+  filename="router.ts"
+  snippetStart="setItems: protectedProcedure"
+  snippetLines="40"
+  title="gallery.setItems — la liste entière, dans une transaction"
+  stepsJson='[{"title": "Réservé aux administrateurs", "body": "Composer une galerie, c’est choisir ce qui sera montré : la procédure exige une session (`protectedProcedure`) et l’appartenance au groupe des administrateurs (`isAdmin`).", "scope": "1-2", "focus": "2-2"}, {"title": "Une liste d’identifiants", "body": "L’entrée ne contient ni chemin ni adresse : l’identifiant de la galerie, et la liste ordonnée des identifiants de fichiers. Vide par défaut : vider une galerie est une liste vide.", "scope": "3-8", "focus": "6-6"}, {"title": "La galerie, relue", "body": "Son slug et sa visibilité décident de la destination de ses photos : ils sont relus en base, jamais pris de la requête.", "scope": "10-14", "focus": "11-12"}, {"title": "Le droit à l’image, avant d’écrire", "body": "Si une personne taguée sur l’un des fichiers a refusé cette destination (le site public pour une galerie publique), l’enregistrement est refusé, avec un message qui nomme les photos et propose de réserver la galerie aux membres. Rien n’a encore été écrit.", "scope": "15-17", "focus": "16-16"}, {"title": "Tout effacer, puis tout réécrire", "body": "Dans une transaction : les éléments actuels sont supprimés, puis la nouvelle liste est créée. Ajouter, retirer et réordonner deviennent un seul geste, et la galerie n’est jamais vue à moitié écrite.", "scope": "19-33", "focus": "20-22"}, {"title": "Le rang, c’est l’index", "body": "Le rang de chaque élément est sa position dans le tableau reçu : l’ordre affiché par l’écran est l’ordre enregistré, sans calcul. `skipDuplicates` ignore un identifiant répété plutôt que d’échouer sur la contrainte d’unicité.", "scope": "24-33", "focus": "29-31"}, {"title": "La galerie, telle qu’enregistrée", "body": "La procédure renvoie la galerie relue, avec ses éléments dans l’ordre : l’écran s’affiche à partir de ce que la base contient vraiment.", "scope": "35-40", "focus": "35-38"}]'
+/>
+
+Effacer puis réécrire coûte quelques lignes de plus qu’un calcul de différences, mais rend le code trivial à lire et impossible à désynchroniser : il n’y a pas d’état intermédiaire à réconcilier. Pour une galerie de quelques dizaines de photos, c’est le bon compromis.
+
+<Promesse vers="dev/legal/tags-de-personnes" section="Le tableau des galeries">
+Les personnes visibles sur une photo peuvent être taguées, et chacune a son droit à l’image, usage par usage. Une galerie publique refuse une photo dont une personne taguée a refusé le site public ; une galerie réservée aux membres l’accepte, en avertissant.
+</Promesse>
+
+## L’écran d’administration
+
+L’administration des galeries tient en trois pièces : le tableau des galeries (`GalleriesTable`), le formulaire de création et de modification (titre, slug, date, visibilité, rattachements), et l’éditeur des éléments.
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/admin/galleries/components/MediaItemsEditor.tsx"
+  filename="MediaItemsEditor.tsx"
+  snippetStart=" * Éditeur d'items média **contrôlé** (sans persistance) : ajout via le finder"
+  snippetLead="1"
+  snippetEnd=" */"
+  snippetTitle="MediaItemsEditor : une liste d’identifiants, et rien d’autre"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+L’éditeur est **contrôlé** : il ne connaît rien de la galerie, il manipule une liste ordonnée d’identifiants. On y ajoute des fichiers par le sélecteur du finder (partie « Le finder », chapitre « Trois finders en un »), on les réordonne en glissant les lignes, on en retire d’une croix. Chaque ligne montre, usage par usage, ce que dit le droit à l’image des personnes taguées.
+
+Le même éditeur sert à la création et à l’édition. À la création, la liste part avec le formulaire, dans un champ caché ; à l’édition, un bouton l’enregistre par `gallery.setItems` (`GalleryItemsManager`). Un composant qui ne sait pas d’où vient sa liste ni où elle va se réutilise sans condition.
+
+## Récapitulatif
+
+<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Une galerie contient-elle des fichiers ?", "Non : elle désigne des fichiers de la bibliothèque, par GalleryItem, dans un ordre."], ["Où est l’ordre ?", "Sur l’élément (GalleryItem.sortOrder), pas sur le fichier : un fichier a une place par galerie."], ["Qui voit une galerie ?", "Tout le monde (PUBLIC) ou les membres connectés (MEMBERS), au choix, par galerie."], ["À quoi servent les rattachements ?", "À regrouper et retrouver (discipline, catégorie, stage, événement, origine) ; tous facultatifs, détachés sans perte."], ["Qu’est-ce que le carrousel d’accueil ?", "Une galerie au slug réservé, home-carousel, toujours montrée sur le site public."], ["Comment s’enregistrent ajouts, retraits et ordre ?", "En une procédure, setItems : la liste complète, effacée puis réécrite dans une transaction, sous la garde du droit à l’image."]]' />
+
+## Ce que nous devons savoir expliquer
+
+Avant de passer à la suite, nous devrions pouvoir expliquer :
+
+- pourquoi une galerie est une sélection et pas un dossier, et ce que la table de liaison apporte ;
+- pourquoi le rang vit sur `GalleryItem` et pas sur `MediaAsset` ;
+- ce que décide la visibilité, et pourquoi elle se choisit par galerie ;
+- comment le carrousel d’accueil réutilise tout le mécanisme des galeries ;
+- pourquoi `setItems` efface puis réécrit, et ce que la transaction garantit ;
+- à quel moment le droit à l’image peut refuser un enregistrement.
+
+## À suivre
+
+La galerie est composée, ordonnée, autorisée. Reste à la montrer : à chacun ce qu’il a le droit de voir, sans jamais montrer une photo refusée.
+
+<Callout type="tip">
+**Chapitre suivant : montrer les galeries.** Les fichiers validés seulement, les photos refusées masquées sans toucher à la galerie, un index qui dépend de la session, les regroupements, la visionneuse et le carrousel.
+</Callout>

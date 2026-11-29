@@ -31,6 +31,7 @@ const SECTION_ORDER = [
   "La corbeille",
   "Les envois de fichiers",
   "Le recadrage",
+  "Les galeries",
   "Contenu éditorial",
   "L’éditeur de texte riche",
   "Le domaine du club (2) : un modèle qui s’ouvre",
