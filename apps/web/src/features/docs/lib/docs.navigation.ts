@@ -34,6 +34,7 @@ const SECTION_ORDER = [
   "Les galeries",
   "Contenu éditorial",
   "L’éditeur de texte riche",
+  "Les actualités et leur vie sociale",
   "Le domaine du club (2) : un modèle qui s’ouvre",
   "Le référencement",
   "Légal (1) : les pages légales",

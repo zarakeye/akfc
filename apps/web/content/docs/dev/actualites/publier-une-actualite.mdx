@@ -1,0 +1,150 @@
+---
+title: "Publier une actualité"
+description: "L’actualité, de son écriture à sa suppression : des écritures réservées aux administrateurs, un auteur pris dans la session, un contenu validé et recensé dans la même transaction ; deux listes, publique et d’administration ; une suppression qui nettoie elle-même ce que la base ne relie pas ; et une carte sur le mur, rendue au serveur et repliée au navigateur."
+section: "Les actualités et leur vie sociale"
+order: 1
+entities:
+  Post: [id, title, content, authorId, author, publicationDate, createdAt, updatedAt]
+---
+
+import { Callout } from "#features/docs/ui/Callout.tsx"
+import DocsTable from "#features/docs/ui/DocsTable.tsx"
+
+> **Précédemment.** Nous savons comment s’écrit un texte riche, jusqu’à l’image de la bibliothèque glissée entre deux paragraphes.
+
+## Une actualité, et ce qui gravite autour 📰
+
+Nous connaissons déjà l’actualité (`Post`). Elle est née avec le domaine : un titre, un auteur, une date de publication. Son contenu au constructeur de pages est venu avec le contenu éditorial. Ce chapitre n’ajoute donc rien à la base.
+
+<SchemaModel model="Post" />
+
+Ce qui manque, c’est ce qui fait d’elle le seul objet **social** du site : les commentaires, les réactions et le sondage. Ils viendront dans les deux chapitres suivants. Avant de les construire, nous suivons l’actualité elle-même : comment elle s’écrit, se lit, se supprime et s’affiche. La suppression, surtout, prépare la suite.
+
+## Écrire : réservé aux administrateurs
+
+Toutes les écritures du routeur (`create`, `update`, `delete`) passent par `isAdmin`. Ce sont les administrateurs qui publient au nom du club ; les membres, eux, commenteront.
+
+L’entrée de `create` ne contient pas d’auteur : il n’y a que le titre, le contenu et la date de publication.
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/posts/router.ts"
+  filename="router.ts"
+  snippetStart="const createInput = z.object({"
+  snippetEnd="});"
+  snippetTitle="L’entrée de create"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+L’auteur est **l’utilisateur courant** : `authorId` vient de `ctx.sessionClient.user.id`. Si l’auteur faisait partie de l’entrée, n’importe quel administrateur pourrait signer au nom d’un autre. Le contenu, lui, est validé par `pageContentSchemaV1`, le même schéma que pour les pages.
+
+Avant d’écrire, deux gardes relisent le contenu reçu :
+
+- `assertOwnAvatars`, déjà rencontrée : on ne pose dans un contenu que son propre avatar ;
+- `assertPublicContentRights` : un média dont une personne taguée a refusé le site public ne peut pas y entrer. Seul un refus bloque ; un média sans tag ou sans réponse passe. Nous y reviendrons dans la partie « Légal (2) ».
+
+L’écriture et le recensement des médias se font ensuite **dans une même transaction** :
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/posts/router.ts"
+  filename="router.ts"
+  snippetStart="  create: protectedProcedure"
+  snippetEnd="        return created;"
+  snippetTitle="Créer et recenser, ensemble"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+`syncPageMediaReferences` est le recensement des fichiers que nous connaissons, avec ici `pageType: "POST"`. Si l’un des deux échoue, rien n’est enregistré : pas d’actualité dont les images seraient oubliées du recensement, ni de recensement qui pointerait vers une actualité absente.
+
+`update` suit le même chemin, avec deux nuances :
+
+- il ne recense à nouveau les médias **que si le contenu a été envoyé** : changer un titre ne touche pas aux fichiers ;
+- une actualité introuvable (code Prisma `P2025`) devient un `NOT_FOUND` explicite, et non une erreur interne.
+
+## Lire : deux listes
+
+<DocsTable columnsJson='["Procédure", "Qui", "Ce qu’elle renvoie"]' rowsJson='[["getAll", "Tout le monde", "Les actualités publiées (date non nulle et passée), de la plus récente à la plus ancienne."], ["getAllAdmin", "Administrateurs", "Toutes, brouillons en tête (nulls: \"first\"), puis par date de création."], ["getByIdAdmin", "Administrateurs", "Une actualité, même brouillon ou programmée : elle alimente la fiche et l’édition."]]' />
+
+Le filtre de publication est dans la requête, jamais dans l’interface. Un brouillon n’a donc aucun moyen de sortir par la lecture publique. La liste du panneau (`/dashboard/posts`) traduit la même convention en trois pastilles : « Brouillon », « Programmé », « Publié ».
+
+## Supprimer : ce que la base ne fait pas seule
+
+Supprimer une actualité, c’est aussi supprimer tout ce qui s’y rattache. Pour une partie, la base s’en charge : les commentaires et le sondage auront une clé étrangère vers `Post` avec `onDelete: Cascade`. Nous les poserons dans les chapitres suivants.
+
+Les réactions, elles, n’en auront pas. Une réaction vise **soit** une actualité, **soit** un commentaire : elle garde la nature de sa cible et son identifiant, sans clé étrangère (le chapitre 22.3 dira pourquoi). La base ne sait donc pas qu’elle doit les effacer. C’est le routeur qui le fait :
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/posts/router.ts"
+  filename="router.ts"
+  snippetStart="  delete: protectedProcedure"
+  snippetEnd="        // Commentaires et sondage cascadent en DB."
+  snippetTitle="Une suppression qui nettoie"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+L’ordre compte. Le routeur relève d’abord les identifiants des commentaires de l’actualité, puis il ouvre la transaction. Dans cette transaction :
+
+1. il libère les médias (un recensement avec un contenu `null`) ;
+2. il efface les réactions de l’actualité, puis celles de ses commentaires ;
+3. il supprime l’actualité, et la cascade emporte les commentaires et le sondage.
+
+Faites dans l’ordre inverse, ces étapes ne marcheraient pas : une fois les commentaires effacés, on ne saurait plus quelles réactions leur appartenaient.
+
+<Callout type="info">
+Les identifiants des commentaires sont lus **avant** la transaction. Un commentaire publié dans l’intervalle, entre deux requêtes, serait bien emporté par la cascade, mais ses réactions resteraient orphelines. Une réaction orpheline ne s’affiche plus sur le site, puisque plus rien ne la demande. C’est le prix d’un lien sans clé étrangère : la cohérence ne dépend plus de la base, mais de chaque endroit qui supprime.
+</Callout>
+
+## Sur le mur : une carte, pas une page
+
+Une actualité n’a pas de page à elle : l’ancienne page `/actualites/[id]` a été supprimée. Son seul lieu de vie public est le **mur** de la page d’accueil, où chacune est une carte, `PostCard`.
+
+`PostCard` est un composant serveur. Il rend le contenu **en entier** avec `PageRenderer`, puis le confie à `ExpandableContent`, un îlot client qui se contente de le replier :
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/social/PostCard.tsx"
+  filename="PostCard.tsx"
+  snippetStart="      <ExpandableContent>"
+  snippetEnd="      />"
+  snippetTitle="Rendu au serveur, replié au navigateur"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Le repli est **visuel**, pas textuel : une hauteur maximale (300 pixels par défaut), et un bouton « Voir → » qui la lève. Il ne lance donc aucune requête et ne demande aucun rendu au serveur. Une actualité qui s’ouvre sur une galerie se replie aussi bien qu’un texte. Le bouton n’apparaît que si le contenu dépasse vraiment ; un `ResizeObserver` le mesure à nouveau quand les images finissent de charger.
+
+Le sondage est placé **hors** du repli : un appel à voter ne se cache pas derrière « Voir → ».
+
+La page d’accueil charge le mur avec soin :
+
+- elle prend au plus dix actualités, puisque chaque carte rend tout son contenu ;
+- elle n’inclut du sondage que son identifiant, juste de quoi savoir s’il faut monter le widget ;
+- elle charge les réactions et le nombre de commentaires de **toutes** les cartes en deux requêtes groupées, et non une par actualité.
+
+Un visiteur anonyme n’émet ainsi aucune requête au premier affichage. Côté serveur, il n’y a pas de session : `reactedByMe` y est toujours faux, et les îlots le corrigent une fois la page chargée pour un membre connecté.
+
+Chaque carte porte l’ancre `post-<id>`. C’est la cible du lien « Voir sur le mur » de l’écran d’édition.
+
+## Récapitulatif
+
+<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Qui publie une actualité ?", "Un administrateur : create, update et delete passent par isAdmin."], ["D’où vient l’auteur ?", "De la session (ctx.sessionClient.user.id), jamais de l’entrée."], ["Pourquoi une transaction ?", "Pour que l’actualité et le recensement de ses médias réussissent ou échouent ensemble."], ["Qui efface les commentaires et le sondage ?", "La base, par cascade."], ["Qui efface les réactions ?", "Le routeur, car une réaction n’a pas de clé étrangère vers sa cible."], ["Où vit une actualité en public ?", "Sur le mur de l’accueil seulement, en carte rendue au serveur et repliée au navigateur."]]' />
+
+## Ce que nous devons savoir expliquer
+
+Avant de passer à la suite, nous devrions pouvoir expliquer :
+
+- pourquoi l’auteur d’une actualité ne fait pas partie de l’entrée ;
+- ce que la transaction de `create` protège ;
+- pourquoi `update` ne recense les médias que si le contenu a changé ;
+- dans quel ordre se fait une suppression, et pourquoi pas dans l’autre ;
+- pourquoi le repli d’une carte ne coûte aucune requête ;
+- comment le mur évite une requête par actualité.
+
+## À suivre
+
+Une actualité se publie, se lit et se supprime proprement. Il est temps de laisser les membres y répondre.
+
+<Callout type="tip">
+**Chapitre suivant : commenter et répondre.** Le modèle `Comment` et ses réponses, une liste plate que le front remet en arbre, des droits d’auteur, et un sous-arbre à nettoyer.
+</Callout>
