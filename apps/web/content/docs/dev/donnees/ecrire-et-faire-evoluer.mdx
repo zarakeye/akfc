@@ -3,6 +3,10 @@ title: "Écrire de façon cohérente, faire évoluer la base"
 description: "Les transactions et l’erreur d’unicité P2002, le SQL brut paramétré et ses pièges, les migrations (création, relecture d’un renommage, correction par une nouvelle migration), une migration oubliée en production, puis l’ouverture vers les formulaires."
 section: "Données (2) : écrire et faire évoluer"
 order: 1
+schema:
+  migration: site_style
+  adds:
+    SiteStyle: [id, variables, summaryMaxChars, cardCollapsedHeight, updatedAt]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -117,6 +121,18 @@ Le déroulé d’une évolution :
   snippetTitle="Une migration commentée en tête"
   fullFileTitle="Voir le fichier complet"
 />
+
+### Un exemple : la ligne des styles
+
+Les chapitres de la partie « Données (1) » et du domaine du club se terminaient déjà par cette étape. Déroulons-la sur un modèle entier. Le laboratoire des styles (partie « Fondations front ») enregistre ses réglages dans une ligne unique, `SiteStyle`, que nous n’avions pas encore créée :
+
+<SchemaModel model="SiteStyle" />
+
+Un identifiant fixé à `1` par défaut : il n’y aura jamais qu’une ligne, que le site lit et que l’administration remplace. Les variables du thème sont un objet `Json` ; deux réglages des cartes, à part, sont des nombres. La migration crée la table :
+
+<SchemaMigration />
+
+Le fichier écrit par la première commande contient un `CREATE TABLE "SiteStyle"`, avec ses colonnes et sa clé primaire. Rien à corriger ici : ajouter un modèle ne touche aucune donnée existante. C’est quand on renomme ou qu’on transforme que la relecture devient décisive.
 
 ### Relire la migration : l’exemple d’un renommage
 

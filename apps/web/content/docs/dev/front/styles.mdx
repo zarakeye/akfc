@@ -282,6 +282,10 @@ Une **procédure** est une fonction du serveur que le navigateur appelle par son
 
 « Appliquer au site » enregistre le jeu complet dans une ligne unique, `SiteStyle`. Les variables y sont stockées en JSON : ajouter un curseur au laboratoire ne demande pas de migration.
 
+<Promesse vers="dev/donnees/ecrire-et-faire-evoluer" section="Un exemple : la ligne des styles">
+`SiteStyle` est un modèle Prisma, c’est-à-dire une table de la base. Nous le créerons dans la partie « Données (2) », comme premier exemple d’une migration qui ajoute un modèle entier.
+</Promesse>
+
 Ces valeurs finiront dans une balise `<style>` servie à tous les visiteurs. Le routeur contrôle donc strictement ce qui peut y entrer :
 
 <CodeExample
