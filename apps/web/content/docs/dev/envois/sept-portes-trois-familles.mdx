@@ -29,6 +29,11 @@ stories:
       - label: Le SVG est refusé s’il contient un script, un événement ou une ressource externe
         call: siteSettings.uploadLogo
         section: Une porte restée entrouverte
+schema:
+  migration: logos
+  adds:
+    SiteSettings: [logoKey]
+    SitePartner: [id, name, logoData, logoMime, logoUpdatedAt, position, isActive, createdAt, updatedAt]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -113,6 +118,16 @@ Le contrôle lit le texte **comme le lira le navigateur**. En XML, `&#106;` s’
 👉 on contrôle ce que le navigateur lira, pas ce que le fichier écrit
 
 Les logos des partenaires sont rangés dans la base (`logoData`, en octets) et servis par `/api/site-partners/{id}/logo` ; celui du site, dans une clé réservée du stockage, `system/logo.svg`, hors de l’arborescence du finder, et servi par `/api/media/site-logo`. Dans les deux cas, la réponse porte `Content-Security-Policy: sandbox` et `X-Content-Type-Options: nosniff` : un SVG ouvert directement dans un onglet ne peut rien exécuter.
+
+Deux choses naissent ici. `SiteSettings`, la ligne des réglages, reçoit son deuxième réglage : la clé du logo dans le stockage, vide tant que le site garde le logo embarqué.
+
+<SchemaModel model="SiteSettings" shows="id" />
+
+Les partenaires du pied de page ont leur table, avec leur logo en octets, son type, et la date qui sert de version à son adresse. Un partenaire a aussi un rôle, une description et des liens : ils viendront avec la gestion des partenaires elle-même.
+
+<SchemaModel model="SitePartner" />
+
+<SchemaMigration />
 
 ## Une porte restée entrouverte
 

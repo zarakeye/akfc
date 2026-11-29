@@ -28,6 +28,10 @@ stories:
       - label: Il devient un document du groupe, que ses membres voient
         call: memberDocument.depositToGroupSpace
         section: Un PDF dans un espace de groupe
+schema:
+  migration: avatar
+  adds:
+    User: [avatar]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -61,6 +65,14 @@ Un avatar peut venir d’un fichier glissé sur le portrait, d’un fichier choi
 />
 
 La zone de dépôt accepte **une** image (`multiple: false`) et ne s’ouvre pas au clic (`noClick`) : le portrait reste cliquable pour autre chose, et le choix d’un fichier passe par un bouton explicite. Le recadrage, commun à toutes les images du site, a sa propre partie ; en mode avatar, il produit un carré, affiché en cercle ou en carré arrondi.
+
+Le résultat, côté base, tient en une colonne de `User` : la clé de l’image recadrée dans le stockage. L’adresse publique du portrait porte l’identifiant du membre, jamais cette clé.
+
+<SchemaModel model="User" shows="id,firstName,lastName,image" />
+
+`image`, la trace vue avec l’authentification, ne sert plus qu’en repli quand `avatar` est vide.
+
+<SchemaMigration />
 
 ## La caméra frontale
 
