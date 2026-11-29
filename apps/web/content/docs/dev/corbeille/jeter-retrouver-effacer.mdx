@@ -40,6 +40,10 @@ stories:
       - label: Passé la durée réglée, la purge de la nuit efface définitivement
         call: purgeExpiredTrash
         section: Combien de temps la corbeille garde
+schema:
+  migration: reglages_du_site
+  adds:
+    SiteSettings: [id, trashRetentionDays, updatedAt]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -209,6 +213,13 @@ Effacer sans prévenir serait brutal. Sept jours avant, la cloche des administra
 <Callout type="concept">
 **Une date calculée, pas stockée.** « Effacé le » n’est pas une colonne de la base : c’est `trashedAt` plus la durée réglée (`purgeAt`, calculé à la lecture). Allonger la durée dans les Réglages repousse aussitôt toutes les dates, sans migration ni réécriture.
 </Callout>
+
+
+Cette durée est le premier réglage du site qui vit en base. Il lui faut une table : `SiteSettings`, une ligne unique, comme `SiteStyle`, que l’administration modifie et que le serveur relit. Elle naît ici avec ce seul réglage ; le logo, les coordonnées du club, les mentions légales s’y ajouteront, chacun au chapitre qui en a besoin.
+
+<SchemaModel model="SiteSettings" />
+
+<SchemaMigration />
 
 ## Récapitulatif
 

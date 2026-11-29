@@ -19,6 +19,10 @@ stories:
       - label: Il ouvre l’aperçu d’un fichier ; les métadonnées détaillées sont demandées à la demande
         call: storage.getMetadata
         section: Ce que l’adaptateur promet
+schema:
+  migration: date_de_depot
+  adds:
+    MediaAsset: [uploadedAt]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -303,6 +307,12 @@ Deux précautions évitent un travail inutile :
 
 - **la clé `filePathsKey`** : la liste des chemins est jointe en une chaîne. Un tableau recréé à chaque rendu aurait une identité nouvelle à chaque fois, et relancerait l’effet pour rien ; une chaîne identique, non ;
 - **le test `hasNewData`** : si aucune fiche n’apporte de nouveauté (même date de création, même statut), le store n’est pas touché, et rien ne se redessine.
+
+Le « quand » est une colonne que la table des fichiers n’avait pas encore : la **date de dépôt**, celle qu’affiche le finder et que suit le tri par date. Elle n’est pas `createdAt` : pour un fichier repris de l’ancien fournisseur, la ligne est récente, mais le dépôt, lui, date de bien avant ; la reprise y recopie la date d’origine.
+
+<SchemaModel model="MediaAsset" shows="id,fullPath,originalFileName,uploaderUserId,createdAt" />
+
+<SchemaMigration />
 
 <Callout type="concept">
 L’ordre des sources est le même côté navigateur que côté serveur : le stockage d’abord, parce qu’il fait foi de l’existence ; la base ensuite, parce qu’elle ajoute du sens. Un fichier sans fiche s’affiche ; une fiche sans fichier, jamais.

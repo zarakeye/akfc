@@ -29,6 +29,12 @@ stories:
       - label: Éditeur, il la remet en place ; le contenu remplacé devient à son tour une version
         call: fileVersion.restore
         section: Restaurer, c’est échanger
+schema:
+  migration: versions_de_fichier
+  adds:
+    FileVersion: [id, mediaAssetId, mediaAsset, storageKey, originalFileName, mimeType, bytes, width, height, duration, authorId, author, uploadedAt, createdAt, confirmed]
+    MediaAsset: [versions]
+    User: [authoredFileVersions]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -89,6 +95,16 @@ Une version non confirmée depuis plus d’un jour est un envoi abandonné : la 
 ## Des versions qui suivent leur fichier
 
 Une version n’est pas rattachée à un **chemin**, mais à la **ligne** `MediaAsset` du fichier (`FileVersion.mediaAssetId`, effacée en cascade). Or renommer, déplacer, jeter et restaurer gardent la même ligne : ils en changent seulement le chemin (`rewriteAssetPaths`, chapitre « Modifier sans casser »). Les versions suivent donc leur fichier partout, sans une ligne de code dans ces opérations. Quand le fichier est effacé définitivement, ses versions partent avec sa ligne ; leurs copies dans le stockage, devenues orphelines, sont effacées par la purge de la nuit, qui compare les objets de `_versions/` aux lignes restantes.
+
+La table des versions naît ici :
+
+<SchemaModel model="FileVersion" />
+
+`storageKey` désigne la copie de l’ancien contenu dans le stockage ; taille, format et dimensions sont ceux de ce contenu-là, pas du fichier actuel. `confirmed` est la seconde moitié de « préparer, puis confirmer » : une version restée non confirmée est nettoyée. L’auteur est facultatif : son départ ne doit pas effacer l’histoire du fichier.
+
+<SchemaDiagram />
+
+<SchemaMigration />
 
 <Callout type="insight">
 Rattacher les versions au chemin aurait demandé de les déplacer à chaque renommage, dans chacune des opérations du finder, sans en oublier aucune. Rattachées à l’identifiant, elles n’ont rien à faire : c’est la clé qui ne change pas.
