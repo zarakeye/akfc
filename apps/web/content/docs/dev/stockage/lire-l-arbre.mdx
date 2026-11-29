@@ -20,6 +20,10 @@ stories:
       - label: Il cherche un fichier dans le dossier courant et ses sous-dossiers
         call: media.searchRecursive
         section: Chercher dans un sous-arbre
+schema:
+  migration: media_description
+  adds:
+    MediaAsset: [description]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -146,6 +150,13 @@ Deux gardes précèdent la lecture : le droit de lire le dossier de départ, et 
 👉 le serveur cherche sous un préfixe ; l’adapter dit lesquels
 
 **Une erreur n’est pas « aucun résultat ».** Un refus (un dossier qu’on n’a pas le droit de lire, une expression régulière demandée par un membre) ou une panne s’affiche au-dessus de la liste. Et l’option « expression régulière » n’est proposée qu’aux administrateurs, puisque le serveur la refuserait aux autres.
+
+
+La description est la seule de ces colonnes que nous n’avions pas encore : un texte libre, facultatif, que l’administrateur écrit pour retrouver un fichier.
+
+<SchemaModel model="MediaAsset" shows="id,fullPath,originalFileName,displayName" />
+
+<SchemaMigration />
 
 ## Côté navigateur : un cache par dossier
 

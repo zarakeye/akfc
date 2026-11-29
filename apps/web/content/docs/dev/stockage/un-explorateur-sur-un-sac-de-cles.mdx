@@ -7,6 +7,12 @@ entities:
   MediaAsset: [fullPath, displayName, originalFileName, status, uploaderUserId]
   Folder: [appRoot, fullPath]
   FolderLabel: [path, displayName]
+schema:
+  migration: dossiers_et_libelles
+  adds:
+    Folder: [id, appRoot, fullPath, status, createdAt, updatedAt]
+    FolderLabel: [path, displayName, updatedAt]
+    MediaAsset: [displayName]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -76,30 +82,22 @@ Dans un vrai système de fichiers, la réponse serait évidente : on crée un r�
 
 Il ne reste qu’une voie : ce que le stockage ne peut pas représenter, **la base le sait**. Pas comme un cache du stockage — le stockage n’a littéralement rien à en dire — mais comme une source autonome. Et dans AKFC, la base le sait déjà, par ses **entités** : un groupe collaboratif existe dans `MemberGroup`, un membre dans `User`, une catégorie dans `Category`. L’arbre peut donc garantir que les dossiers qui **doivent** exister apparaissent, même vides : les racines de contenu, l’espace de chaque groupe accessible, l’espace personnel de l’utilisateur.
 
-Deux tables complètent ce que les entités ne disent pas :
+Deux tables naissent pour compléter ce que les entités ne disent pas :
 
-<CodeExample
-  language="prisma"
-  filepath="prisma/schema.prisma"
-  filename="schema.prisma"
-  snippetStart="model Folder {"
-  snippetEnd="(fin du bloc)"
-  snippetTitle="Folder : les dossiers que la base enregistre"
-  fullFileTitle="Voir le fichier complet"
-/>
+<SchemaModel model="Folder" />
 
-<CodeExample
-  language="prisma"
-  filepath="prisma/schema.prisma"
-  filename="schema.prisma"
-  snippetStart="model FolderLabel {"
-  snippetEnd="(fin du bloc)"
-  snippetTitle="FolderLabel : un nom d’affichage, séparé du chemin"
-  fullFileTitle="Voir le fichier complet"
-/>
+<SchemaModel model="FolderLabel" />
 
 - **`Folder`** enregistre les dossiers dont le serveur a besoin de connaître l’existence indépendamment de leur contenu : la corbeille, l’espace d’un groupe au moment de sa création, les dossiers restaurés depuis la corbeille. Sa colonne `status` est un vestige de l’époque où le statut était un segment du chemin ; elle n’est plus lue pour décider de rien.
 - **`FolderLabel`** associe un chemin à un **nom d’affichage** : `courses` s’affiche « Cours », `personal-space` « Espace personnel », le dossier d’une discipline porte son nom avec ses accents. Le chemin, lui, ne change jamais — la règle déjà rencontrée pour les disciplines : un nom d’affichage n’est pas une clé.
+
+Le même découplage vaut pour un fichier : sa clé ne bouge pas, et un nom d’affichage, facultatif, naît sur `MediaAsset`. Vide, le Finder montre le nom d’origine.
+
+<SchemaModel model="MediaAsset" shows="id,fullPath,originalFileName" />
+
+Aucune de ces trois additions n’a de relation : un dossier et un libellé se rattachent par leur chemin, pas par une clé étrangère. Une migration suffit :
+
+<SchemaMigration />
 
 <Callout type="tip">
 Le stockage connaît les **fichiers** ; la base connaît les **entités** (groupes, membres, catégories) et ce qu’on a voulu nommer. Aucune des deux n’est subordonnée à l’autre : l’arbre du Finder est leur fusion, refaite à chaque lecture.

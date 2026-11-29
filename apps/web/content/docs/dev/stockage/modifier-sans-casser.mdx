@@ -32,6 +32,11 @@ stories:
       - label: Il supprime définitivement ; les lignes devenues sans fichier sont effacées
         call: trash.deleteForever
         section: Supprimer pour de bon
+schema:
+  migration: corbeille
+  adds:
+    TrashEntry: [id, appRoot, kind, status, displayName, previousPath, storageRoot, trashedAt, trashedById, trashedBy, restoredAt, restoredToPath, deletedAt, sizeBytes, providerCreatedAt, mediaKind]
+    User: [trashedEntries]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -194,7 +199,15 @@ Côté navigateur, le glisser-déposer et l’action « Déplacer… » passent 
 
 ## La corbeille, une quarantaine
 
-La corbeille n’est pas un statut : c’est un **rangement**. `trash.trashToBin` déplace l’élément dans une zone cachée, `AKFC/bin/.trash/<identifiant>/`, et crée une ligne `TrashEntry` qui garde son nom et son **chemin d’origine**.
+La corbeille n’est pas un statut : c’est un **rangement**. `trash.trashToBin` déplace l’élément dans une zone cachée, `AKFC/bin/.trash/<identifiant>/`, et crée une ligne `TrashEntry` qui garde son nom et son **chemin d’origine**. Cette table naît ici :
+
+<SchemaModel model="TrashEntry" />
+
+`previousPath` dit où remettre l’élément, `storageRoot` où il attend. `status` suit sa vie (en corbeille, restauré, supprimé), et les dates qui l’accompagnent la racontent. `trashedBy` désigne le membre qui a jeté ; s’il part, la ligne reste et perd seulement ce lien.
+
+<SchemaDiagram />
+
+<SchemaMigration />
 
 La corbeille jette par **morceaux entiers** : un élément, une `TrashEntry`, un dossier de quarantaine. Une sélection « ce dossier, sauf cette photo » est donc d’abord découpée (`expandSelection`) en morceaux qui ne contiennent aucune exclusion :
 
