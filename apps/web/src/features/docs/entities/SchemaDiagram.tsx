@@ -52,6 +52,43 @@ function RelationEnd({ at, toward, arrow, label, cls, textCls }: { at: Point; to
   );
 }
 
+/** Un ordre pseudo-aléatoire mais fixe : le même identifiant et le même essai donnent le même rang. */
+function hash(id: string, seed: number): number {
+  let h = 2166136261 ^ seed;
+  for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+
+/** Deux segments se coupent-ils ? */
+function crosses(a: Point, b: Point, c: Point, d: Point): boolean {
+  const o = (p: Point, q: Point, r: Point) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
+  return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
+}
+
+/** Le désordre d'un placement : relations qui traversent une boîte (lourd), puis relations qui se croisent. */
+function clutter(pos: Map<string, Point>, edges: { source: string; target: string }[], boxes: Map<string, Box>): number {
+  let score = 0;
+  for (const e of edges) {
+    const a = pos.get(e.source)!;
+    const b = pos.get(e.target)!;
+    for (const [name, box] of boxes) {
+      if (name === e.source || name === e.target) continue;
+      const c = pos.get(name)!;
+      const x0 = c.x - W / 2 - 8, x1 = c.x + W / 2 + 8, y0 = c.y - box.h / 2 - 8, y1 = c.y + box.h / 2 + 8;
+      const corners = [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+      if (corners.some((k, i) => crosses(a, b, k, corners[(i + 1) % 4]))) score += 10;
+    }
+  }
+  for (let i = 0; i < edges.length; i++) {
+    for (let j = i + 1; j < edges.length; j++) {
+      const [e, f] = [edges[i], edges[j]];
+      if (new Set([e.source, e.target, f.source, f.target]).size < 4) continue;
+      if (crosses(pos.get(e.source)!, pos.get(e.target)!, pos.get(f.source)!, pos.get(f.target)!)) score += 1;
+    }
+  }
+  return score;
+}
+
 export function SchemaDiagram({ stage }: { stage: SchemaStage | null }): JSX.Element {
   if (!stage || stage.adds.size === 0) {
     return (
@@ -77,15 +114,27 @@ export function SchemaDiagram({ stage }: { stage: SchemaStage | null }): JSX.Ele
     const added = stage.adds.get(name) ?? [];
     const before = stage.before.get(name)?.size ?? 0;
     const lines = added.slice(0, MAX_LINES).map((f) => ({ text: `+ ${f}`, isNew: true }));
-    if (added.length > MAX_LINES) lines.push({ text: `+ ${added.length - MAX_LINES} autres`, isNew: true });
+    if (added.length > MAX_LINES) lines.push({ text: `+ ${added.length - MAX_LINES} ${added.length - MAX_LINES > 1 ? "autres" : "autre"}`, isNew: true });
     if (before) lines.push({ text: `${before} ${before > 1 ? "propriétés déjà connues" : "propriété déjà connue"}`, isNew: false });
     boxes.set(name, { name, isNew: before === 0, lines, h: 34 + lines.length * LINE + 8 });
   }
 
-  const pos = layoutGraph(
-    names.map((id) => ({ id, radius: Math.hypot(W, boxes.get(id)!.h) / 2 + 24, mass: focus.includes(id) ? 3 : 1 })),
-    links.map((l) => ({ source: l.from, target: l.to, length: 300 })),
-  );
+  // Le placement par forces dépend de l'ordre de départ. Nous en essayons plusieurs, dans un ordre
+  // fixe (le dessin reste le même d'un affichage à l'autre), et gardons celui où les relations
+  // traversent le moins de boîtes et se croisent le moins.
+  const layoutNodes = names.map((id) => ({ id, radius: Math.hypot(W, boxes.get(id)!.h) / 2 + 40, mass: focus.includes(id) ? 3 : 1 }));
+  const layoutEdges = links.filter((l) => l.from !== l.to).map((l) => ({ source: l.from, target: l.to, length: 340 }));
+  let pos = layoutGraph(layoutNodes, layoutEdges);
+  let best = Number.POSITIVE_INFINITY;
+  for (let attempt = 0; attempt < 24; attempt++) {
+    const order = [...layoutNodes].sort((x, y) => hash(x.id, attempt) - hash(y.id, attempt));
+    const candidate = layoutGraph(order, layoutEdges);
+    const score = clutter(candidate, layoutEdges, boxes);
+    if (score < best) {
+      best = score;
+      pos = candidate;
+    }
+  }
 
   const xs = names.flatMap((n) => [pos.get(n)!.x - W / 2, pos.get(n)!.x + W / 2]);
   const ys = names.flatMap((n) => [pos.get(n)!.y - boxes.get(n)!.h / 2, pos.get(n)!.y + boxes.get(n)!.h / 2]);
@@ -119,16 +168,24 @@ export function SchemaDiagram({ stage }: { stage: SchemaStage | null }): JSX.Ele
               </g>
             );
           }
-          const p = border(a, b, boxes.get(l.from)!.h);
-          const q = border(b, a, boxes.get(l.to)!.h);
+          // Plusieurs relations entre les deux mêmes modèles : chacune sa courbe, écartée des autres.
+          const pair = links.filter((x) => (x.from === l.from && x.to === l.to) || (x.from === l.to && x.to === l.from));
+          const rank = pair.indexOf(l);
+          const sign = l.from < l.to ? 1 : -1;
+          const offset = (rank - (pair.length - 1) / 2) * 60 * sign;
+          const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+          const c = { x: (a.x + b.x) / 2 - ((b.y - a.y) / len) * offset, y: (a.y + b.y) / 2 + ((b.x - a.x) / len) * offset };
+          const p = border(a, c, boxes.get(l.from)!.h);
+          const q = border(b, c, boxes.get(l.to)!.h);
+          const mid = { x: 0.25 * p.x + 0.5 * c.x + 0.25 * q.x, y: 0.25 * p.y + 0.5 * c.y + 0.25 * q.y };
           const fresh = linkNew(l);
           return (
             <g key={l.id}>
-              <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} className={fresh ? "stroke-success" : "stroke-muted-foreground/50"} strokeWidth={fresh ? 2.5 : 1.5} />
+              <path d={`M ${p.x} ${p.y} Q ${c.x} ${c.y} ${q.x} ${q.y}`} fill="none" className={fresh ? "stroke-success" : "stroke-muted-foreground/50"} strokeWidth={fresh ? 2.5 : 1.5} />
               {/* La flèche va du modèle qui porte la clé (from) vers celui qu'elle désigne (to). */}
-              <RelationEnd at={p} toward={q} arrow={false} label={l.cardinality === "1-1" ? "1" : "N"} cls="" textCls={fresh ? "fill-success text-[12px] font-semibold" : "fill-muted-foreground text-[12px] font-semibold"} />
-              <RelationEnd at={q} toward={p} arrow label={l.cardinality === "N-N" ? "N" : l.required ? "1" : "0..1"} cls={fresh ? "fill-success" : "fill-muted-foreground"} textCls={fresh ? "fill-success text-[12px] font-semibold" : "fill-muted-foreground text-[12px] font-semibold"} />
-              <text x={(p.x + q.x) / 2} y={(p.y + q.y) / 2 - 6} textAnchor="middle" paintOrder="stroke" strokeWidth={5} className={fresh ? "fill-success stroke-card text-[12px]" : "fill-muted-foreground stroke-card text-[12px]"}>
+              <RelationEnd at={p} toward={c} arrow={false} label={l.cardinality === "1-1" ? "1" : "N"} cls="" textCls={fresh ? "fill-success text-[12px] font-semibold" : "fill-muted-foreground text-[12px] font-semibold"} />
+              <RelationEnd at={q} toward={c} arrow label={l.cardinality === "N-N" ? "N" : l.required ? "1" : "0..1"} cls={fresh ? "fill-success" : "fill-muted-foreground"} textCls={fresh ? "fill-success text-[12px] font-semibold" : "fill-muted-foreground text-[12px] font-semibold"} />
+              <text x={mid.x} y={mid.y - 6} textAnchor="middle" paintOrder="stroke" strokeWidth={5} className={fresh ? "fill-success stroke-card text-[12px]" : "fill-muted-foreground stroke-card text-[12px]"}>
                 {l.fromField}
               </text>
             </g>

@@ -13,6 +13,14 @@ entities:
   Post: [content, publicationDate]
   MediaAsset: [status]
   PageMediaReference: [mediaAssetId, pageType, pageId]
+schema:
+  migration: contenus_en_blocs
+  adds:
+    Course: [content]
+    Discipline: [description, summary, summaryMediaId]
+    Seminar: [description, program, summary, summaryMediaId]
+    Event: [content, summary, summaryMediaId]
+    Post: [content]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -218,6 +226,15 @@ Une **transaction** regroupe plusieurs écritures en une seule : la page et ses 
 <Callout type="tip">
 Le `PageContentV1` est une **convention de structure** partagée par tous les contenus riches : une enveloppe versionnée, et une liste de blocs typés qui désignent les médias par leur identifiant. Cette unification rend le constructeur, le moteur de rendu et le recensement des médias **réutilisables sans adaptation** sur toute entité qui adopte le format.
 </Callout>
+
+
+Ces neuf champs, et les trois `summaryMediaId` qui désignent l’image d’un résumé, naissent ici. Sur un stage, par exemple :
+
+<SchemaModel model="Seminar" shows="id,label" />
+
+Ce sont des colonnes `Json` obligatoires, ajoutées à des tables qui ont déjà des lignes. Celles qui ont une valeur par défaut (un contenu vide, `{"version":1,"blocks":[]}`) remplissent seules les lignes existantes ; pour les autres, la migration doit dire ce qu’elles reçoivent, et la mise à jour ci-dessous les nomme :
+
+<SchemaMigration />
 
 ## Le statut d’un fichier
 

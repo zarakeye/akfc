@@ -46,6 +46,21 @@ stories:
       - label: Il ajoute le stage à son agenda personnel (fichier .ics)
         call: GET /api/calendar/seminars/[id]
         section: "Le stage : un contenant de séances"
+schema:
+  migration: domaine_du_club
+  adds:
+    Category: [id, type, disciplines]
+    DisciplineFamily: [id, name, slug, createdAt, updatedAt, disciplines]
+    Origin: [id, name, slug, description, createdAt, updatedAt, disciplines]
+    Discipline: [id, name, type, slug, publicationDate, familyId, family, school, classification, originId, origin, categoryId, category, instructorId, instructor, createdAt, updatedAt, courses, seminars, eventLinks]
+    Course: [id, disciplineId, discipline, audience, day, beginTime, endTime, instructorId, instructor, requisites, createdAt, updatedAt]
+    Seminar: [id, disciplineId, discipline, externalDisciplineLabel, label, audience, preRegistered, primaryAnimatorId, primaryAnimator, animators, publicationDate, createdAt, updatedAt, sessions]
+    SeminarSession: [id, seminarId, seminar, date, beginTime, endTime, location, notes, createdAt, updatedAt]
+    Event: [id, label, audience, externalDisciplineLabels, organizerId, organizer, publicationDate, createdAt, updatedAt, sessions, disciplineLinks]
+    EventSession: [id, eventId, event, date, beginTime, endTime, location, notes, createdAt, updatedAt]
+    EventDiscipline: [eventId, disciplineId, event, discipline]
+    Post: [id, title, authorId, author, publicationDate, createdAt, updatedAt]
+    User: [disciplinesAsInstructor, coursesAsInstructor, seminarsAsPrimaryAnimator, seminarsAsAnimator, eventsAsOrganizer, posts]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -103,16 +118,9 @@ Un cours, lui, est un **créneau récurrent** dans lequel une discipline est ens
 
 Cette distinction guide tout le reste du modèle. La `Discipline` porte les informations conceptuelles : son nom, son école, sa classification, son origine culturelle, sa page de présentation, son instructeur principal. Le `Course` porte les informations pratiques du créneau : son jour, ses horaires, son public, ses prérequis, son instructeur éventuel.
 
-<CodeExample
-  language="prisma"
-  filepath="prisma/schema.prisma"
-  filename="schema.prisma"
-  snippetStart="model Discipline {"
-  snippetEnd="(fin du bloc)"
-  snippetHighlight="6,14,19,22,35,38,44,53,64,103"
-  snippetTitle="Le modèle Discipline"
-  fullFileTitle="Voir le fichier complet"
-/>
+<SchemaModel model="Discipline" />
+
+Sa présentation (`description`, `summary`) n’y figure pas encore : comme tous les contenus riches du domaine, elle naît au chapitre suivant, avec la convention qui les décrit.
 
 Plusieurs décisions sont visibles dans ce modèle, et chacune répond à une question concrète.
 
@@ -138,16 +146,7 @@ La discipline est l’**art** au sens conceptuel ; le cours est le **créneau** 
 
 ## Le cours : un créneau, pas une date
 
-<CodeExample
-  language="prisma"
-  filepath="prisma/schema.prisma"
-  filename="schema.prisma"
-  snippetStart="model Course {"
-  snippetEnd="(fin du bloc)"
-  snippetHighlight="9,12,16,20,24,50"
-  snippetTitle="Le modèle Course"
-  fullFileTitle="Voir le fichier complet"
-/>
+<SchemaModel model="Course" />
 
 Un cours n’a pas de date : c’est « le mardi à 18h30, pour les adultes ». Les vacances et les annulations ponctuelles ne font pas partie du modèle, et c’est voulu : elles relèvent d’une actualité ou du bandeau d’annonces, sans toucher à la grille hebdomadaire. Le jour va du lundi au **dimanche** (l’énumération `Day` a sept valeurs, et la colonne « Horaires » du pied de page les trie dans cet ordre).
 
@@ -173,29 +172,13 @@ Un stage est **un rendez-vous ponctuel**, qui se déroule sur quelques jours et 
 
 Conséquence : le stage porte **deux contenus séparés**, `description` et `program`. La description raconte ce qu’est le stage et pourquoi il existe ; le programme détaille ce qui va s’y passer, séance par séance. Un cours, plus uniforme, n’en a qu’un.
 
-<CodeExample
-  language="prisma"
-  filepath="prisma/schema.prisma"
-  filename="schema.prisma"
-  snippetStart="model Seminar {"
-  snippetEnd="(fin du bloc)"
-  snippetHighlight="6,10,13,22,25,39,42,66,69,80"
-  snippetTitle="Le modèle Seminar"
-  fullFileTitle="Voir le fichier complet"
-/>
+<SchemaModel model="Seminar" />
+
+`description` et `program` n’y figurent pas encore, pour la même raison : ils naissent au chapitre suivant, avec les autres contenus riches.
 
 Surtout, un stage n’a **pas de date directe**. Il a des séances (`SeminarSession`), chacune avec sa date, ses horaires, un lieu et des remarques. Un stage de week-end en a quatre : samedi matin, samedi après-midi, dimanche matin, dimanche après-midi. Le stage est un **contenant temporel**, pas un point dans le temps.
 
-<CodeExample
-  language="prisma"
-  filepath="prisma/schema.prisma"
-  filename="schema.prisma"
-  snippetStart="model SeminarSession {"
-  snippetEnd="(fin du bloc)"
-  snippetHighlight="9,12,31,34"
-  snippetTitle="Le modèle SeminarSession"
-  fullFileTitle="Voir le fichier complet"
-/>
+<SchemaModel model="SeminarSession" />
 
 Les séances sont supprimées avec leur stage (`onDelete: Cascade`) : une séance sans stage n’a aucun sens. Leur `seminarId` ne change pas après la création ; pour déplacer une séance vers un autre stage, on la supprime et on la recrée.
 
@@ -219,16 +202,7 @@ Le stage est un **contenant temporel** qui regroupe une ou plusieurs séances co
 
 Si nous nous arrêtions au trio discipline, cours, stage, nous ne pourrions pas modéliser proprement le repas de fin d’année, la conférence sur le bouddhisme zen, la journée portes ouvertes ou le forum des associations. Tous ont leur place dans la vie du club, mais ils ne sont ni des cours ni des stages.
 
-<CodeExample
-  language="prisma"
-  filepath="prisma/schema.prisma"
-  filename="schema.prisma"
-  snippetStart="model Event {"
-  snippetEnd="(fin du bloc)"
-  snippetHighlight="10,27,30,33,37,54,67,71"
-  snippetTitle="Le modèle Event"
-  fullFileTitle="Voir le fichier complet"
-/>
+<SchemaModel model="Event" />
 
 L’événement est volontairement **plus libre** que le stage :
 
@@ -245,16 +219,7 @@ L’événement est **l’entité la plus libre** du domaine : pas obligatoireme
 
 ## L’actualité : un article à part
 
-<CodeExample
-  language="prisma"
-  filepath="prisma/schema.prisma"
-  filename="schema.prisma"
-  snippetStart="model Post {"
-  snippetEnd="(fin du bloc)"
-  snippetHighlight="6,9,12,21,24,27"
-  snippetTitle="Le modèle Post"
-  fullFileTitle="Voir le fichier complet"
-/>
+<SchemaModel model="Post" />
 
 L’actualité (`Post`) est volontairement à part. Ce n’est ni un cours, ni un stage, ni un événement, ni une discipline : c’est **un article éditorial**. Une annonce, un compte rendu, une réflexion. Il a un titre, un contenu au constructeur de pages, un auteur et une date de publication.
 
@@ -277,6 +242,16 @@ Ce que devient une responsabilité quand son titulaire part dépend de la relati
 <DocsTable columnsJson='["Relation", "À la suppression du membre", "Pourquoi"]' rowsJson='[["Instructeur principal d’une discipline", "Refusée (Restrict)", "Une discipline sans responsable n’a pas de sens : il faut d’abord la confier à quelqu’un d’autre."], ["Animateur principal d’un stage", "Refusée (Restrict)", "Même raison : le stage perdrait son responsable."], ["Organisateur d’un événement", "Refusée (Restrict)", "Même raison."], ["Instructeur attitré d’un créneau", "Le créneau retombe sur l’instructeur de la discipline (SetNull)", "Le créneau a une valeur par défaut : rien n’est perdu."], ["Co-animateur d’un stage", "Retiré de la liste", "Le stage garde son animateur principal."], ["Élève inscrit à un créneau", "L’inscription est effacée (Cascade)", "Une inscription sans élève n’a pas de sens."], ["Auteur d’une actualité", "L’article reste, sans auteur (SetNull)", "L’actualité garde sa valeur pour le club ; « Ancien membre » s’affiche à la place de la signature."]]' />
 
 Supprimer le compte d’un instructeur n’efface donc jamais une discipline par accident, et le départ d’un auteur n’efface pas ses articles.
+
+## Le domaine, du schéma à la base
+
+Onze modèles naissent dans ce chapitre, et `User` y gagne ses rôles : instructeur d’une discipline ou d’un créneau, animateur d’un stage, organisateur d’un événement, auteur d’une actualité. Le diagramme les réunit, avec leurs relations :
+
+<SchemaDiagram />
+
+Certaines propriétés attendront le chapitre qui en a besoin. Le contenu riche des fiches (`description`, `summary`, `content`) arrive au chapitre suivant, avec la convention des blocs ; l’adresse publique d’un stage ou d’un événement (`slug`), au chapitre d’après. Les origines des stages et des événements, l’ordre des familles et les catégories nommées viendront quand le modèle s’ouvrira, dans la partie « Le domaine du club (2) » ; les photos et les galeries, avec le stockage. Pour l’instant, une migration crée ce qui existe :
+
+<SchemaMigration />
 
 ## Récapitulatif
 

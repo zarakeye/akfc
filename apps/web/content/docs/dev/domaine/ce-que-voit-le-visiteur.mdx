@@ -33,6 +33,11 @@ stories:
       - label: Il ouvre la fiche d’un créneau
         call: page /course/[id]
         section: Les fiches publiques
+schema:
+  migration: slugs_publics
+  adds:
+    Seminar: [slug]
+    Event: [slug]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -92,6 +97,13 @@ Le chapitre 2 a montré que la règle ne s’arrête pas à l’entité. Les fic
 />
 
 Chaque fiche propose enfin, quand l’entité a des séances, d’**ajouter le rendez-vous à son agenda** (plus bas, « Le fichier .ics »).
+
+
+Une discipline a son `slug` depuis sa naissance ; un stage et un événement le reçoivent maintenant, pour leur fiche publique. Il est facultatif : une fiche sans adresse n’a pas de page, et les lignes déjà en base n’ont rien à recevoir.
+
+<SchemaModel model="Event" shows="id,label,publicationDate" />
+
+<SchemaMigration />
 
 ## Aucune adresse e-mail sur une page publique
 
