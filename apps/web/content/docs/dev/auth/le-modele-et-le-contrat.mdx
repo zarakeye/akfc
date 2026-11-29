@@ -13,10 +13,11 @@ entities:
 schema:
   migration: authentification
   adds:
-    User: [emailVerified, lastLoginAt, image, preferences, passwordResetTokens]
+    User: [emailVerified, lastLoginAt, image, preferences, passwordResetTokens, auditLogsAsActor, auditLogsAsTargetUser]
     PasswordResetToken: [id, createdAt, expiresAt, usedAt, tokenHash, userId, user, requestIp, userAgent]
     Verification: [id, identifier, value, expiresAt, createdAt, updatedAt]
     Preferences: [id, displayEmail, displayPhone, darkMode, userId, description, user]
+    AuditLog: [id, createdAt, actorUserId, actorEmail, action, targetUserId, meta, actor, targetUser]
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
