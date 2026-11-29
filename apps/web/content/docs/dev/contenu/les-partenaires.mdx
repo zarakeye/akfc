@@ -1,0 +1,136 @@
+---
+title: "Les partenaires et la page « S’inscrire »"
+description: "Les partenaires du club (la MJC, la fédération) : un rôle, un logo, un site, des liens utiles en JSON, validés à l’écriture et filtrés à la lecture ; un ordre enregistré en une opération ; une lecture publique qui ne casse jamais ; et la page « S’inscrire », qui envoie là où l’on s’inscrit vraiment."
+section: "Contenu éditorial"
+order: 9
+entities:
+  SitePartner: [name, role, description, websiteUrl, links, logoMime, logoUpdatedAt, position, isActive]
+  SitePage: [slug, content]
+schema:
+  migration: partenaires
+  adds:
+    SitePartner: [role, description, websiteUrl, links]
+---
+
+import { Callout } from "#features/docs/ui/Callout.tsx"
+import DocsTable from "#features/docs/ui/DocsTable.tsx"
+
+> **Précédemment.** L’accueil assemble ses sections, le club y parle par des annonces qui échoient seules, et les pages éditoriales se publient depuis un même panneau.
+
+## Le club n’inscrit pas lui-même 🤝
+
+Les cours et les stages du club sont des activités de la MJC de Chambéry. S’inscrire se fait donc en deux temps, et les deux auprès de la MJC, en ligne ou à son accueil :
+
+1. **adhérer à la MJC** : l’adhésion ouvre l’accès à toutes ses activités ;
+2. **s’inscrire à l’activité** du club, et la payer, comme on le ferait pour n’importe quelle autre activité de la MJC.
+
+Le club est aussi affilié à une fédération, qui délivre les licences. Un visiteur qui veut s’inscrire doit donc être **envoyé ailleurs**, au bon endroit, avec les bons liens.
+
+L’espace membre sur ce site est une autre affaire : ce n’est pas la MJC qui le crée. Les administrateurs du club reçoivent la liste des inscrits, et c’est à partir d’elle qu’ils créent les comptes.
+
+<Promesse vers="dev/membres/profil-et-premiere-connexion" section="Un compte créé par le club 🥋">
+Un compte n’est jamais créé par le membre lui-même : un administrateur le crée depuis le panneau de contrôle, et le membre reçoit son mot de passe dans un e-mail de bienvenue.
+</Promesse>
+
+Ces organismes sont les **partenaires** du club. Ils apparaissent dans le pied de page de chaque page, avec leur logo, et sur la page « S’inscrire », avec leurs liens utiles.
+
+## Un partenaire complet
+
+Le chapitre « Six portes, trois familles » a fait naître `SitePartner` avec ce qu’un logo demande : un nom, le logo en octets, son type, sa date de version, une position, un drapeau « actif ». Il reçoit ici ce qui fait de lui un partenaire :
+
+<SchemaModel model="SitePartner" shows="id,name,logoMime,logoUpdatedAt,position,isActive" />
+
+Le **rôle** (`HOST` pour la structure d’accueil, `FEDERATION`, `OTHER`) range les partenaires et leur donne un libellé. Le **site** est facultatif : sans lui, le logo n’est pas un lien. Les **liens utiles** sont une liste de `{ label, url }` : la page d’inscription en ligne de la MJC, ses tarifs, son tutoriel.
+
+<SchemaMigration />
+
+## Un JSON validé, pas un JSON libre
+
+`links` est une colonne `Json` : la base accepte n’importe quel JSON. C’est la procédure d’écriture qui en fixe la forme :
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/sitePartners/router.ts"
+  filename="router.ts"
+  snippetStart="save: protectedProcedure"
+  snippetLines="16"
+  snippetHighlight="7,9-12"
+  snippetTitle="save : la forme des liens, fixée à l’écriture"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Dix liens au plus, chacun avec un libellé et une adresse. `httpUrl` n’accepte que `http://` et `https://` : un `javascript:…` glissé dans un lien serait un script exécuté au clic d’un visiteur, et la page « S’inscrire » est publique.
+
+La lecture ne fait pas confiance pour autant à ce qui est en base. Chaque lecture passe les liens par `parseLinks`, qui ignore toute entrée mal formée :
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/sitePartners/sitePartners.service.ts"
+  filename="sitePartners.service.ts"
+  snippetStart="/** Liens stockés (JSON) → liste propre ; ignore toute entrée mal formée. */"
+  snippetLines="9"
+  snippetHighlight="3,5"
+  snippetTitle="parseLinks : ce qui sort de la base est relu"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Pourquoi relire ce qu’on a soi-même validé ? Parce qu’une colonne `Json` n’a pas de type dans la base : une ligne écrite par une ancienne version, par une restauration, ou à la main, n’est passée par aucun Zod. La validation à l’écriture protège ce qui entre ; la relecture protège ce qui sort.
+
+<Callout type="insight">
+Une colonne `Json` déplace le schéma de la base vers le code. Il faut alors le tenir **aux deux portes** : à l’entrée, pour refuser ; à la sortie, pour ne jamais afficher ce qui n’a pas la bonne forme.
+</Callout>
+
+## L’ordre, en une opération
+
+Les partenaires s’affichent dans l’ordre que choisit l’administrateur. Comme pour les éléments d’une galerie, l’écran envoie **la liste complète** des identifiants, dans l’ordre voulu, et le rang de chacun est sa place dans la liste :
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/sitePartners/router.ts"
+  filename="router.ts"
+  snippetStart="/** Nouvel ordre d'affichage : liste complète des identifiants, dans l'ordre voulu. */"
+  snippetLines="7"
+  snippetHighlight="3-5"
+  snippetTitle="reorder : chaque identifiant reçoit sa place"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+La technique diffère de `gallery.setItems`, et pour une bonne raison : une galerie efface puis réécrit des lignes de **liaison**, qui ne portent que l’ordre ; un partenaire est une ligne **à part entière**, avec son logo et ses liens, qu’on ne supprime pas pour la réordonner. Les mises à jour de position sont groupées dans une transaction : l’ordre change en entier, ou pas du tout. Un nouveau partenaire prend la dernière place.
+
+## Une lecture publique qui ne casse jamais
+
+Le pied de page est sur toutes les pages : une erreur de lecture des partenaires ne doit en faire tomber aucune. Les composants serveur lisent par `getActivePartners`, qui renvoie une liste vide si la base ne répond pas (`.catch(() => [])`) : le site s’affiche, sans partenaires.
+
+La lecture ne renvoie que les partenaires **actifs**, dans l’ordre, et **pas le logo lui-même** : seulement son adresse (`/api/site-partners/{id}/logo?v=…`), dont la date de version change à chaque nouveau logo, pour que le navigateur ne garde pas l’ancien en cache.
+
+Au premier démarrage, s’il n’existe aucun partenaire, le site crée les deux du club, la MJC et la fédération (`ensureDefaultPartners`) ; la MJC arrive avec son site et ses liens d’inscription. S’il en existe déjà, il ne fait que compléter la fiche de la MJC créée par une version plus ancienne, et seulement les champs restés vides ou d’origine : ce qu’un administrateur a saisi n’est jamais remplacé.
+
+## La page « S’inscrire »
+
+`/inscription` est une page éditoriale (`SitePage`, slug `inscription`) : son texte s’écrit dans le constructeur, comme « L’association ». Au premier démarrage, `ensureInscriptionPage` lui donne un **texte de départ réel** (comment on s’inscrit à la MJC, avec les liens), pour qu’elle ne soit jamais vide. Elle reste en brouillon tant qu’un administrateur ne la publie pas.
+
+Ce texte de départ peut s’améliorer d’une version à l’autre. La mise à jour suit une règle prudente : une page dont le contenu est encore **exactement** un ancien texte de départ reçoit le nouveau ; une page retouchée dans le constructeur n’est jamais touchée.
+
+Sous le texte, la page affiche les partenaires actifs : leur logo, leur rôle, leur description, et leurs liens utiles. Le club rédige ce qu’il veut dire ; les liens, eux, viennent des partenaires, et se corrigent à un seul endroit.
+
+## Récapitulatif
+
+<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Qu’est-ce qu’un partenaire ?", "Un organisme lié au club (la MJC, la fédération) : un rôle, un logo, un site, des liens utiles."], ["Où sont les liens utiles ?", "Dans une colonne Json, links : validés à l’écriture (dix au plus, http ou https), relus à chaque lecture (parseLinks)."], ["Comment se range la liste ?", "reorder : la liste complète des identifiants, une mise à jour de position par partenaire, dans une transaction."], ["Que se passe-t-il si la base ne répond pas ?", "getActivePartners renvoie une liste vide : la page s’affiche sans partenaires."], ["Qui écrit la page « S’inscrire » ?", "Le club, dans le constructeur ; un texte de départ est créé au premier démarrage, jamais réécrit une fois retouché."]]' />
+
+## Ce que nous devons savoir expliquer
+
+Avant de passer à la suite, nous devrions pouvoir expliquer :
+
+- les deux temps d’une inscription, tous deux à la MJC, et qui crée ensuite le compte sur ce site ;
+- pourquoi une colonne `Json` se valide à l’écriture **et** se relit à la lecture ;
+- ce que refuse `httpUrl`, et pourquoi c’est une question de sécurité ;
+- pourquoi `reorder` met à jour des positions, quand `setItems` efface et réécrit ;
+- comment le site crée ses données de départ sans jamais écraser ce qu’un administrateur a saisi.
+
+## À suivre
+
+Tous ces contenus ont un point commun : leur texte est écrit dans le même éditeur, un bloc à la fois. Nous en avons vu le document, l’assainissement et le rendu ; reste l’éditeur lui-même, et la façon dont une photo de la bibliothèque se glisse entre deux paragraphes.
+
+<Callout type="tip">
+**Partie suivante : l’éditeur de texte riche.** Un modèle de Tiptap adopté puis taillé, un éditeur créé une fois et nourri au montage, et le seul nœud écrit pour le club : une image de la bibliothèque, référencée par son identifiant.
+</Callout>
