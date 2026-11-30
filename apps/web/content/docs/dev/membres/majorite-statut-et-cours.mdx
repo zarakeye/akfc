@@ -3,6 +3,8 @@ title: "Majorité, statut et cours"
 description: "Savoir si un membre est majeur : une date de naissance qui décide quand elle est connue, des groupes qui rendent majeur d’office, un passage à 18 ans qui se fait seul, un tri pour les comptes d’avant et un passage sur pièce d’identité ; puis les cours, indice de minorité à la création, cours suivis et cours donnés."
 section: "Membres et collaboration"
 order: 5
+prerequis:
+  - dev/membres/les-groupes
 entities:
   User: [legalAge, birthDate, birthDateVerified, guardianName, guardianEmail]
   MemberGroup: [isAdminGroup, systemKind]
@@ -173,7 +175,7 @@ Un mineur dont la date est connue n’a pas besoin qu’on pense à lui le jour 
   fullFileTitle="Voir le fichier complet"
 />
 
-Dès son anniversaire, `effectiveLegalAge` le traite en majeur, partout où la majorité compte : sa page de droit à l’image, son profil, la liste des utilisateurs. La nuit venue, la tâche de 3 h enregistre le passage et efface les coordonnées du parent, qui n’a plus de rôle (chapitre « Le consentement en ligne »). Seule une date **vérifiée** (saisie par le club, ou confirmée par le parent) a ce pouvoir : une date tapée par le membre lui-même ne le fait pas changer de statut.
+Dès son anniversaire, `effectiveLegalAge` le traite en majeur, partout où la majorité compte : sa page de droit à l’image, son profil, la liste des utilisateurs. La nuit venue, la tâche de 3 h enregistre le passage et efface les coordonnées du parent, qui n’a plus de rôle <Cf vers="dev/legal/consentement-en-ligne" />. Seule une date **vérifiée** (saisie par le club, ou confirmée par le parent) a ce pouvoir : une date tapée par le membre lui-même ne le fait pas changer de statut.
 
 Reste le jeune qui a 18 ans sans que le site le sache : pas de date, ou une fausse. Il montre sa pièce d’identité à un administrateur, qui le passe majeur sur la fiche (**Passer majeur (justificatif vu)**, `user.markAdultWithProof`). Le site n’enregistre rien de la pièce : ni copie, ni numéro, ni même la date de naissance, effacée puisque c’est elle qui le disait mineur. Le club n’a besoin que du fait. La fenêtre de confirmation le rappelle à l’administrateur, et dit aussi ce qui reste : les autorisations de droit à l’image signées par le parent valent jusqu’à ce que le jeune confirme les siennes (`makeAdult`).
 

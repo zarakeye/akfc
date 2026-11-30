@@ -3,6 +3,8 @@ title: "Les groupes"
 description: "Ce qu’est un groupe : une liste de diffusion, un niveau d’accès par appartenance, une place dans un arbre dont « Administrateurs » est la racine immobile ; comment les droits descendent l’arbre, comment on les calcule dans les deux sens, et comment l’arbre reste un arbre."
 section: "Membres et collaboration"
 order: 4
+prerequis:
+  - dev/membres/documents-des-membres
 entities:
   MemberGroup: [name, description, isCollaborative, isAdminGroup, systemKind, parentGroupId]
   MemberGroupMembership: [groupId, userId, access]
@@ -45,11 +47,11 @@ Un parcours traverse ce chapitre : l’administrateur qui organise les groupes d
 
 ## Deux sortes de groupes 👥
 
-Un groupe (`MemberGroup`) sert d’abord de **liste de diffusion** : on lui adresse des documents, et ses membres les reçoivent (chapitre 3). Un groupe marqué `isCollaborative` reçoit en plus un **espace de fichiers**, un dossier du stockage qui lui est propre (plus loin, chapitre 5).
+Un groupe (`MemberGroup`) sert d’abord de **liste de diffusion** : on lui adresse des documents, et ses membres les reçoivent <Cf vers="dev/membres/documents-des-membres" />. Un groupe marqué `isCollaborative` reçoit en plus un **espace de fichiers**, un dossier du stockage qui lui est propre <Cf vers="dev/membres/majorite-statut-et-cours" />.
 
 <SchemaModel model="MemberGroup" shows="id,name,isCollaborative,isAdminGroup,systemKind,parentGroupId,parentGroup,childGroups,memberships,documents" />
 
-Trois champs comptent ici. `isCollaborative` ouvre l’espace. `isAdminGroup` marque **le** groupe des administrateurs : c’est l’appartenance à ce groupe, et rien d’autre, qui fait d’un membre un administrateur du site (partie « Authentification et droits »). `parentGroupId` range le groupe dans un arbre.
+Trois champs comptent ici. `isCollaborative` ouvre l’espace. `isAdminGroup` marque **le** groupe des administrateurs : c’est l’appartenance à ce groupe, et rien d’autre, qui fait d’un membre un administrateur du site <Cf vers="dev/auth/les-droits-par-les-groupes" />. `parentGroupId` range le groupe dans un arbre.
 
 Seule nouveauté du chapitre pour le schéma : la description d’un groupe, un texte libre et facultatif, affiché dans le panneau de contrôle.
 
@@ -63,7 +65,7 @@ L’appartenance à un groupe porte un niveau d’accès à son espace :
 
 <DocsTable columnsJson='["Accès", "Ce qu’il permet dans l’espace du groupe"]' rowsJson='[["VIEWER", "Consulter les dossiers et ouvrir les fichiers."], ["EDITOR", "Consulter, déposer des fichiers, les valider pour le groupe, et les mettre à la corbeille."]]' />
 
-Ce niveau ne concerne que l’espace : il ne donne aucun droit ailleurs sur le site, et ne fait pas d’un membre un administrateur. Un compte est créé avec ses groupes en `EDITOR` (chapitre 1) ; l’administrateur abaisse l’accès d’un membre, groupe par groupe, s’il le faut.
+Ce niveau ne concerne que l’espace : il ne donne aucun droit ailleurs sur le site, et ne fait pas d’un membre un administrateur. Un compte est créé avec ses groupes en `EDITOR` <Cf vers="dev/membres/profil-et-premiere-connexion" /> ; l’administrateur abaisse l’accès d’un membre, groupe par groupe, s’il le faut.
 
 Le retrait d’un membre porte une règle :
 
@@ -113,7 +115,7 @@ Cet héritage se calcule dans les deux sens, selon la question posée.
 
 Un parcours en largeur : une file de groupes à visiter, chacun avec le niveau qui lui arrive. Un groupe déjà atteint avec le même niveau n’est pas revisité (`prev === level`), ce qui borne le parcours même si l’arbre avait une boucle. Le résultat ne garde que les groupes collaboratifs : ce sont les seuls qui ont un espace.
 
-Les deux fonctions doivent dire la même chose, lue dans deux sens. Quand elles divergent, ce que la cloche signale ne correspond plus à ce que les gardes permettent — c’est exactement le défaut du chapitre 3, dont la cloche ne se vidait pas.
+Les deux fonctions doivent dire la même chose, lue dans deux sens. Quand elles divergent, ce que la cloche signale ne correspond plus à ce que les gardes permettent — c’est exactement le défaut du chapitre <Chapitre vers="dev/membres/documents-des-membres" />, dont la cloche ne se vidait pas.
 
 ## Un arbre dont la racine ne bouge pas
 

@@ -3,6 +3,8 @@ title: "Le compte et le profil"
 description: "Un compte ouvert par le club avec un mot de passe robuste qui ne parvient qu’au membre, une première connexion qui le guide vers son profil, un profil que seul son titulaire modifie, un nom affiché qui ne livre jamais l’adresse, et un compte qui part sans rien laisser."
 section: "Membres et collaboration"
 order: 1
+prerequis:
+  - dev/auth/vue-d-ensemble
 entities:
   User: [email, password, firstName, lastName, pseudo, aboutMe, phone, birthDate, birthDateVerified, isFirstLogin, avatar]
   MemberGroupMembership: [groupId, userId, access]
@@ -87,7 +89,7 @@ Le mot de passe est généré par une bibliothèque éprouvée, avec des règles
 
 Douze caractères mêlant majuscules, minuscules, chiffres et symboles (`strict` garantit au moins un de chaque), sans les caractères qu’on confond à la lecture (`l`, `1`, `O`, `0`). Chaque membre reçoit ainsi un mot de passe robuste, qu’il connaisse ou non les règles qui rendent un mot de passe difficile à deviner. Il peut le garder, ou le changer depuis son profil.
 
-Les appartenances créées sont en accès `EDITOR` : dans l’espace collaboratif d’un groupe (plus loin, chapitre 5), un membre peut d’emblée déposer des fichiers. L’administrateur ramène un membre au simple accès de lecture, groupe par groupe, s’il le faut.
+Les appartenances créées sont en accès `EDITOR` : dans l’espace collaboratif d’un groupe <Cf vers="dev/membres/majorite-statut-et-cours" />, un membre peut d’emblée déposer des fichiers. L’administrateur ramène un membre au simple accès de lecture, groupe par groupe, s’il le faut.
 
 ## Un mot de passe qui ne va qu’au membre
 
@@ -193,7 +195,7 @@ Partout où un membre apparaît (commentaires, réactions, demandes, fichiers de
   fullFileTitle="Voir le fichier complet"
 />
 
-Sans auteur (un compte supprimé dont le commentaire est resté), « Ancien membre » : la constante `FORMER_MEMBER_LABEL` des contrats, que le backend emploie aussi pour un fichier sans téléverseur. Sinon, le prénom et le nom, puis le pseudo, puis « Membre ». L’adresse e-mail n’est un recours que lorsque l’appelant l’a fournie, c’est-à-dire là où il a le droit de la voir : un administrateur, ou le membre lui-même sur sa propre page. Les données envoyées aux autres membres et aux visiteurs n’en contiennent jamais (partie « Fondations front », la frontière serveur / client).
+Sans auteur (un compte supprimé dont le commentaire est resté), « Ancien membre » : la constante `FORMER_MEMBER_LABEL` des contrats, que le backend emploie aussi pour un fichier sans téléverseur. Sinon, le prénom et le nom, puis le pseudo, puis « Membre ». L’adresse e-mail n’est un recours que lorsque l’appelant l’a fournie, c’est-à-dire là où il a le droit de la voir : un administrateur, ou le membre lui-même sur sa propre page. Les données envoyées aux autres membres et aux visiteurs n’en contiennent jamais <Cf vers="dev/front/frontiere-serveur-client" />.
 
 ## Un compte qui part
 

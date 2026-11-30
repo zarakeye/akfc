@@ -3,6 +3,9 @@ title: "L’avatar"
 description: "Le portrait d’un membre : un envoi direct au stockage que le serveur autorise et vérifie, un seul fichier par membre, une route publique qui ne sert que des avatars, une version pour rafraîchir toutes les vues, un avatar qui représente sans être posé ailleurs, et un dossier que la bibliothèque ne voit pas."
 section: "Membres et collaboration"
 order: 2
+prerequis:
+  - dev/membres/profil-et-premiere-connexion
+  - dev/recadrage/sortir-le-bon-fichier
 entities:
   User: [avatar]
 stories:
@@ -41,7 +44,7 @@ L’avatar ne passe pas non plus par le formulaire du profil : il a son propre r
 
 ## Un envoi direct, autorisé par le serveur
 
-L’envoi suit le circuit des fichiers de la partie « Stockage et médias » : le serveur signe une autorisation, le navigateur envoie l’image **directement** au stockage, puis fait enregistrer le résultat. Le fichier ne transite pas par le serveur de l’application.
+L’envoi suit le circuit des fichiers de la partie « Stockage et médias » <Cf vers="dev/stockage/signer-un-envoi" /> : le serveur signe une autorisation, le navigateur envoie l’image **directement** au stockage, puis fait enregistrer le résultat. Le fichier ne transite pas par le serveur de l’application.
 
 <CodeWalkthrough
   language="ts"
@@ -130,7 +133,7 @@ Le **poser** dans un contenu (un bloc média-texte ou texte enrobant qui montre 
   fullFileTitle="Voir le fichier complet"
 />
 
-Chaque procédure qui enregistre un contenu l’appelle sur les contenus reçus ; le sélecteur d’avatar ne propose que soi (partie « Contenu éditorial », un contenu écrit par un membre).
+Chaque procédure qui enregistre un contenu l’appelle sur les contenus reçus ; le sélecteur d’avatar ne propose que soi <Cf vers="dev/contenu/un-contenu-ecrit-par-un-membre" />.
 
 ## Hors de la bibliothèque
 

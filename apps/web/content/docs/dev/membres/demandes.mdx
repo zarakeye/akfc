@@ -3,6 +3,8 @@ title: "Les demandes"
 description: "Un message, un numéro, un responsable, un délai : les demandes des membres au club, qui peut les traiter, le passage de relais, les réponses envoyées depuis le site, la relève des réponses par e-mail et le récapitulatif quotidien."
 section: "Membres et collaboration"
 order: 7
+prerequis:
+  - dev/membres/les-groupes
 entities:
   Ticket: [number, status, categoryId, requesterEmail, requesterName, assigneeId, dueAt, firstResponseAt, closedAt]
   TicketCategory: [label, replyTo, groupId]
@@ -131,7 +133,7 @@ Le délai est une promesse faite au demandeur, pas un compteur interne : se pass
 
 Le formulaire est réservé aux **membres connectés**. Un visiteur trouve sur la page « Nous contacter » l'adresse du club.
 
-Le formulaire suit le modèle hybride de la partie « Formulaires » : React Hook Form signale les champs manquants avec le schéma partagé `submitTicketSchema`, `useActionState` suit l'envoi, et une server action reçoit le formulaire. Elle ne contient pas la logique : elle valide, prend l'identité du demandeur dans la session, jamais dans le formulaire, puis appelle le service `submitTicket`, le même que la procédure tRPC `ticket.submit` (gardée pour les tests et la future application mobile). Le service porte deux protections contre les abus :
+Le formulaire suit le modèle hybride de la partie « Formulaires » <Cf vers="dev/formulaires/le-modele-hybride-face-au-reel" /> : React Hook Form signale les champs manquants avec le schéma partagé `submitTicketSchema`, `useActionState` suit l'envoi, et une server action reçoit le formulaire. Elle ne contient pas la logique : elle valide, prend l'identité du demandeur dans la session, jamais dans le formulaire, puis appelle le service `submitTicket`, le même que la procédure tRPC `ticket.submit` (gardée pour les tests et la future application mobile). Le service porte deux protections contre les abus :
 
 <CodeExample
   language="ts"
@@ -167,7 +169,7 @@ export async function canHandleCategory(db: Db, userId: string, categoryId: stri
 
 Contrairement aux espaces collaboratifs, l'appartenance n'est pas héritée de la hiérarchie : être membre d'un groupe parent ne donne pas à traiter les demandes de ses sous-groupes. Traiter une demande, c'est répondre au nom du club ; ce rôle se confie nommément.
 
-Toutes les opérations passent par cette vérification : prendre en charge, transférer, répondre, clore, rouvrir. Un **transfert** exige une note pour la personne qui reprend, et cette personne doit elle-même pouvoir traiter la catégorie. Un membre qui traite les demandes voit le nom du demandeur, mais pas son adresse : seuls les administrateurs la voient (partie « Fondations front », chapitre « La frontière serveur / client »).
+Toutes les opérations passent par cette vérification : prendre en charge, transférer, répondre, clore, rouvrir. Un **transfert** exige une note pour la personne qui reprend, et cette personne doit elle-même pouvoir traiter la catégorie. Un membre qui traite les demandes voit le nom du demandeur, mais pas son adresse : seuls les administrateurs la voient <Cf vers="dev/front/frontiere-serveur-client" />.
 
 ## Répondre : l'e-mail d'abord
 

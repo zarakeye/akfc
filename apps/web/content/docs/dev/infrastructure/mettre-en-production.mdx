@@ -3,6 +3,9 @@ title: "Mettre en production"
 description: "Ce qui vit sur le serveur et ne quitte jamais le serveur, l’ordre d’un déploiement — le code, la migration, puis le nouveau conteneur —, ce que le site répare lui-même en démarrant, comment lire ses journaux, faire de la place sur le disque, et revenir en arrière."
 section: "Infrastructure et déploiement"
 order: 1
+prerequis:
+  - dev/docker/une-infrastructure-serveur
+  - dev/qualite/l-integration-continue
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -10,7 +13,7 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** La qualité se vérifie sur la machine du développeur, `pnpm check` à chaque commit, et sur GitHub à chaque push, tests de bout en bout compris. L’image du site et le modèle d’infrastructure qui l’accueille sont décrits depuis la partie « Docker ». Reste à mettre le site en ligne, et à l’y maintenir.
 
-Le site tourne sur un serveur loué, dans des conteneurs Docker, derrière un serveur web (Caddy) qui reçoit les visiteurs, s’occupe du HTTPS et leur transmet les requêtes. La base Postgres tourne sur le même serveur, dans son propre conteneur. Les fichiers, eux, sont chez Cloudflare R2 (partie « Stockage et médias »). Cette organisation est celle du modèle décrit dans la partie « Docker », chapitre « Une infrastructure de serveur » ; ce chapitre-ci la fait vivre.
+Le site tourne sur un serveur loué, dans des conteneurs Docker, derrière un serveur web (Caddy) qui reçoit les visiteurs, s’occupe du HTTPS et leur transmet les requêtes. La base Postgres tourne sur le même serveur, dans son propre conteneur. Les fichiers, eux, sont chez Cloudflare R2 <Cf vers="dev/stockage/un-stockage-objet" />. Cette organisation est celle du modèle décrit dans la partie « Docker » <Cf vers="dev/docker/une-infrastructure-serveur" /> ; ce chapitre-ci la fait vivre.
 
 ## Ce qui vit sur le serveur, et pas dans le dépôt
 
@@ -18,7 +21,7 @@ Le dépôt contient le code et la recette de l’image. Il ne contient pas ce qu
 
 <DocsTable columnsJson='["Sur le serveur", "Ce que c’est", "Pourquoi hors du dépôt"]' rowsJson='[["Un clone du dépôt", "Le code du site, mis à jour par git pull ; l’image se construit à partir de lui.", "C’est le dépôt lui-même."], ["Le fichier docker-compose.yml de l’infrastructure", "Tous les services du serveur (le site, Postgres, Caddy…), versionné dans un dépôt privé distinct.", "Il décrit tout le serveur, pas seulement ce site."], ["Le fichier d’environnement du site (env_file)", "Les secrets et les adresses de production : base, jeton R2, SMTP, JWT_SECRET.", "Des secrets : jamais dans un dépôt, jamais dans une image."], ["Les arguments de build (build: args)", "Les NEXT_PUBLIC_ à figer dans le code compilé.", "Ils appartiennent au déploiement, pas au code ; NEXT_PUBLIC_APP_SHORT_NAME a désormais une valeur par défaut."]]' />
 
-Le service du site, dans ce compose, se construit à partir du clone (`build: context`), reçoit ses arguments de build, et lit son fichier d’environnement au démarrage (`env_file:`). L’hôte de la base, dans ce fichier, est le **nom du service** Postgres dans le compose, pas `localhost` : dans un conteneur, `localhost` désigne le conteneur lui-même (partie « Configuration »).
+Le service du site, dans ce compose, se construit à partir du clone (`build: context`), reçoit ses arguments de build, et lit son fichier d’environnement au démarrage (`env_file:`). L’hôte de la base, dans ce fichier, est le **nom du service** Postgres dans le compose, pas `localhost` : dans un conteneur, `localhost` désigne le conteneur lui-même <Cf vers="dev/configuration/variables-d-environnement" />.
 
 <Callout type="warning">
 Les secrets de production se tapent sur le serveur, dans son fichier d’environnement. Ils ne passent ni par le dépôt, ni par une image, ni par un message, ni par une machine de développement : le jeton de production ne se copie pas sur le Mac.
@@ -40,7 +43,7 @@ Une migration ne se défait pas. Prisma n’a pas de « migrate down » : reveni
 
 ### Lancer la migration
 
-Le dépôt fournit l’image `migrator` (partie « Docker », chapitre « L’image Docker »), dont la seule commande est `prisma migrate deploy`. Le compose du serveur la lance comme un service à part, `akfc-migrator`, et le site en dépend :
+Le dépôt fournit l’image `migrator` <Cf vers="dev/docker/l-image-docker" />, dont la seule commande est `prisma migrate deploy`. Le compose du serveur la lance comme un service à part, `akfc-migrator`, et le site en dépend :
 
 <CodeSnippet
   language="yaml"
@@ -57,9 +60,9 @@ Le dépôt fournit l’image `migrator` (partie « Docker », chapitre « L’im
   codeJson='"21 migrations found in prisma/migrations\n\nNo pending migrations to apply."'
 />
 
-Une migration qui échoue arrête la chaîne : le nouveau conteneur ne démarre pas, et le site continue de tourner sur l’ancien. La base, elle, a pu recevoir une partie de la migration — Prisma ne l’enveloppe pas dans une transaction. L’échec est noté dans `_prisma_migrations`, et les déploiements suivants s’arrêtent au même endroit tant qu’il n’a pas été examiné, la base remise d’aplomb, et l’échec résolu (`prisma migrate resolve`). C’est une raison de plus de tester chaque migration sur la base locale, puis dans les tests de bout en bout, qui rejouent toutes les migrations depuis zéro (partie « Qualité (2) »). `restart: "no"` empêche Docker de relancer le migrateur en boucle : il tourne une fois par déploiement.
+Une migration qui échoue arrête la chaîne : le nouveau conteneur ne démarre pas, et le site continue de tourner sur l’ancien. La base, elle, a pu recevoir une partie de la migration — Prisma ne l’enveloppe pas dans une transaction. L’échec est noté dans `_prisma_migrations`, et les déploiements suivants s’arrêtent au même endroit tant qu’il n’a pas été examiné, la base remise d’aplomb, et l’échec résolu (`prisma migrate resolve`). C’est une raison de plus de tester chaque migration sur la base locale, puis dans les tests de bout en bout, qui rejouent toutes les migrations depuis zéro <Cf vers="dev/qualite/tester-de-bout-en-bout" />. `restart: "no"` empêche Docker de relancer le migrateur en boucle : il tourne une fois par déploiement.
 
-La sandbox enchaîne déjà ses services ainsi (plus loin, chapitre 2). Sur le serveur, la migration a longtemps été une étape **à la main** du déploiement, et l’oublier mettait en ligne un code qui attendait une base plus récente que la vraie (partie « Données (2) ») ; elle fait désormais partie du `up`.
+La sandbox enchaîne déjà ses services ainsi <Cf vers="dev/infrastructure/la-sandbox" />. Sur le serveur, la migration a longtemps été une étape **à la main** du déploiement, et l’oublier mettait en ligne un code qui attendait une base plus récente que la vraie (partie « Données (2) ») ; elle fait désormais partie du `up`.
 
 En secours, une migration peut aussi partir du clone, avec la CLI Prisma de ses dépendances. Le fichier d’environnement désigne alors un hôte (le nom du service Postgres) que le serveur lui-même, hors des conteneurs, ne connaît pas : l’adresse de la base se donne le temps de la commande, pointée sur le conteneur Postgres. `dotenv` ne remplace pas une variable déjà présente : celle donnée sur la ligne de commande l’emporte sur le fichier.
 

@@ -3,6 +3,8 @@ title: "Les espaces collaboratifs"
 description: "Un espace de fichiers par groupe collaboratif, un seul dossier pour toute sa vie, des gardes qui déduisent tout du chemin lu par position, un dépôt qui devient document du groupe, et un finder réservé aux membres sur une racine virtuelle."
 section: "Membres et collaboration"
 order: 6
+prerequis:
+  - dev/membres/les-groupes
 entities:
   MemberGroup: [name, isCollaborative, parentGroupId]
   MemberGroupMembership: [groupId, userId, access]
@@ -61,7 +63,7 @@ Le chemin se termine par **l’identifiant** du groupe. C’est lui qui compte :
 Un espace a **un seul dossier pour toute sa vie**. Le nom lisible au début du chemin est celui du groupe à la création de l’espace, et il ne change plus : si le dossier existe déjà, la fonction le renvoie tel quel, trouvé par son suffixe `-<identifiant>`. Renommer le groupe renomme l’espace pour tout le monde, par le nom affiché, sans déplacer un seul fichier. Le finder refuse par ailleurs de renommer directement le dossier d’un espace : son nom ne change que par celui du groupe.
 
 <Callout type="info">
-Un chemin **stable** et un nom **affiché** séparé : renommer devient gratuit. Les déplacements de fichiers coûtent cher dans un stockage objet (une copie par fichier, partie « Stockage et médias ») ; le nom d’un groupe change, lui, à volonté.
+Un chemin **stable** et un nom **affiché** séparé : renommer devient gratuit. Les déplacements de fichiers coûtent cher dans un stockage objet (une copie par fichier) <Cf vers="dev/stockage/modifier-sans-casser" /> ; le nom d’un groupe change, lui, à volonté.
 </Callout>
 
 ## Les gardes, tout se déduit du chemin
@@ -83,7 +85,7 @@ Le chemin est lu **par position** : le conteneur doit être le deuxième segment
 
 <DocsTable columnsJson='["Opération", "Garde", "Exige"]' rowsJson='[["Parcourir un dossier", "assertCanReadPath", "un accès au groupe du chemin (VIEWER ou EDITOR), héritage compris"], ["Ouvrir un fichier", "canReadStorageKey", "un accès au groupe de la clé de stockage"], ["Déposer", "assertCanWriteGroupSpace (destination « group »)", "EDITOR sur le groupe ; le serveur calcule lui-même le dossier de dépôt"], ["Valider, mettre à la corbeille", "assertCanTrashPaths", "EDITOR sur le groupe de chaque chemin ; hors d’un espace de groupe, réservé aux administrateurs"], ["Rendre visible au groupe", "depositToGroupSpace", "EDITOR sur le groupe, et un fichier situé dans l’espace de ce même groupe"]]' />
 
-Pour déposer, le navigateur ne donne pas de chemin : il donne une **destination** (« l’espace du groupe X »), et le serveur calcule le dossier (partie « Stockage et médias », signer un envoi). La garde ne porte donc que sur le droit :
+Pour déposer, le navigateur ne donne pas de chemin : il donne une **destination** (« l’espace du groupe X »), et le serveur calcule le dossier <Cf vers="dev/stockage/signer-un-envoi" />. La garde ne porte donc que sur le droit :
 
 <CodeExample
   language="ts"
@@ -96,11 +98,11 @@ Pour déposer, le navigateur ne donne pas de chemin : il donne une **destination
   fullFileTitle="Voir le fichier complet"
 />
 
-L’administrateur est vérifié d’abord, sans remonter l’arbre ; puis l’accès effectif, héritage compris (chapitre 4). Un lecteur est refusé.
+L’administrateur est vérifié d’abord, sans remonter l’arbre ; puis l’accès effectif, héritage compris <Cf vers="dev/membres/les-groupes" />. Un lecteur est refusé.
 
 ## Un dépôt devient un document du groupe
 
-Après l’envoi, le fichier est dans l’espace. Pour qu’il bénéficie du suivi de lecture, des badges et de la cloche (chapitre 3), il est publié comme document des membres ciblé sur le groupe :
+Après l’envoi, le fichier est dans l’espace. Pour qu’il bénéficie du suivi de lecture, des badges et de la cloche <Cf vers="dev/membres/documents-des-membres" />, il est publié comme document des membres ciblé sur le groupe :
 
 <CodeWalkthrough
   language="ts"
@@ -148,7 +150,7 @@ La liste de ces espaces vient du serveur :
   fullFileTitle="Voir le fichier complet"
 />
 
-Un administrateur voit tous les espaces, en éditeur. Un membre, ceux que donne la descente de l’arbre depuis ses appartenances (chapitre 4) — le même calcul que la cloche et que la condition d’ouverture des documents. Chaque espace porte son chemin, résolu par la même fonction que le dépôt.
+Un administrateur voit tous les espaces, en éditeur. Un membre, ceux que donne la descente de l’arbre depuis ses appartenances <Cf vers="dev/membres/les-groupes" /> — le même calcul que la cloche et que la condition d’ouverture des documents. Chaque espace porte son chemin, résolu par la même fonction que le dépôt.
 
 Le dépôt passe par une barre au-dessus du finder, qui n’apparaît que dans un espace où le membre est **éditeur** :
 

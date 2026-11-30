@@ -1,0 +1,20 @@
+---
+title: "En ligne, en copie, en accès libre"
+description: "Pourquoi l’infrastructure tient en trois chapitres : mettre le vrai site en production, le copier en une commande, puis ouvrir cette copie à n’importe qui."
+section: "Infrastructure et déploiement"
+kind: plan
+order: 0
+prerequis:
+  - dev/docker/une-infrastructure-serveur
+  - dev/qualite/l-integration-continue
+---
+
+La partie Docker a décrit un modèle d’infrastructure, et la CI vérifie chaque push. Il reste à faire vivre le site : le déployer pour le club, et le rendre essayable par ceux qui ne sont pas du club. Cela fait trois publics, et trois chapitres.
+
+<Chapitre vers="dev/infrastructure/mettre-en-production" /> s’occupe du vrai site. Il dit ce qui vit sur le serveur et n’en sort jamais, dans quel ordre se fait un déploiement (le code, la migration, puis le conteneur), comment lire les journaux et comment revenir en arrière.
+
+<Chapitre vers="dev/infrastructure/la-sandbox" /> en fait une copie complète, lancée par une seule commande et sans aucune donnée réelle. Elle tourne avec la même image que la production : on essaie ce qui tournera vraiment, et non une imitation.
+
+<Chapitre vers="dev/infrastructure/une-demo-en-ligne" /> ouvre cette copie à quiconque a un lien, sans rien installer et sans aucun coût. Ce chapitre ajoute ce qu’une démo exige et que la sandbox n’a pas : des données crédibles mais fausses, un site qui sait qu’il est en démo, des parcours guidés.
+
+L’ordre va du plus réel au plus ouvert, et chaque chapitre réutilise le précédent. Une démo qui ne serait pas la production en copie montrerait autre chose que le site.
