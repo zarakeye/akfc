@@ -6,6 +6,9 @@
  *   elle nomme une section, un titre « ## » ou « ### » de ce chapitre portant exactement ce texte.
  * - De même pour chaque <Cf vers="…" section="…"> (un renvoi « cf. ») et chaque <Chapitre vers="…">
  *   (un chapitre cité dans un plan de partie).
+ * - Chaque lien Markdown vers la doc, `[texte](/docs/espace/page#ancre)`, vise une page qui existe
+ *   (page.mdx ou page/index.mdx) et, s’il a une ancre, un titre de cette page dont c’est le slug.
+ *   Un lien n’a pas de numéro qui se périme, mais une page renommée le casse sans bruit.
  * - Chaque <Callout type="…"> utilise un type connu du composant (sinon il s'affiche sans couleur).
  * - Chaque terme d'un glossaire (glossary.<espace>.json : dev, guide, admin) a une définition courte,
  *   un « défini en » qui vise une section existante de son espace (et un « approfondi en » aussi,
@@ -35,6 +38,12 @@ const errors = [];
 let promises = 0;
 let callouts = 0;
 let refs = 0;
+let links = 0;
+// Même calcul que slugifyHeading.ts (les ancres des titres).
+const slugify = (text) =>
+  text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/`([^`]+)`/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/\//g, "-").replace(/[^\w\s-]/g, "").trim()
+    .replace(/\s+/g, "-").replace(/-+/g, "-");
 for (const file of walk(DOCS)) {
   const src = fs.readFileSync(file, "utf8");
   const rel = path.relative(ROOT, file);
@@ -51,6 +60,15 @@ for (const file of walk(DOCS)) {
   }
   // Hors code : un exemple écrit entre accents graves n'est pas un renvoi.
   const prose = src.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
+  for (const m of prose.matchAll(/\]\(\/docs\/([^)#\s]+)(?:#([^)\s]+))?\)/g)) {
+    links += 1;
+    const [, target, anchor] = m;
+    const file = [path.join(DOCS, `${target}.mdx`), path.join(DOCS, target, "index.mdx")].find((f) => fs.existsSync(f));
+    if (!file) { errors.push(`${rel} : lien vers « /docs/${target} », page introuvable`); continue; }
+    if (anchor && ![...headings(fs.readFileSync(file, "utf8"))].some((h) => slugify(h) === anchor)) {
+      errors.push(`${rel} : lien vers « /docs/${target}#${anchor} », section introuvable`);
+    }
+  }
   for (const m of prose.matchAll(/<(Cf|Chapitre)\b([^>]*)>/g)) {
     refs += 1;
     const vers = m[2].match(/vers="([^"]*)"/)?.[1];
@@ -107,4 +125,4 @@ if (errors.length) {
   for (const e of errors.slice(0, 20)) console.error(`  - ${e}`);
   process.exit(1);
 }
-console.log(`✓ composants de la doc : ${promises} promesse(s), ${refs} renvoi(s), ${callouts} encadré(s), ${terms} terme(s) dans les glossaires, tout existe`);
+console.log(`✓ composants de la doc : ${promises} promesse(s), ${refs} renvoi(s), ${links} lien(s), ${callouts} encadré(s), ${terms} terme(s) dans les glossaires, tout existe`);
