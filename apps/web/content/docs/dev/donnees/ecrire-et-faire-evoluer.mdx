@@ -3,6 +3,10 @@ title: "Écrire de façon cohérente, faire évoluer la base"
 description: "Les transactions et l’erreur d’unicité P2002, le SQL brut paramétré et ses pièges, les migrations (création, relecture d’un renommage, correction par une nouvelle migration), une migration oubliée en production, puis l’ouverture vers les formulaires."
 section: "Données (2) : écrire et faire évoluer"
 order: 1
+prerequis:
+  - dev/donnees/les-relations
+  - dev/donnees/le-modele-executable
+  - dev/front/styles
 schema:
   migration: site_style
   adds:
@@ -22,7 +26,7 @@ Une opération métier touche souvent plusieurs tables. Créer une discipline, c
 
 1. fixer le nom de son dossier de fichiers ;
 2. écrire la discipline ;
-3. recalculer les médias qu’elle utilise (la table `PageMediaReference` du chapitre « Les relations », qui empêche de supprimer une image affichée) ;
+3. recalculer les médias qu’elle utilise (la table `PageMediaReference` <Cf vers="dev/donnees/les-relations" />, qui empêche de supprimer une image affichée) ;
 4. donner son libellé au dossier dans le finder.
 
 Si une étape échoue, les précédentes ne doivent pas rester à moitié faites : une discipline enregistrée dont les images ne sont pas protégées est un piège pour plus tard.
@@ -124,7 +128,7 @@ Le déroulé d’une évolution :
 
 ### Un exemple : la ligne des styles
 
-Les chapitres de la partie « Données (1) » et du domaine du club se terminaient déjà par cette étape. Déroulons-la sur un modèle entier. Le laboratoire des styles (partie « Fondations front ») enregistre ses réglages dans une ligne unique, `SiteStyle`, que nous n’avions pas encore créée :
+Les chapitres de la partie « Données (1) » et du domaine du club se terminaient déjà par cette étape. Déroulons-la sur un modèle entier. Le laboratoire des styles <Cf vers="dev/front/styles" section="Le style réglable : de la base à la feuille de style" /> enregistre ses réglages dans une ligne unique, `SiteStyle`, que nous n’avions pas encore créée :
 
 <SchemaModel model="SiteStyle" />
 

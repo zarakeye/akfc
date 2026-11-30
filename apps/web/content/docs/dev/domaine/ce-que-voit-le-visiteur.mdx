@@ -3,6 +3,9 @@ title: "Ce que voit le visiteur"
 description: "Le domaine vu du site public : les fiches des disciplines, des cours, des stages et des événements, ce qu’elles montrent et ce qu’elles taisent, l’agenda qui réunit stages et événements, le fichier .ics, les horaires du pied de page — puis la vue d’ensemble de la partie, ses pièges et ce qui reste à faire."
 section: "Le domaine du club (1) : ce que le site montre"
 order: 3
+prerequis:
+  - dev/domaine/les-conventions
+  - dev/front/frontiere-serveur-client
 entities:
   Discipline: [slug, publicationDate, instructorId]
   Course: [disciplineId, day, beginTime, endTime, instructorId]
@@ -109,7 +112,7 @@ Une discipline a son `slug` depuis sa naissance ; un stage et un événement le 
 
 Une fiche affiche les personnes qui animent : l’instructeur d’un créneau, l’animateur principal et les co-animateurs d’un stage, l’organisateur d’un événement. Le nom affiché venait d’une petite fonction, avec un dernier recours : « Prénom Nom », sinon le pseudo, sinon… **l’adresse e-mail**. Les trois fiches lisaient d’ailleurs l’e-mail exprès pour ce cas.
 
-Un membre sans nom ni pseudo voyait donc son adresse publiée sur une page publique, lisible par tous et récoltée par les robots. La règle avait pourtant été posée ailleurs (chapitre « La frontière serveur / client ») : aucune adresse dans ce qui est public, et un repli qui ne révèle rien. Ces trois pages y échappaient, parce que leur repli était écrit dans `lib/format`, une fonction à part.
+Un membre sans nom ni pseudo voyait donc son adresse publiée sur une page publique, lisible par tous et récoltée par les robots. La règle avait pourtant été posée ailleurs <Cf vers="dev/front/frontiere-serveur-client" section="Ce qui part dans la page : choisir champ par champ" /> : aucune adresse dans ce qui est public, et un repli qui ne révèle rien. Ces trois pages y échappaient, parce que leur repli était écrit dans `lib/format`, une fonction à part.
 
 Les pages ne lisent plus l’adresse, et la fonction n’en a plus le moyen :
 
@@ -201,7 +204,7 @@ La mise en forme est une fonction pure, `buildFooterSchedule` : disciplines par 
 
 ## Vue d’ensemble de la partie
 
-Trois chapitres ont parcouru le domaine du club : ce qu’il modélise, les conventions qui relient ses entités, et ce qu’en voit le visiteur. Un quatrième, l’évolution qui a ouvert le modèle aux intervenants extérieurs, viendra quand nous saurons écrire et migrer : c’est la partie « Le domaine du club (2) ». La relecture du code pour écrire ces chapitres a relevé plusieurs défauts, corrigés en même temps ; le tableau les réunit tous, y compris celui que raconte la seconde partie.
+Trois chapitres ont parcouru le domaine du club : ce qu’il modélise, les conventions qui relient ses entités, et ce qu’en voit le visiteur. Un quatrième, l’évolution qui a ouvert le modèle aux intervenants extérieurs, viendra quand nous saurons écrire et migrer : c’est la partie « Le domaine du club (2) » <Cf vers="dev/domaine/un-modele-qui-s-ouvre" />. La relecture du code pour écrire ces chapitres a relevé plusieurs défauts, corrigés en même temps ; le tableau les réunit tous, y compris celui que raconte la seconde partie.
 
 <DocsTable columnsJson='["Piège", "Ce qui se passait", "La correction", "Chapitre"]' rowsJson='[["Valider une règle multi-champs sur la seule requête", "Modifier seulement l’heure de début pouvait enregistrer un créneau de 19h à 18h", "La règle est vérifiée sur la combinaison finale, relue en base", "2"], ["Comparer une date pure à un instant", "Les séances du jour disparaissaient de l’agenda dès 13h ou 14h", "Comparaison au début du jour, dans le fuseau du club ; date normalisée à midi UTC par le serveur", "2"], ["Oublier les dépendants d’un brouillon", "Créneaux, séances, disciplines liées et nom de discipline d’un brouillon sortaient publiquement", "Filtre par le parent dans l’API et dans les fiches", "2, 3"], ["Appliquer une hiérarchie à moitié", "Un cours sans instructeur attitré s’affichait sans animateur", "Les pages lisent les deux instructeurs ; « — Celui de la discipline — » dans le formulaire", "2"], ["Un vivier incomplet", "Un organisateur ni admin ni instructeur disparaissait du sélecteur", "Les organisateurs font partie du vivier", "1"], ["Un nom affiché comme identité de stockage", "Renommer une discipline ou la catégorie « Cours » changeait de dossier, perdait la protection, bloquait les créneaux", "storageSegment figé à la création ; FolderLabel pour l’affichage", "Domaine (2)"], ["Un repli qui publie l’e-mail", "Un membre sans nom ni pseudo voyait son adresse sur les fiches publiques", "Plus d’e-mail lu ni affiché ; pas de nom plutôt qu’une adresse", "3"], ["Un catch muet", "Une panne de base aurait vidé les horaires sans laisser de trace", "Journalisation avant le repli (pied de page, catégories)", "3"], ["Recopier une règle", "Le schéma HHMM en trois exemplaires, l’affichage des heures et des jours en cinq", "Un schéma dans contracts ; lib/time et lib/format", "2"]]' />
 

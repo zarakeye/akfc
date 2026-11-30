@@ -1,0 +1,17 @@
+---
+title: "Une porte d’entrée pour tout le monde"
+description: "Pourquoi le header et l’accessibilité forment une partie : la porte du site d’abord, puis la question de savoir si tout le monde peut la franchir."
+section: "Le site public : le header et l’accessibilité"
+kind: plan
+order: 0
+prerequis:
+  - dev/front/frontiere-serveur-client
+---
+
+Le site a des pages ; il lui faut un endroit d’où on les atteint. Le header est cet endroit, présent sur chaque page publique. C’est aussi là que la personne connectée retrouve ce qui la concerne : ses accès, ses signaux, son menu.
+
+<Chapitre vers="dev/interface/header" /> le construit autour de trois idées. Une seule liste de liens sert deux rendus, la barre et le panneau mobile. La session est connue dès le HTML, pour qu’aucun bouton ne clignote. Enfin, des signaux ne parlent que lorsqu’ils ont quelque chose à dire.
+
+<Chapitre vers="dev/interface/accessibilite" /> pose ensuite une question que le header rend urgente. Un menu qui s’ouvre au survol, une cloche sans texte, une animation qui tourne : tout cela fonctionne-t-il au clavier, avec un lecteur d’écran, pour qui a demandé moins d’animations ? Nous aurions pu disperser l’accessibilité dans chaque chapitre. Nous l’avons regroupée ici, juste après le premier composant qui la met à l’épreuve, pour en poser les quatre questions une fois. Elles valent ensuite pour tout le reste.
+
+Le site public est complet : il lit, il montre, et on y entre. Il n’a encore jamais écrit une ligne en base.

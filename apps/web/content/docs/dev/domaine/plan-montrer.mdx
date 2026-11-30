@@ -1,0 +1,22 @@
+---
+title: "Le club, avant le code"
+description: "Pourquoi le domaine se découvre en trois temps : ce que le club modélise, les conventions qui relient ses entités, puis ce qu’en voit le visiteur."
+section: "Le domaine du club (1) : ce que le site montre"
+kind: plan
+order: 0
+prerequis:
+  - dev/donnees/le-modele-executable
+  - dev/donnees/les-relations
+---
+
+Nous savons lire un modèle. Il reste à savoir **ce que modélise ce club-là**. Un cours n’est pas un stage, un stage n’est pas un événement, et une discipline n’est ni l’un ni l’autre. Tant que ces mots restent flous, le code qui les manipule le reste aussi.
+
+La partie suit donc l’ordre dans lequel on découvre un métier qu’on ne connaît pas : d’abord les mots, puis les règles qui les tiennent ensemble, enfin ce qu’on en montre.
+
+<Chapitre vers="dev/domaine/comprendre-le-domaine" /> pose le vocabulaire. Chaque entité y naît avec ce qui la distingue des autres : l’art, le créneau hebdomadaire, le contenant de séances, l’entité la plus libre, l’article à part.
+
+<Chapitre vers="dev/domaine/les-conventions" /> traite ce qui revient d’une entité à l’autre : les heures au format HHMM, la date pure d’une séance, le contenu en blocs, la date de publication. Nous en avons fait un chapitre à part plutôt que de les répéter dans chaque modèle. Une convention décidée une fois s’applique partout, et c’est en la voyant à part qu’on comprend qu’elle est une décision.
+
+<Chapitre vers="dev/domaine/ce-que-voit-le-visiteur" /> passe de l’autre côté : les fiches publiques, l’agenda, le fichier `.ics`, les horaires du pied de page. Il montre aussi ce que ces pages **taisent**, comme une adresse e-mail. Ce chapitre vient en dernier, parce qu’on ne peut juger ce qu’on montre qu’une fois le modèle et ses règles connus.
+
+Le domaine n’est pas fini pour autant. Son ouverture aux intervenants extérieurs suppose de savoir écrire et migrer ; elle viendra dans « Le domaine du club (2) » <Cf vers="dev/domaine/un-modele-qui-s-ouvre" />. D’ici là, le visiteur voit le club, mais il lui manque encore une porte d’entrée.

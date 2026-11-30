@@ -1,0 +1,15 @@
+---
+title: "Le moment d’écrire"
+description: "Pourquoi écrire de façon cohérente et faire évoluer la base tiennent dans un seul chapitre, et pourquoi maintenant."
+section: "Données (2) : écrire et faire évoluer"
+kind: plan
+order: 0
+prerequis:
+  - dev/donnees/le-modele-executable
+---
+
+Jusqu’ici, le site n’a fait que lire. Les formulaires vont bientôt lui faire écrire. Avant, deux questions laissées en suspens par « Données (1) » doivent trouver leur réponse. Comment écrire dans plusieurs tables sans laisser la base à moitié modifiée ? Comment faire évoluer le schéma quand la base contient déjà des données ?
+
+Elles pourraient faire deux chapitres. Nous les avons gardées ensemble dans <Chapitre vers="dev/donnees/ecrire-et-faire-evoluer" />, parce qu’elles répondent au même souci : ne jamais laisser la base dans un état que le code ne sait pas lire. Une transaction le garantit pour une écriture, une migration pour le schéma. Le SQL brut, quand Prisma ne suffit pas, se glisse entre les deux.
+
+Cette partie est courte, et elle vient tard à dessein. Un site vitrine montre avant d’enregistrer. Nous avons donc attendu que le site public soit complet pour ouvrir l’écriture, juste avant les formulaires qui l’utiliseront.

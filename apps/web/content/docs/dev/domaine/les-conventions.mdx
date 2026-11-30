@@ -3,6 +3,8 @@ title: "Les conventions du domaine"
 description: "Ce qui relie les entités entre elles : les heures au format HHMM et la règle « fin après début », la date pure d’une séance, le composite de contenu et ses références de médias, le statut d’un fichier, les deux instructeurs d’un créneau, et la date de publication — avec tout ce qui en dépend."
 section: "Le domaine du club (1) : ce que le site montre"
 order: 2
+prerequis:
+  - dev/domaine/comprendre-le-domaine
 entities:
   Course: [beginTime, endTime, instructorId, disciplineId]
   SeminarSession: [date, beginTime, endTime]
@@ -248,7 +250,7 @@ Deux gardes maintiennent la cohérence entre le statut et les pages :
 La relation `PageMediaReference → MediaAsset` est en `onDelete: Restrict` : un fichier affiché ne peut pas non plus être supprimé.
 
 <Callout type="warning">
-Un fichier référencé par une page **ne peut ni quitter le statut publié, ni être supprimé** ; un fichier montré dans une galerie (`GalleryItem`) ne peut pas non plus quitter le statut publié. Le statut et son ancien lien avec les dossiers de stockage relèvent de la partie « Stockage et médias ».
+Un fichier référencé par une page **ne peut ni quitter le statut publié, ni être supprimé** ; un fichier montré dans une galerie (`GalleryItem`) ne peut pas non plus quitter le statut publié. Le statut et son ancien lien avec les dossiers de stockage relèvent de la partie « Stockage et médias » <Cf vers="dev/stockage/un-stockage-objet" />.
 
 <Promesse vers="dev/stockage/enregistrer-ce-qui-est-arrive" section="En attente : une promesse faite à l’administrateur">
 Un fichier déposé naît **en attente** : il existe dans le stockage et en base, mais aucune page publique ne peut l’afficher tant qu’un administrateur ne l’a pas validé.
