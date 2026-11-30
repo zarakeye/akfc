@@ -16,6 +16,17 @@ export interface DocFrontmatter {
    * scripts/check-doc-schema.mjs.
    */
   schema?: ChapterSchema | null
+  /**
+   * `plan` : la page qui ouvre une partie et expose la réflexion qui l'a découpée en chapitres.
+   * Elle se place avant les chapitres et ne prend pas de numéro (vérifié par check-doc-prerequis).
+   */
+  kind?: "plan"
+  /**
+   * Les chapitres à avoir lus avant celui-ci, chemins complets sans extension (« dev/api/… ») :
+   * les prérequis DIRECTS seulement ; la chaîne complète est calculée à l'affichage. Une liste vide
+   * dit que le chapitre se lit seul ; absent, rien n'est affiché.
+   */
+  prerequis?: string[] | null
 }
 
 export interface ChapterSchema {

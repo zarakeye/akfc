@@ -94,6 +94,9 @@ export function groupDocsBySection(pages: DocPage[]): { section: string; number:
     .map(([section, items]) => ({
       section,
       items: [...items].sort((a, b) => {
+        // Le plan ouvre sa partie, quel que soit son `order`.
+        const planCompare = (b.kind === "plan" ? 1 : 0) - (a.kind === "plan" ? 1 : 0)
+        if (planCompare !== 0) return planCompare
         const orderCompare = (a.order ?? 9999) - (b.order ?? 9999)
         if (orderCompare !== 0) return orderCompare
         return a.title.localeCompare(b.title)
@@ -111,7 +114,13 @@ export function groupDocsBySection(pages: DocPage[]): { section: string; number:
     if (UNNUMBERED_SECTIONS.includes(section)) return { section, number: null, items }
     partNumber += 1
     const number = partNumber
-    return { section, number, items: items.map((page, i) => ({ ...page, number: `${number}.${i + 1}` })) }
+    // Le plan n'est pas un chapitre : pas de numéro, et les chapitres se comptent sans lui.
+    let chapter = 0
+    return {
+      section,
+      number,
+      items: items.map((page) => (page.kind === "plan" ? page : { ...page, number: `${number}.${(chapter += 1)}` })),
+    }
   })
 }
 

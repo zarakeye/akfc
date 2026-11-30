@@ -4,6 +4,8 @@ import type { ReactNode, ReactElement } from "react"
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
 import { Promesse } from "#features/docs/ui/Promesse.tsx"
+import { Cf } from "#features/docs/ui/Cf.tsx"
+import { Chapitre } from "#features/docs/ui/Chapitre.tsx"
 import { Terme } from "#features/docs/glossary/Terme.tsx"
 import { Glossaire } from "#features/docs/glossary/Glossaire.tsx"
 import { GlossaireCartes } from "#features/docs/glossary/GlossaireCartes.tsx"
@@ -72,6 +74,10 @@ export const mdxComponents: MDXComponents = {
   Callout,
   // « Nous y reviendrons » : une explication courte et le chapitre qui approfondit (numéro calculé).
   Promesse,
+  // « (cf. 10.7 Valider l'entrée) » : un renvoi sans explication, vers l'avant comme vers l'arrière.
+  Cf,
+  // Un chapitre cité par son numéro et son titre, dans la prose d'un plan de partie.
+  Chapitre,
   Terme,
   Glossaire,
   GlossaireCartes,

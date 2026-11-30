@@ -10,6 +10,7 @@ import { docExists, getDocSource } from "#features/docs/lib/docs.source.ts"
 import { extractToc } from "#features/docs/lib/docs.toc.ts"
 import type { DocFrontmatter } from "#features/docs/lib/docs.types.ts"
 import { mdxComponents } from "#mdx-components.tsx"
+import { Prerequis } from "#features/docs/ui/Prerequis.tsx"
 import { buildFenceIndex } from "#features/docs/lib/fenceIndex.ts"
 import { MdxCodeFence } from "#features/docs/ui/MdxCodeFence.tsx"
 import { generateDocsIndex } from "#features/docs/lib/docs.index.ts"
@@ -132,6 +133,9 @@ export default async function Page({ params }: PageProps) {
             {frontmatter.description}
           </p>
         ) : null}
+
+        {/* Pour qui ne lit pas dans l'ordre : ce qu'il faut avoir lu avant (chaîne calculée). */}
+        {Array.isArray(frontmatter.prerequis) ? <Prerequis slug={slug.join("/")} direct={frontmatter.prerequis} /> : null}
       </div>
     </div>
   )

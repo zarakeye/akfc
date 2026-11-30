@@ -47233,7 +47233,7 @@
   "page /docs/[...slug]": {
    "kind": "page",
    "file": "apps/web/src/app/docs/[...slug]/page.tsx",
-   "line": 35,
+   "line": 36,
    "effects": [
     {
      "model": "Session",

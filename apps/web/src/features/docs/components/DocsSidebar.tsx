@@ -133,6 +133,9 @@ export function DocsSidebar({
                         {doc.number ? (
                           // Retrait suspendu : un titre sur deux lignes reste aligné à droite du numéro.
                           <span className="shrink-0 pt-px text-xs tabular-nums text-muted-foreground">{doc.number}</span>
+                        ) : doc.kind === "plan" ? (
+                          // Le plan de la partie : pas un chapitre, il n'a pas de numéro.
+                          <span className="shrink-0 pt-px text-xs italic text-muted-foreground">plan</span>
                         ) : null}
                         <span>{doc.title}</span>
                       </Link>

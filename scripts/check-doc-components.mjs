@@ -4,6 +4,8 @@
  *
  * - Chaque <Promesse vers="…"> vise un chapitre qui existe (apps/web/content/docs/<vers>.mdx) et, si
  *   elle nomme une section, un titre « ## » ou « ### » de ce chapitre portant exactement ce texte.
+ * - De même pour chaque <Cf vers="…" section="…"> (un renvoi « cf. ») et chaque <Chapitre vers="…">
+ *   (un chapitre cité dans un plan de partie).
  * - Chaque <Callout type="…"> utilise un type connu du composant (sinon il s'affiche sans couleur).
  * - Chaque terme d'un glossaire (glossary.<espace>.json : dev, guide, admin) a une définition courte,
  *   un « défini en » qui vise une section existante de son espace (et un « approfondi en » aussi,
@@ -32,6 +34,7 @@ const headings = (src) =>
 const errors = [];
 let promises = 0;
 let callouts = 0;
+let refs = 0;
 for (const file of walk(DOCS)) {
   const src = fs.readFileSync(file, "utf8");
   const rel = path.relative(ROOT, file);
@@ -44,6 +47,17 @@ for (const file of walk(DOCS)) {
     if (!fs.existsSync(target)) { errors.push(`${rel} : promesse vers « ${vers} », chapitre introuvable`); continue; }
     if (section && !headings(fs.readFileSync(target, "utf8")).has(section)) {
       errors.push(`${rel} : promesse vers « ${vers} », section « ${section} » introuvable`);
+    }
+  }
+  for (const m of src.matchAll(/<(Cf|Chapitre)\b([^>]*)>/g)) {
+    refs += 1;
+    const vers = m[2].match(/vers="([^"]*)"/)?.[1];
+    const section = m[2].match(/section="([^"]*)"/)?.[1];
+    if (!vers) { errors.push(`${rel} : <${m[1]}> sans attribut vers`); continue; }
+    const target = path.join(DOCS, `${vers}.mdx`);
+    if (!fs.existsSync(target)) { errors.push(`${rel} : <${m[1]}> vers « ${vers} », chapitre introuvable`); continue; }
+    if (section && !headings(fs.readFileSync(target, "utf8")).has(section)) {
+      errors.push(`${rel} : <${m[1]}> vers « ${vers} », section « ${section} » introuvable`);
     }
   }
   for (const m of src.matchAll(/<Callout\s+type="([^"]*)"/g)) {
@@ -91,4 +105,4 @@ if (errors.length) {
   for (const e of errors.slice(0, 20)) console.error(`  - ${e}`);
   process.exit(1);
 }
-console.log(`✓ composants de la doc : ${promises} promesse(s), ${callouts} encadré(s), ${terms} terme(s) dans les glossaires, tout existe`);
+console.log(`✓ composants de la doc : ${promises} promesse(s), ${refs} renvoi(s), ${callouts} encadré(s), ${terms} terme(s) dans les glossaires, tout existe`);
