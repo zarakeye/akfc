@@ -3,6 +3,8 @@ title: "Le texte riche"
 description: "Le texte riche d’un bloc est un document ProseMirror transformé en HTML et injecté tel quel dans la page : ce que generateHTML recopie sans vérifier, la liste blanche qui réécrit chaque document à l’entrée et à la lecture, le rendu unique des blocs, et la stratégie différente des commentaires."
 section: "Contenu éditorial"
 order: 2
+prerequis:
+  - dev/contenu/un-contenu-fait-de-blocs
 entities:
   SitePage: [slug, title, content]
 stories:
@@ -98,7 +100,7 @@ Trois effets, tous réels avant ce chapitre :
 
 <DocsTable columnsJson='["Ce qui est envoyé", "Ce que le rendu en faisait", "Conséquence"]' rowsJson='[["textAlign avec du CSS à la suite", "L’extension d’alignement écrit style=\"text-align: …\" en recopiant la valeur.", "Le paragraphe recouvre toute la page (position: fixed), avec une image prise ailleurs : un faux écran du club."], ["La couleur d’un surlignage", "Recopiée de la même façon dans un style.", "Le même recouvrement, par un autre attribut."], ["Un lien javascript:", "Le lien est écrit tel quel.", "Un clic exécute du script sur le domaine du club, avec la session du visiteur."], ["Un type de nœud inconnu", "generateHTML lève une exception.", "La page entière tombe en erreur, pas seulement le bloc."]]' />
 
-L’éditeur ne produit aucun de ces documents, et une page n’est écrite que par un administrateur. Mais la présentation d’un instructeur est écrite par un **membre** (plus loin, chapitre 6), et « l’éditeur ne le produit pas » n’est pas une protection : le serveur reçoit ce qu’on lui envoie, pas ce que l’éditeur aurait envoyé.
+L’éditeur ne produit aucun de ces documents, et une page n’est écrite que par un administrateur. Mais la présentation d’un instructeur est écrite par un **membre** <Cf vers="dev/contenu/un-contenu-ecrit-par-un-membre" />, et « l’éditeur ne le produit pas » n’est pas une protection : le serveur reçoit ce qu’on lui envoie, pas ce que l’éditeur aurait envoyé.
 
 <Callout type="warning">
 Un contenu rendu en HTML brut est une **entrée utilisateur** jusqu’à preuve du contraire. On ne la valide pas en vérifiant qu’elle « a la bonne forme » (un objet), mais en ne gardant que ce qu’on sait rendre sans danger.
@@ -191,7 +193,7 @@ Il agit donc partout où le contrat est appliqué, sans qu’aucune procédure a
 
 **À l’entrée.** Chaque procédure qui enregistre un contenu valide son entrée avec `pageContentSchemaV1`. Ce qui est écrit en base est le document réécrit, jamais le document reçu.
 
-**À la lecture.** `parsePageContentV1` (chapitre 1) lit avec le même schéma, donc avec la même transformation. Un contenu enregistré **avant** la règle est assaini au moment où il est affiché ; il n’y a pas de migration de données à écrire, et rien à oublier.
+**À la lecture.** `parsePageContentV1` <Cf vers="dev/contenu/un-contenu-fait-de-blocs" /> lit avec le même schéma, donc avec la même transformation. Un contenu enregistré **avant** la règle est assaini au moment où il est affiché ; il n’y a pas de migration de données à écrire, et rien à oublier.
 
 <Callout type="tip">
 Un `transform` Zod fait d’un schéma un **traducteur** : la valeur qui en sort n’est pas « la valeur reçue, vérifiée », mais « la valeur qu’on accepte de manipuler ». Le reste du code ne voit jamais l’autre.

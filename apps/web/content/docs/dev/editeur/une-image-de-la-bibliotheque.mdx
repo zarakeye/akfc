@@ -3,6 +3,9 @@ title: "Une image de la bibliothèque dans le texte"
 description: "Le seul nœud Tiptap écrit pour le club : library-image, qui ne garde qu’un identifiant de média et une légende ; sa vue React qui résout l’image et se tait quand elle a disparu ; un sélecteur de médias modal appelé comme une fonction asynchrone ; une légende éditable hors de ProseMirror ; et son double sans React pour le rendu serveur."
 section: "L’éditeur de texte riche"
 order: 2
+prerequis:
+  - dev/editeur/un-modele-adopte-puis-taille
+  - dev/envois/les-formulaires-de-lot
 entities:
   MediaAsset: [id, status, fullPath]
 stories:
@@ -22,7 +25,7 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** L’éditeur des blocs de texte vient d’un modèle de Tiptap, dont la chaîne d’envoi d’image ne sert qu’au banc d’essai. Il fallait pourtant pouvoir mettre une photo au milieu d’un texte.
 
-Le modèle de Tiptap insère une image par son **adresse** : `<img src="https://…">`, rangée dans le document. Pour le club, c’est exactement ce qu’il ne faut pas faire. Une adresse change quand le fichier est renommé ou déplacé dans la bibliothèque ; elle reste valable quand le fichier est retiré, ou quand il n’a jamais été validé ; et elle ne dit rien au recensement des médias, qui doit savoir qu’une page utilise ce fichier. Le chapitre « Un contenu fait de blocs » l’a posé en règle : **des références, jamais des URLs**.
+Le modèle de Tiptap insère une image par son **adresse** : `<img src="https://…">`, rangée dans le document. Pour le club, c’est exactement ce qu’il ne faut pas faire. Une adresse change quand le fichier est renommé ou déplacé dans la bibliothèque ; elle reste valable quand le fichier est retiré, ou quand il n’a jamais été validé ; et elle ne dit rien au recensement des médias, qui doit savoir qu’une page utilise ce fichier. Le chapitre <Chapitre vers="dev/contenu/un-contenu-fait-de-blocs" /> l’a posé en règle : **des références, jamais des URLs**.
 
 ## Un nœud qui ne connaît qu’un identifiant 🖼️
 
@@ -75,7 +78,7 @@ Le pont entre les deux est une promesse dont on garde la fonction `resolve` :
 Le bouton de la barre d’outils et le bouton « Remplacer » de chaque image appellent la même fonction. Le premier insère un nœud (`insertLibraryImage`), le second change l’attribut `mediaId` du nœud existant.
 
 <Callout type="concept">
-**Une modale qu’on attend.** C’est le même geste que le dialogue des fichiers déjà présents dans la bibliothèque (chapitre « Les formulaires de lot ») : transformer une interface déclarative en `await`, pour que le code qui l’appelle se lise de haut en bas.
+**Une modale qu’on attend.** C’est le même geste que le dialogue des fichiers déjà présents dans la bibliothèque <Cf vers="dev/envois/les-formulaires-de-lot" /> : transformer une interface déclarative en `await`, pour que le code qui l’appelle se lise de haut en bas.
 </Callout>
 
 ## La vue, qui résout et se tait

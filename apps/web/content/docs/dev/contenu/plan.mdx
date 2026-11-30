@@ -1,0 +1,22 @@
+---
+title: "Un format, puis tout ce qui en dépend"
+description: "Pourquoi le contenu éditorial prend neuf chapitres : un format commun pour tous les textes, ce qu’il faut pour l’écrire, le montrer et le recenser sans danger, puis les contenus propres au site."
+section: "Contenu éditorial"
+kind: plan
+order: 0
+prerequis:
+  - dev/domaine/les-conventions
+  - dev/finder/trois-finders-en-un
+---
+
+Le site a des textes partout : la présentation d’une discipline, le programme d’un stage, une actualité, une page libre, la présentation d’un instructeur. Le projet aurait pu leur donner chacun son format. Il leur en a donné un seul : une liste de blocs, en JSON. Cette partie part de cette décision et en suit toutes les conséquences.
+
+**Le format.** <Chapitre vers="dev/contenu/un-contenu-fait-de-blocs" /> pose le contrat, bloc par bloc, et deux règles qui reviendront partout : un contenu porte un numéro de version, et il référence un fichier par son identifiant, jamais par son adresse. <Chapitre vers="dev/contenu/le-texte-riche" /> traite aussitôt le bloc le plus dangereux, le texte riche, transformé en HTML et injecté tel quel dans la page. Nous l’avons placé en deuxième, avant même l’éditeur, parce qu’une faille de format se corrige au format et non plus loin.
+
+**Écrire, montrer, recenser.** Trois chapitres suivent un contenu de bout en bout. <Chapitre vers="dev/contenu/le-registre-et-l-editeur" /> donne à chaque type de bloc son éditeur, dans un registre que le compilateur oblige à être complet. <Chapitre vers="dev/contenu/le-rendu-serveur" /> le rend sur le serveur, tous ses fichiers résolus en une requête. <Chapitre vers="dev/contenu/le-recensement-des-fichiers" /> tient la liste des fichiers que chaque contenu affiche, pour qu’on ne puisse ni supprimer ni dépublier une image en place.
+
+**Un auteur qui n’est pas administrateur.** <Chapitre vers="dev/contenu/un-contenu-ecrit-par-un-membre" /> rouvre toutes ces questions pour la présentation d’un instructeur. Elle est écrite par le membre lui-même, mais affichée sur une page publique : qui peut écrire, quels fichiers il peut montrer, quel avatar. Il vient après le recensement, parce que c’est le recensement qui rend un fichier public.
+
+**Les contenus du site.** Les trois derniers chapitres ne portent plus sur le format, mais sur ce que le club règle lui-même pour l’ensemble du site. <Chapitre vers="dev/contenu/reglages-du-site" /> traite l’identité du site et ses informations légales, dans une ligne unique de la base. <Chapitre vers="dev/contenu/la-page-d-accueil" /> montre une page assemblée plutôt qu’écrite, à partir de cinq sources. <Chapitre vers="dev/contenu/les-partenaires" /> présente la MJC et la fédération, et la page « S’inscrire » qui renvoie vers elles.
+
+Le texte riche lui-même, vu du côté de celui qui écrit, a sa propre partie, juste après.

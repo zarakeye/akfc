@@ -3,6 +3,8 @@ title: "Les partenaires et la page « S’inscrire »"
 description: "Les partenaires du club (la MJC, la fédération) : un rôle, un logo, un site, des liens utiles en JSON, validés à l’écriture et filtrés à la lecture ; un ordre enregistré en une opération ; une lecture publique qui ne casse jamais ; et la page « S’inscrire », qui envoie là où l’on s’inscrit vraiment."
 section: "Contenu éditorial"
 order: 9
+prerequis:
+  - dev/contenu/reglages-du-site
 entities:
   SitePartner: [name, role, description, websiteUrl, links, logoMime, logoUpdatedAt, position, isActive]
   SitePage: [slug, content]
@@ -36,7 +38,7 @@ Ces organismes sont les **partenaires** du club. Ils apparaissent dans le pied d
 
 ## Un partenaire complet
 
-Le chapitre « Six portes, trois familles » a fait naître `SitePartner` avec ce qu’un logo demande : un nom, le logo en octets, son type, sa date de version, une position, un drapeau « actif ». Il reçoit ici ce qui fait de lui un partenaire :
+Le chapitre <Chapitre vers="dev/envois/sept-portes-trois-familles" /> a fait naître `SitePartner` avec ce qu’un logo demande : un nom, le logo en octets, son type, sa date de version, une position, un drapeau « actif ». Il reçoit ici ce qui fait de lui un partenaire :
 
 <SchemaModel model="SitePartner" shows="id,name,logoMime,logoUpdatedAt,position,isActive" />
 

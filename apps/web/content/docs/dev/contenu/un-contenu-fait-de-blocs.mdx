@@ -3,6 +3,9 @@ title: "Un contenu fait de blocs"
 description: "Pourquoi tous les textes du site sont enregistrés dans un même format, une liste de blocs en JSON : le contrat Zod bloc par bloc, l’union discriminée, l’enveloppe versionnée, les références aux médias, et la lecture tolérante d’un contenu enregistré."
 section: "Contenu éditorial"
 order: 1
+prerequis:
+  - dev/domaine/les-conventions
+  - dev/api/valider-l-entree
 entities:
   SitePage: [slug, title, content]
   Post: [content]
@@ -46,7 +49,7 @@ Tous ces textes sont écrits avec le même outil, le **constructeur de pages**, 
 
 <DocsTable columnsJson='["Bloc", "Ce qu’il affiche"]' rowsJson='[["tiptap", "Du texte riche : titres, listes, liens, citations, code, cases à cocher, images de la bibliothèque dans le texte."], ["image-gallery", "Une galerie d’images, en grille, carrousel ou mosaïque, avec légendes."], ["audio-collection", "Une liste de pistes audio."], ["document-list", "Une liste de documents à télécharger."], ["media-text", "Un média (image, vidéo, avatar d’un membre ou logo du site) à côté d’un texte, sur deux colonnes."], ["float-text", "Une petite image que le texte enrobe, comme un portrait dans une présentation."]]' />
 
-Chaque endroit qui accueille un tel contenu est une colonne JSON d’une entité : `SitePage.content`, `Post.content`, `Discipline.description` et `Discipline.summary`, `Course.content`, `Seminar.description`, `program` et `summary`, `Event.content` et `summary`, `User.instructorBio`. La base en garde la liste, parce que chacun doit déclarer les fichiers qu’il affiche (plus loin, chapitre 5) :
+Chaque endroit qui accueille un tel contenu est une colonne JSON d’une entité : `SitePage.content`, `Post.content`, `Discipline.description` et `Discipline.summary`, `Course.content`, `Seminar.description`, `program` et `summary`, `Event.content` et `summary`, `User.instructorBio`. La base en garde la liste, parce que chacun doit déclarer les fichiers qu’il affiche <Cf vers="dev/contenu/le-recensement-des-fichiers" /> :
 
 <CodeExample
   language="prisma"
@@ -121,7 +124,7 @@ Le bloc média-texte montre comment un contrat absorbe son propre passé :
   stepsJson='[{"title": "Deux parties facultatives", "body": "Le texte et le média sont facultatifs. Avec les deux, le bloc s’affiche sur deux colonnes ; avec un seul, centré sur toute la largeur. Un bloc vide est permis : c’est l’état d’un bloc qu’on vient d’ajouter.", "scope": "4-4", "focus": "4-4"}, {"title": "Un ancien tableau devient un média", "body": "Ce bloc acceptait autrefois une LISTE de médias. Un contenu de cette époque est encore en base : `z.preprocess` reçoit la valeur brute avant toute validation et réduit un tableau à son premier élément.", "scope": "13-15", "focus": "15-15"}, {"title": "Un objet sans sorte devient un fichier", "body": "Avant l’arrivée des avatars, un média n’avait pas de `kind`. Un objet sans ce champ est un ancien fichier de bibliothèque : on lui ajoute `kind: \"library\"`, et l’union discriminée qui suit peut le reconnaître.", "scope": "16-24", "focus": "22-22"}, {"title": "Puis la validation ordinaire", "body": "Ce qui sort du preprocess est validé par le schéma d’aujourd’hui. Le passé est traduit à la LECTURE, une fois pour toutes, au lieu d’être traité par chaque composant qui lit un bloc.", "scope": "25-25", "focus": "25-25"}]'
 />
 
-Le côté du média n’est **pas** enregistré dans un bloc média-texte : le rendu alterne, gauche puis droite, d’un bloc média-texte au suivant (plus loin, chapitre 4). Le bloc texte enrobant, lui, enregistre son côté :
+Le côté du média n’est **pas** enregistré dans un bloc média-texte : le rendu alterne, gauche puis droite, d’un bloc média-texte au suivant <Cf vers="dev/contenu/le-rendu-serveur" />. Le bloc texte enrobant, lui, enregistre son côté :
 
 <CodeExample
   language="ts"
@@ -153,9 +156,9 @@ Les six schémas sont réunis en une seule union, discriminée par le champ `typ
 
 `z.discriminatedUnion` lit d’abord `type`, puis valide le bloc avec le seul schéma correspondant. Une simple `z.union` essaierait les six schémas l’un après l’autre et, en cas d’échec, rapporterait six listes d’erreurs ; ici l’erreur nomme le bon bloc, ou dit que `type` est inconnu.
 
-Côté TypeScript, l’union donne le **rétrécissement** : dans `if (block.type === "image-gallery")`, le compilateur sait que `block.items` existe. Un `switch` sur `block.type` peut même être vérifié **exhaustif** — le chapitre 5 s’en sert pour qu’aucun bloc n’échappe au recensement des fichiers.
+Côté TypeScript, l’union donne le **rétrécissement** : dans `if (block.type === "image-gallery")`, le compilateur sait que `block.items` existe. Un `switch` sur `block.type` peut même être vérifié **exhaustif** — le chapitre <Chapitre vers="dev/contenu/le-recensement-des-fichiers" /> s’en sert pour qu’aucun bloc n’échappe au recensement des fichiers.
 
-`PageBlockKindV1` est l’union des valeurs de `type` : `"tiptap" | "image-gallery" | …`. Le registre des blocs (plus loin, chapitre 3) l’utilise pour exiger une définition par type.
+`PageBlockKindV1` est l’union des valeurs de `type` : `"tiptap" | "image-gallery" | …`. Le registre des blocs <Cf vers="dev/contenu/le-registre-et-l-editeur" /> l’utilise pour exiger une définition par type.
 
 ## L’enveloppe versionnée
 
@@ -178,9 +181,9 @@ Une évolution **compatible** — un champ facultatif en plus, un champ avec une
 
 ## Des références, jamais des URLs 🔗
 
-Aucun bloc ne contient l’URL ni le chemin d’un fichier, seulement son `mediaId`. La partie « Stockage et médias » a montré pourquoi : un fichier se renomme, se déplace, change de statut. Une URL enregistrée dans une page casserait au premier déplacement ; un identifiant ne bouge pas.
+Aucun bloc ne contient l’URL ni le chemin d’un fichier, seulement son `mediaId`. La partie « Stockage et médias » a montré pourquoi <Cf vers="dev/stockage/modifier-sans-casser" /> : un fichier se renomme, se déplace, change de statut. Une URL enregistrée dans une page casserait au premier déplacement ; un identifiant ne bouge pas.
 
-L’URL est donc **calculée au rendu**, à partir de l’identifiant, avec la route qui convient au lecteur (la route privée dans l’éditeur, la route publique pour un visiteur). Le chapitre 4 montre ce calcul ; le chapitre 5, comment la base apprend qu’un fichier est placé.
+L’URL est donc **calculée au rendu**, à partir de l’identifiant, avec la route qui convient au lecteur (la route privée dans l’éditeur, la route publique pour un visiteur). Le chapitre <Chapitre vers="dev/contenu/le-rendu-serveur" /> montre ce calcul ; le chapitre <Chapitre vers="dev/contenu/le-recensement-des-fichiers" />, comment la base apprend qu’un fichier est placé.
 
 <Callout type="info">
 Le même principe vaut pour l’avatar et le logo : on enregistre **qui** (« l’avatar de ce membre », « le logo du site »), jamais **quoi** (un fichier). Ce qui est enregistré ne vieillit pas.

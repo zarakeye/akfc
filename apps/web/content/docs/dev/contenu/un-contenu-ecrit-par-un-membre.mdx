@@ -3,6 +3,8 @@ title: "Un contenu écrit par un membre"
 description: "Ce qui change quand l’auteur d’un contenu public n’est pas un administrateur : la présentation d’instructeur, ce que le recensement rend public, qui peut écrire, quels fichiers et quel avatar montrer, la lecture d’un chemin par position, le sélecteur ouvert sur son espace, l’ordre réservé au club et le rattrapage du démarrage."
 section: "Contenu éditorial"
 order: 6
+prerequis:
+  - dev/contenu/le-recensement-des-fichiers
 entities:
   User: [instructorBio, instructorOrder, avatar]
   MediaAsset: [fullPath, status]
@@ -109,7 +111,7 @@ La règle est simple à énoncer : un membre ne montre que **ce qui lui appartie
 
 La fonction ne décide rien : elle **classe**. L’enregistrement refusera s’il y a un reste ; le rattrapage du démarrage, lui, ne déclarera que la première liste. Une seule définition de « ce qui est à lui », deux usages.
 
-Un fichier de son espace doit encore être **validé** pour être recensé (chapitre 5), et seul un administrateur valide les fichiers d’un espace personnel. La présentation d’un instructeur passe donc par une **modération** : il dépose sa photo, un administrateur la valide, la présentation peut la montrer.
+Un fichier de son espace doit encore être **validé** pour être recensé <Cf vers="dev/contenu/le-recensement-des-fichiers" />, et seul un administrateur valide les fichiers d’un espace personnel. La présentation d’un instructeur passe donc par une **modération** : il dépose sa photo, un administrateur la valide, la présentation peut la montrer.
 
 ## Lire un chemin par position
 
@@ -160,7 +162,7 @@ Refuser à l’enregistrement ne suffit pas à rendre l’outil utilisable : il 
   fullFileTitle="Voir le fichier complet"
 />
 
-`resolvePersoBaseFolder` est la fonction qui fabrique le chemin de l’espace personnel à l’envoi d’un fichier (partie « Stockage et médias ») : le sélecteur s’ouvre exactement là où le membre dépose ses photos. Le profil le passe au constructeur comme `mediaRoot` (chapitre 3).
+`resolvePersoBaseFolder` est la fonction qui fabrique le chemin de l’espace personnel à l’envoi d’un fichier <Cf vers="dev/stockage/signer-un-envoi" /> : le sélecteur s’ouvre exactement là où le membre dépose ses photos. Le profil le passe au constructeur comme `mediaRoot` <Cf vers="dev/contenu/le-registre-et-l-editeur" />.
 
 Pour que le sélecteur puisse **lire** ce dossier, la garde de lecture devait l’accepter. Elle ne connaissait que les espaces de groupe :
 
@@ -217,7 +219,7 @@ C’est un cas d’école : un champ **sans écran** n’est pas un champ sans r
 
 ## Les présentations d’avant
 
-Des présentations ont été enregistrées avant ces règles, et un **rattrapage** recalcule leur recensement à chaque démarrage (chapitre 5). Recalculer sans les règles reviendrait à republier, au démarrage, ce que l’enregistrement refuse désormais. Le rattrapage les applique donc :
+Des présentations ont été enregistrées avant ces règles, et un **rattrapage** recalcule leur recensement à chaque démarrage <Cf vers="dev/contenu/le-recensement-des-fichiers" />. Recalculer sans les règles reviendrait à republier, au démarrage, ce que l’enregistrement refuse désormais. Le rattrapage les applique donc :
 
 <CodeExample
   language="ts"
@@ -232,7 +234,7 @@ Des présentations ont été enregistrées avant ces règles, et un **rattrapage
 
 Pour un membre qui n’est pas administrateur, seuls ses propres fichiers sont recensés : un contenu vide, et leurs identifiants passés à part (`extraMediaIds`). La différence calculée retire les lignes des autres fichiers : ils cessent d’être servis au public. L’écart est écrit dans les journaux du serveur, avec l’identifiant du membre, pour que la présentation soit corrigée.
 
-Sur la page, une telle image apparaît alors cassée — la route publique la refuse —, ce qui se voit et se corrige ; un avatar d’un autre membre resterait visible, puisque la route des avatars ne vérifie rien (chapitre 4). C’est pourquoi le journal le nomme aussi.
+Sur la page, une telle image apparaît alors cassée — la route publique la refuse —, ce qui se voit et se corrige ; un avatar d’un autre membre resterait visible, puisque la route des avatars ne vérifie rien <Cf vers="dev/contenu/le-rendu-serveur" />. C’est pourquoi le journal le nomme aussi.
 
 ## Récapitulatif
 

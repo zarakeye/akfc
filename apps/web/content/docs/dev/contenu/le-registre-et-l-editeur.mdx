@@ -3,6 +3,9 @@ title: "Le registre et l’éditeur"
 description: "Comment chaque type de bloc trouve son éditeur et son rendu : la définition d’un bloc, un registre que le compilateur oblige à être complet, le cast de variance qui le parcourt, un éditeur contrôlé, les blocs permis par hôte, le sélecteur de fichiers et son dossier de départ, et les aperçus."
 section: "Contenu éditorial"
 order: 3
+prerequis:
+  - dev/contenu/un-contenu-fait-de-blocs
+  - dev/finder/trois-finders-en-un
 entities:
   SitePage: [slug, title, content]
   MediaAsset: [fullPath, status]
@@ -38,7 +41,7 @@ Un parcours traverse ce chapitre : l’administrateur qui compose une page dans 
 
 ## Ce qu’il faut pour un bloc
 
-Pour qu’un type de bloc existe vraiment, il faut quatre choses : un **schéma** dans le contrat (chapitre 1), un **éditeur** dans le tableau de bord, un **rendu** sur le site, et une entrée dans le menu « + » qui l’ajoute. Les trois dernières sont réunies dans une **définition** :
+Pour qu’un type de bloc existe vraiment, il faut quatre choses : un **schéma** dans le contrat <Cf vers="dev/contenu/un-contenu-fait-de-blocs" />, un **éditeur** dans le tableau de bord, un **rendu** sur le site, et une entrée dans le menu « + » qui l’ajoute. Les trois dernières sont réunies dans une **définition** :
 
 <CodeExample
   language="tsx"
@@ -66,7 +69,7 @@ Voici une définition complète :
   fullFileTitle="Voir le fichier complet"
 />
 
-`Editor` est un composant **client**, utilisé dans le tableau de bord. `View` est un composant **serveur** : son fichier s’appelle `view.server.tsx`, et il ne s’exécute jamais dans le navigateur (plus loin, chapitre 4). `defaultData` fabrique le bloc vide que le menu « + » insère ; l’identifiant lui est fourni par le constructeur.
+`Editor` est un composant **client**, utilisé dans le tableau de bord. `View` est un composant **serveur** : son fichier s’appelle `view.server.tsx`, et il ne s’exécute jamais dans le navigateur <Cf vers="dev/contenu/le-rendu-serveur" />. `defaultData` fabrique le bloc vide que le menu « + » insère ; l’identifiant lui est fourni par le constructeur.
 
 ## Un registre que le compilateur vérifie
 
@@ -157,7 +160,7 @@ La liste est une liste d’**autorisation** : un bloc ajouté au registre plus t
 
 ## Choisir un fichier
 
-Les éditeurs de blocs ouvrent le sélecteur de fichiers de la bibliothèque — le finder de la partie « Le finder », en mode sélection. Ils ont besoin de deux valeurs que l’hôte connaît, partagées par un **contexte** React plutôt que passées de bloc en bloc :
+Les éditeurs de blocs ouvrent le sélecteur de fichiers de la bibliothèque — le finder de la partie « Le finder » <Cf vers="dev/finder/trois-finders-en-un" />, en mode sélection. Ils ont besoin de deux valeurs que l’hôte connaît, partagées par un **contexte** React plutôt que passées de bloc en bloc :
 
 <CodeExample
   language="tsx"
@@ -170,7 +173,7 @@ Les éditeurs de blocs ouvrent le sélecteur de fichiers de la bibliothèque —
   fullFileTitle="Voir le fichier complet"
 />
 
-`appRoot` est la racine de l’application (`AKFC`), envoyée avec chaque requête de fichiers : le serveur la compare à la sienne (`sameAppRoot`). `mediaRoot` est le dossier où **s’ouvre** le sélecteur. Pour un administrateur, c’est la racine : toute la bibliothèque. Pour un instructeur qui rédige sa présentation, c’est son espace personnel, le seul dont il puisse publier les fichiers (plus loin, chapitre 6). Les deux valeurs étaient confondues : le sélecteur d’un instructeur s’ouvrait sur la racine, que le serveur refusait de lui lister.
+`appRoot` est la racine de l’application (`AKFC`), envoyée avec chaque requête de fichiers : le serveur la compare à la sienne (`sameAppRoot`). `mediaRoot` est le dossier où **s’ouvre** le sélecteur. Pour un administrateur, c’est la racine : toute la bibliothèque. Pour un instructeur qui rédige sa présentation, c’est son espace personnel, le seul dont il puisse publier les fichiers <Cf vers="dev/contenu/un-contenu-ecrit-par-un-membre" />. Les deux valeurs étaient confondues : le sélecteur d’un instructeur s’ouvrait sur la racine, que le serveur refusait de lui lister.
 
 Le sélecteur rend des **chemins** ; un bloc enregistre des **identifiants**. La traduction est faite par le serveur, au moment du choix :
 
@@ -184,7 +187,7 @@ Le sélecteur rend des **chemins** ; un bloc enregistre des **identifiants**. La
   stepsJson='[{"title": "La promesse de l’éditeur", "body": "L’éditeur de texte a demandé une image en ouvrant le sélecteur, et attend une promesse. On la récupère ; annuler la résout avec `null`.", "scope": "3-4", "focus": "3"}, {"title": "Le serveur traduit", "body": "`pathsToMediaIds`, commune à tous les formulaires, appelle `media.resolveByPaths` : le serveur vérifie que l’utilisateur peut lire ces chemins, puis rend l’identifiant de chacun. Si aucun n’a de média, ou si le serveur refuse, l’erreur remonte au sélecteur, qui l’affiche et reste ouvert ; la promesse attend encore.", "scope": "5-7", "focus": "7"}, {"title": "Le premier identifiant trouvé", "body": "Le nœud image du texte n’en prend qu’un. C’est cet identifiant, et non le chemin, qui entre dans le document.", "scope": "8-10", "focus": "10"}]'
 />
 
-Le sélecteur ne montre que les fichiers ; il ne garantit pas qu’ils sont **validés**. Un fichier en attente peut être choisi, mais l’enregistrement le refusera (plus loin, chapitre 5) : on ne publie pas un fichier qu’un administrateur n’a pas validé.
+Le sélecteur ne montre que les fichiers ; il ne garantit pas qu’ils sont **validés**. Un fichier en attente peut être choisi, mais l’enregistrement le refusera <Cf vers="dev/contenu/le-recensement-des-fichiers" /> : on ne publie pas un fichier qu’un administrateur n’a pas validé.
 
 ## L’aperçu, sous chaque éditeur
 
@@ -203,7 +206,7 @@ Sous chaque éditeur, un aperçu montre le bloc tel qu’il sera publié. Il ne 
 
 `media.resolveByIds` rend des URLs de la route **privée** : l’aperçu est vu par un utilisateur connecté, et un fichier n’a pas à être placé pour qu’il le voie. Elle ne résout que les fichiers **validés**, hors corbeille ; pour un membre qui n’est pas administrateur, seulement ceux qu’il peut lire. Un fichier repassé en attente après avoir été choisi apparaît donc comme « introuvable » dans l’aperçu, avec un message qui dit pourquoi, au lieu d’un vide.
 
-Pour le reste, l’aperçu reprend le rendu public : le même `richTextHtml` pour le texte (chapitre 2), les mêmes classes CSS (`akfc-prose`, `akfc-block-columns`), donc les mêmes réglages de style. Et la même alternance des blocs média-texte, calculée de la même façon dans `PageBuilder` et dans `PageRenderer`.
+Pour le reste, l’aperçu reprend le rendu public : le même `richTextHtml` pour le texte <Cf vers="dev/contenu/le-texte-riche" />, les mêmes classes CSS (`akfc-prose`, `akfc-block-columns`), donc les mêmes réglages de style. Et la même alternance des blocs média-texte, calculée de la même façon dans `PageBuilder` et dans `PageRenderer`.
 
 Un hôte complet ressemble à ceci — la présentation d’un instructeur, sur son profil :
 

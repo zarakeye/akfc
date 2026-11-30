@@ -3,6 +3,8 @@ title: "Le recensement des fichiers"
 description: "Comment la base sait quels fichiers chaque contenu affiche : la table PageMediaReference, l’extraction exhaustive vérifiée par le compilateur, la synchronisation par différence dans la transaction d’enregistrement, et tout ce qui s’appuie dessus — la route publique, la corbeille, le changement de statut, la suppression."
 section: "Contenu éditorial"
 order: 5
+prerequis:
+  - dev/contenu/le-rendu-serveur
 entities:
   PageMediaReference: [mediaAssetId, pageType, pageId]
   MediaAsset: [status, fullPath]
@@ -57,7 +59,7 @@ La réponse est donc **précalculée** : une table relie chaque fichier à chaqu
 
 <SchemaModel model="PageMediaReference" />
 
-Une ligne par fichier et par contenu. `pageType` dit **quelle colonne** (chapitre 1 : `SITE_PAGE`, `POST`, `DISCIPLINE`, `INSTRUCTOR_BIO`…), `pageId` **quelle ligne** — en texte, parce que certains contenus ont un identifiant numérique, d’autres un slug, d’autres un cuid. La relation vers le fichier est en `onDelete: Restrict` : la base refuse de supprimer un fichier encore recensé (partie « Données (1) »).
+Une ligne par fichier et par contenu. `pageType` dit **quelle colonne** (`SITE_PAGE`, `POST`, `DISCIPLINE`, `INSTRUCTOR_BIO`…) <Cf vers="dev/contenu/un-contenu-fait-de-blocs" />, `pageId` **quelle ligne** — en texte, parce que certains contenus ont un identifiant numérique, d’autres un slug, d’autres un cuid. La relation vers le fichier est en `onDelete: Restrict` : la base refuse de supprimer un fichier encore recensé <Cf vers="dev/donnees/les-relations" />.
 
 <SchemaDiagram />
 
@@ -107,10 +109,10 @@ Dans le texte riche, la descente est récursive et défensive :
   fullFileTitle="Voir le fichier complet"
 />
 
-Elle ne suppose rien de la forme du document : un nœud qui n’est pas un objet est ignoré, une liste d’enfants absente aussi. Le document a déjà été assaini (chapitre 2), mais l’extraction est aussi appelée par d’autres chemins ; elle ne doit lever dans aucun cas.
+Elle ne suppose rien de la forme du document : un nœud qui n’est pas un objet est ignoré, une liste d’enfants absente aussi. Le document a déjà été assaini <Cf vers="dev/contenu/le-texte-riche" />, mais l’extraction est aussi appelée par d’autres chemins ; elle ne doit lever dans aucun cas.
 
 <Callout type="tip">
-`extractMediaIdsFromContent` sert au **rendu** (quels fichiers résoudre, chapitre 4) et au **recensement** (quels fichiers déclarer). Une seule fonction : ce que la page affiche et ce que la base croit qu’elle affiche ne peuvent pas diverger.
+`extractMediaIdsFromContent` sert au **rendu** (quels fichiers résoudre) <Cf vers="dev/contenu/le-rendu-serveur" /> et au **recensement** (quels fichiers déclarer). Une seule fonction : ce que la page affiche et ce que la base croit qu’elle affiche ne peuvent pas diverger.
 </Callout>
 
 ## La synchronisation, dans la transaction
@@ -197,7 +199,7 @@ Le `switch` est exhaustif sur `PageReferencerKind`, comme l’extraction l’est
 
 L’administrateur lit par exemple « POST #42, galerie « Stage d’été » » : il sait quoi retirer d’abord. Une page ne perd jamais une image parce que quelqu’un a rangé la bibliothèque.
 
-**Le changement de statut.** Repasser en attente un fichier affiché est refusé de la même façon (`assertStatusChangeDoesntUnpublishReferencedAssets`, partie « Stockage et médias ») : un fichier affiché ne devient pas, à l’insu de la page, un fichier que plus personne ne peut voir.
+**Le changement de statut.** Repasser en attente un fichier affiché est refusé de la même façon (`assertStatusChangeDoesntUnpublishReferencedAssets`) <Cf vers="dev/stockage/servir-un-fichier" section="Valider, c’est changer une colonne" /> : un fichier affiché ne devient pas, à l’insu de la page, un fichier que plus personne ne peut voir.
 
 **La suppression.** La relation `onDelete: Restrict` fait refuser par la base elle-même la suppression d’un fichier recensé. C’est le dernier filet, si une procédure oubliait la vérification.
 

@@ -3,6 +3,9 @@ title: "Un modèle adopté, puis taillé"
 description: "L’éditeur de texte riche des blocs : un modèle officiel de Tiptap copié dans le dépôt (boutons, menus, nœuds, styles), ce qui en sert et ce qui ne sert qu’au banc d’essai ; l’éditeur du constructeur, ses extensions et sa barre d’outils ; un éditeur créé une fois, qui lit son contenu au montage et remonte chaque frappe sans boucle."
 section: "L’éditeur de texte riche"
 order: 1
+prerequis:
+  - dev/contenu/le-texte-riche
+  - dev/contenu/le-registre-et-l-editeur
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -53,7 +56,7 @@ Ses extensions décident de ce qu’on peut écrire :
 
 Le lien se configure à part : `openOnClick: false`, pour qu’un clic dans l’éditeur place le curseur au lieu d’ouvrir la page liée.
 
-Les extensions ne sont pas qu’un choix d’interface : elles définissent le **schéma** du document. Un nœud que l’éditeur sait produire doit être connu du rendu serveur (`richTextHtml`), sinon `generateHTML` lève et le bloc s’affiche vide, et de la liste blanche (`sanitizeRichText`), sinon il est retiré à l’enregistrement. Le chapitre « Le texte riche » décrit ces deux autres listes ; elles sont aujourd’hui alignées sur celle-ci, à la main.
+Les extensions ne sont pas qu’un choix d’interface : elles définissent le **schéma** du document. Un nœud que l’éditeur sait produire doit être connu du rendu serveur (`richTextHtml`), sinon `generateHTML` lève et le bloc s’affiche vide, et de la liste blanche (`sanitizeRichText`), sinon il est retiré à l’enregistrement. Le chapitre <Chapitre vers="dev/contenu/le-texte-riche" /> décrit ces deux autres listes ; elles sont aujourd’hui alignées sur celle-ci, à la main.
 
 ## Créé une fois, nourri au montage
 
