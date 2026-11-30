@@ -3,6 +3,8 @@ title: "Un composant, des adaptateurs"
 description: "Pourquoi le finder ne sait rien du stockage : quatre écrans pour un seul explorateur, le motif adaptateur, le contrat FileAdapter (une méthode obligatoire, des capacités facultatives), le FinderNode comme langue commune, l’adaptateur de la bibliothèque, un list suivi du clic jusqu’au serveur et retour, et la base qui complète les fiches après coup."
 section: "Le finder"
 order: 1
+prerequis:
+  - dev/stockage/un-explorateur-sur-un-sac-de-cles
 entities:
   MediaAsset: [fullPath, status, originalFileName, description, bytes, width, height, uploaderUserId, uploadedAt]
   Folder: [fullPath, status]
@@ -106,7 +108,7 @@ Et chaque écran choisit son adaptateur au moment d’afficher le finder. La pag
   fullFileTitle="Voir le fichier complet"
 />
 
-« Mes espaces » écrit la même ligne avec `memberFinderAdapter` ; le chapitre 7 l’ouvrira. Le finder, lui, ne voit jamais la différence.
+« Mes espaces » écrit la même ligne avec `memberFinderAdapter` ; le chapitre <Chapitre vers="dev/finder/trois-finders-en-un" /> l’ouvrira. Le finder, lui, ne voit jamais la différence.
 
 <Callout type="concept">
 Le finder dépend d’une **forme**, pas d’une **implémentation**. C’est ce qu’on appelle l’inversion de dépendance : au lieu que le composant aille chercher ce dont il a besoin, on le lui fournit, et il n’exige qu’une chose, que ce qu’on lui fournit respecte le contrat.
@@ -160,7 +162,7 @@ Plus bas dans le même composant, si `supportsTree` est faux, l’arbre rend un 
   fullFileTitle="Voir le fichier complet"
 />
 
-Et le glisser-déposer, au moment du dépôt, vérifie `adapter.moveItems` avant d’appeler quoi que ce soit (chapitre 6).
+Et le glisser-déposer, au moment du dépôt, vérifie `adapter.moveItems` avant d’appeler quoi que ce soit <Cf vers="dev/finder/le-glisser-deposer" />.
 
 👉 une capacité absente ne casse rien : elle retire un morceau d’interface
 👉 c’est le finder qui s’adapte, jamais l’adaptateur qui fait semblant
@@ -190,7 +192,7 @@ Quatre champs portent l’essentiel.
 
 **`id`, l’identité.** Pour la bibliothèque, il vaut le chemin. Le contrat ne l’impose pas : un autre adaptateur pourrait donner un identifiant de base. Le finder s’en sert pour la sélection et les clés React, jamais pour appeler le serveur.
 
-**`hasChildren` et `children`, deux façons de parler des enfants.** C’est la convention la plus subtile du contrat, et l’arbre en dépend entièrement (chapitre 3) :
+**`hasChildren` et `children`, deux façons de parler des enfants.** C’est la convention la plus subtile du contrat, et l’arbre en dépend entièrement <Cf vers="dev/finder/l-arbre-charge-par-paliers" /> :
 
 - `children` vaut `undefined` : les enfants **n’ont pas été chargés** ;
 - `children` vaut `[]` : le dossier est **vide pour de vrai** ;
@@ -221,9 +223,9 @@ Trois choix s’y lisent.
 
 **`list` est un `getTree` de profondeur 1.** Une seule porte de lecture côté serveur, donc un seul endroit où vérifier les droits, filtrer la corbeille, ajouter les espaces vides. Si `list` avait sa propre procédure, chaque règle devrait être écrite deux fois, et l’une finirait par manquer.
 
-**Il utilise `trpcClient`, pas les hooks `trpc.….useQuery`.** Un hook React ne s’appelle que dans le corps d’un composant (ou d’un autre hook), et toujours dans le même ordre. Or un adaptateur est un objet ordinaire : on l’appelle depuis des effets, des gestionnaires de clic, la fin d’un glisser-déposer. Le **client impératif** de tRPC, `trpcClient`, donne exactement les mêmes types, sans cette contrainte, et sans le cache de React Query. Ce cache, le finder le tient lui-même, dans son store (chapitre 2). C’est pourquoi, après une modification, on ne s’en remet pas à un `invalidate` de React Query mais à `reloadFolderContent()`.
+**Il utilise `trpcClient`, pas les hooks `trpc.….useQuery`.** Un hook React ne s’appelle que dans le corps d’un composant (ou d’un autre hook), et toujours dans le même ordre. Or un adaptateur est un objet ordinaire : on l’appelle depuis des effets, des gestionnaires de clic, la fin d’un glisser-déposer. Le **client impératif** de tRPC, `trpcClient`, donne exactement les mêmes types, sans cette contrainte, et sans le cache de React Query. Ce cache, le finder le tient lui-même, dans son store <Cf vers="dev/finder/le-store-du-finder" />. C’est pourquoi, après une modification, on ne s’en remet pas à un `invalidate` de React Query mais à `reloadFolderContent()`.
 
-**Un déplacement ne publie pas.** Le commentaire de `moveItems` le rappelle : depuis que le statut d’un fichier est une métadonnée et non un dossier, glisser un fichier ne change que son emplacement. Publier, c’est `media.setStatus`, une autre action (chapitre 5).
+**Un déplacement ne publie pas.** Le commentaire de `moveItems` le rappelle : depuis que le statut d’un fichier est une métadonnée et non un dossier, glisser un fichier ne change que son emplacement. Publier, c’est `media.setStatus`, une autre action <Cf vers="dev/finder/agir-sur-les-fichiers" />.
 
 ### Les mappers : du stockage à l’écran
 

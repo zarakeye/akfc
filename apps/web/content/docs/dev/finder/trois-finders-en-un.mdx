@@ -3,6 +3,8 @@ title: "Trois finders en un"
 description: "Le même composant en trois rôles : le sélecteur de médias et son panier, le mode lecture seule, le finder des membres et sa racine inventée ; chercher là où l’on voit ; l’imbrication des espaces de groupe ; et deux règles laissées par deux bugs."
 section: "Le finder"
 order: 7
+prerequis:
+  - dev/finder/agir-sur-les-fichiers
 entities:
   MemberGroup: [name, isCollaborative, parentGroupId]
   MemberGroupMembership: [access]
@@ -47,7 +49,7 @@ Jusqu’ici, un seul finder : la bibliothèque, ouverte par un administrateur. L
 - **piocher** des images depuis un formulaire (une galerie, une page, une fiche de discipline) ;
 - **consulter**, pour un membre, les espaces des groupes auxquels il appartient, sans rien pouvoir y casser.
 
-Trois usages, et un seul composant à maintenir. Le chapitre 1 a posé l’outil : l’adapter décide d’où viennent les fichiers. Il en faut deux de plus, des réglages :
+Trois usages, et un seul composant à maintenir. Le chapitre <Chapitre vers="dev/finder/un-composant-des-adaptateurs" /> a posé l’outil : l’adapter décide d’où viennent les fichiers. Il en faut deux de plus, des réglages :
 
 <DocsTable columnsJson='["Réglage", "Effet"]' rowsJson='[["pickMode", "Un clic sur un fichier l’ajoute à un panier, au lieu de l’ouvrir."], ["fileFilter", "N’affiche que certains fichiers (les images et les vidéos, pour le sélecteur) ; les dossiers restent navigables."], ["readOnly", "Retire tout ce qui modifie."]]' />
 
@@ -63,7 +65,7 @@ Un administrateur qui compose une galerie doit choisir des médias **dans plusie
 
 ### Un panier, pas une sélection
 
-Le panier ne peut pas être la sélection du finder. Hors du mode sélection, ouvrir un dossier repart sans sélection (chapitre 5), et chaque finder qui s’affiche aussi. Le panier vit donc dans **son propre store** :
+Le panier ne peut pas être la sélection du finder. Hors du mode sélection, ouvrir un dossier repart sans sélection <Cf vers="dev/finder/agir-sur-les-fichiers" />, et chaque finder qui s’affiche aussi. Le panier vit donc dans **son propre store** :
 
 <CodeExample
   language="ts"
@@ -104,7 +106,7 @@ Certains champs ne prennent **qu’un** média : l’image d’un résumé, une 
   fullFileTitle="Voir le fichier complet"
 />
 
-Le clic suit le chemin vu au chapitre 5 : dans `handleClick`, le mode panier passe **avant** le mode sélection.
+Le clic suit le chemin vu au chapitre <Chapitre vers="dev/finder/agir-sur-les-fichiers" /> : dans `handleClick`, le mode panier passe **avant** le mode sélection.
 
 ### Des chemins, puis des identifiants
 
@@ -203,12 +205,12 @@ Parce que les chemins sont réels, naviguer, prévisualiser et ouvrir marchent s
 
 Elle passe l’adapter des membres, la racine inventée et `readOnly`, et pose la barre de dépôt au-dessus. Le reste se règle tout seul :
 
-- **le dossier courant** : `bindFinder` (chapitre 2) ramène le store sur la racine inventée, puisqu’il se trouvait hors d’elle ;
-- **le fil d’Ariane**, qui compare la racine du finder à celle de la bibliothèque, commence à « Mes espaces » (chapitre 4).
+- **le dossier courant** : `bindFinder` <Cf vers="dev/finder/le-store-du-finder" /> ramène le store sur la racine inventée, puisqu’il se trouvait hors d’elle ;
+- **le fil d’Ariane**, qui compare la racine du finder à celle de la bibliothèque, commence à « Mes espaces » <Cf vers="dev/finder/la-grille-le-tri-la-recherche" />.
 
 ### Chercher là où l’on voit
 
-La recherche récursive (chapitre 4) descend sous un **préfixe** de stockage : le dossier courant. À la racine inventée, il n’y a pas de préfixe. Le serveur, à qui l’on demanderait de chercher sous `__mes-espaces__`, refuserait : ce n’est pas un dossier où le membre a des droits.
+La recherche récursive <Cf vers="dev/finder/la-grille-le-tri-la-recherche" /> descend sous un **préfixe** de stockage : le dossier courant. À la racine inventée, il n’y a pas de préfixe. Le serveur, à qui l’on demanderait de chercher sous `__mes-espaces__`, refuserait : ce n’est pas un dossier où le membre a des droits.
 
 Et dans un espace, le préfixe ne suffit pas non plus. Ses sous-espaces sont **imbriqués à l’affichage**, mais rangés **à plat** dans le stockage (section « Ranger les espaces comme les groupes ») : ils ne sont pas sous son chemin.
 
@@ -264,10 +266,10 @@ Un membre **éditeur** d’un espace peut y déposer un document. Le dépôt n�
 Suivons un dépôt :
 
 1. **Trouver l’espace** du dossier courant, et vérifier qu’on y est éditeur. Sinon la barre ne s’affiche pas.
-2. **Envoyer** par le circuit signé du site (partie Stockage) : une **destination** (« l’espace du groupe X »), pas un chemin. C’est le serveur qui décide où le fichier se range.
-3. **Un fichier du même nom ?** Le serveur refuse (`CONFLICT`). La barre demande alors s’il faut le remplacer : l’ancien restera dans ses versions (partie Corbeille).
+2. **Envoyer** par le circuit signé du site <Cf vers="dev/stockage/signer-un-envoi" /> : une **destination** (« l’espace du groupe X »), pas un chemin. C’est le serveur qui décide où le fichier se range.
+3. **Un fichier du même nom ?** Le serveur refuse (`CONFLICT`). La barre demande alors s’il faut le remplacer : l’ancien restera dans ses versions <Cf vers="dev/corbeille/les-versions-d-un-fichier" />.
 4. **En faire un document du groupe** (`memberDocument.depositToGroupSpace`) : les autres membres le voient arriver comme non lu, avec leur cloche.
-5. **Relire.** `reloadFolderContent()` fait relire l’adapter. Un `invalidate` de React Query ne suffirait pas : l’adapter appelle le serveur par le client impératif, hors de son cache (chapitre 1).
+5. **Relire.** `reloadFolderContent()` fait relire l’adapter. Un `invalidate` de React Query ne suffirait pas : l’adapter appelle le serveur par le client impératif, hors de son cache <Cf vers="dev/finder/un-composant-des-adaptateurs" />.
 
 ## Ranger les espaces comme les groupes
 
@@ -292,7 +294,7 @@ Un espace parent reçoit, en plus de ses enfants réels, les **nœuds réels** d
 
 ### Deux bugs, deux règles
 
-La première version de cette imbrication **fabriquait** des nœuds : pour chaque espace enfant, un `FinderNode` construit à la main, avec son nom et son chemin. Dans l’arbre, ces nœuds tournaient sans fin. Nous avons vu pourquoi au chapitre 3 : un dossier ouvert, annoncé non vide, mais sans `children`, est « en train de se matérialiser ». Les vrais nœuds arrivent avec le palier suivant ; un nœud fabriqué n’est attendu par personne. La correction a été de **réarranger les nœuds réels**, qui portent déjà leurs enfants.
+La première version de cette imbrication **fabriquait** des nœuds : pour chaque espace enfant, un `FinderNode` construit à la main, avec son nom et son chemin. Dans l’arbre, ces nœuds tournaient sans fin. Nous avons vu pourquoi au chapitre <Chapitre vers="dev/finder/l-arbre-charge-par-paliers" /> : un dossier ouvert, annoncé non vide, mais sans `children`, est « en train de se matérialiser ». Les vrais nœuds arrivent avec le palier suivant ; un nœud fabriqué n’est attendu par personne. La correction a été de **réarranger les nœuds réels**, qui portent déjà leurs enfants.
 
 <Callout type="warning">
 **Règle 1.** Dans l’arbre de ce finder, on ne fabrique jamais un nœud. On réarrange les nœuds réels, déjà peuplés par le chargement en profondeur.

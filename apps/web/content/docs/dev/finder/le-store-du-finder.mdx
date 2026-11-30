@@ -3,6 +3,8 @@ title: "Le store du finder"
 description: "Où le finder garde ce qu’il sait : pourquoi un store plutôt que des props ou un Context, Zustand depuis zéro, la forme de l’état, setPath suivi pas à pas, un cache de dossiers qu’on ne modifie jamais en place, reloadKey pour relire après une modification, les préférences gardées dans le navigateur, et un store global qui sert un finder après l’autre."
 section: "Le finder"
 order: 2
+prerequis:
+  - dev/finder/un-composant-des-adaptateurs
 entities:
   Folder: [fullPath]
   MediaAsset: [fullPath, originalFileName]
@@ -23,7 +25,7 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** Le finder ne connaît pas le stockage : il parle à un adaptateur, qui ne promet que `list` et offre le reste en capacités. Les données arrivent sous forme de `FinderNode`, d’abord depuis le stockage, puis complétées par la base. Et à l’étape 7 du parcours d’un `list`, `setContent` rangeait le résultat « dans le store ». Ouvrons ce store.
 
-Ce chapitre utilise une dépendance déjà installée au chapitre précédent : `zustand`.
+Ce chapitre utilise une dépendance déjà installée au chapitre précédent <Cf vers="dev/finder/un-composant-des-adaptateurs" /> : `zustand`.
 
 ## Les parcours du chapitre
 
@@ -140,7 +142,7 @@ Voici le type complet du store. Il se lit comme un sommaire de ce que le finder 
   snippetStart="type FinderState = {"
   snippetEnd="(fin du bloc)"
   title="FinderState"
-  stepsJson='[{"title": "Où l’on est", "body": "Le dossier courant, et l’action qui en change. Tout le reste en dépend : le contenu affiché, la sélection, la recherche.", "scope": "1-3", "focus": "2-3"}, {"title": "Quel finder est servi", "body": "Le store est global : il sert la bibliothèque, puis peut-être Mes espaces, puis le sélecteur. Chaque Finder s’y déclare.", "scope": "5-11", "focus": "6-11"}, {"title": "Ce qu’on voit, et ce qu’on a déjà vu", "body": "Le contenu affiché, le cache des dossiers visités, et reloadKey pour forcer une relecture.", "scope": "13-19", "focus": "13-19"}, {"title": "Une erreur sans formulaire", "body": "Un glisser-déposer refusé n’a pas de formulaire où s’afficher : le bandeau du finder la montre.", "scope": "21-26", "focus": "25-26"}, {"title": "Ce qui est choisi", "body": "La sélection et le mode sélection. Le chapitre 5 explique pourquoi la sélection tient en deux ensembles.", "scope": "28-38", "focus": "28-28"}, {"title": "Comment on regarde", "body": "La vue, le filtre de statut, le tri : des préférences, gardées dans le navigateur.", "scope": "40-63", "focus": "56-59"}, {"title": "Ce qu’on cherche", "body": "La recherche récursive : sa requête, ses options, ses résultats (chapitre 4).", "scope": "65-70", "focus": "65-65"}]'
+  stepsJson='[{"title": "Où l’on est", "body": "Le dossier courant, et l’action qui en change. Tout le reste en dépend : le contenu affiché, la sélection, la recherche.", "scope": "1-3", "focus": "2-3"}, {"title": "Quel finder est servi", "body": "Le store est global : il sert la bibliothèque, puis peut-être Mes espaces, puis le sélecteur. Chaque Finder s’y déclare.", "scope": "5-11", "focus": "6-11"}, {"title": "Ce qu’on voit, et ce qu’on a déjà vu", "body": "Le contenu affiché, le cache des dossiers visités, et reloadKey pour forcer une relecture.", "scope": "13-19", "focus": "13-19"}, {"title": "Une erreur sans formulaire", "body": "Un glisser-déposer refusé n’a pas de formulaire où s’afficher : le bandeau du finder la montre.", "scope": "21-26", "focus": "25-26"}, {"title": "Ce qui est choisi", "body": "La sélection et le mode sélection. Le chapitre « Agir sur les fichiers » explique pourquoi la sélection tient en deux ensembles.", "scope": "28-38", "focus": "28-28"}, {"title": "Comment on regarde", "body": "La vue, le filtre de statut, le tri : des préférences, gardées dans le navigateur.", "scope": "40-63", "focus": "56-59"}, {"title": "Ce qu’on cherche", "body": "La recherche récursive : sa requête, ses options, ses résultats (« La grille, le tri, la recherche »).", "scope": "65-70", "focus": "65-65"}]'
 />
 
 Remarquons la convention : chaque donnée vient avec les **actions** qui la modifient (`currentPath` et `setPath`, `selection` et `toggleSelect`…). Aucun composant n’écrit l’état directement ; il appelle une action, qui sait ce qu’un changement entraîne.
@@ -163,7 +165,7 @@ Naviguer est l’action centrale du finder, et elle fait plus que changer une va
 Suivons ce que fait un clic sur le dossier `courses`, dans l’ordre :
 
 1. **Le dossier courant change** : `currentPath` vaut le nouveau chemin.
-2. **Le contenu est restitué depuis le cache, s’il existe.** Un dossier déjà visité s’affiche aussitôt, sans clignoter. Sinon, la grille se vide le temps que `useFinderData` lise le dossier (chapitre 1).
+2. **Le contenu est restitué depuis le cache, s’il existe.** Un dossier déjà visité s’affiche aussitôt, sans clignoter. Sinon, la grille se vide le temps que `useFinderData` lise le dossier <Cf vers="dev/finder/un-composant-des-adaptateurs" />.
 3. **La sélection est vidée.** Elle contenait des identifiants du dossier qu’on quitte : les garder ferait agir « Supprimer » sur des fichiers qu’on ne voit plus.
 4. **Le mode sélection se ferme**, pour la même raison.
 5. **La recherche s’arrête.** Elle portait sur le dossier qu’on vient de quitter ; ses résultats n’ont plus de sens ici.
@@ -191,7 +193,7 @@ Pourquoi copier toute la `Map` (`new Map(state.contentCache)`) pour y ajouter un
 
 C’est ce qu’on appelle l’**immutabilité** : on ne modifie jamais un objet de l’état, on le remplace par un nouvel objet qui contient le changement. Le coût d’une copie est négligeable ici (une entrée par dossier visité) ; le bénéfice, c’est que « a changé » et « est un autre objet » veulent toujours dire la même chose.
 
-Le cache a un second fournisseur : l’arbre. Quand il déplie un dossier, il en reçoit les enfants, et les range aussi dans le cache, par `cacheChildrenAt`. Ouvrir ensuite ce dossier dans la grille ne coûte plus aucune requête. Le chapitre 3 montre ce partage.
+Le cache a un second fournisseur : l’arbre. Quand il déplie un dossier, il en reçoit les enfants, et les range aussi dans le cache, par `cacheChildrenAt`. Ouvrir ensuite ce dossier dans la grille ne coûte plus aucune requête. Le chapitre <Chapitre vers="dev/finder/l-arbre-charge-par-paliers" /> montre ce partage.
 
 <Callout type="warning">
 La règle vaut pour tout ce que contient le store : une `Map`, un `Set`, un tableau, un objet. On en construit un nouveau, on ne modifie pas l’ancien. Une modification en place ne se voit pas, et produit le bug le plus déroutant qui soit : l’état est juste, l’écran ne suit pas.
@@ -212,12 +214,12 @@ Un cache a un défaut naturel : il peut mentir. Après un envoi de fichier, un r
   fullFileTitle="Voir le fichier complet"
 />
 
-`reloadFolderContent` fait deux choses : il vide le cache, et il augmente `reloadKey` d’un. Ce nombre ne veut rien dire en lui-même ; il sert de **signal**. `useFinderData` l’a dans ses dépendances (chapitre 1) : quand il change, son effet se relance, ne trouve plus rien en cache, et relit le dossier. L’arbre fait de même de son côté.
+`reloadFolderContent` fait deux choses : il vide le cache, et il augmente `reloadKey` d’un. Ce nombre ne veut rien dire en lui-même ; il sert de **signal**. `useFinderData` l’a dans ses dépendances <Cf vers="dev/finder/un-composant-des-adaptateurs" /> : quand il change, son effet se relance, ne trouve plus rien en cache, et relit le dossier. L’arbre fait de même de son côté.
 
 C’est le mécanisme qu’appellent toutes les actions qui modifient des fichiers : la page « Mes espaces » après un dépôt, les actions du menu contextuel, le glisser-déposer. Seize appels dans le projet, tous identiques : `useFinderStore.getState().reloadFolderContent()`.
 
 <Callout type="tip">
-Pourquoi pas un `invalidate` de React Query, comme ailleurs dans le site ? Parce que le finder ne passe pas par les hooks de React Query : son adaptateur appelle `trpcClient` (chapitre 1), et son cache est celui du store. Chaque cache a son moyen d’être vidé ; celui-ci s’appelle `reloadFolderContent`.
+Pourquoi pas un `invalidate` de React Query, comme ailleurs dans le site ? Parce que le finder ne passe pas par les hooks de React Query : son adaptateur appelle `trpcClient` <Cf vers="dev/finder/un-composant-des-adaptateurs" />, et son cache est celui du store. Chaque cache a son moyen d’être vidé ; celui-ci s’appelle `reloadFolderContent`.
 </Callout>
 
 ## Des préférences qui survivent au rechargement

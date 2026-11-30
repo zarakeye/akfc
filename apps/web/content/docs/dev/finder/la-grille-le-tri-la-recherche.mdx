@@ -3,6 +3,8 @@ title: "La grille, le tri, la recherche"
 description: "Ce que le finder montre au centre et à droite : une seule liste préparée pour trois vues, un tri à deux critères qui comprend les numéros et place les dossiers d’abord, des sections qui suivent le tri, la lentille de statut, une recherche récursive qui attend une pause et ignore les réponses dépassées, un fil d’Ariane qui parle comme la grille et se replie, et un aperçu qui choisit son lecteur et enregistre seul."
 section: "Le finder"
 order: 4
+prerequis:
+  - dev/finder/l-arbre-charge-par-paliers
 entities:
   MediaAsset: [fullPath, status, description, mimeType, format]
   FolderLabel: [path, displayName]
@@ -36,7 +38,7 @@ Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune 
 
 ## Une liste, trois vues
 
-Le panneau central montre le contenu du dossier courant de trois façons, au choix de l’utilisateur (le choix est une préférence gardée dans le navigateur, chapitre 2) :
+Le panneau central montre le contenu du dossier courant de trois façons, au choix de l’utilisateur (le choix est une préférence gardée dans le navigateur) <Cf vers="dev/finder/le-store-du-finder" /> :
 
 <DocsTable columnsJson='["Vue", "Composant d’une ligne", "Pour quoi faire"]' rowsJson='[["Grille", "GridItem", "Reconnaître des photos à leur vignette."], ["Tableau", "FinderTableRow", "Comparer : colonnes nom, type, taille, date, expéditeur, triables d’un clic."], ["Liste compacte", "FinderCompactRow", "Voir beaucoup de noms d’un coup, sur un petit écran."]]' />
 
@@ -56,7 +58,7 @@ Les trois vues lisent ces mêmes groupes ; seule la façon de dessiner une ligne
 
 ## La lentille de statut
 
-Un dossier contient des fichiers **en attente** (envoyés, pas encore validés) et des fichiers **publiés**. Le statut est une métadonnée de chaque fichier, pas un emplacement (partie Stockage). La lentille (« Tous », « En attente », « Validés ») permet de n’en voir qu’une sorte sans changer de dossier :
+Un dossier contient des fichiers **en attente** (envoyés, pas encore validés) et des fichiers **publiés**. Le statut est une métadonnée de chaque fichier, pas un emplacement <Cf vers="dev/stockage/servir-un-fichier" section="Le cycle de vie d’un média" />. La lentille (« Tous », « En attente », « Validés ») permet de n’en voir qu’une sorte sans changer de dossier :
 
 <CodeExample
   language="tsx"
@@ -94,7 +96,7 @@ Le tri a **deux niveaux** : un critère principal, et un critère secondaire qui
 
 Lisons-le dans l’ordre.
 
-**Une copie d’abord.** `[...nodes]` copie le tableau avant de le trier : `Array.prototype.sort` trie **en place**, et la liste reçue appartient au store. La trier directement, ce serait la modifier en place, ce que le chapitre 2 a exclu.
+**Une copie d’abord.** `[...nodes]` copie le tableau avant de le trier : `Array.prototype.sort` trie **en place**, et la liste reçue appartient au store. La trier directement, ce serait la modifier en place, ce que le chapitre <Chapitre vers="dev/finder/le-store-du-finder" /> a exclu.
 
 **Un comparateur par critère.** Une fonction de comparaison rend un nombre : négatif si `a` passe avant `b`, positif s’il passe après, zéro s’ils sont égaux. `compareByField` choisit la bonne fonction selon le critère (nom, type, taille, date, expéditeur), et un `switch` exhaustif garantit qu’un critère ajouté un jour sans comparateur sera une erreur de compilation, pas un tri silencieusement ignoré.
 
@@ -131,7 +133,7 @@ Le créer une seule fois n’est pas un détail : construire un `Intl.Collator` 
 Chaque comparateur règle ses cas limites :
 
 - **la taille** : un dossier n’a pas de taille, compté comme zéro ;
-- **la date d’envoi** : elle vient de la base, après coup (chapitre 1). Un fichier sans fiche n’a pas de date ; il va en bout de liste, plutôt que de se glisser n’importe où. Les dates sont des chaînes ISO 8601 (`2026-11-21T13:54:00Z`), qui se comparent comme du texte dans l’ordre chronologique : inutile de construire des milliers d’objets `Date` ;
+- **la date d’envoi** : elle vient de la base, après coup <Cf vers="dev/finder/un-composant-des-adaptateurs" />. Un fichier sans fiche n’a pas de date ; il va en bout de liste, plutôt que de se glisser n’importe où. Les dates sont des chaînes ISO 8601 (`2026-11-21T13:54:00Z`), qui se comparent comme du texte dans l’ordre chronologique : inutile de construire des milliers d’objets `Date` ;
 - **le type** : par famille (document, image, vidéo, son), puis par format (`JPG`, `PNG`…), puis par nom ;
 - **l’expéditeur** : par nom ; sans expéditeur, en bout de liste.
 
@@ -182,7 +184,7 @@ L’indicateur de chargement, lui, s’allume dès la première lettre. Sans cel
 
 L’anti-rebond ne suffit pas. Imaginons : on tape « pho », on attend, la requête part ; on ajoute « to ». La requête « photo » part 300 ms plus tard. Rien ne garantit que « pho » reviendra **avant** « photo » : le serveur a pu traiter la seconde plus vite. Si « pho » arrive en dernier, il écrase les résultats de « photo », et l’écran montre des résultats qui ne correspondent plus au champ.
 
-C’est la condition de course du chapitre 1, et la réponse est la même : un drapeau `cancelled`, posé par le nettoyage de l’effet dès que le texte, une option ou le dossier change. La réponse d’une recherche dépassée arrive, trouve le drapeau levé, et ne touche à rien.
+C’est la condition de course du chapitre <Chapitre vers="dev/finder/un-composant-des-adaptateurs" />, et la réponse est la même : un drapeau `cancelled`, posé par le nettoyage de l’effet dès que le texte, une option ou le dossier change. La réponse d’une recherche dépassée arrive, trouve le drapeau levé, et ne touche à rien.
 
 <Callout type="warning">
 L’anti-rebond réduit le nombre de requêtes ; il ne règle pas leur ordre d’arrivée. Toute réponse qui peut arriver après qu’une autre est partie doit vérifier qu’elle est encore attendue.
@@ -194,9 +196,9 @@ Côté serveur, `searchRecursive` commence par les droits : on ne cherche que l�
 
 Puis il lit le sous-arbre en base, par paquets de 500 fiches, et garde celles dont le nom, la description ou l’expéditeur correspondent. Il s’arrête à 200 résultats, ou après 10 000 fiches lues, et le dit (`truncated`). L’écran l’annonce alors : une liste qui se dit incomplète vaut mieux qu’une page qui ne répond plus.
 
-Ici, le hook appelle `trpcUtils.media.searchRecursive.fetch` : il est dans un composant, il a accès au client React Query, et il profite de son cache. L’adaptateur, qui n’est pas un composant, n’a pas ce choix (chapitre 1).
+Ici, le hook appelle `trpcUtils.media.searchRecursive.fetch` : il est dans un composant, il a accès au client React Query, et il profite de son cache. L’adaptateur, qui n’est pas un composant, n’a pas ce choix <Cf vers="dev/finder/un-composant-des-adaptateurs" />.
 
-Changer de dossier vide la recherche : c’est `setPath` qui s’en charge (chapitre 2).
+Changer de dossier vide la recherche : c’est `setPath` qui s’en charge <Cf vers="dev/finder/le-store-du-finder" />.
 
 ## Un fil d’Ariane qui parle comme la grille
 
@@ -235,7 +237,7 @@ Un chemin profond ne tient pas sur une ligne. Au-delà de quatre segments, le fi
   fullFileTitle="Voir le fichier complet"
 />
 
-Pourquoi quatre, et pas deux ? Parce que chaque segment visible est aussi une **cible de dépôt** : on peut y lâcher un fichier glissé depuis la grille (chapitre 6). Un segment replié dans le menu cesse de l’être. Un seuil assez haut garde toutes leurs cibles aux chemins ordinaires ; seuls les chemins vraiment profonds, qui débordaient de toute façon, perdent celles du milieu, et l’arbre reste là pour eux.
+Pourquoi quatre, et pas deux ? Parce que chaque segment visible est aussi une **cible de dépôt** : on peut y lâcher un fichier glissé depuis la grille <Cf vers="dev/finder/le-glisser-deposer" />. Un segment replié dans le menu cesse de l’être. Un seuil assez haut garde toutes leurs cibles aux chemins ordinaires ; seuls les chemins vraiment profonds, qui débordaient de toute façon, perdent celles du milieu, et l’arbre reste là pour eux.
 
 ## L’aperçu choisit son lecteur
 
@@ -297,9 +299,9 @@ Un petit indicateur dit où l’on en est : en cours, enregistré (une coche, de
 
 Trois précautions rendent ce confort sûr.
 
-**La valeur locale fait foi pendant la frappe.** Le champ garde sa propre valeur ; le store et la base suivent. Si l’enrichissement (chapitre 1) apporte une fiche à jour pendant qu’on tape, il n’écrase pas ce qu’on est en train d’écrire.
+**La valeur locale fait foi pendant la frappe.** Le champ garde sa propre valeur ; le store et la base suivent. Si l’enrichissement <Cf vers="dev/finder/un-composant-des-adaptateurs" /> apporte une fiche à jour pendant qu’on tape, il n’écrase pas ce qu’on est en train d’écrire.
 
-**Changer de fichier remet le champ à jour**, et c’est l’identifiant du fichier qui le décide, pas le contenu de sa description. On retrouve le procédé du chapitre 3 : un état ajusté pendant le rendu, sans effet.
+**Changer de fichier remet le champ à jour**, et c’est l’identifiant du fichier qui le décide, pas le contenu de sa description. On retrouve le procédé du chapitre <Chapitre vers="dev/finder/l-arbre-charge-par-paliers" /> : un état ajusté pendant le rendu, sans effet.
 
 **Un enregistrement en attente ne part jamais sur le mauvais fichier.** Si l’on change de fichier pendant les 1,5 seconde, le nettoyage d’un effet lié à `file.id` annule le minuteur, avant qu’il puisse enregistrer l’ancien texte sur le nouveau chemin.
 

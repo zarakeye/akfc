@@ -3,6 +3,8 @@ title: "Le glisser-déposer"
 description: "Déplacer d’un geste : ce qu’est un glisser pour le navigateur, le paquet que le finder y range, les cibles et leur surbrillance, qui décide qu’un dépôt est permis, un dépôt sur la corbeille qui se confirme, un fantôme impératif qui suit le pointeur, et un fichier venu du bureau qui ne fait pas quitter la page."
 section: "Le finder"
 order: 6
+prerequis:
+  - dev/finder/agir-sur-les-fichiers
 entities:
   MediaAsset: [fullPath]
   TrashEntry: [previousPath, trashedAt]
@@ -71,8 +73,8 @@ Tout glisser part de la même fonction, `handleDragStart`, que la grille et l’
 
 Suivons-la :
 
-1. **Lecture seule** (« Mes espaces », chapitre 7) : rien ne se déplace. `e.preventDefault()` au `dragstart` annule le glisser.
-2. **La sélection, ou l’élément seul.** Si l’élément saisi est une racine de la sélection, on emporte toute la sélection ; sinon lui seul. C’est la règle du menu contextuel (chapitre 5).
+1. **Lecture seule** (« Mes espaces ») <Cf vers="dev/finder/trois-finders-en-un" /> : rien ne se déplace. `e.preventDefault()` au `dragstart` annule le glisser.
+2. **La sélection, ou l’élément seul.** Si l’élément saisi est une racine de la sélection, on emporte toute la sélection ; sinon lui seul. C’est la règle du menu contextuel <Cf vers="dev/finder/agir-sur-les-fichiers" />.
 3. **Le paquet** est rangé dans le `DataTransfer`, sous un type à lui (section suivante).
 4. **`effectAllowed = "move"`** : un glisser du finder déplace, il ne copie jamais.
 5. **Le fantôme** démarre avec les éléments emportés et une vignette pour chacun.
@@ -127,7 +129,7 @@ Trois sortes d’éléments acceptent un dépôt :
 
 - les **dossiers de l’arbre** ;
 - les **dossiers de la grille**, dans ses trois vues (vignettes, liste, tableau) ;
-- les **segments du fil d’Ariane**, la feuille comprise (chapitre 4) : on peut ramener des fichiers d’un autre dossier dans celui qu’on regarde.
+- les **segments du fil d’Ariane**, la feuille comprise <Cf vers="dev/finder/la-grille-le-tri-la-recherche" /> : on peut ramener des fichiers d’un autre dossier dans celui qu’on regarde.
 
 Toutes suivent le même schéma, porté par un seul hook, `useFolderDropTarget(chemin, { enabled })`. Il rend un état (`isDragOver`, pour la surbrillance) et quatre gestionnaires à poser sur l’élément ; en lecture seule, ou pour un fichier, il n’en rend aucun :
 
@@ -208,13 +210,13 @@ Suivons un dépôt :
 
 1. **Lire et valider** : `getData`, puis `tryParsePayload`. Un paquet invalide s’arrête là.
 2. **Les gardes** : `isDropAllowed`, puis `isDropEffective`. On repasse la première même si la surbrillance l’a déjà appliquée : la surbrillance ne fait qu’afficher, et `dragover` accepte même là où elle reste éteinte. C’est le dépôt qui décide, avec ses propres gardes.
-3. **La corbeille.** Déposer sur la corbeille, c’est « supprimer » : le dépôt passe par la même demande que le menu et la barre d’outils (`askDelete`). La même fenêtre de confirmation s’ouvre, puis le même chemin s’applique (chapitre 5). Le paquet ne porte que des chemins ; `nodesFromDragItems` en refait des nœuds minimaux, dont le nom est le dernier segment du chemin.
-4. **Un déplacement.** Sinon, le dépôt vérifie que l’adapter sait déplacer (`moveItems`, une capacité facultative, chapitre 1), puis l’appelle avec la destination et les **exclusions** de la sélection (chapitre 5). L’adapter de la bibliothèque en fait une intention pour `storage.move`.
+3. **La corbeille.** Déposer sur la corbeille, c’est « supprimer » : le dépôt passe par la même demande que le menu et la barre d’outils (`askDelete`). La même fenêtre de confirmation s’ouvre, puis le même chemin s’applique <Cf vers="dev/finder/agir-sur-les-fichiers" />. Le paquet ne porte que des chemins ; `nodesFromDragItems` en refait des nœuds minimaux, dont le nom est le dernier segment du chemin.
+4. **Un déplacement.** Sinon, le dépôt vérifie que l’adapter sait déplacer (`moveItems`, une capacité facultative) <Cf vers="dev/finder/un-composant-des-adaptateurs" />, puis l’appelle avec la destination et les **exclusions** de la sélection <Cf vers="dev/finder/agir-sur-les-fichiers" />. L’adapter de la bibliothèque en fait une intention pour `storage.move`.
 5. **Après.** Recharger, sortir du mode sélection, ou afficher l’erreur dans le bandeau du finder. Un glisser n’a pas de champ où montrer un refus : c’est le cas que `actionError` couvre.
 
 Le dépôt ne touche **jamais** au statut. Le commentaire de `moveItems` et celui du hook le rappellent : réorganiser des fichiers en attente ne les publie pas.
 
-Le dépôt vit dans une fonction simple, `dropOnFolder`, hors du hook. Le fil d’Ariane construit ses segments dans une boucle, où l’on ne peut pas appeler de hook (un hook s’appelle toujours dans le même ordre, à chaque rendu). Il garde donc ses propres gestionnaires par segment, mais appelle le même `dropOnFolder`. L’adapter est celui que le finder a lié au store (`bindFinder`, chapitre 2) : une vignette de la grille n’a pas besoin de le recevoir en props.
+Le dépôt vit dans une fonction simple, `dropOnFolder`, hors du hook. Le fil d’Ariane construit ses segments dans une boucle, où l’on ne peut pas appeler de hook (un hook s’appelle toujours dans le même ordre, à chaque rendu). Il garde donc ses propres gestionnaires par segment, mais appelle le même `dropOnFolder`. L’adapter est celui que le finder a lié au store (`bindFinder`) <Cf vers="dev/finder/le-store-du-finder" /> : une vignette de la grille n’a pas besoin de le recevoir en props.
 
 ## Le fantôme
 

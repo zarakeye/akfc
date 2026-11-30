@@ -3,6 +3,9 @@ title: "L’arbre chargé par paliers"
 description: "L’écran en trois panneaux qui se souviennent de leur largeur, puis l’arbre : pourquoi ni tout charger ni charger dossier par dossier, des paliers de deux niveaux et une profondeur qui ne fait que monter, un état ajusté pendant le rendu, un arbre qui nourrit le cache de la grille, un dossier récursif qui ne charge rien lui-même, le dossier qui se matérialise, et les espaces de groupe réarrangés sans nœud inventé."
 section: "Le finder"
 order: 3
+prerequis:
+  - dev/finder/le-store-du-finder
+  - dev/stockage/lire-l-arbre
 entities:
   Folder: [fullPath]
   MemberGroup: [name, parentGroupId]
@@ -126,7 +129,7 @@ La condition, ici, c’est `needed > treeDepth` : une fois `treeDepth` mis à jo
 
 ### Repartir de zéro quand la racine change
 
-Le même procédé sert juste au-dessus, quand la racine ou l’adaptateur changent (le passage d’un finder à un autre, chapitre 2) :
+Le même procédé sert juste au-dessus, quand la racine ou l’adaptateur changent (le passage d’un finder à un autre) <Cf vers="dev/finder/le-store-du-finder" /> :
 
 <CodeExample
   language="tsx"
@@ -163,14 +166,14 @@ Arrêtons-nous sur les dépendances de l’effet, parce qu’elles disent **quan
 
 - `treeDepth` : un palier de plus est nécessaire ;
 - `rootPath` et `adapter` : on a changé de finder ;
-- `reloadKey` : un fichier a été envoyé, renommé, déplacé (chapitre 2) ;
+- `reloadKey` : un fichier a été envoyé, renommé, déplacé <Cf vers="dev/finder/le-store-du-finder" /> ;
 - `fileFilter` : le filtre a changé.
 
 Le cas `reloadKey` a une conséquence agréable : après un renommage, l’arbre se relit, mais `openPaths` et `treeDepth` ne bougent pas. Les dossiers ouverts le restent.
 
 ### Un arbre qui nourrit la grille
 
-Le parcours `walk` est l’effet de bord le plus utile du finder. Chaque dossier reçu avec ses enfants est rangé, par `cacheChildrenAt`, dans le **même cache** que celui où `useFinderData` regarde avant de lire un dossier (chapitre 1) :
+Le parcours `walk` est l’effet de bord le plus utile du finder. Chaque dossier reçu avec ses enfants est rangé, par `cacheChildrenAt`, dans le **même cache** que celui où `useFinderData` regarde avant de lire un dossier <Cf vers="dev/finder/un-composant-des-adaptateurs" /> :
 
 <CodeExample
   language="ts"
@@ -183,7 +186,7 @@ Le parcours `walk` est l’effet de bord le plus utile du finder. Chaque dossier
   fullFileTitle="Voir le fichier complet"
 />
 
-Les enfants sont séparés en dossiers et fichiers, la forme qu’attend la grille, et la `Map` est copiée, comme toujours (chapitre 2). Conséquence : cliquer sur un dossier **visible dans l’arbre** affiche la grille aussitôt, sans requête, puisque son contenu est déjà là.
+Les enfants sont séparés en dossiers et fichiers, la forme qu’attend la grille, et la `Map` est copiée, comme toujours <Cf vers="dev/finder/le-store-du-finder" />. Conséquence : cliquer sur un dossier **visible dans l’arbre** affiche la grille aussitôt, sans requête, puisque son contenu est déjà là.
 
 👉 l’arbre et la grille ne font jamais deux fois le même travail
 👉 ce que l’un a lu, l’autre le sait
@@ -198,7 +201,7 @@ Le point le plus important de ce composant, c’est ce qu’il **ne fait pas** :
 
 `FinderTree` garde deux informations que tous les dossiers doivent connaître : quels dossiers sont ouverts (`openPaths`), et comment en ouvrir ou fermer un (`onToggleOpen`). Il les passe en props, et chaque dossier les passe à ses sous-dossiers.
 
-N’est-ce pas le forage de props que le chapitre 2 évitait avec un store ? Non, pour deux raisons. Ces informations n’intéressent **que** l’arbre : ni la grille ni la barre d’outils ne veulent savoir quels dossiers sont dépliés. Et la chaîne n’a pas d’intermédiaires qui se contentent de transporter : chaque `FinderTreeFolder` se sert de `openPaths` pour savoir s’il est lui-même ouvert. Un état local au composant qui l’utilise reste la solution la plus simple ; on ne le sort dans un store que lorsque d’autres en ont besoin.
+N’est-ce pas le forage de props que le chapitre <Chapitre vers="dev/finder/le-store-du-finder" /> évitait avec un store ? Non, pour deux raisons. Ces informations n’intéressent **que** l’arbre : ni la grille ni la barre d’outils ne veulent savoir quels dossiers sont dépliés. Et la chaîne n’a pas d’intermédiaires qui se contentent de transporter : chaque `FinderTreeFolder` se sert de `openPaths` pour savoir s’il est lui-même ouvert. Un état local au composant qui l’utilise reste la solution la plus simple ; on ne le sort dans un store que lorsque d’autres en ont besoin.
 
 ### Deux gestes sur une ligne
 
@@ -213,7 +216,7 @@ En mode sélection, le clic sur le libellé sélectionne le dossier au lieu de l
 
 ## Le dossier qui se matérialise
 
-Revenons à la convention du chapitre 1. Au-delà de la profondeur chargée, un dossier a `children: undefined`, « pas encore chargé », mais `hasChildren: true`, « il y a quelque chose dessous ». L’arbre affiche donc sa flèche.
+Revenons à la convention du chapitre <Chapitre vers="dev/finder/un-composant-des-adaptateurs" />. Au-delà de la profondeur chargée, un dossier a `children: undefined`, « pas encore chargé », mais `hasChildren: true`, « il y a quelque chose dessous ». L’arbre affiche donc sa flèche.
 
 Que se passe-t-il quand on clique dessus ? `openPaths` change, la profondeur nécessaire dépasse `treeDepth`, un nouveau palier est demandé. Pendant ce temps, le dossier est ouvert, annoncé non vide, mais sans enfants. C’est l’état qu’on appelle « en train de se matérialiser » :
 

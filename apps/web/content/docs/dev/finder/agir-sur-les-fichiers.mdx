@@ -3,6 +3,9 @@ title: "Agir sur les fichiers"
 description: "Ce qu’on fait dans le finder, et comment il reste juste après : une sélection tenue en racines et exclusions, le mode sélection (appui long, Maj, Échap), le menu contextuel, un « supprimer » qui change de sens dans la corbeille et se confirme toujours, un déplacement par fenêtre, un renommage qui ne déplace pas les dossiers d’entités, et la publication qui n’est pas un déplacement."
 section: "Le finder"
 order: 5
+prerequis:
+  - dev/finder/la-grille-le-tri-la-recherche
+  - dev/stockage/modifier-sans-casser
 entities:
   MediaAsset: [fullPath, status]
   TrashEntry: [status, previousPath, trashedAt, deletedAt]
@@ -33,7 +36,7 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** Le finder montre : un arbre chargé par paliers, une grille en trois vues, une recherche, un fil d’Ariane et un aperçu, tous nourris par le même store. Rien de ce qu’il montre ne change encore.
 
-Agir sur un fichier, c’est presque toujours appeler une procédure des routers `storage`, `media` ou `trash`. La partie Stockage (« Modifier sans casser ») et la partie Corbeille (« Jeter, retrouver, effacer ») les décrivent côté serveur. Ce chapitre regarde l’autre bout, en trois questions :
+Agir sur un fichier, c’est presque toujours appeler une procédure des routers `storage`, `media` ou `trash`. La partie Stockage <Cf vers="dev/stockage/modifier-sans-casser" /> et la partie Corbeille <Cf vers="dev/corbeille/jeter-retrouver-effacer" /> les décrivent côté serveur. Ce chapitre regarde l’autre bout, en trois questions :
 
 1. **Désigner.** Sur quoi agit-on ? Un fichier, dix fichiers, un dossier sauf une photo ; parfois des éléments que la grille ne montre pas.
 2. **Demander.** Quel geste, quelle confirmation, quelle procédure ?
@@ -45,7 +48,7 @@ Agir sur un fichier, c’est presque toujours appeler une procédure des routers
 
 ## Une sélection en deux ensembles
 
-Sélectionner un dossier, c’est sélectionner tout ce qu’il contient. On peut ensuite vouloir décocher une photo dedans. Une liste plate d’identifiants ne sait pas dire cela sans énumérer tout le contenu du dossier, qui n’est peut-être même pas chargé (chapitre 3 : l’arbre ne lit que ce qu’il montre). Le store tient donc la sélection en **deux ensembles** et une ancre :
+Sélectionner un dossier, c’est sélectionner tout ce qu’il contient. On peut ensuite vouloir décocher une photo dedans. Une liste plate d’identifiants ne sait pas dire cela sans énumérer tout le contenu du dossier, qui n’est peut-être même pas chargé (l’arbre ne lit que ce qu’il montre) <Cf vers="dev/finder/l-arbre-charge-par-paliers" />. Le store tient donc la sélection en **deux ensembles** et une ancre :
 
 <CodeExample
   language="ts"
@@ -64,7 +67,7 @@ Chaque champ a un rôle précis :
 - `excluded` : ce qui a été décoché **sous** un dossier coché ;
 - `anchorId` : le dernier élément cliqué, point de départ d’une sélection par plage.
 
-Ce sont des `Set`, pas des tableaux : « est-il coché ? » est la question que pose chaque vignette à chaque rendu, et un `Set` y répond sans parcourir la liste. Comme partout dans le store (chapitre 2), une action ne modifie jamais un `Set` en place : elle en construit un nouveau, sinon les sélecteurs, qui comparent les références, ne verraient rien changer.
+Ce sont des `Set`, pas des tableaux : « est-il coché ? » est la question que pose chaque vignette à chaque rendu, et un `Set` y répond sans parcourir la liste. Comme partout dans le store <Cf vers="dev/finder/le-store-du-finder" />, une action ne modifie jamais un `Set` en place : elle en construit un nouveau, sinon les sélecteurs, qui comparent les références, ne verraient rien changer.
 
 ### La marque la plus profonde décide
 
@@ -135,7 +138,7 @@ Les actions cherchent donc dans un **réservoir** (`buildNodePool`) qui réunit 
 Il réunit trois sources :
 
 1. la grille (dossiers et fichiers du dossier courant) ;
-2. tout le cache de l’arbre (chapitre 3 : chaque dossier lu y est rangé) ;
+2. tout le cache de l’arbre (chaque dossier lu y est rangé) <Cf vers="dev/finder/l-arbre-charge-par-paliers" /> ;
 3. les résultats de la recherche.
 
 `resolveSelectedNodes` n’a plus qu’à y lire les racines.
@@ -203,13 +206,13 @@ Une fois le mode actif, le même clic ne fait plus la même chose. `handleClick`
   fullFileTitle="Voir le fichier complet"
 />
 
-1. **Le sélecteur de médias d’abord.** Dans le sélecteur (chapitre 7), un clic sur un fichier l’ajoute au panier, quel que soit le mode. Le tester en premier garde le panier cohérent même si l’utilisateur est passé en mode sélection.
+1. **Le sélecteur de médias d’abord.** Dans le sélecteur <Cf vers="dev/finder/trois-finders-en-un" />, un clic sur un fichier l’ajoute au panier, quel que soit le mode. Le tester en premier garde le panier cohérent même si l’utilisateur est passé en mode sélection.
 2. **Le mode sélection.** Maj + clic sélectionne une **plage** depuis l’ancre. Un clic simple bascule l’élément (`toggleSelect`, qui déplace aussi l’ancre). Dans un dossier coché, décocher une photo l’**exclut**.
 3. **Le mode normal.** Un dossier : on y entre. Un fichier : on le sélectionne seul (`selectOnly`), ce qui l’ouvre dans l’aperçu.
 
 Un double clic sur un dossier y entre sans quitter le mode : on peut cocher dans plusieurs dossiers.
 
-La plage se calcule sur la liste **affichée**, triée et passée par la lentille de statut (chapitre 4), et pas sur le contenu brut du dossier. On repère la position de l’ancre et celle de l’élément cliqué, et on prend tout ce qui est entre les deux. Sur le contenu brut, l’ordre ne serait pas celui de l’écran, et une plage prendrait des fichiers que la lentille cache : ils seraient ensuite publiés, déplacés ou jetés sans avoir été vus.
+La plage se calcule sur la liste **affichée**, triée et passée par la lentille de statut <Cf vers="dev/finder/la-grille-le-tri-la-recherche" />, et pas sur le contenu brut du dossier. On repère la position de l’ancre et celle de l’élément cliqué, et on prend tout ce qui est entre les deux. Sur le contenu brut, l’ordre ne serait pas celui de l’écran, et une plage prendrait des fichiers que la lentille cache : ils seraient ensuite publiés, déplacés ou jetés sans avoir été vus.
 
 👉 une plage, c’est ce que l’œil voit entre deux clics
 
@@ -259,7 +262,7 @@ Une action **s’applique à la sélection** si l’élément visé en fait part
 Certaines entrées disparaissent :
 
 - Les dossiers d’**entités** (le dossier d’une discipline, d’un stage, d’un groupe) sont créés et nommés par le site : ni « Déplacer… », ni « Supprimer ». Il suffit qu’**un** élément visé en soit un pour que l’entrée disparaisse pour toute la sélection.
-- « Rendre disponible aux membres » (partie Membres) est réservé aux administrateurs, et aux fichiers.
+- « Rendre disponible aux membres » <Cf vers="dev/membres/documents-des-membres" /> est réservé aux administrateurs, et aux fichiers.
 
 Cacher une entrée n’est pas une sécurité : c’est une politesse. Le serveur refuse de toute façon de jeter une racine de la bibliothèque, un dossier d’entité ou un dossier de discipline, et il le dit avec un message qui nomme le dossier. Le menu évite seulement de proposer un geste voué à l’échec.
 
@@ -289,7 +292,7 @@ Suivons une mise à la corbeille jusqu’au serveur :
 1. Le hook transforme chaque nœud en source `{ kind, fullPath }`, ou envoie une sélection avec ses exclusions, et appelle `trash.trashToBin`.
 2. Le router vérifie le droit (`assertCanTrashPaths` : un administrateur partout, un éditeur dans l’espace de son groupe) et écarte les avatars, qui ne sont pas des médias de la bibliothèque.
 3. Le service refuse les dossiers protégés, puis les fichiers qu’une page ou une galerie affiche encore.
-4. Il déplace les objets sous `bin/.trash/<id>/` et inscrit une entrée de corbeille (partie Corbeille).
+4. Il déplace les objets sous `bin/.trash/<id>/` et inscrit une entrée de corbeille <Cf vers="dev/corbeille/jeter-retrouver-effacer" />.
 
 Si le serveur refuse, la promesse est rejetée. Le hook attrape l’erreur et la range dans `actionError`, que le finder affiche dans un bandeau qu’on referme d’un clic. Sans ce `try`, l’erreur partirait dans la console et l’utilisateur ne verrait rien se passer.
 
@@ -321,7 +324,7 @@ Poser la même question dans les deux cas habituerait à confirmer sans lire. L�
 
 Trois gestes, toujours les mêmes :
 
-1. **Recharger.** `reloadFolderContent()` vide le cache et incrémente `reloadKey` : la grille et l’arbre relisent (chapitre 2).
+1. **Recharger.** `reloadFolderContent()` vide le cache et incrémente `reloadKey` : la grille et l’arbre relisent <Cf vers="dev/finder/le-store-du-finder" />.
 2. **Invalider** les requêtes React Query qui comptent ce qui a changé : la vue de la corbeille, la cloche des contenus en attente.
 3. **Sortir du mode sélection.** Ses marques désigneraient des fichiers qui ne sont plus là.
 
@@ -335,7 +338,7 @@ Le finder ne corrige pas son affichage à la main après une action (« retirer 
 
 Le hook passe par l’adapter (`moveItems`), le même chemin que le glisser-déposer du chapitre suivant : les éléments, la destination, et les exclusions de la sélection. L’adapter de la bibliothèque en fait une **intention** de déplacement (un fichier, un dossier, ou une sélection de racines) pour `storage.move`, que la partie Stockage suit jusqu’au bout (déplacer chaque élément, et tout remettre en place si une étape échoue). Après le déplacement : recharger, et sortir du mode sélection, comme après une suppression. Si le serveur refuse, la fenêtre reste ouverte et affiche son message.
 
-Le glisser-déposer mène à la même procédure par un autre geste : c’est le chapitre suivant.
+Le glisser-déposer mène à la même procédure par un autre geste : c’est le chapitre suivant <Cf vers="dev/finder/le-glisser-deposer" />.
 
 ## Renommer sans déplacer
 
@@ -356,7 +359,7 @@ Le hook passe par quatre étapes :
 
 1. Un nom vide est refusé avant tout appel.
 2. Un nom inchangé ne déclenche rien. On compare au nom **sans extension** : le champ ne montre que la base, l’extension est conservée.
-3. Un dossier d’entité ou une racine : `storage.setFolderLabel`. Le chemin ne bouge pas, et le fil d’Ariane comme l’arbre lisent ce libellé (chapitre 4).
+3. Un dossier d’entité ou une racine : `storage.setFolderLabel`. Le chemin ne bouge pas, et le fil d’Ariane comme l’arbre lisent ce libellé <Cf vers="dev/finder/la-grille-le-tri-la-recherche" />.
 4. Le reste : `storage.rename`.
 
 Le hook rend `null` en cas de succès, ou le message d’erreur. Le projet n’a pas de notifications flottantes : le champ de renommage affiche l’erreur sous lui-même. C’est la convention de toutes les actions du finder : une erreur se montre **là où l’on a agi**. `actionError` sert aux gestes sans champ (une suppression, un dépôt).
@@ -369,7 +372,7 @@ Il arrête aussi la propagation de ses touches et de ses clics. Sans cela, Entr�
 
 ## Publier n’est pas déplacer
 
-Un fichier envoyé par un membre arrive « en attente » ; un administrateur le **valide**. Le statut est une métadonnée du fichier, pas un emplacement (partie Stockage). Publier est donc une procédure à part, `media.setStatus`. En mode sélection, la barre d’outils remplace la lentille de statut par deux boutons, « En attente » et « Validé », qui s’appliquent à toute la sélection par le hook `useStatusChange`.
+Un fichier envoyé par un membre arrive « en attente » ; un administrateur le **valide**. Le statut est une métadonnée du fichier, pas un emplacement <Cf vers="dev/stockage/servir-un-fichier" section="Le cycle de vie d’un média" />. Publier est donc une procédure à part, `media.setStatus`. En mode sélection, la barre d’outils remplace la lentille de statut par deux boutons, « En attente » et « Validé », qui s’appliquent à toute la sélection par le hook `useStatusChange`.
 
 Le serveur vérifie deux choses **avant** la moindre écriture :
 

@@ -1,0 +1,23 @@
+---
+title: "Un explorateur qui ne sait rien du stockage"
+description: "Pourquoi le finder prend sept chapitres : le découpler de ce qu’il montre, lui donner une mémoire, puis le construire de l’arbre au geste, avant de le réemployer dans trois rôles."
+section: "Le finder"
+kind: plan
+order: 0
+prerequis:
+  - dev/stockage/un-explorateur-sur-un-sac-de-cles
+---
+
+La partie Stockage a construit, côté serveur, l’arbre qu’un stockage sans dossiers ne sait pas donner. Celle-ci construit ce que voit l’administrateur : un explorateur de fichiers, avec un arbre, une grille, une sélection, un glisser-déposer. Le même composant sert aussi la bibliothèque, le sélecteur d’images d’une page et les espaces des membres.
+
+Un explorateur paraît être un seul gros composant. Nous l’avons découpé dans l’ordre où l’on bâtirait une maison : les fondations avant les pièces, les pièces avant les gestes.
+
+**Les fondations.** <Chapitre vers="dev/finder/un-composant-des-adaptateurs" /> pose la décision dont tout dépend : le finder ne sait rien de l’endroit d’où viennent les fichiers. Un adaptateur le lui dit, à travers un contrat et une langue commune, le `FinderNode`. <Chapitre vers="dev/finder/le-store-du-finder" /> lui donne une mémoire partagée par tous ses panneaux : le dossier courant, un cache de dossiers, un signal pour relire. Ces deux chapitres ne montrent encore rien à l’écran, mais tous les suivants s’y appuient.
+
+**Les pièces.** <Chapitre vers="dev/finder/l-arbre-charge-par-paliers" /> construit l’écran en trois panneaux, puis l’arbre, trop grand pour être chargé d’un coup et trop lent à charger dossier par dossier. <Chapitre vers="dev/finder/la-grille-le-tri-la-recherche" /> construit le centre et la droite : une liste préparée une fois pour trois vues, un tri qui comprend les numéros, une recherche dans tout le sous-arbre, un aperçu.
+
+**Les gestes.** <Chapitre vers="dev/finder/agir-sur-les-fichiers" /> donne la sélection, le menu, et ce qui garde l’écran juste après chaque action. <Chapitre vers="dev/finder/le-glisser-deposer" /> mène aux mêmes procédures par un autre geste. Ce geste a son propre chapitre, parce que le navigateur le rend étonnamment subtil : le paquet transporté, les cibles, le fantôme.
+
+**Le réemploi.** <Chapitre vers="dev/finder/trois-finders-en-un" /> montre ce que les fondations ont acheté : le même composant devient sélecteur de médias avec un panier, explorateur en lecture seule, finder des membres sur une racine qui n’existe pas.
+
+Pour qui lit dans le désordre : le glisser-déposer est le seul chapitre que le dernier ne suppose pas. Tout le reste s’enchaîne, car chaque pièce s’appuie sur la mémoire et le contrat posés au début.
