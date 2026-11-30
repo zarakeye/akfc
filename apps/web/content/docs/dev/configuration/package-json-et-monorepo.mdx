@@ -3,6 +3,8 @@ title: "Le package.json et le monorepo"
 description: "Un dépôt, cinq paquets : ce que déclare pnpm-workspace.yaml ; chaque package.json, un par un, et ce qui le distingue ; un seul mécanisme d’import ; où sont déclarées les dépendances ; le fichier de verrouillage, les forçages de version ; et chacun des scripts de la racine."
 section: "Configuration"
 order: 1
+prerequis:
+  - dev/demarrer/organiser-le-depot
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -74,7 +76,7 @@ Les cinq `package.json` suivent le même modèle ; ce qui suit ne relève que le
   fullFileTitle="Voir le fichier complet"
 />
 
-Pas de champ `scripts` : `contracts` n'a pas de vérification à lui. Ses fichiers sont vérifiés par ceux qui les importent (le web et le backend les incluent dans leur `tsconfig`, chapitre suivant). Une seule dépendance, `zod`, puisque le paquet ne contient que des types et des schémas.
+Pas de champ `scripts` : `contracts` n'a pas de vérification à lui. Ses fichiers sont vérifiés par ceux qui les importent (le web et le backend les incluent dans leur `tsconfig`) <Cf vers="dev/configuration/typescript-et-tsconfig" section="Un fichier, deux configurations" />. Une seule dépendance, `zod`, puisque le paquet ne contient que des types et des schémas.
 
 ### packages/config
 
@@ -120,7 +122,7 @@ Trois différences avec les paquets :
 
 - **pas d'`exports`** : aucun paquet n'importe l'application ; elle a seulement ses `imports` (`#…`) ;
 - **pas de `type` ni de `version`** : Next.js lit lui-même ses fichiers de configuration (`next.config.ts`, `eslint.config.mjs`, `postcss.config.mjs`), dont l'extension dit déjà le format ;
-- **ses propres scripts** : `next dev`, `next build --webpack`, `next start`, le lint et le typecheck de l'application. Le build passe par webpack et le développement par Turbopack ; le chapitre « Next.js et next.config.ts » dit pourquoi.
+- **ses propres scripts** : `next dev`, `next build --webpack`, `next start`, le lint et le typecheck de l'application. Le build passe par webpack et le développement par Turbopack ; la configuration de Next dit pourquoi <Cf vers="dev/configuration/next-config" section="Turbopack en développement, webpack au build" />.
 
 Ses `devDependencies` sont ses outils de construction : Tailwind et son intégration PostCSS, Sass (pour les styles de l'éditeur de texte), le compilateur React, la configuration ESLint de Next.js.
 
@@ -132,7 +134,7 @@ Un import du projet a trois formes, et une seule règle pour chacune :
 
 Le chemin nomme le fichier **avec son extension** (`.ts`, `.tsx`) : les champs `imports` et `exports` associent un motif à un chemin, sans deviner d'extension ni chercher un `index`. C'est exigeant, mais sans surprise : l'import dit exactement quel fichier il lit.
 
-Ces deux champs sont un standard de Node, pas une option de TypeScript. TypeScript, Node, webpack (le build) et Turbopack (le serveur de développement) les lisent tous dans le même `package.json`, celui du paquet **qui contient le fichier importeur**. Il n'y a donc plus de liste d'alias à recopier d'un `tsconfig` à l'autre (chapitre suivant).
+Ces deux champs sont un standard de Node, pas une option de TypeScript. TypeScript, Node, webpack (le build) et Turbopack (le serveur de développement) les lisent tous dans le même `package.json`, celui du paquet **qui contient le fichier importeur**. Il n'y a donc plus de liste d'alias à recopier d'un `tsconfig` à l'autre <Cf vers="dev/configuration/typescript-et-tsconfig" section="Pas d'alias : les imports des package.json" />.
 
 <Callout type="info">
 **Avant**, le projet avait trois mécanismes pour la même chose : une quinzaine d'alias de `tsconfig` (`@features/…`, `@backend/…`, `@/…`, dont deux pour le même dossier et deux qui portaient le nom de vrais paquets npm, `@trpc/…` et `@types/…`), quelques imports par nom de paquet (`@workspace/finder-core/cart`), et les dépendances `workspace:*`. Un script a réécrit les quelque 2 200 imports concernés vers les deux formes ci-dessus.

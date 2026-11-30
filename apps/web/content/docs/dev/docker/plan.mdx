@@ -1,0 +1,23 @@
+---
+title: "Suivre le site jusqu’au serveur"
+description: "Pourquoi Docker tient en quatre chapitres : ses mots et le problème qu’il règle, puis la machine du développeur, l’image qui part en production et le serveur qui la fait tourner."
+section: "Docker : en local et sur le serveur"
+kind: plan
+order: 0
+prerequis:
+  - dev/demarrer/mise-en-route
+---
+
+Le projet a un problème simple à dire : un logiciel qui marche sur une machine doit marcher, à la même version, sur toutes les autres. Docker est la réponse du projet. Mais il intervient à plusieurs endroits, pour des raisons différentes, et c’est ce qui rend le sujet confus quand on le traite d’un bloc.
+
+Nous l’avons donc découpé en suivant le site lui-même, de la machine du développeur jusqu’au serveur.
+
+<Chapitre vers="dev/docker/pourquoi-docker" /> pose d’abord le problème et le vocabulaire : image, conteneur, volume, Compose. Il recense aussi les quatre usages du projet et dit ce que Docker ne fait **pas** ici. Sans ces mots, les trois chapitres suivants seraient une liste de fichiers.
+
+<Chapitre vers="dev/docker/l-infrastructure-locale" /> commence là où nous travaillons. Sur notre machine, le site tourne hors de Docker, mais la base, le stockage et la boîte mail tournent dedans. Les tests et l’intégration continue en réutilisent les conteneurs, aux mêmes adresses.
+
+<Chapitre vers="dev/docker/l-image-docker" /> fait entrer le site dans Docker. Le site devient une image, construite en étapes, sans outils ni secrets, et un migrateur l’accompagne. C’est là que la configuration de Next prend tout son sens.
+
+<Chapitre vers="dev/docker/une-infrastructure-serveur" /> termine le trajet. Une image ne sert à rien sans un endroit où tourner : le serveur, son proxy inverse, sa base sur un réseau interne, ses données qu’on peut sauvegarder.
+
+Le site sait désormais voyager. Avant d’écrire davantage de code, la partie suivante revient sur une question que nous n’avons fait qu’effleurer en démarrant : comment vérifier le projet avant chaque enregistrement.

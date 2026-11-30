@@ -3,6 +3,9 @@ title: "L’image Docker"
 description: "Le site entre dans Docker : un seul Dockerfile en plusieurs étapes — dépendances en cache, build autonome de Next, migrateur à part, image de service sans outils ni secrets —, ce que next.config.ts prépare pour elle (traçage depuis la racine, fichiers que le traceur ne voit pas, sharp), et ce que Docker ne reçoit jamais."
 section: "Docker : en local et sur le serveur"
 order: 3
+prerequis:
+  - dev/docker/pourquoi-docker
+  - dev/configuration/variables-d-environnement
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -38,7 +41,7 @@ Séparer construction et service, c’est ne pas livrer les outils de constructi
 
 ## Ce que next.config.ts prépare pour l’image
 
-Le chapitre « Next.js et next.config.ts » a présenté la **sortie autonome** : `next build` suit les imports et recopie dans `.next/standalone` les seuls fichiers atteints, avec un `server.js`. L’image de service n’embarque que ce dossier, et trois autres :
+La configuration de Next a présenté la **sortie autonome** <Cf vers="dev/configuration/next-config" section="La sortie autonome" /> : `next build` suit les imports et recopie dans `.next/standalone` les seuls fichiers atteints, avec un `server.js`. L’image de service n’embarque que ce dossier, et trois autres :
 
 ```dockerfile
 # Dockerfile (extrait)
@@ -121,7 +124,7 @@ Avant de construire, Docker envoie au moteur le **contexte** : le dossier du dé
   fullFileTitle="Voir le fichier complet"
 />
 
-Aucun `.env` n’entre dans l’image : les secrets sont donnés au **conteneur**, au démarrage, par le serveur (partie « Configuration », chapitre « Les variables d’environnement »). Une image peut être partagée, poussée sur un registre (un entrepôt d’images en ligne, comme Docker Hub), inspectée couche par couche ; elle ne contient rien qu’on ne puisse montrer.
+Aucun `.env` n’entre dans l’image : les secrets sont donnés au **conteneur**, au démarrage, par le serveur <Cf vers="dev/configuration/variables-d-environnement" section="Jamais dans le dépôt, jamais dans l'image" />. Une image peut être partagée, poussée sur un registre (un entrepôt d’images en ligne, comme Docker Hub), inspectée couche par couche ; elle ne contient rien qu’on ne puisse montrer.
 
 Dans un `.dockerignore`, un motif sans `**/` ne vise que la racine du dépôt. `.env.*` excluait donc le `.env` de la racine, mais laissait passer `apps/web/.env.local`, où vivent les variables de l’application en développement. Le fichier exclut maintenant les deux formes, à la racine et dans tous les sous-dossiers.
 

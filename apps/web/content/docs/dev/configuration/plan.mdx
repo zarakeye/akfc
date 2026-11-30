@@ -1,0 +1,23 @@
+---
+title: "Ce que le code ne dit pas"
+description: "Pourquoi quatre fichiers de configuration, et dans cet ordre : qui est qui dans le dépôt, qui vérifie les types, qui construit l’application, et ce qui change d’un environnement à l’autre."
+section: "Configuration"
+kind: plan
+order: 0
+prerequis:
+  - dev/demarrer/organiser-le-depot
+---
+
+Un fichier de code dit ce que fait l’application. Il ne dit pas d’où viennent ses dépendances, qui vérifie ses types, comment elle devient un site, ni avec quels réglages elle démarre. Tout cela vit dans des fichiers de configuration. Nous les avons vus apparaître en organisant le dépôt, sans les ouvrir vraiment.
+
+Il y aurait eu une façon simple de les présenter : fichier par fichier, dans l’ordre alphabétique du dépôt. Nous avons préféré l’ordre dans lequel chacun a besoin du précédent.
+
+Avant tout, il faut savoir qui est qui. <Chapitre vers="dev/configuration/package-json-et-monorepo" /> ouvre chaque `package.json` du dépôt et dit comment cinq paquets se trouvent et s’importent les uns les autres. C’est le socle : tous les autres outils lisent ces fichiers.
+
+Une fois les paquets connus, il faut vérifier qu’ils s’accordent. <Chapitre vers="dev/configuration/typescript-et-tsconfig" /> montre qui vérifie les types et avec quelle configuration. Il insiste sur un point qui surprend : TypeScript vérifie, mais ne produit rien.
+
+Ce qui produit, c’est Next.js. <Chapitre vers="dev/configuration/next-config" /> règle la forme du build : ce qu’il emporte, ce qu’il laisse dehors, ce qu’il réécrit. Il prépare déjà l’image Docker de la partie suivante.
+
+Reste ce qui ne doit être écrit ni dans le code ni dans la configuration : les réglages qui changent d’une machine à l’autre, et les secrets. <Chapitre vers="dev/configuration/variables-d-environnement" /> vient en dernier, car il suppose de savoir ce qui est figé au build et ce qui est lu au démarrage.
+
+Au bout de la partie, chaque fichier de la racine a une raison d’être. Une question reste ouverte depuis la mise en route : pourquoi une partie de tout cela tourne-t-elle dans Docker ?

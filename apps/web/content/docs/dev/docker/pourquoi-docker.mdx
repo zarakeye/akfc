@@ -3,6 +3,8 @@ title: "Pourquoi Docker"
 description: "Le problème que Docker règle dans ce projet, ses mots (image, couche, conteneur, volume, port, réseau, Compose, Dockerfile, registre), ses quatre usages — les services de développement, les tests, l’image de production, la sandbox —, ce qu’il ne fait pas, et les commandes de tous les jours."
 section: "Docker : en local et sur le serveur"
 order: 1
+prerequis:
+  - dev/demarrer/mise-en-route
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -10,7 +12,7 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** Le dépôt est configuré, fichier par fichier : les `package.json`, les `tsconfig`, `next.config.ts`, les variables d’environnement. Il nous a fallu, dès la mise en route, une commande Docker (`pnpm dev:infra`) sans vraiment dire pourquoi.
 
-Cette partie répond à cette question, puis suit Docker partout où le projet s’en sert : sur la machine du développeur (chapitre 2), dans l’image qui part en production (chapitre 3), et sur le serveur qui la fait tourner (chapitre 4).
+Cette partie répond à cette question, puis suit Docker partout où le projet s’en sert : sur la machine du développeur <Cf vers="dev/docker/l-infrastructure-locale" />, dans l’image qui part en production <Cf vers="dev/docker/l-image-docker" />, et sur le serveur qui la fait tourner <Cf vers="dev/docker/une-infrastructure-serveur" />.
 
 ## Le problème
 
@@ -54,10 +56,10 @@ Le serveur de production, enfin, fait tourner l’image du chapitre 3 dans son p
 
 **Le site, en développement, ne tourne pas dans Docker.** `pnpm dev` s’exécute directement sur la machine : Next.js y recompile une page à chaque enregistrement, en une fraction de seconde. Dans un conteneur, il faudrait monter tout le dépôt dans le conteneur ; sur macOS, Docker tourne dans une machine virtuelle, et chaque lecture de fichier à travers ce montage coûte. Le rechargement deviendrait lent, pour un gain nul : le code du site n’a pas de version à figer, il est dans le dépôt. Seuls les **services** dont il dépend sont dans Docker.
 
-**Les fichiers de production ne sont pas dans Docker.** Les photos et documents du club sont chez Cloudflare R2, un stockage en ligne (partie « Stockage et médias »). En local, SeaweedFS joue son rôle ; en production, le site parle directement à R2.
+**Les fichiers de production ne sont pas dans Docker.** Les photos et documents du club sont chez Cloudflare R2, un stockage en ligne <Cf vers="dev/stockage/un-stockage-objet" />. En local, SeaweedFS joue son rôle ; en production, le site parle directement à R2.
 
 <Callout type="info">
-**Docker sur un Mac.** Les conteneurs sont une fonction du noyau Linux. Docker Desktop démarre donc une petite machine virtuelle Linux, invisible, où tournent les conteneurs (chapitre « Les outils »). Les images ont une architecture : sur un Mac Apple Silicon, Docker télécharge leur variante ARM, quand le serveur, un processeur x86, prend la variante x86. Le projet ne construit jamais l’image de production sur le Mac pour l’envoyer au serveur : le serveur la construit lui-même, pour sa propre architecture.
+**Docker sur un Mac.** Les conteneurs sont une fonction du noyau Linux. Docker Desktop démarre donc une petite machine virtuelle Linux, invisible, où tournent les conteneurs <Cf vers="dev/demarrer/les-outils" />. Les images ont une architecture : sur un Mac Apple Silicon, Docker télécharge leur variante ARM, quand le serveur, un processeur x86, prend la variante x86. Le projet ne construit jamais l’image de production sur le Mac pour l’envoyer au serveur : le serveur la construit lui-même, pour sa propre architecture.
 </Callout>
 
 ## Les commandes de tous les jours

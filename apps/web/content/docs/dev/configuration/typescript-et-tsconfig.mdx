@@ -3,6 +3,8 @@ title: "TypeScript et ses tsconfig"
 description: "Qui vérifie les types, avec quelle configuration : le tsconfig commun et ses options, l'héritage par extends, des imports résolus par les package.json plutôt que par des alias, un fichier compilé par deux configurations, et les fichiers de déclaration."
 section: "Configuration"
 order: 2
+prerequis:
+  - dev/configuration/package-json-et-monorepo
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -65,7 +67,7 @@ Chaque paquet part de la configuration commune et n'écrit que ce qui le disting
 
 ## Pas d'alias : les imports des package.json
 
-Le `tsconfig` du web ne déclare aucun alias (pas de `paths`). Les raccourcis viennent des champs `imports` et `exports` des `package.json` (chapitre précédent). Deux options du `tsconfig.base.json` les rendent utilisables :
+Le `tsconfig` du web ne déclare aucun alias (pas de `paths`). Les raccourcis viennent des champs `imports` et `exports` des `package.json` <Cf vers="dev/configuration/package-json-et-monorepo" section="Un seul mécanisme pour se joindre" />. Deux options du `tsconfig.base.json` les rendent utilisables :
 
 ```json
 // tsconfig.base.json (extrait)
@@ -131,7 +133,7 @@ Un fichier `.d.ts` ne contient que des types : il décrit à TypeScript ce qu'il
 
 <DocsTable columnsJson='["Fichier", "Ce qu’il déclare"]' rowsJson='[["apps/web/next-env.d.ts", "Les types de Next.js (images, routes typées). Généré par Next : ne pas le modifier."], ["apps/web/src/global.d.ts", "Qu’un import de fichier .css, .scss ou .sass est accepté."]]' />
 
-Les pages de cette documentation sont des fichiers `.mdx`, mais aucun n'est importé par le code : elles sont lues sur le disque et compilées à la demande (chapitre suivant). Aucune déclaration n'est donc nécessaire pour eux.
+Les pages de cette documentation sont des fichiers `.mdx`, mais aucun n'est importé par le code : elles sont lues sur le disque et compilées à la demande <Cf vers="dev/configuration/next-config" section="Les extensions de page" />. Aucune déclaration n'est donc nécessaire pour eux.
 
 ## La configuration de la racine
 

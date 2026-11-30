@@ -3,6 +3,8 @@ title: "L’infrastructure locale"
 description: "Ce qui tourne sur la machine du développeur, en un schéma : le site hors Docker, trois services dans Docker. Le fichier docker-compose.dev.yml service par service — ports décalés et privés, healthchecks, volumes nommés, versions figées —, puis les mêmes conteneurs au service des tests et de l’intégration continue."
 section: "Docker : en local et sur le serveur"
 order: 2
+prerequis:
+  - dev/docker/pourquoi-docker
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -109,7 +111,7 @@ Sur GitHub, l’intégration continue démarre les trois mêmes services, depuis
   run: docker compose -f docker-compose.dev.yml up -d --wait db storage mail
 ```
 
-Les adresses sont donc les mêmes sur le Mac et sur GitHub, et un test qui passe ici passe là-bas pour les mêmes raisons. Les tests eux-mêmes, leurs données et leurs gardes sont la partie « Qualité (2) » ; l’intégration continue, la partie « Qualité (3) ».
+Les adresses sont donc les mêmes sur le Mac et sur GitHub, et un test qui passe ici passe là-bas pour les mêmes raisons. Les tests eux-mêmes, leurs données et leurs gardes sont la partie « Qualité (2) » <Cf vers="dev/qualite/tester-de-bout-en-bout" /> ; l’intégration continue, la partie « Qualité (3) » <Cf vers="dev/qualite/l-integration-continue" />.
 
 <Callout type="info">
 **Une seule description, trois usages.** Développement, tests et intégration continue lisent le même `docker-compose.dev.yml`. Changer de version de Postgres, c’est une ligne, et les trois suivent. C’est l’argument du chapitre précédent, appliqué.
