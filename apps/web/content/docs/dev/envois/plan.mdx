@@ -1,0 +1,20 @@
+---
+title: "Six portes, une même prudence"
+description: "Pourquoi les envois de fichiers prennent quatre chapitres : recenser toutes les portes d’entrée, puis traiter les lots, les photos d’iPhone et les envois d’un seul fichier."
+section: "Les envois de fichiers"
+kind: plan
+order: 0
+prerequis:
+  - dev/stockage/enregistrer-ce-qui-est-arrive
+---
+
+Le stockage a établi le circuit d’un envoi côté serveur : signer, déposer, enregistrer. Côté navigateur, un fichier entre par bien plus d’endroits qu’on ne le croit : la bibliothèque, les espaces, le dépôt des membres, l’avatar, un document de groupe… Cette partie part de ce constat.
+
+<Chapitre vers="dev/envois/sept-portes-trois-familles" /> fait l’inventaire avant tout. Chaque porte du site est rangée dans l’une de trois familles : la famille commune, qui demande une destination ; le circuit dédié de l’avatar ; les petits fichiers, envoyés dans la requête. Nous avons commencé par cet inventaire parce qu’une porte qu’on ne voit pas est une porte qu’on oublie de protéger. Il en a trouvé une restée entrouverte.
+
+Les trois chapitres suivants prennent les envois par leur difficulté propre plutôt que par écran.
+- <Chapitre vers="dev/envois/les-formulaires-de-lot" /> : plusieurs fichiers d’un coup, avec les noms déjà pris, le parallélisme et un résultat par fichier.
+- <Chapitre vers="dev/envois/les-photos-d-iphone" /> : un format que seul Safari affiche, converti sur l’appareil sans service tiers.
+- <Chapitre vers="dev/envois/un-fichier-un-usage" /> : un seul fichier pour un seul usage, comme l’avatar et ses trois sources.
+
+Les photos d’iPhone ont leur propre chapitre, alors qu’elles traversent tous les formulaires, parce que leur conversion est un problème à part entière. L’avatar renvoie au recadrage, qui fait l’objet de la partie suivante.

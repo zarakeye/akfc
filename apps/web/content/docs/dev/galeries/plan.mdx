@@ -1,0 +1,17 @@
+---
+title: "Désigner, pas contenir"
+description: "Pourquoi les galeries tiennent en deux chapitres : ce qu’est une galerie et comment on la compose, puis ce que le site public a le droit d’en montrer."
+section: "Les galeries"
+kind: plan
+order: 0
+prerequis:
+  - dev/finder/trois-finders-en-un
+---
+
+Une galerie ressemble à un dossier de photos. C’est pourtant tout l’inverse : elle ne contient aucun fichier, elle **désigne**, dans un ordre, des fichiers de la bibliothèque. Ce choix règle d’avance la question des doublons et celle des droits.
+
+<Chapitre vers="dev/galeries/une-galerie-une-selection" /> pose le modèle et son administration : la visibilité, les rattachements cumulables à un cours, un stage ou un événement, le carrousel d’accueil qui n’est qu’une galerie de plus, une liste qu’on remplace en une fois.
+
+<Chapitre vers="dev/galeries/montrer-les-galeries" /> passe au site public. On n’y montre que ce qui peut l’être : les fichiers validés, et jamais une photo qu’une personne taguée a refusée. On y trouve aussi un index qui dépend de la session, des adresses publiques, une visionneuse.
+
+L’administration vient avant l’affichage, parce qu’on ne peut décider de ce qu’on montre qu’en sachant ce que la galerie désigne.

@@ -1,0 +1,19 @@
+---
+title: "Ce qu’on voit, ce qu’on obtient"
+description: "Pourquoi le recadrage prend deux chapitres : l’outil qu’on manipule à l’écran, puis le fichier qu’il doit produire, qui n’est pas l’image d’écran."
+section: "Le recadrage"
+kind: plan
+order: 0
+prerequis:
+  - dev/envois/un-fichier-un-usage
+---
+
+Recadrer une photo semble ne poser qu’une question d’interface. Le projet a appris le contraire à ses dépens : deux défauts, un fichier refusé et une photo réduite à 200 pixels, avaient la même cause. Le fichier avait été produit comme on produit l’aperçu.
+
+Cette partie sépare donc nettement les deux.
+
+<Chapitre vers="dev/recadrage/un-etabli-carre" /> construit ce qu’on manipule : un établi où l’image est zoomée et tournée, un cadre qu’on déplace au doigt, un aperçu redessiné avec les mêmes gestes. Le composant a été écrit à la main, et il sert deux recadrages.
+
+<Chapitre vers="dev/recadrage/sortir-le-bon-fichier" /> traite ce que l’établi doit rendre : la résolution réelle de la photo, un format demandé puis vérifié, un nom qui dit la vérité sur le contenu.
+
+L’ordre va de l’écran au fichier, parce que c’est en confondant les deux que le projet s’est trompé.

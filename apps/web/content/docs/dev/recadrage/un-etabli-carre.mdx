@@ -3,12 +3,14 @@ title: "Un établi carré"
 description: "Le recadrage du site, écrit à la main : un établi carré où l’image est zoomée et tournée en CSS, un cadre qu’on déplace au doigt, un masque SVG rond ou carré, un aperçu redessiné dans un canvas avec les mêmes transformations ; un historique par geste ; et les réglages qui en font un recadrage de galerie ou d’avatar."
 section: "Le recadrage"
 order: 1
+prerequis:
+  - dev/envois/un-fichier-un-usage
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
 import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
-> **Précédemment.** Trois formulaires d’envoi proposent de recadrer une image avant de l’envoyer : la bibliothèque, le dépôt des membres et l’avatar. Le chapitre « Un fichier, un usage » s’est arrêté à la porte du recadrage, avec sa recette.
+> **Précédemment.** Trois formulaires d’envoi proposent de recadrer une image avant de l’envoyer : la bibliothèque, le dépôt des membres et l’avatar. Le chapitre <Chapitre vers="dev/envois/un-fichier-un-usage" /> s’est arrêté à la porte du recadrage, avec sa recette.
 
 Recadrer, c’est répondre à trois questions : quelle partie de l’image garder, à quel zoom, sous quel angle. Il existe d’excellentes bibliothèques pour cela, et le projet en avait installé une (Cropper.js 2, et son adaptateur React), avant de s’en passer : le composant `Cropper` du site (le « cropper », dans la suite) est écrit à la main, en environ quatre cents lignes. Cette partie le démonte en deux chapitres : ici, comment on voit et règle un recadrage ; ensuite, comment on en sort un fichier juste.
 
@@ -20,7 +22,7 @@ Les dépendances de ce premier essai (`cropperjs`, `@cropper/elements`, `react-c
 
 <DocsTable columnsJson='["Fichier", "Rôle"]' rowsJson='[["components/Cropper.tsx", "Le composant : l’établi, les curseurs, l’aperçu, la production du fichier."], ["components/cropGridOverlay.tsx", "Le cadre, qu’on déplace au pointeur, avec sa grille des tiers."], ["components/cropMaskOverlay.tsx", "Le voile sombre autour du cadre, découpé en rectangle ou en cercle."], ["hooks/useTransformWithUndo.ts", "Une valeur (zoom ou rotation) et son historique, pour le bouton Défaire."]]' />
 
-Tout vit dans `apps/web/src/features/gallery-crop`. Les règles qui décident du fichier produit (sa taille, son nom) sont à part, dans les contrats ; le chapitre suivant les détaille.
+Tout vit dans `apps/web/src/features/gallery-crop`. Les règles qui décident du fichier produit (sa taille, son nom) sont à part, dans les contrats ; le chapitre suivant les détaille <Cf vers="dev/recadrage/sortir-le-bon-fichier" />.
 
 ## L’établi
 

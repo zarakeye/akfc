@@ -3,6 +3,8 @@ title: "Jeter, retrouver, effacer"
 description: "La corbeille vue du navigateur : une liste plate des éléments jetés posée dans le finder, chargée par pages de cent ; entrer dans un dossier jeté ; qui peut jeter, qui peut restaurer (un éditeur rend ce qui a été jeté dans l’espace de son groupe, quel que soit l’auteur) et qui seul peut effacer ; effacer par identifiant ou par chemin ; un élément jeté qui ne s’efface qu’en entier ; une durée de conservation réglable, tenue par la purge de la nuit, avec un préavis."
 section: "La corbeille"
 order: 1
+prerequis:
+  - dev/finder/agir-sur-les-fichiers
 entities:
   TrashEntry: [kind, status, displayName, previousPath, storageRoot, trashedAt, trashedById, trashedBy, deletedAt]
   SiteSettings: [trashRetentionDays]
@@ -112,7 +114,7 @@ Un double-clic sur un dossier jeté ne passe pas par une procédure dédiée : i
   fullFileTitle="Voir le fichier complet"
 />
 
-Trois procédures sont ouvertes aux membres : **jeter**, **lister** la corbeille de ses espaces, et **restaurer**. Pour jeter, il faut être éditeur de l’espace de groupe où se trouve l’élément. Aucun écran ne le propose pourtant à un membre : « Mes espaces » est en lecture seule (chapitre « Trois finders en un »), et le club a choisi de le garder ainsi. La procédure reste ouverte, gardée :
+Trois procédures sont ouvertes aux membres : **jeter**, **lister** la corbeille de ses espaces, et **restaurer**. Pour jeter, il faut être éditeur de l’espace de groupe où se trouve l’élément. Aucun écran ne le propose pourtant à un membre : « Mes espaces » est en lecture seule <Cf vers="dev/finder/trois-finders-en-un" />, et le club a choisi de le garder ainsi. La procédure reste ouverte, gardée :
 
 <CodeExample
   language="ts"

@@ -3,6 +3,9 @@ title: "Sortir le bon fichier"
 description: "Ce qu’un recadrage doit rendre : un fichier refusé par le serveur parce que son nom mentait sur son contenu, une photo de 4000 pixels réduite à 200 ; la résolution réelle, calculée à partir du zoom ; un format choisi parmi ceux que le navigateur sait écrire (AVIF, WebP, JPEG) ; un nom qui suit le format ; et ce que reçoit chaque formulaire."
 section: "Le recadrage"
 order: 2
+prerequis:
+  - dev/recadrage/un-etabli-carre
+  - dev/stockage/signer-un-envoi
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -18,7 +21,7 @@ L’erreur cachait une perte plus discrète. Même accepté, le fichier aurait f
 
 <DocsTable columnsJson='["", "Avant", "Maintenant"]' rowsJson='[["Format", "Toujours PNG.", "Le premier que le navigateur sait écrire parmi AVIF, WebP, JPEG (WebP ou PNG pour l’avatar)."], ["Nom", "Celui d’origine : photo.jpg pour un PNG.", "Il suit le format : photo.webp."], ["Taille", "Le cadre à l’écran : 200 px dans la bibliothèque, environ 300 px pour l’avatar.", "La résolution réelle de la portion gardée, plafonnée à 4096 px (1024 pour l’avatar)."]]' />
 
-La cause commune est d’avoir écrit le fichier comme on écrit l’aperçu. L’aperçu est une image d’écran ; le fichier est une photo. Le premier défaut n’apparaissait pas tant que le serveur ne vérifiait pas la concordance entre extension et type ; il l’a vérifiée le jour où la liste des formats autorisés a été resserrée (chapitre « Signer un envoi »). L’avatar y échappait : son serveur choisit l’extension d’après le type annoncé, et ignore le nom.
+La cause commune est d’avoir écrit le fichier comme on écrit l’aperçu. L’aperçu est une image d’écran ; le fichier est une photo. Le premier défaut n’apparaissait pas tant que le serveur ne vérifiait pas la concordance entre extension et type ; il l’a vérifiée le jour où la liste des formats autorisés a été resserrée <Cf vers="dev/stockage/signer-un-envoi" />. L’avatar y échappait : son serveur choisit l’extension d’après le type annoncé, et ignore le nom.
 
 <Callout type="insight">
 Un contrôle ajouté côté serveur révèle les mensonges des clients qui passaient jusque-là. C’est le signe qu’il fallait l’ajouter, et une raison de tester le parcours complet, du navigateur au stockage, et pas seulement la procédure.

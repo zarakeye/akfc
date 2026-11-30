@@ -3,6 +3,9 @@ title: "Les formulaires de lot"
 description: "Trois formulaires qui envoient plusieurs fichiers d’un coup : la bibliothèque (vingt fichiers en parallèle, un dialogue unique pour les noms déjà pris, un résultat par fichier, la mise à disposition des PDF), l’espace personnel (un quota lu avant, revérifié à chaque fichier, les doublons ignorés) et le dépôt des membres (une destination en cascade, et une reprise qui ne renvoie plus ce qui est arrivé)."
 section: "Les envois de fichiers"
 order: 2
+prerequis:
+  - dev/envois/sept-portes-trois-familles
+  - dev/corbeille/les-versions-d-un-fichier
 entities:
   MediaAsset: [fullPath, status, originalFileName, bytes, mimeType]
   MemberDocument: [mediaAssetId]
@@ -167,7 +170,7 @@ La place se calcule contre les fichiers **déjà dans la liste** : deux glisseme
 
 L’envoi se fait ensuite **un par un**, dans une boucle `for … of` avec `await`. Le quota est revérifié par le serveur à chaque signature ; en parallèle, vingt demandes lues au même instant verraient toutes la même place restante, et le quota pourrait être dépassé. En série, chaque signature voit les fichiers enregistrés juste avant.
 
-Pour un nom déjà pris, l’espace personnel ne pose pas de question : le fichier est **ignoré** et marqué comme tel. Dans son propre espace, on ne détruit pas un binaire d’un clic distrait. Le remplacer demande de le jeter puis de le redéposer, et un membre ne peut pas jeter dans son espace personnel : il passe par un administrateur (chapitre « Jeter, retrouver, effacer »).
+Pour un nom déjà pris, l’espace personnel ne pose pas de question : le fichier est **ignoré** et marqué comme tel. Dans son propre espace, on ne détruit pas un binaire d’un clic distrait. Le remplacer demande de le jeter puis de le redéposer, et un membre ne peut pas jeter dans son espace personnel : il passe par un administrateur <Cf vers="dev/corbeille/jeter-retrouver-effacer" />.
 
 Comme dans la bibliothèque, une reprise ne renvoie que ce qui n’est pas arrivé : les photos en attente et celles en erreur. Une photo ajoutée ou ignorée ne repart jamais. Une vignette est trop petite pour donner la raison d’une erreur : elle s’affiche sous la grille, une ligne par photo, avec le message du serveur.
 

@@ -3,6 +3,8 @@ title: "Les versions d’un fichier"
 description: "Remplacer un fichier sans perdre l’ancien : un système de versions plutôt qu’une convention de nommage ; une copie préparée avant l’envoi et confirmée après ; des versions rattachées à la ligne du fichier, qui le suivent partout ; restaurer en échangeant ; dix versions, un an au plus ; un document des membres qui repasse à « non lu » ; le panneau « Versions » de l’aperçu."
 section: "La corbeille"
 order: 2
+prerequis:
+  - dev/corbeille/jeter-retrouver-effacer
 entities:
   FileVersion: [mediaAssetId, mediaAsset, storageKey, originalFileName, bytes, authorId, author, uploadedAt, createdAt, confirmed]
   MediaAsset: [versions, uploadedAt]
@@ -58,7 +60,7 @@ La seconde est un **système de versions** : on garde le même nom, et le site g
 
 ## Une copie préparée, puis confirmée
 
-Un envoi se fait en trois temps (chapitre « Signer un envoi ») : le serveur signe une adresse, le navigateur envoie **directement** au stockage, puis le serveur enregistre. Le deuxième temps échappe au serveur : quand il voit arriver l’enregistrement, l’ancien contenu est déjà écrasé dans le stockage. La copie doit donc être faite **avant**, au premier temps :
+Un envoi se fait en trois temps <Cf vers="dev/stockage/signer-un-envoi" /> : le serveur signe une adresse, le navigateur envoie **directement** au stockage, puis le serveur enregistre. Le deuxième temps échappe au serveur : quand il voit arriver l’enregistrement, l’ancien contenu est déjà écrasé dans le stockage. La copie doit donc être faite **avant**, au premier temps :
 
 <CodeExample
   language="ts"
@@ -94,7 +96,7 @@ Une version non confirmée depuis plus d’un jour est un envoi abandonné : la 
 
 ## Des versions qui suivent leur fichier
 
-Une version n’est pas rattachée à un **chemin**, mais à la **ligne** `MediaAsset` du fichier (`FileVersion.mediaAssetId`, effacée en cascade). Or renommer, déplacer, jeter et restaurer gardent la même ligne : ils en changent seulement le chemin (`rewriteAssetPaths`, chapitre « Modifier sans casser »). Les versions suivent donc leur fichier partout, sans une ligne de code dans ces opérations. Quand le fichier est effacé définitivement, ses versions partent avec sa ligne ; leurs copies dans le stockage, devenues orphelines, sont effacées par la purge de la nuit, qui compare les objets de `_versions/` aux lignes restantes.
+Une version n’est pas rattachée à un **chemin**, mais à la **ligne** `MediaAsset` du fichier (`FileVersion.mediaAssetId`, effacée en cascade). Or renommer, déplacer, jeter et restaurer gardent la même ligne : ils en changent seulement le chemin (`rewriteAssetPaths`) <Cf vers="dev/stockage/modifier-sans-casser" />. Les versions suivent donc leur fichier partout, sans une ligne de code dans ces opérations. Quand le fichier est effacé définitivement, ses versions partent avec sa ligne ; leurs copies dans le stockage, devenues orphelines, sont effacées par la purge de la nuit, qui compare les objets de `_versions/` aux lignes restantes.
 
 La table des versions naît ici :
 
@@ -146,7 +148,7 @@ Chaque fichier garde ses **dix** versions les plus récentes, et aucune de plus 
 
 ## Un document des membres qui change
 
-Un fichier de la bibliothèque peut être publié aux membres (chapitre « Les documents des membres »). Quand son contenu change, par un remplacement ou une version restaurée, le document doit être relu :
+Un fichier de la bibliothèque peut être publié aux membres <Cf vers="dev/membres/documents-des-membres" />. Quand son contenu change, par un remplacement ou une version restaurée, le document doit être relu :
 
 <CodeExample
   language="ts"

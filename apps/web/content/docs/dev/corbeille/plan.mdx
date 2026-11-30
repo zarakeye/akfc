@@ -1,0 +1,17 @@
+---
+title: "Rien ne se perd du premier coup"
+description: "Pourquoi la corbeille et les versions forment une partie : deux façons de perdre un fichier, jeter et remplacer, et deux filets pour le retrouver."
+section: "La corbeille"
+kind: plan
+order: 0
+prerequis:
+  - dev/finder/agir-sur-les-fichiers
+---
+
+Un fichier se perd de deux façons. On le jette, ou on le remplace par un autre du même nom. Le stockage, lui, ne connaît ni l’une ni l’autre : un objet supprimé est supprimé, un objet écrasé est écrasé. Cette partie tend un filet sous chacun de ces gestes.
+
+<Chapitre vers="dev/corbeille/jeter-retrouver-effacer" /> traite le premier. La corbeille y est vue du navigateur : une liste posée dans le finder, ce qu’un membre peut jeter et récupérer, ce qu’efface vraiment un « supprimer pour de bon », et combien de temps la corbeille garde. Sa mécanique côté serveur, la quarantaine, a été posée avec le stockage <Cf vers="dev/stockage/modifier-sans-casser" section="La corbeille, une quarantaine" />.
+
+<Chapitre vers="dev/corbeille/les-versions-d-un-fichier" /> traite le second, plus sournois, parce qu’un remplacement ne ressemble pas à une perte. Il ne s’appuie pas sur une convention de nommage : c’est un vrai système de versions, rattaché au fichier, qui le suit quand on le déplace et qu’on restaure par un simple échange.
+
+Les deux chapitres sont indépendants dans leur mécanique, mais le second s’appuie sur les droits et les durées posés par le premier : jeter vient donc d’abord.

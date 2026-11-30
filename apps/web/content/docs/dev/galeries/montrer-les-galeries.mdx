@@ -3,6 +3,8 @@ title: "Montrer les galeries"
 description: "Ce que le site public fait d’une galerie : seulement les fichiers validés, les photos refusées par une personne taguée masquées sans toucher à la galerie, un index qui dépend de la session, des adresses publiques, un regroupement par discipline puis par catégorie avec un filtre par origine, la visionneuse, et le carrousel d’accueil."
 section: "Les galeries"
 order: 2
+prerequis:
+  - dev/galeries/une-galerie-une-selection
 entities:
   Gallery: [slug, title, visibility, sortOrder, date, disciplineId, categoryId, originId]
   GalleryItem: [galleryId, mediaAssetId, sortOrder]

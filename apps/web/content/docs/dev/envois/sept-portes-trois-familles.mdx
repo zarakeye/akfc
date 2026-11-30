@@ -3,6 +3,8 @@ title: "Six portes, trois familles"
 description: "Tous les endroits du site par où un fichier entre, et pourquoi ils ne passent pas tous par le même circuit : la famille commune (une destination, uploadToR2), le circuit dédié de l’avatar, les petits fichiers envoyés en base64 ; le contrôle des logos SVG, aligné entre le site et les partenaires ; et comment choisir sa famille pour un nouvel envoi."
 section: "Les envois de fichiers"
 order: 1
+prerequis:
+  - dev/stockage/enregistrer-ce-qui-est-arrive
 entities:
   SiteSettings: [logoKey]
   SitePartner: [logoData, logoMime, logoUpdatedAt]
@@ -63,7 +65,7 @@ Le critère n’est pas technique, il est métier : **qu’est-ce que ce fichier
 
 ## La famille commune : une destination
 
-Les quatre premières portes appellent la même fonction, `uploadToR2`, décrite côté serveur dans le chapitre « Signer un envoi ». Son contrat tient dans ses paramètres :
+Les quatre premières portes appellent la même fonction, `uploadToR2`, décrite côté serveur dans le chapitre <Chapitre vers="dev/stockage/signer-un-envoi" />. Son contrat tient dans ses paramètres :
 
 <CodeExample
   language="ts"

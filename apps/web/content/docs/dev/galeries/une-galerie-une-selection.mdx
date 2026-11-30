@@ -3,6 +3,8 @@ title: "Une galerie, une sélection"
 description: "Une galerie ne contient aucun fichier : elle désigne, dans un ordre, des fichiers de la bibliothèque. Les modèles Gallery et GalleryItem, la visibilité, cinq rattachements cumulables, le carrousel d’accueil qui est une galerie, et une liste d’éléments remplacée en une seule opération, sous la garde du droit à l’image."
 section: "Les galeries"
 order: 1
+prerequis:
+  - dev/finder/trois-finders-en-un
 entities:
   Gallery: [slug, title, visibility, sortOrder, date, disciplineId, seminarId, eventId, categoryId, originId]
   GalleryItem: [galleryId, mediaAssetId, sortOrder]
@@ -49,7 +51,7 @@ Une **table de liaison** relie deux modèles quand le lien a lui-même quelque c
 
 `visibility` vaut `PUBLIC` ou `MEMBERS`. Une galerie publique est montrée à tous ; une galerie réservée aux membres n’existe pas pour un visiteur anonyme, qui reçoit « introuvable ». Le choix se fait **par galerie**, pas par photo : c’est ce qui permet au club de garder entre membres les photos d’un repas de fin d’année tout en publiant celles d’une démonstration.
 
-La date (`date`) est celle de ce qui a été photographié, le jour du stage ou de l’événement, et non celle de la création de la galerie. C’est elle qui ordonne la page publique (chapitre suivant).
+La date (`date`) est celle de ce qui a été photographié, le jour du stage ou de l’événement, et non celle de la création de la galerie. C’est elle qui ordonne la page publique <Cf vers="dev/galeries/montrer-les-galeries" />.
 
 ## Cinq rattachements, tous facultatifs
 
@@ -115,7 +117,7 @@ L’administration des galeries tient en trois pièces : le tableau des galeries
   fullFileTitle="Voir le fichier complet"
 />
 
-L’éditeur est **contrôlé** : il ne connaît rien de la galerie, il manipule une liste ordonnée d’identifiants. On y ajoute des fichiers par le sélecteur du finder (partie « Le finder », chapitre « Trois finders en un »), on les réordonne en glissant les lignes, on en retire d’une croix. Chaque ligne montre, usage par usage, ce que dit le droit à l’image des personnes taguées.
+L’éditeur est **contrôlé** : il ne connaît rien de la galerie, il manipule une liste ordonnée d’identifiants. On y ajoute des fichiers par le sélecteur du finder <Cf vers="dev/finder/trois-finders-en-un" />, on les réordonne en glissant les lignes, on en retire d’une croix. Chaque ligne montre, usage par usage, ce que dit le droit à l’image des personnes taguées.
 
 Le même éditeur sert à la création et à l’édition. À la création, la liste part avec le formulaire, dans un champ caché ; à l’édition, un bouton l’enregistre par `gallery.setItems` (`GalleryItemsManager`). Un composant qui ne sait pas d’où vient sa liste ni où elle va se réutilise sans condition.
 
