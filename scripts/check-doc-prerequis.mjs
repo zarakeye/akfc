@@ -12,6 +12,8 @@
  * Plans (`kind: plan`) : au plus un par partie, et il cite par <Chapitre vers="…"> TOUS les
  * chapitres de sa partie ; un chapitre ajouté ne peut pas être oublié du plan.
  *
+ * Les parties sans numéro (introduction, annexe) ne sont pas comptées.
+ *
  * Un chapitre sans en-tête de prérequis, une partie sans plan ne sont pas des erreurs : la doc s'en
  * dote à son rythme. La couverture est affichée.
  */
@@ -27,6 +29,8 @@ const DOCS = join(ROOT, "apps/web/content/docs");
 
 // L'ordre de lecture : les parties de docs.navigation.ts, le plan en tête, puis `order`.
 const nav = readFileSync(join(ROOT, "apps/web/src/features/docs/lib/docs.navigation.ts"), "utf8");
+// Les parties sans numéro (l’introduction, l’annexe) n’ont pas de plan à écrire.
+const UNNUMBERED = [...(/const UNNUMBERED_SECTIONS[^=]*= \[([^\]]*)\]/.exec(nav)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 const SECTION_ORDER = [...(/const SECTION_ORDER = \[([\s\S]*?)\] as const/.exec(nav)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 const walk = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
@@ -74,7 +78,7 @@ const closure = (key, seen = new Set()) => {
 const count = new Map(); // espace → { chapters, declared, parts, planned }
 const tally = (space) => count.get(space) ?? count.set(space, { chapters: 0, declared: 0, parts: 0, planned: 0 }).get(space);
 for (const p of pages) {
-  if (!p.data.section || p.key.endsWith("/index")) continue;
+  if (!p.data.section || p.key.endsWith("/index") || UNNUMBERED.includes(p.data.section)) continue;
   if (!p.plan) tally(p.space).chapters += 1;
   const list = p.data.prerequis;
   if (list === undefined) continue;
@@ -97,7 +101,7 @@ for (const p of pages) {
 // --- Plans.
 const parts = new Map(); // "espace|partie" → pages
 for (const p of pages) {
-  if (!p.data.section || p.key.endsWith("/index")) continue;
+  if (!p.data.section || p.key.endsWith("/index") || UNNUMBERED.includes(p.data.section)) continue;
   const id = `${p.space}|${p.data.section}`;
   parts.set(id, [...(parts.get(id) ?? []), p]);
 }

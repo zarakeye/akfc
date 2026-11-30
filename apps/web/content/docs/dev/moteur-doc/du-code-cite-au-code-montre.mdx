@@ -3,6 +3,8 @@ title: "Du code cité au code montré"
 description: "Comment un chapitre montre le vrai code du projet : un extrait lu sur le disque à chaque visite et désigné par son texte, jamais par ses numéros de ligne ; des lectures guidées pas à pas ; des parcours dont les effets sur la base sont relevés dans le code ; et les gardes qui empêchent tout cela de mentir en silence."
 section: "Étude de cas (2) : le moteur de la documentation"
 order: 2
+prerequis:
+  - dev/moteur-doc/une-page-du-fichier-a-l-ecran
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -92,7 +94,7 @@ Cette règle est écrite **deux fois** : dans le composant (TypeScript) et dans 
 
 ### Dans l’image, des sources absentes
 
-En développement, le fichier cité est dans le dépôt. Dans l’image Docker, il n’y est plus : le site y tourne depuis sa **sortie autonome** (partie « Docker », chapitre « L’image Docker »), le code compilé et ce que le traceur de Next a jugé utile, sans les sources de `apps/web`, ni les tests, ni les scripts. Chaque extrait de ces fichiers affichait « ⚠ Extrait introuvable » sur le site en ligne, alors que `check-doc-snippets` passait : la garde lit le dépôt.
+En développement, le fichier cité est dans le dépôt. Dans l’image Docker, il n’y est plus : le site y tourne depuis sa **sortie autonome** <Cf vers="dev/docker/l-image-docker" />, le code compilé et ce que le traceur de Next a jugé utile, sans les sources de `apps/web`, ni les tests, ni les scripts. Chaque extrait de ces fichiers affichait « ⚠ Extrait introuvable » sur le site en ligne, alors que `check-doc-snippets` passait : la garde lit le dépôt.
 
 `scripts/docs/collect-cited-sources.mjs`, lancé par le Dockerfile juste après la construction, relit toute la documentation, relève chaque fichier cité (par `filepath="…"`, ou par la ligne de chemin d’un bloc « ``` ») et le recopie dans le dossier `.doc-sources/` de la sortie autonome, sous le chemin tel que la doc l’écrit. `resolveProjectPath` y cherche en dernier, après le dépôt. Seuls les fichiers cités entrent dans l’image, jamais un `.env`, et rien qui sorte du dépôt.
 

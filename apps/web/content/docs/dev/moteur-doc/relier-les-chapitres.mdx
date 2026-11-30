@@ -3,6 +3,8 @@ title: "Relier les chapitres"
 description: "Comment un chapitre renvoie à un autre sans écrire de numéro : la promesse, dont la cible est vérifiée et le numéro calculé. Comment un mot renvoie à sa définition : un glossaire en données, un repérage dans l’arbre du texte à la compilation, une carte au survol, un retour à l’endroit exact, et un index des pages qui le citent, calculé par le même repérage."
 section: "Étude de cas (2) : le moteur de la documentation"
 order: 3
+prerequis:
+  - dev/moteur-doc/une-page-du-fichier-a-l-ecran
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -62,7 +64,7 @@ Choisir un terme demande du soin. « Ligne », « champ » ou « index » ont tr
 
 ## Repérer les termes dans l’arbre du texte
 
-Le repérage se fait à la compilation, par un **plugin remark** : il parcourt l’arbre du chapitre (chapitre 1) et remplace chaque occurrence d’un terme par un composant `<Terme>`. Travailler sur l’arbre plutôt que sur le texte brut permet de savoir **où** l’on est :
+Le repérage se fait à la compilation, par un **plugin remark** : il parcourt l’arbre du chapitre <Cf vers="dev/moteur-doc/une-page-du-fichier-a-l-ecran" /> et remplace chaque occurrence d’un terme par un composant `<Terme>`. Travailler sur l’arbre plutôt que sur le texte brut permet de savoir **où** l’on est :
 
 <CodeExample
   language="ts"

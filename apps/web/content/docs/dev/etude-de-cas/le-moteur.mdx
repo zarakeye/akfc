@@ -3,6 +3,9 @@ title: "Le moteur"
 description: "Dérouler un tuto : un état qui survit aux changements de page et au rechargement sans écart d’hydratation, un fournisseur qui fait avancer les étapes de page en page, et un voile percé qui suit une cible qui bouge, ne laisse agir qu’elle, et reconnaît l’action attendue — au clavier comme à la souris."
 section: "Étude de cas (1) : les tutoriels interactifs"
 order: 2
+prerequis:
+  - dev/etude-de-cas/un-tutoriel-en-donnees
+  - dev/interface/accessibilite
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -29,7 +32,7 @@ Un tuto commence sur une page et finit sur une autre. Un `useState` dans un comp
 />
 
 <Callout type="tip">
-Un état qui doit survivre au-delà d’un composant n’a pas sa place dans un `useState` recopié depuis le stockage par un effet : c’est une source extérieure, que `useSyncExternalStore` lit directement. Le composant n’a rien à synchroniser, et le serveur a sa propre réponse (partie « Qualité (1) », chapitre « Le typecheck et le lint »).
+Un état qui doit survivre au-delà d’un composant n’a pas sa place dans un `useState` recopié depuis le stockage par un effet : c’est une source extérieure, que `useSyncExternalStore` lit directement. Le composant n’a rien à synchroniser, et le serveur a sa propre réponse <Cf vers="dev/qualite/typecheck-et-lint" />.
 </Callout>
 
 ## Le fournisseur, sur toutes les pages
@@ -62,7 +65,7 @@ La cible d’une étape peut ne pas encore exister (la page charge ses données)
   stepsJson='[{"title": "Chercher la cible", "body": "Par son nom, `[data-tour=\"…\"]` (le nom est échappé par `CSS.escape`, pour qu’un caractère spécial ne casse pas le sélecteur), et seulement si elle est visible (plus bas). Introuvable : on attend ; introuvable depuis huit secondes, l’étape est perdue. Avant tout, `skipWhen` : une étape déjà faite (un parcours de la démo rejoué) s’efface sur la preuve qu’elle l’est.", "scope": "6-22", "focus": "21-21"}, {"title": "Une étape facultative s’efface", "body": "Une étape `optional` dont la cible manque depuis une seconde et demie passe d’elle-même, par le même `next(index)` qu’un clic : un membre sans document saute la lecture d’un document, au lieu d’attendre huit secondes un « Élément introuvable ». La boucle s’arrête là (`return`) : l’étape suivante a la sienne.", "scope": "16-20", "focus": "18-18"}, {"title": "La première fois", "body": "La cible est amenée au centre de l’écran, et le curseur clavier y va : dans le champ si l’étape attend une saisie, sinon sur la bulle, que le lecteur d’écran lit. Avant la relecture de cette partie, le curseur restait sur le bouton qui avait lancé le tuto — désormais caché sous le voile. Pendant deux secondes encore, si la page grandit et pousse la cible hors de l’écran, on la ramène au centre.", "scope": "23-40", "focus": "36-36"}, {"title": "La position, à chaque image", "body": "Le rectangle de la cible, élargi d’une marge. `setRect` ne reçoit un nouvel objet que si la position a changé (`sameRect`) : immobile, la cible ne provoque aucun rendu, même soixante fois par seconde. En tuto guidé (la démo), `guidedGeometry` resserre la zone sur ce qu’il faut vraiment toucher : le bouton d’un bloc, la case d’une étiquette, le champ d’un formulaire ; le curseur s’y arrête. Coupée par les conteneurs qui défilent : seule la part visible de la cible s’éclaire, et le curseur y reste.", "scope": "41-54", "focus": "43-43"}, {"title": "La saisie, validée en continu", "body": "Pour une étape `input`, la valeur du champ est relue à chaque image et passée à `validate` : « Suivant » s’active dès qu’elle est acceptable.", "scope": "55-64", "focus": "57-57"}, {"title": "Arrêter en partant", "body": "L’effet rend une fonction qui annule la prochaine image : l’étape suivante (un overlay neuf) reprend avec sa propre boucle. L’effet dépend aussi de `step.optional` et de `index` : la boucle d’une étape facultative fait passer cette étape-là, pas une autre.", "scope": "66-70", "focus": "69-69"}]'
 />
 
-Une cible n’est retenue que si elle a une position à l’écran. Un même nom peut en effet désigner deux éléments, dont un seul s’affiche selon la largeur de l’écran — la barre du header sur un ordinateur, le bouton du menu sur un téléphone (chapitre 1) :
+Une cible n’est retenue que si elle a une position à l’écran. Un même nom peut en effet désigner deux éléments, dont un seul s’affiche selon la largeur de l’écran — la barre du header sur un ordinateur, le bouton du menu sur un téléphone <Cf vers="dev/etude-de-cas/un-tutoriel-en-donnees" /> :
 
 <CodeExample
   language="tsx"
@@ -133,7 +136,7 @@ Le clic est écouté sur tout le document, en **phase de capture** (`true`) : av
 
 Échap quitte à tout moment. Et le curseur clavier ne sort pas de l’étape : s’il arrive ailleurs (Tab vers un lien caché sous le voile), il est ramené sur la cible ou la bulle. Pour une étape d’explication, il n’entre même pas dans la cible : le panneau posé dessus arrête la souris, mais Tab jusqu’au bouton « Envoyer » montré, puis Entrée, l’aurait cliqué. Les bloqueurs arrêtent la souris ; ce garde arrête le clavier.
 
-Reste Entrée dans un champ à remplir : dans un `<form>`, elle envoie le formulaire. Sur la page du mot de passe oublié, l’adresse tapée rend le bouton actif, et Entrée partait avec le lien de réinitialisation. Pendant toute étape qui n’attend ni clic ni page, l’overlay écoute donc l’évènement `submit` en **capture** sur le document et l’annule : l’évènement n’atteint jamais React. Les étapes `click` et `route` le laissent passer — l’enregistrement d’un post, qui attend justement la page de l’article créé, en a besoin. Avec le curseur placé sur la bonne cible à chaque étape (plus haut), le tuto se suit entièrement sans souris (partie « Interface transverse », chapitre « L’accessibilité »).
+Reste Entrée dans un champ à remplir : dans un `<form>`, elle envoie le formulaire. Sur la page du mot de passe oublié, l’adresse tapée rend le bouton actif, et Entrée partait avec le lien de réinitialisation. Pendant toute étape qui n’attend ni clic ni page, l’overlay écoute donc l’évènement `submit` en **capture** sur le document et l’annule : l’évènement n’atteint jamais React. Les étapes `click` et `route` le laissent passer — l’enregistrement d’un post, qui attend justement la page de l’article créé, en a besoin. Avec le curseur placé sur la bonne cible à chaque étape (plus haut), le tuto se suit entièrement sans souris <Cf vers="dev/interface/accessibilite" />.
 
 ### Une étape perdue
 

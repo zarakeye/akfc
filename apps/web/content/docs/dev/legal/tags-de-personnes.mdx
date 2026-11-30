@@ -3,6 +3,9 @@ title: "Les tags de personnes"
 description: "Qui apparaît sur quelle photo : des tags posés à la main par un administrateur, comparés au droit à l’image actuel de chaque personne, usage par usage ; un verdict jamais stocké, le tableau des galeries, la modale des tags, la destination de chaque galerie (ce qui bloque, ce qui avertit), la relance, et « Où j’apparais » côté membre."
 section: "Légal (2) : les données et l’image des membres"
 order: 4
+prerequis:
+  - dev/legal/droit-a-l-image
+  - dev/galeries/montrer-les-galeries
 entities:
   MediaPerson: [mediaAssetId, userId, taggedById, createdAt, notifiedAt, refusedAt]
   MediaAsset: [noRecognizablePerson]

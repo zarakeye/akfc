@@ -3,6 +3,8 @@ title: "Le consentement en ligne"
 description: "Un membre majeur donne son accord depuis son profil : une majorité qui se vérifie, un mot de passe qui vaut signature et dont les essais sont limités, un récapitulatif PDF figé rangé avec les formulaires papier, la version du texte ; pour un mineur, un lien personnel envoyé à son parent, qui valide, peut confirmer la date de naissance et dont les changements sont mis en évidence ; à 18 ans, le jeune reprend la main."
 section: "Légal (2) : les données et l’image des membres"
 order: 3
+prerequis:
+  - dev/legal/droit-a-l-image
 entities:
   User: [legalAge, birthDate, birthDateVerified, guardianName, guardianEmail, guardianRelation, imageConsent, imageConsentAt]
   ImageConsentForm: [source, textVersion, signerName, signerQuality, signedAt, memberBirthDate, memberWishes, storageKey]
@@ -76,7 +78,7 @@ Seul un membre **majeur** signe pour lui-même ; pour un mineur, c’est son rep
   fullFileTitle="Voir le fichier complet"
 />
 
-Un mineur dont la date de naissance **vérifiée** atteint dix-huit ans est majeur, même si sa fiche dit encore « mineur ». La vérification compte : une date saisie par le membre lui-même ne suffirait pas à lui faire signer seul (partie « Membres et collaboration », la date de naissance vérifiée est verrouillée).
+Un mineur dont la date de naissance **vérifiée** atteint dix-huit ans est majeur, même si sa fiche dit encore « mineur ». La vérification compte : une date saisie par le membre lui-même ne suffirait pas à lui faire signer seul (la date de naissance vérifiée est verrouillée) <Cf vers="dev/membres/majorite-statut-et-cours" />.
 
 Le profil demande au serveur ce qu’il peut proposer :
 

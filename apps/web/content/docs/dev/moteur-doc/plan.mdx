@@ -1,0 +1,16 @@
+---
+title: "La doc suit les règles du code"
+description: "Pourquoi le moteur de cette documentation fait la dernière étude de cas : une page, le code qu’elle montre, les liens entre chapitres et le schéma construit au fil de la lecture."
+section: "Étude de cas (2) : le moteur de la documentation"
+kind: plan
+order: 0
+prerequis:
+  - dev/configuration/next-config
+  - dev/front/routage
+---
+
+Cette documentation est elle-même un morceau du site, avec son moteur et ses gardes. Nous la gardons pour la fin, parce qu’elle applique à l’écriture tout ce que les parties précédentes ont appliqué au code.
+
+<Chapitre vers="dev/moteur-doc/une-page-du-fichier-a-l-ecran" /> montre ce qu’est une page pour le site : un fichier MDX, un en-tête, une place dans une navigation qui numérote tout elle-même. <Chapitre vers="dev/moteur-doc/du-code-cite-au-code-montre" /> explique comment un chapitre montre le vrai code du projet, lu sur le disque à chaque visite et désigné par son texte, jamais par ses numéros de ligne. <Chapitre vers="dev/moteur-doc/relier-les-chapitres" /> relie les chapitres entre eux : promesses, renvois, plans et prérequis, glossaire. <Chapitre vers="dev/moteur-doc/un-schema-construit-au-fil-des-chapitres" /> montre le schéma de la base qui naît au rythme de la lecture.
+
+Un même principe traverse les quatre chapitres. La doc **cite** au lieu de recopier, **calcule** ce qui se dérive au lieu de l’écrire, et fait **vérifier** par une garde tout ce qui pourrait se mettre à mentir en silence. Les trois derniers chapitres ne supposent que le premier : ils se lisent dans n’importe quel ordre.

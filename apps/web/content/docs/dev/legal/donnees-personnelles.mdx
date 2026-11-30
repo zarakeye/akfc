@@ -3,6 +3,9 @@ title: "Les données personnelles"
 description: "Ce que le site fait réellement des données : une purge chaque nuit qui tient les durées annoncées, des comptes jamais supprimés sans décision humaine, et l’export par chaque membre de toutes ses données, sans mot de passe ni données d’autrui."
 section: "Légal (2) : les données et l’image des membres"
 order: 1
+prerequis:
+  - dev/membres/profil-et-premiere-connexion
+  - dev/legal/documents-legaux-et-donnees
 entities:
   Ticket: [status, closedAt]
   TicketMessage: [createdAt, authorId]
@@ -83,7 +86,7 @@ Les comptes font exception. Le site ne sait pas quand une adhésion prend fin : 
   fullFileTitle="Voir le fichier complet"
 />
 
-Un compte sans connexion depuis la durée réglée, ou jamais connecté et créé depuis plus longtemps. Ce sont les administrateurs qui décident, compte par compte, sur la page du registre. La suppression d’un compte emporte alors tout ce qui n’existe que pour lui (partie « Membres et collaboration ») ; seul le formulaire de droit à l’image signé survit, détaché, comme preuve.
+Un compte sans connexion depuis la durée réglée, ou jamais connecté et créé depuis plus longtemps. Ce sont les administrateurs qui décident, compte par compte, sur la page du registre. La suppression d’un compte emporte alors tout ce qui n’existe que pour lui <Cf vers="dev/membres/profil-et-premiere-connexion" section="Un compte qui part" /> ; seul le formulaire de droit à l’image signé survit, détaché, comme preuve.
 
 <Callout type="info">
 Une suppression **automatique** demande de savoir, sans erreur possible, que la donnée n’a plus de raison d’être. Quand le site ne le sait pas, il signale et laisse décider : une donnée gardée un peu trop longtemps se rattrape, une adhésion effacée par erreur, non.

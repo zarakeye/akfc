@@ -1,0 +1,16 @@
+---
+title: "Un tutoriel est une donnée"
+description: "Pourquoi les tutoriels interactifs font une étude de cas en trois chapitres : ce qu’est un tuto, le moteur qui le déroule, puis comment on le lance, le vérifie et l’écrit."
+section: "Étude de cas (1) : les tutoriels interactifs"
+kind: plan
+order: 0
+prerequis:
+  - dev/qualite/les-gardes-maison
+  - dev/interface/accessibilite
+---
+
+Les parties précédentes ont chacune construit une fonction du site. Les deux études de cas qui suivent font autre chose : elles prennent un mécanisme transversal et le suivent de bout en bout, comme on lirait un petit projet dans le projet. La première porte sur les tutoriels interactifs, qui guident l’utilisateur sur la vraie page, étape par étape.
+
+<Chapitre vers="dev/etude-de-cas/un-tutoriel-en-donnees" /> pose la décision qui rend le reste possible : un tuto n’est pas du code, c’est une donnée, avec des cibles qu’une garde vérifie à chaque `pnpm check`. <Chapitre vers="dev/etude-de-cas/le-moteur" /> construit ce qui la déroule : un état qui survit aux changements de page et au rechargement, et un voile percé qui suit la cible, ne laisse agir qu’elle et reconnaît l’action attendue, au clavier comme à la souris. <Chapitre vers="dev/etude-de-cas/lancer-verifier-ecrire" /> traite enfin la vie d’un tuto : où il se propose, comment un test de bout en bout le suit, et comment on en écrit un nouveau.
+
+L’ordre est celui d’un outil qu’on fabrique : le format, puis la machine, puis l’usage. Les parcours de la démo en ligne s’appuient sur ce même moteur <Cf vers="dev/infrastructure/une-demo-en-ligne" />.

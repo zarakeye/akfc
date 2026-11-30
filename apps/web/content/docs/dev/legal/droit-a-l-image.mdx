@@ -3,6 +3,9 @@ title: "Le droit à l’image"
 description: "L’autorisation d’utiliser l’image d’un membre, usage par usage : des formulaires validés en ligne, rangés hors de la bibliothèque et servi à ses seuls ayants droit, un statut qui en découle, un historique qui fait preuve, et une preuve gardée cinq ans après le départ."
 section: "Légal (2) : les données et l’image des membres"
 order: 2
+prerequis:
+  - dev/membres/majorite-statut-et-cours
+  - dev/legal/documents-legaux-et-donnees
 entities:
   ImageConsentForm: [userId, memberName, usages, keepAfterLeave, signedAt, storageKey, source, detachedAt, uploadedById]
   User: [imageConsent, imageConsentAt]
@@ -68,11 +71,11 @@ Le formulaire du club propose une ligne Oui / Non par usage. Le site reprend exa
 
 Le tableau `as const` donne à la fois la liste (pour les cases à cocher, dans l’ordre du formulaire) et le type (`ImageUsageValue`, l’union de ses valeurs) ; le dictionnaire des libellés est vérifié par le compilateur : un usage ajouté sans libellé ne compile pas.
 
-Le formulaire vierge est un PDF du site. Le membre le trouve sur la page « Mon droit à l’image » (`/profil/droit-a-l-image`, ouverte depuis le menu du compte ou le profil), avec une explication : l’autorisation est facultative, chaque usage se choisit, et elle se donne en ligne (chapitre suivant). Le formulaire vierge s’y lit, sans bouton Télécharger ni Imprimer : seuls les formulaires validés se téléchargent. Le serveur s’en sert aussi comme modèle des récapitulatifs qu’il remplit. Il demande aussi ce que deviennent les images **après le départ** du membre : le club peut continuer à utiliser celles déjà prises, ou les retire sous un an. Le choix est enregistré tel quel (`keepAfterLeave`), avec une troisième valeur, `null`, pour un formulaire d’une version qui ne posait pas la question.
+Le formulaire vierge est un PDF du site. Le membre le trouve sur la page « Mon droit à l’image » (`/profil/droit-a-l-image`, ouverte depuis le menu du compte ou le profil), avec une explication : l’autorisation est facultative, chaque usage se choisit, et elle se donne en ligne <Cf vers="dev/legal/consentement-en-ligne" />. Le formulaire vierge s’y lit, sans bouton Télécharger ni Imprimer : seuls les formulaires validés se téléchargent. Le serveur s’en sert aussi comme modèle des récapitulatifs qu’il remplit. Il demande aussi ce que deviennent les images **après le départ** du membre : le club peut continuer à utiliser celles déjà prises, ou les retire sous un an. Le choix est enregistré tel quel (`keepAfterLeave`), avec une troisième valeur, `null`, pour un formulaire d’une version qui ne posait pas la question.
 
 ## Où les formulaires sont rangés
 
-Chaque autorisation validée, par le membre majeur ou par le parent d’un mineur (chapitre suivant), produit un récapitulatif PDF, rangé avec ses usages. Les formulaires papier qu’un administrateur déposait avant que tout passe en ligne restent, marqués « papier » (`source: PAPER`) ; on n’en dépose plus : seule compte la volonté que le membre, ou son parent, exprime lui-même. Aucun de ces fichiers n’est dans la bibliothèque :
+Chaque autorisation validée, par le membre majeur ou par le parent d’un mineur <Cf vers="dev/legal/consentement-en-ligne" />, produit un récapitulatif PDF, rangé avec ses usages. Les formulaires papier qu’un administrateur déposait avant que tout passe en ligne restent, marqués « papier » (`source: PAPER`) ; on n’en dépose plus : seule compte la volonté que le membre, ou son parent, exprime lui-même. Aucun de ces fichiers n’est dans la bibliothèque :
 
 <CodeExample
   language="ts"

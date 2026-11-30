@@ -3,6 +3,9 @@ title: "Un schéma construit au fil des chapitres"
 description: "Comment la doc fait naître le schéma Prisma au rythme de la lecture : un en-tête qui déclare ce que le chapitre ajoute, un état du schéma calculé dans l’ordre de la barre latérale, trois composants qui lisent le vrai schema.prisma (le modèle, la migration, le diagramme), et une garde qui tient l’ensemble cohérent sans exiger que tout soit déjà raconté."
 section: "Étude de cas (2) : le moteur de la documentation"
 order: 4
+prerequis:
+  - dev/moteur-doc/une-page-du-fichier-a-l-ecran
+  - dev/donnees/ecrire-et-faire-evoluer
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -90,7 +93,7 @@ Un modèle n’est pas qu’une liste de propriétés : il a aussi des lignes de
 
 ## La migration, et son piège
 
-`SchemaMigration` résume les ajouts du chapitre, modèle par modèle, puis donne les commandes dans l’ordre du projet, vu dans la partie « Données (2) » :
+`SchemaMigration` résume les ajouts du chapitre, modèle par modèle, puis donne les commandes dans l’ordre du projet, vu dans la partie « Données (2) » <Cf vers="dev/donnees/ecrire-et-faire-evoluer" section="Faire évoluer la base : les migrations" /> :
 
 1. écrire la migration sans l’appliquer (`--create-only`) ;
 2. la relire ;
