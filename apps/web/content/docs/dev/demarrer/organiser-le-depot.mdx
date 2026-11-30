@@ -3,6 +3,8 @@ title: "Organiser le dépôt"
 description: "De l’arborescence brute à celle du projet : ce qui est retiré, ce qui est ajouté, et chaque réglage fait à la main (un package.json racine privé et ses scripts, des paquets nommés @akfc qui s’importent par « # » et « @akfc/… », une configuration TypeScript commune, un client Prisma importable, deux fichiers d’environnement)."
 section: "Démarrer"
 order: 3
+prerequis:
+  - dev/demarrer/creer-le-projet
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -100,7 +102,7 @@ Les `package.json` des paquets reçoivent un nom de portée, `@akfc/…`, et deu
 - `imports` : à l’intérieur du paquet, `#modules/tickets/router.ts` désigne `./src/modules/tickets/router.ts`.
 - `exports` : depuis un autre paquet, `@akfc/backend/modules/tickets/router.ts` désigne le même fichier, à condition que l’importeur déclare la dépendance `"@akfc/backend": "workspace:*"`.
 
-`create-next-app` avait posé un alias de `tsconfig`, `@/*`. Il est retiré : un seul mécanisme vaut pour tous les paquets, et c’est un standard de Node que TypeScript, webpack et Turbopack lisent tous. Le chapitre « Le package.json et le monorepo » le reprend.
+`create-next-app` avait posé un alias de `tsconfig`, `@/*`. Il est retiré : un seul mécanisme vaut pour tous les paquets, et c’est un standard de Node que TypeScript, webpack et Turbopack lisent tous. Nous le reprendrons dans la partie suivante <Cf vers="dev/configuration/package-json-et-monorepo" />.
 
 ## Une configuration TypeScript commune
 

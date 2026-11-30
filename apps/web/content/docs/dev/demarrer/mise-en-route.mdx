@@ -3,6 +3,8 @@ title: "Mise en route"
 description: "Installer le projet sur notre machine, de zéro jusqu'à la première connexion au tableau de bord, avec une base, un stockage et une boîte mail locaux."
 section: "Démarrer"
 order: 4
+prerequis:
+  - dev/demarrer/les-outils
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -18,7 +20,7 @@ En production, ces services sont réels : PostgreSQL sur le serveur, Cloudflare 
 
 ## Les outils
 
-Git, Node.js 22 (par nvm), pnpm (par corepack) et Docker sont installés (chapitre « Les outils »). Une vérification rapide :
+Git, Node.js 22 (par nvm), pnpm (par corepack) et Docker sont installés <Cf vers="dev/demarrer/les-outils" />. Une vérification rapide :
 
 ```bash
 git --version && node --version && pnpm --version && docker compose version

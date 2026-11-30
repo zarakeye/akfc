@@ -3,6 +3,8 @@ title: "Créer le projet"
 description: "La genèse du dépôt, rejouée depuis un dossier vide : Git et un package.json, create-next-app et ses options, un workspace pnpm, deux paquets vides, Prisma, et l’arborescence brute que ces commandes laissent derrière elles."
 section: "Démarrer"
 order: 2
+prerequis:
+  - dev/demarrer/les-outils
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -12,7 +14,7 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 Le dépôt d’aujourd’hui ne dit pas comment il est né. Ce chapitre rejoue, depuis un dossier vide, les commandes qui produisent son ossature : une application Next.js, un monorepo pnpm, deux paquets, Prisma. Les versions sont celles du projet (Next.js 16.3, TypeScript 5.9, Prisma 6.19), et chaque arborescence montrée est celle **obtenue** en rejouant les commandes, pas une reconstitution.
 
-Le but n’est pas de recréer le projet : il existe, et le chapitre « Mise en route » le récupère tel quel. Le but est de voir ce que chaque outil fabrique de lui-même, pour comprendre ensuite, au chapitre suivant, ce que le projet a changé à la main et pourquoi.
+Le but n’est pas de recréer le projet : il existe, et le chapitre de mise en route le récupère tel quel <Cf vers="dev/demarrer/mise-en-route" />. Le but est de voir ce que chaque outil fabrique de lui-même, pour comprendre ensuite, au chapitre suivant, ce que le projet a changé à la main et pourquoi.
 
 ## Un dossier, Git, un package.json
 

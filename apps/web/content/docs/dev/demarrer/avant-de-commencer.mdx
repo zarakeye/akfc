@@ -3,6 +3,7 @@ title: "Avant de commencer"
 description: "Ce que fait le projet, comment il est rangé, le vocabulaire du club, et la règle qui sépare le développement de la production."
 section: "Démarrer"
 order: 0
+prerequis: []
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -39,6 +40,8 @@ Il arrive qu'une partie ait besoin d'un sujet traité plus loin. Quand quelques 
 Le numéro du chapitre visé est calculé : il reste juste quand la documentation évolue. Et un chapitre ne s'interrompt pour traiter d'abord un autre sujet que lorsque c'est indispensable pour le comprendre ; il le dit alors explicitement.
 
 Les mots techniques, eux, sont définis une fois, là où ils servent pour la première fois, puis réunis dans le **glossaire**, en fin de documentation. Partout ailleurs, un terme du glossaire est souligné en pointillés : le survoler (ou le toucher une fois) affiche sa définition courte et le chapitre qui le définit ; cliquer dessus ouvre son entrée, qui liste toutes les pages qui l’emploient, et dont le bouton « Retour » ramène exactement là où l’on lisait.
+
+Rien n'oblige pourtant à lire dans l'ordre. Chaque partie s'ouvre sur un **plan** : une page sans numéro qui expose la réflexion derrière son découpage, et cite chacun de ses chapitres. En tête de chaque chapitre, l'encadré « Avant ce chapitre » dit ce qu'il faut avoir lu pour le suivre, chaîne complète comprise. Dans le texte, enfin, un « (cf. …) » renvoie à un autre chapitre, plus haut ou plus loin. Celui qui vient pour un seul sujet sait ainsi d'où partir.
 
 Chaque chapitre part d'un besoin concret, présente le choix retenu et ce qu'il permet, puis montre le code qui l'implémente. Les encadrés résument ce qu'il faut retenir ; la fin de chaque chapitre annonce la question que traite le suivant.
 
@@ -98,7 +101,7 @@ Ce trajet emploie déjà plusieurs mots que la suite définira en détail. Pour 
 Le trajet complet d'une procédure, du clic à la base et retour, a sa partie : « API ». Nous y suivrons chacun de ces maillons dans le code.
 </Promesse>
 
-Les fichiers prennent un autre chemin, détaillé dans la partie « Stockage et médias ». Un fichier lourd ne transite pas par notre API : le backend délivre une autorisation signée, et le navigateur envoie le fichier directement au stockage compatible S3 (Cloudflare R2 en production, SeaweedFS sur notre machine). Le serveur n'a ainsi jamais à tenir un fichier de plusieurs dizaines de mégaoctets en mémoire.
+Les fichiers prennent un autre chemin, détaillé dans la partie « Stockage et médias » <Cf vers="dev/stockage/un-stockage-objet" />. Un fichier lourd ne transite pas par notre API : le backend délivre une autorisation signée, et le navigateur envoie le fichier directement au stockage compatible S3 (Cloudflare R2 en production, SeaweedFS sur notre machine). Le serveur n'a ainsi jamais à tenir un fichier de plusieurs dizaines de mégaoctets en mémoire.
 
 <Callout type="info">
 Deux circuits : les **données** passent par tRPC et Prisma, les **fichiers** vont directement au stockage avec une autorisation signée. Il n'y a pas d'upload dans les routeurs tRPC.

@@ -3,6 +3,8 @@ title: "Les outils"
 description: "Ce que chaque outil apporte au projet, puis son installation sur macOS, Linux ou Windows : Git, Node.js par nvm, pnpm par corepack, Docker, l'éditeur VS Code et un client de base de données."
 section: "Démarrer"
 order: 1
+prerequis:
+  - dev/demarrer/avant-de-commencer
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -189,7 +191,7 @@ Pour regarder la base de développement autrement que par le site, deux possibil
 - `pnpm prisma studio`, fourni avec Prisma : une page web qui montre chaque modèle et ses lignes ;
 - **pgAdmin**, un client complet pour PostgreSQL (pgadmin.org), qui montre aussi les index, les contraintes et lance des requêtes SQL.
 
-pgAdmin se connecte à la base de développement une fois celle-ci démarrée (chapitre « Mise en route ») : hôte `127.0.0.1`, port `5435`, utilisateur `akfc`, mot de passe `akfc-dev`, base `akfc_db`. Ces identifiants n'existent que sur la machine.
+pgAdmin se connecte à la base de développement une fois celle-ci démarrée <Cf vers="dev/demarrer/mise-en-route" section="La base, le stockage et la boîte mail" /> : hôte `127.0.0.1`, port `5435`, utilisateur `akfc`, mot de passe `akfc-dev`, base `akfc_db`. Ces identifiants n'existent que sur la machine.
 
 <Callout type="warning">
 pgAdmin ne se branche jamais sur la base de production. La règle de « Avant de commencer » vaut pour les outils comme pour le code.
