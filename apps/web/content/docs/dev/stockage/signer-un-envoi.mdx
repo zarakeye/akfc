@@ -3,6 +3,9 @@ title: "Signer un envoi"
 description: "Qui décide où va un fichier : une destination au lieu d’un chemin, un dossier que le serveur déduit seul de la base et de la session, les contrôles avant de signer (format, droit, écrasement, quota), et ce que l’URL signée couvre — ou ne couvre pas."
 section: "Stockage et médias"
 order: 2
+prerequis:
+  - dev/stockage/un-stockage-objet
+  - dev/auth/les-droits-par-les-groupes
 entities:
   MediaAsset: [fullPath, status, uploaderUserId]
   Discipline: [storageSegment, categoryId]

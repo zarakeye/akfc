@@ -1,0 +1,23 @@
+---
+title: "Un fichier ne passe pas par l’API"
+description: "Pourquoi le stockage prend sept chapitres : faire entrer un fichier sans qu’il traverse le serveur, le servir sans le trahir, puis donner une forme d’arborescence à un stockage qui n’en a pas."
+section: "Stockage et médias"
+kind: plan
+order: 0
+prerequis:
+  - dev/docker/l-infrastructure-locale
+  - dev/auth/les-droits-par-les-groupes
+---
+
+Tout ce que nous avons construit jusqu’ici échange des données légères : un formulaire, une procédure, une réponse typée. Un fichier est d’une autre nature. Il est lourd, il peut être hostile, et il doit survivre au redémarrage du serveur. Cette partie traite le fichier comme le problème à part qu’il est.
+
+Elle se découpe en deux moitiés, qui répondent à deux questions.
+
+**Comment un fichier entre, puis sort.** <Chapitre vers="dev/stockage/un-stockage-objet" /> dit où vivent les fichiers et pourquoi le fichier ne passe pas par notre serveur : le navigateur l’envoie directement au stockage, muni d’une autorisation signée. Les trois chapitres suivants suivent ce trajet pas à pas, parce que chaque étape a son propre trou de sécurité.
+- <Chapitre vers="dev/stockage/signer-un-envoi" /> décide **où** va le fichier, sans jamais laisser le client choisir le chemin.
+- <Chapitre vers="dev/stockage/enregistrer-ce-qui-est-arrive" /> referme l’intervalle entre « signé » et « en base », où le navigateur pourrait glisser autre chose que prévu.
+- <Chapitre vers="dev/stockage/servir-un-fichier" /> le rend lisible, privé ou public, et le public seulement après trois gestes délibérés d’un administrateur.
+
+**Comment on s’y retrouve.** Un stockage objet n’a pas de dossiers : c’est un sac de clés. Or le club veut un explorateur de fichiers. <Chapitre vers="dev/stockage/un-explorateur-sur-un-sac-de-cles" /> pose le problème, et la décision qui le règle : la base sait ce que le stockage ignore. <Chapitre vers="dev/stockage/lire-l-arbre" /> fabrique l’arbre qu’affiche l’explorateur, passe par passe. <Chapitre vers="dev/stockage/modifier-sans-casser" /> affronte la difficulté de fond : renommer, déplacer ou jeter touche deux mondes, le stockage et la base, qui n’ont aucune transaction commune.
+
+Cette partie reste côté serveur. L’explorateur lui-même, ce que voit et manipule l’administrateur, fait l’objet de la partie suivante.

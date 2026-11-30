@@ -1,0 +1,19 @@
+---
+title: "Ce que la relecture ne voit pas"
+description: "Pourquoi la qualité revient ici, en deux chapitres : des gardes faites pour les erreurs propres au projet, puis un vrai navigateur pour ce qu’aucune lecture du code ne peut prouver."
+section: "Qualité (2) : gardes maison et tests de bout en bout"
+kind: plan
+order: 0
+prerequis:
+  - dev/qualite/typecheck-et-lint
+---
+
+TypeScript et le lint lisent le code et répondent à des questions générales : les types s’accordent-ils, les règles de React sont-elles respectées ? Ils ne savent rien de ce projet. Ils ignorent qu’un fichier de Next posé au mauvais endroit est ignoré sans bruit, qu’un tutoriel peut viser un élément disparu, qu’un brouillon ne doit jamais apparaître à un visiteur.
+
+Cette partie revient sur la qualité au moment où ces erreurs-là deviennent possibles. Elle les range en deux familles, une par chapitre.
+
+<Chapitre vers="dev/qualite/les-gardes-maison" /> traite les erreurs qu’on peut encore trouver **en lisant** : des scripts courts, chacun écrit pour une seule erreur silencieuse, et qui l’explique en français quand il la trouve.
+
+<Chapitre vers="dev/qualite/tester-de-bout-en-bout" /> traite celles qu’aucune lecture ne prouve : un membre ne doit pas ouvrir le document d’un autre, la limite d’essais doit tenir. Il faut alors un vrai navigateur, contre l’application construite comme en production, sur une base réservée aux tests.
+
+L’ordre va du moins coûteux au plus coûteux : une garde tourne en une seconde à chaque commit, un parcours de bout en bout en plusieurs minutes. Les tests viennent après l’authentification parce qu’ils en ont besoin : on ne vérifie des droits qu’une fois qu’ils existent. L’intégration continue, qui fait tourner tout cela sur GitHub, viendra avec la mise en ligne <Cf vers="dev/qualite/l-integration-continue" />.

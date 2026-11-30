@@ -3,6 +3,8 @@ title: "Un stockage objet"
 description: "Où vivent les fichiers du club et pourquoi : le stockage local qui s’effondre en production, les familles de services, le passage de Cloudinary à un stockage compatible S3 (R2, SeaweedFS), un stockage sans dossiers, le fichier qui ne passe pas par notre serveur, et le secret qui ne voyage jamais."
 section: "Stockage et médias"
 order: 1
+prerequis:
+  - dev/docker/l-infrastructure-locale
 entities:
   MediaAsset: [fullPath, appRoot, status, mimeType, bytes, originalFileName, uploaderUserId]
 ---
@@ -124,7 +126,7 @@ Le client lit sa configuration dans l’environnement du serveur, jamais dans le
 
 La fonction `readEnv` refuse de créer le client si une variable manque, avec un message qui la nomme. Une erreur au premier appel, qui dit quoi corriger, vaut mieux qu’un client mal configuré qui échouerait plus loin, sur un message obscur du SDK.
 
-En développement, une garde va plus loin : `pnpm dev` refuse de démarrer si `R2_ENDPOINT` vise un stockage qui n’est pas local (chapitre « Mise en route »). Le site local écrit dès son démarrage ; il ne doit jamais écrire dans le stockage du club.
+En développement, une garde va plus loin : `pnpm dev` refuse de démarrer si `R2_ENDPOINT` vise un stockage qui n’est pas local <Cf vers="dev/demarrer/mise-en-route" />. Le site local écrit dès son démarrage ; il ne doit jamais écrire dans le stockage du club.
 
 ### Le client des URL signées
 

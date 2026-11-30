@@ -3,6 +3,8 @@ title: "Les gardes maison"
 description: "Les scripts courts que lance pnpm check, chacun pour une erreur que ni TypeScript ni ESLint ne peuvent voir : un fichier de Next posé où Next ne le lit pas, un tutoriel qui vise un élément disparu, une carte des procédures périmée, une documentation qui cite ce qui n’existe plus, un extrait de code qui montre les mauvaises lignes, une couleur qui ne suit pas le mode sombre. Comment chacun travaille, et comment en écrire un de plus."
 section: "Qualité (2) : gardes maison et tests de bout en bout"
 order: 1
+prerequis:
+  - dev/qualite/typecheck-et-lint
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -85,7 +87,7 @@ Le même script a deux usages. Avec `--write`, il régénère le fichier. Sans o
 Ce motif — **un fichier généré, versionné, et une vérification qu’il est à jour** — vaut pour tout fichier produit à partir du code. Le fichier généré se relit dans une revue (on voit dans le diff qu’une procédure supprime désormais des messages), et la vérification garantit qu’on ne commite pas un backend modifié avec une carte d’hier.
 
 <Callout type="warning">
-Supprimer une fonction exportée du backend la retire aussi de la carte. La revue de cette partie en donne un exemple : la suppression de `parsePathToDestination` (chapitre 1) a fait échouer cette garde jusqu’à la régénération de la carte. C’est le comportement voulu : le diff de la carte montre ce que la suppression a retiré.
+Supprimer une fonction exportée du backend la retire aussi de la carte. La revue de cette partie en donne un exemple : la suppression de `parsePathToDestination` <Cf vers="dev/qualite/la-chaine-pnpm-check" section="Ce que le premier passage a trouvé" /> a fait échouer cette garde jusqu’à la régénération de la carte. C’est le comportement voulu : le diff de la carte montre ce que la suppression a retiré.
 </Callout>
 
 ## La documentation qui cite le code

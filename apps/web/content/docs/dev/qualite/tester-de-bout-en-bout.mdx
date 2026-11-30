@@ -3,6 +3,10 @@ title: "Tester de bout en bout"
 description: "Un vrai navigateur contre l’application construite pour la production, sur une base et un stockage réservés aux tests : dix parcours qui vérifient ce que les gardes statiques ne peuvent pas voir — les droits, les brouillons, la limite d’essais, un e-mail reçu. Comment chaque lancement repart du même état, comment un test prouve qu’il échouerait, et ce que le premier lancement a trouvé."
 section: "Qualité (2) : gardes maison et tests de bout en bout"
 order: 2
+prerequis:
+  - dev/qualite/les-gardes-maison
+  - dev/docker/l-infrastructure-locale
+  - dev/auth/vue-d-ensemble
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -19,7 +23,7 @@ Un test **de bout en bout** se place là où se place un utilisateur : devant un
 Le projet utilise **Playwright**, qui pilote un vrai Chromium (le navigateur libre sur lequel Chrome est construit). Les tests vivent dans `e2e/` à la racine, et se lancent par une commande à part, `pnpm e2e` : quelques minutes, contre quelques secondes pour `pnpm check`, qui reste la vérification de chaque commit.
 
 <Callout type="info">
-Les tests de bout en bout ne remplacent pas les gardes du chapitre 1 : ils en sont le complément. Une garde statique dit « ce code est cohérent » ; un test de bout en bout dit « ce parcours, sur ce site, fait ce qu’il doit ». Le premier est rapide et exhaustif sur ce qu’il sait lire, le second est lent et ne vérifie que ce qu’on lui a écrit.
+Les tests de bout en bout ne remplacent pas les gardes maison <Cf vers="dev/qualite/les-gardes-maison" /> : ils en sont le complément. Une garde statique dit « ce code est cohérent » ; un test de bout en bout dit « ce parcours, sur ce site, fait ce qu’il doit ». Le premier est rapide et exhaustif sur ce qu’il sait lire, le second est lent et ne vérifie que ce qu’on lui a écrit.
 </Callout>
 
 ## Une base et un stockage à part 🧪
@@ -155,7 +159,7 @@ Les dix échecs passent par l’API, pas par le formulaire : la limite compte le
 Un membre connecté qui demande le document d’un autre reçoit **404**, comme pour un document qui n’existe pas : le site ne confirme même pas son existence. Sans session, **401** : la question n’est pas encore de savoir à qui est le document, mais qui demande. Le test fixe les deux réponses ; une modification qui les échangerait le ferait échouer.
 
 <Promesse vers="dev/membres/documents-des-membres" section="Servir le fichier à ceux qui peuvent l’ouvrir">
-Un membre reçoit des documents du club (une attestation, un formulaire à signer), que lui seul peut ouvrir. La règle du 404 se lit avec eux, dans la partie « Membres et collaboration ».
+Un membre reçoit des documents du club (une attestation, un formulaire à signer), que lui seul peut ouvrir. La règle du 404 se lit avec eux, dans la partie « Membres et collaboration » <Cf vers="dev/membres/documents-des-membres" />.
 </Promesse>
 
 ### Attendre un e-mail

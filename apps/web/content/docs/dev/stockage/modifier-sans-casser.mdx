@@ -3,6 +3,9 @@ title: "Modifier sans casser"
 description: "Renommer, déplacer, jeter, restaurer : quatre gestes qui touchent deux mondes sans transaction commune, le stockage et la base. Comment le Finder les garde d’accord, refuse d’écraser, protège ce que le code connaît, et ce qui reste fragile."
 section: "Stockage et médias"
 order: 7
+prerequis:
+  - dev/stockage/servir-un-fichier
+  - dev/stockage/un-explorateur-sur-un-sac-de-cles
 entities:
   MediaAsset: [fullPath, displayName, status]
   Folder: [appRoot, fullPath]
@@ -89,7 +92,7 @@ Renommer un **dossier**, en revanche, est un vrai déplacement : sa clé est la 
   snippetStart="rename: protectedProcedure"
   snippetEnd="}),"
   title="storage.rename — refuser d’abord, déplacer ensuite"
-  stepsJson='[{"title": "Le droit d’écrire", "body": "Un administrateur partout, un éditeur dans l’espace de son groupe. Renommer le dossier d’un autre groupe est une écriture comme une autre (partie « Authentification et droits », chapitre 9).", "scope": "12-12", "focus": "12-12"}, {"title": "Un nom qui reste un nom", "body": "Ni vide, ni « / » (il créerait un sous-dossier), ni « .. » : un chemin qui en contient un est refusé par toutes les gardes de lecture, et le dossier deviendrait illisible pour tout le monde.", "scope": "15-35", "focus": "30-30"}, {"title": "Les dossiers que le code connaît", "body": "Un dossier-entité (l’espace d’un groupe, d’un membre, un dossier d’avatars) et une racine de contenu (cours, stages…) ont un chemin connu du code : destinations d’envoi, gardes de lecture. Leur « Renommer » édite le libellé (FolderLabel), jamais le chemin.", "scope": "51-71", "focus": "64-64"}, {"title": "L’extension, si c’en est une", "body": "Un point n’est pas forcément un séparateur d’extension : « CNI recto (ep. BAZZE) » en contient un. On ne garde qu’un suffixe qui A LA FORME d’une extension, et jamais pour un dossier.", "scope": "103-106", "focus": "103-104"}, {"title": "Ne rien écraser", "body": "La cible doit être libre partout : chez le stockage, dans MediaAsset, dans Folder. Une seule de ces trois sources ne suffit pas — un dossier vide enregistré n’a aucun objet, un fichier en corbeille n’a plus d’objet mais garde sa ligne.", "scope": "120-130", "focus": "125-125"}, {"title": "Puis déplacer", "body": "Le renommage d’un dossier passe par le même `adapter.move` qu’un déplacement : copie de chaque objet, réécriture du préfixe en base.", "scope": "141-144", "focus": "141-141"}]'
+  stepsJson='[{"title": "Le droit d’écrire", "body": "Un administrateur partout, un éditeur dans l’espace de son groupe. Renommer le dossier d’un autre groupe est une écriture comme une autre (« Les droits par les groupes »).", "scope": "12-12", "focus": "12-12"}, {"title": "Un nom qui reste un nom", "body": "Ni vide, ni « / » (il créerait un sous-dossier), ni « .. » : un chemin qui en contient un est refusé par toutes les gardes de lecture, et le dossier deviendrait illisible pour tout le monde.", "scope": "15-35", "focus": "30-30"}, {"title": "Les dossiers que le code connaît", "body": "Un dossier-entité (l’espace d’un groupe, d’un membre, un dossier d’avatars) et une racine de contenu (cours, stages…) ont un chemin connu du code : destinations d’envoi, gardes de lecture. Leur « Renommer » édite le libellé (FolderLabel), jamais le chemin.", "scope": "51-71", "focus": "64-64"}, {"title": "L’extension, si c’en est une", "body": "Un point n’est pas forcément un séparateur d’extension : « CNI recto (ep. BAZZE) » en contient un. On ne garde qu’un suffixe qui A LA FORME d’une extension, et jamais pour un dossier.", "scope": "103-106", "focus": "103-104"}, {"title": "Ne rien écraser", "body": "La cible doit être libre partout : chez le stockage, dans MediaAsset, dans Folder. Une seule de ces trois sources ne suffit pas — un dossier vide enregistré n’a aucun objet, un fichier en corbeille n’a plus d’objet mais garde sa ligne.", "scope": "120-130", "focus": "125-125"}, {"title": "Puis déplacer", "body": "Le renommage d’un dossier passe par le même `adapter.move` qu’un déplacement : copie de chaque objet, réécriture du préfixe en base.", "scope": "141-144", "focus": "141-141"}]'
 />
 
 ## Déplacer, c’est copier puis supprimer
@@ -156,7 +159,7 @@ Une sélection peut mêler fichiers et dossiers. Le service de résolution en fa
 
 La première version, héritée de l’époque des dossiers de statut, développait **tout** dossier sélectionné en ses fichiers, et posait chacun sous `<cible>/<nom du fichier>` : les sous-dossiers disparaissaient, leur contenu était **aplati** dans la cible, et deux `photo.jpg` de sous-dossiers différents se percutaient. C’est le genre de bogue qu’aucun test « un fichier dans un dossier » ne voit.
 
-Une sélection se décrit par des racines et des exclusions, et la marque la plus profonde l’emporte (partie Finder, chapitre 5). « Ce dossier, sauf ce sous-dossier, mais cette photo du sous-dossier » donne donc trois marques. Déplacé, l’ensemble doit arriver comme on le voit : le dossier, sans le sous-dossier, mais avec la photo, rangée à sa place. La première version déposait la photo à plat dans la cible, comme si elle avait été choisie seule.
+Une sélection se décrit par des racines et des exclusions, et la marque la plus profonde l’emporte <Cf vers="dev/finder/agir-sur-les-fichiers" />. « Ce dossier, sauf ce sous-dossier, mais cette photo du sous-dossier » donne donc trois marques. Déplacé, l’ensemble doit arriver comme on le voit : le dossier, sans le sous-dossier, mais avec la photo, rangée à sa place. La première version déposait la photo à plat dans la cible, comme si elle avait été choisie seule.
 
 Le même service refuse de déposer un dossier **dans lui-même** ou dans l’un de ses descendants : la boucle de copie déplacerait ses propres objets sous un préfixe qu’elle est en train de vider. Il en va de même pour un dossier qui part en morceaux : déposé dans l’un de ses sous-dossiers, chaque morceau s’y recopierait.
 
@@ -189,13 +192,13 @@ Un geste multiple n’a pas de transaction commune : chaque opération touche le
 
 Si l’opération *k* échoue, `move` a déjà ramené ses propres objets à la source (on l’a vu plus haut) ; on défait alors les opérations 1 à *k − 1* **en sens inverse**, de la plus récente à la plus ancienne — l’ordre compte, car une opération peut dépendre de la place libérée par la précédente. L’administrateur retrouve la bibliothèque telle qu’avant son geste, et un message qui le dit.
 
-Le code d’erreur est `SERVICE_UNAVAILABLE`, pas `INTERNAL_SERVER_ERROR` : c’est le stockage ou la base qui a failli, pas la requête (partie « API », chapitre 8) — et le message, qui dit si quelque chose est resté en route, doit arriver jusqu’à l’écran, alors qu’une erreur interne voit le sien remplacé en production.
+Le code d’erreur est `SERVICE_UNAVAILABLE`, pas `INTERNAL_SERVER_ERROR` : c’est le stockage ou la base qui a failli, pas la requête <Cf vers="dev/api/gerer-les-erreurs" /> — et le message, qui dit si quelque chose est resté en route, doit arriver jusqu’à l’écran, alors qu’une erreur interne voit le sien remplacé en production.
 
 <Callout type="warning">
 Ce que la compensation ne couvre pas : un **arrêt du serveur** au milieu d’un geste. Plus personne n’est là pour défaire. C’est la limite de toute compensation applicative ; la lever demanderait un journal des opérations en cours, rejoué au démarrage.
 </Callout>
 
-Côté navigateur, le glisser-déposer et l’action « Déplacer… » passent par le même `adapter.moveItems`, donc par la même procédure `storage.move` (partie Finder, chapitres 5 et 6). Un glisser-déposer n’a pas de formulaire où afficher une erreur : longtemps, un refus finissait dans la console, et l’administrateur voyait son fichier « revenir » sans explication. Le refus s’affiche désormais dans le bandeau du Finder (`actionError` du store), avec le message du serveur — d’où l’importance qu’il soit une `TRPCError` en français, et pas une `Error` dont le texte serait masqué en production.
+Côté navigateur, le glisser-déposer et l’action « Déplacer… » passent par le même `adapter.moveItems`, donc par la même procédure `storage.move` <Cf vers="dev/finder/agir-sur-les-fichiers" /> <Cf vers="dev/finder/le-glisser-deposer" />. Un glisser-déposer n’a pas de formulaire où afficher une erreur : longtemps, un refus finissait dans la console, et l’administrateur voyait son fichier « revenir » sans explication. Le refus s’affiche désormais dans le bandeau du Finder (`actionError` du store), avec le message du serveur — d’où l’importance qu’il soit une `TRPCError` en français, et pas une `Error` dont le texte serait masqué en production.
 
 ## La corbeille, une quarantaine
 

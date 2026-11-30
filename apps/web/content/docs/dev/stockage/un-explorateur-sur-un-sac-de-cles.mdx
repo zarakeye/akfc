@@ -3,6 +3,8 @@ title: "Un explorateur sur un sac de clés"
 description: "Pourquoi un stockage plat ne suffit pas à nourrir un explorateur de fichiers, pourquoi relayer sa liste au navigateur est une fausse bonne idée, ce que la base sait que le stockage ignore, et comment un composant unique se branche sur des adaptateurs."
 section: "Stockage et médias"
 order: 5
+prerequis:
+  - dev/stockage/enregistrer-ce-qui-est-arrive
 entities:
   MediaAsset: [fullPath, displayName, originalFileName, status, uploaderUserId]
   Folder: [appRoot, fullPath]
@@ -122,13 +124,13 @@ Le contrat entre le composant et l’adaptateur est une interface de `packages/c
   fullFileTitle="Voir le fichier complet"
 />
 
-Seule `list` est obligatoire. Les autres méthodes sont des **capacités** (partie Finder, chapitre 1) : lire un arbre en profondeur (`getTree`), retrouver un nœud (`getNode`), décrire un fichier (`getMetadata`), déplacer (`moveItems`), dire où chercher (`searchScopes`). Le composant regarde ce que l’adapter sait faire avant d’appeler. Il n’y a pas de capacité « supprimer » : jeter passe par la corbeille, qui garde de quoi restaurer, et un adapter n’efface rien.
+Seule `list` est obligatoire. Les autres méthodes sont des **capacités** <Cf vers="dev/finder/un-composant-des-adaptateurs" /> : lire un arbre en profondeur (`getTree`), retrouver un nœud (`getNode`), décrire un fichier (`getMetadata`), déplacer (`moveItems`), dire où chercher (`searchScopes`). Le composant regarde ce que l’adapter sait faire avant d’appeler. Il n’y a pas de capacité « supprimer » : jeter passe par la corbeille, qui garde de quoi restaurer, et un adapter n’efface rien.
 
 Ce découpage permet d’utiliser **le même composant à trois endroits** :
 
 - la **bibliothèque** du tableau de bord (`<Finder adapter={finderStorageAdapter} rootPath={APP_ROOT} />`), qui parle aux procédures `storage.*` ;
 - la page **Mes espaces** des membres, avec `memberFinder.adapter.ts`, dont la racine est **virtuelle** — elle n’existe pas dans le stockage — et ne liste que les espaces de groupe accessibles au membre ; Son adapter dit aussi où chercher : sa racine n’existe pas dans le stockage, et la recherche couvre alors tous les espaces du membre.
-- le **sélecteur de médias** (`MediaPicker`), qui monte le Finder en mode panier pour choisir les images d’une page ou d’une galerie (partie Finder, chapitre 7).
+- le **sélecteur de médias** (`MediaPicker`), qui monte le Finder en mode panier pour choisir les images d’une page ou d’une galerie <Cf vers="dev/finder/trois-finders-en-un" />.
 
 <CodeExample
   language="ts"
@@ -167,7 +169,7 @@ Trois champs méritent qu’on s’y arrête.
 
 **`path` est l’identité d’un nœud.** Pour la bibliothèque, c’est la clé de stockage elle-même, celle qui sert aux opérations et aux jointures avec `MediaAsset.fullPath`. Le contrat reste plus général — un adaptateur peut présenter un chemin qui n’existe pas chez un fournisseur, comme la racine virtuelle de *Mes espaces* — mais il ne reconstruit **jamais** un chemin à partir d’un nom affiché.
 
-L’identifiant (`id`) lui est égal dans tous les adapters : la sélection compare des chemins pour savoir qui couvre qui (partie Finder, chapitre 5).
+L’identifiant (`id`) lui est égal dans tous les adapters : la sélection compare des chemins pour savoir qui couvre qui <Cf vers="dev/finder/agir-sur-les-fichiers" />.
 
 **`children` distingue trois états**, qu’un simple tableau confondrait :
 
