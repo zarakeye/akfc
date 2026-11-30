@@ -3,6 +3,10 @@ title: "La vue d’ensemble, et les pièges"
 description: "L’authentification recomposée : le parcours complet d’un clic, la cartographie des responsabilités, la défense en profondeur, les quatre parcours rejoués sur la carte des entités, dix pièges — évités ou corrigés —, ce qui reste à faire, et le récapitulatif de la partie."
 section: "Authentification et droits"
 order: 10
+prerequis:
+  - dev/auth/le-mot-de-passe-oublie
+  - dev/auth/le-navigateur-et-le-proxy
+  - dev/auth/les-droits-par-les-groupes
 entities:
   User: [email, password, lastLoginAt]
   Session: [userId, expiresAt]
@@ -115,21 +119,21 @@ Quatre cas d’utilisation traversent toute cette partie. Chaque onglet ci-desso
 
 ### Se connecter, puis naviguer
 
-Le formulaire valide l’adresse et le mot de passe avec `loginSchema`, puis appelle `auth.login` (chapitre 3). Le service vérifie la limite d’essais de l’adresse, compare le mot de passe à l’empreinte — ou à l’empreinte factice —, puis `createSessionJWT` crée la ligne `Session`, signe un jeton qui la désigne, et le pose dans un cookie. Le formulaire relit la session avec `getSession` et remplit le store.
+Le formulaire valide l’adresse et le mot de passe avec `loginSchema`, puis appelle `auth.login` <Cf vers="dev/auth/se-connecter" />. Le service vérifie la limite d’essais de l’adresse, compare le mot de passe à l’empreinte — ou à l’empreinte factice —, puis `createSessionJWT` crée la ligne `Session`, signe un jeton qui la désigne, et le pose dans un cookie. Le formulaire relit la session avec `getSession` et remplit le store.
 
-À chaque requête suivante, `getSessionFromRequest` vérifie le jeton, relit la session, le membre et son appartenance aux Administrateurs en une requête, supprime la session si elle a expiré (chapitre 4). `createTRPCContext` place le résultat dans `ctx.sessionClient` (chapitre 5), et le layout racine le transmet aux pages dès le HTML (chapitre 8).
+À chaque requête suivante, `getSessionFromRequest` vérifie le jeton, relit la session, le membre et son appartenance aux Administrateurs en une requête, supprime la session si elle a expiré <Cf vers="dev/auth/lire-la-session" />. `createTRPCContext` place le résultat dans `ctx.sessionClient` <Cf vers="dev/auth/la-session-dans-le-backend" />, et le layout racine le transmet aux pages dès le HTML <Cf vers="dev/auth/le-navigateur-et-le-proxy" />.
 
 ### Retrouver un mot de passe oublié
 
-`auth.requestPasswordReset` répond toujours de la même façon, dans le même temps ; pour une adresse connue, et hors du délai de deux minutes, il enregistre l’empreinte d’un jeton et envoie le lien sans attendre la fin de l’envoi. `auth.resetPassword` vérifie le lien, puis, dans une transaction, enregistre le nouveau mot de passe, consomme le lien (une seule fois, même en cas d’envois simultanés) et ferme toutes les sessions (chapitre 7).
+`auth.requestPasswordReset` répond toujours de la même façon, dans le même temps ; pour une adresse connue, et hors du délai de deux minutes, il enregistre l’empreinte d’un jeton et envoie le lien sans attendre la fin de l’envoi. `auth.resetPassword` vérifie le lien, puis, dans une transaction, enregistre le nouveau mot de passe, consomme le lien (une seule fois, même en cas d’envois simultanés) et ferme toutes les sessions <Cf vers="dev/auth/le-mot-de-passe-oublie" />.
 
 ### Changer de mot de passe, se déconnecter
 
-`auth.changePassword` vérifie le mot de passe actuel — une saisie fausse est une `BAD_REQUEST`, pas une absence de session —, puis enregistre la nouvelle empreinte et ferme toutes les **autres** sessions, dans une transaction. `auth.logout` supprime la ligne `Session`, puis le cookie (chapitre 6).
+`auth.changePassword` vérifie le mot de passe actuel — une saisie fausse est une `BAD_REQUEST`, pas une absence de session —, puis enregistre la nouvelle empreinte et ferme toutes les **autres** sessions, dans une transaction. `auth.logout` supprime la ligne `Session`, puis le cookie <Cf vers="dev/auth/fermer-une-session" />.
 
 ### Ouvrir le tableau de bord en administrateur
 
-Le proxy vérifie la présence et la signature du jeton (chapitre 8). Le layout serveur du tableau de bord relit la session et vérifie l’appartenance au groupe Administrateurs. Chaque écran charge ses données par des procédures `protectedProcedure.use(isAdmin)` — par exemple pour publier une page restée en construction (chapitre 9).
+Le proxy vérifie la présence et la signature du jeton <Cf vers="dev/auth/le-navigateur-et-le-proxy" />. Le layout serveur du tableau de bord relit la session et vérifie l’appartenance au groupe Administrateurs. Chaque écran charge ses données par des procédures `protectedProcedure.use(isAdmin)` — par exemple pour publier une page restée en construction <Cf vers="dev/auth/les-droits-par-les-groupes" />.
 
 ---
 
@@ -145,7 +149,7 @@ Nous avons lu beaucoup de code. Certaines décisions ne se voient pas dans ce qu
 
 **Ce que ça casse** : quand un membre est retiré des Administrateurs, toutes ses sessions ouvertes gardent l’ancien droit jusqu’à leur expiration — sept jours. Le changement n’a aucun effet immédiat, ce qui est exactement l’inverse de ce qu’on attend.
 
-**Dans le projet** : évité. Le champ a existé, et une migration l’a retiré. Le droit est relu à chaque requête, dans la même requête que la session (chapitre 2).
+**Dans le projet** : évité. Le champ a existé, et une migration l’a retiré. Le droit est relu à chaque requête, dans la même requête que la session <Cf vers="dev/auth/le-modele-et-le-contrat" />.
 
 ---
 
@@ -155,7 +159,7 @@ Nous avons lu beaucoup de code. Certaines décisions ne se voient pas dans ce qu
 
 **Ce que ça casse** : une empreinte n’est pas un mot de passe, mais elle permet de le chercher hors ligne, sans limite d’essais. Les mots de passe faibles finissent toujours par tomber.
 
-**Dans le projet** : évité pour la session — `sessionSelect` ne demande que les champs utiles, et le contrat `SessionClient` n’a pas de champ `password` (chapitres 2 et 4). Mais pas partout : la suppression d’un membre renvoyait la ligne supprimée entière, empreinte comprise, à l’écran de l’administrateur. Elle ne renvoie plus que l’identifiant (partie « API », chapitre 9).
+**Dans le projet** : évité pour la session — `sessionSelect` ne demande que les champs utiles, et le contrat `SessionClient` n’a pas de champ `password` <Cf vers="dev/auth/le-modele-et-le-contrat" /> <Cf vers="dev/auth/lire-la-session" />. Mais pas partout : la suppression d’un membre renvoyait la ligne supprimée entière, empreinte comprise, à l’écran de l’administrateur. Elle ne renvoie plus que l’identifiant <Cf vers="dev/api/maitriser-la-sortie" />.
 
 ---
 
@@ -165,7 +169,7 @@ Nous avons lu beaucoup de code. Certaines décisions ne se voient pas dans ce qu
 
 **Ce que ça casse** : un attaquant **énumère les comptes** en essayant des adresses, et obtient la liste des membres du club.
 
-**Dans le projet** : évité pour le message (`INVALID_CREDENTIALS` dans les deux cas), mais pas pour le **temps de réponse**, ni à la connexion, ni dans « Mot de passe oublié ». Une adresse inconnue répondait en quelques millisecondes ; une adresse connue, en 250 ms (bcrypt) ou plusieurs secondes (l’envoi de l’e-mail). Corrigé par une comparaison à une empreinte factice, et par un envoi qui n’est plus attendu (chapitres 3 et 7).
+**Dans le projet** : évité pour le message (`INVALID_CREDENTIALS` dans les deux cas), mais pas pour le **temps de réponse**, ni à la connexion, ni dans « Mot de passe oublié ». Une adresse inconnue répondait en quelques millisecondes ; une adresse connue, en 250 ms (bcrypt) ou plusieurs secondes (l’envoi de l’e-mail). Corrigé par une comparaison à une empreinte factice, et par un envoi qui n’est plus attendu <Cf vers="dev/auth/se-connecter" /> <Cf vers="dev/auth/le-mot-de-passe-oublie" />.
 
 ---
 
@@ -175,7 +179,7 @@ Nous avons lu beaucoup de code. Certaines décisions ne se voient pas dans ce qu
 
 **Ce que ça casse** : une copie de la base donne tous les liens en attente, utilisables tels quels.
 
-**Dans le projet** : évité. Seule l’empreinte SHA-256 est enregistrée (chapitre 7).
+**Dans le projet** : évité. Seule l’empreinte SHA-256 est enregistrée <Cf vers="dev/auth/le-mot-de-passe-oublie" />.
 
 ---
 
@@ -185,7 +189,7 @@ Nous avons lu beaucoup de code. Certaines décisions ne se voient pas dans ce qu
 
 **Ce que ça casse** : si le membre change son mot de passe parce qu’il le croit compromis, la session ouverte par l’intrus reste valide. Le nouveau mot de passe ne sert à rien tant que l’intrus garde son cookie.
 
-**Dans le projet** : évité. La réinitialisation ferme toutes les sessions ; le changement de mot de passe, toutes sauf celle en cours (chapitres 6 et 7).
+**Dans le projet** : évité. La réinitialisation ferme toutes les sessions ; le changement de mot de passe, toutes sauf celle en cours <Cf vers="dev/auth/fermer-une-session" /> <Cf vers="dev/auth/le-mot-de-passe-oublie" />.
 
 ---
 
@@ -195,7 +199,7 @@ Nous avons lu beaucoup de code. Certaines décisions ne se voient pas dans ce qu
 
 **Ce que ça casse** : deux requêtes simultanées lisent toutes deux « pas encore », et écrivent toutes deux. Un lien à usage unique sert deux fois.
 
-**Dans le projet** : corrigé. La réinitialisation enveloppait bien ses trois écritures dans une transaction, mais marquait le lien par un simple `update`. Elle le consomme désormais par `updateMany` conditionnel, et seule la requête qui l’a réellement consommé va au bout (chapitre 7).
+**Dans le projet** : corrigé. La réinitialisation enveloppait bien ses trois écritures dans une transaction, mais marquait le lien par un simple `update`. Elle le consomme désormais par `updateMany` conditionnel, et seule la requête qui l’a réellement consommé va au bout <Cf vers="dev/auth/le-mot-de-passe-oublie" />.
 
 ---
 
@@ -205,7 +209,7 @@ Nous avons lu beaucoup de code. Certaines décisions ne se voient pas dans ce qu
 
 **Ce que ça casse** : la CVE-2025-29927 a permis de contourner le middleware de Next par un simple en-tête. Et une configuration fausse peut le désactiver sans bruit.
 
-**Dans le projet** : évité dans le principe, démontré dans les faits. Le proxy ne vérifie que la présence et la signature du jeton ; la vérification qui fait foi vit dans `getSessionFromRequest`, `protectedProcedure`, `isAdmin` et les layouts serveur. Et pendant que son `matcher` visait un groupe de routes qui n’apparaît dans aucune adresse, le proxy ne tournait pas du tout — sans que la sécurité des données en dépende (chapitre 8).
+**Dans le projet** : évité dans le principe, démontré dans les faits. Le proxy ne vérifie que la présence et la signature du jeton ; la vérification qui fait foi vit dans `getSessionFromRequest`, `protectedProcedure`, `isAdmin` et les layouts serveur. Et pendant que son `matcher` visait un groupe de routes qui n’apparaît dans aucune adresse, le proxy ne tournait pas du tout — sans que la sécurité des données en dépende <Cf vers="dev/auth/le-navigateur-et-le-proxy" />.
 
 ---
 
@@ -215,7 +219,7 @@ Nous avons lu beaucoup de code. Certaines décisions ne se voient pas dans ce qu
 
 **Ce que ça casse** : `Jean.Dupont@…` enregistrée, `jean.dupont@…` cherchée : le compte n’est pas trouvé. Et comme « Mot de passe oublié » répond pareil que le compte existe ou non, le membre n’en sait rien.
 
-**Dans le projet** : corrigé. Toute adresse est mise en minuscules à l’entrée, par `emailSchema`, et une migration a aligné les adresses existantes (chapitre 3).
+**Dans le projet** : corrigé. Toute adresse est mise en minuscules à l’entrée, par `emailSchema`, et une migration a aligné les adresses existantes <Cf vers="dev/auth/se-connecter" />.
 
 ---
 
@@ -225,7 +229,7 @@ Nous avons lu beaucoup de code. Certaines décisions ne se voient pas dans ce qu
 
 **Ce que ça casse** : 250 ms par essai, c’est encore quatorze mille essais par heure, sur une seule adresse, sans que rien ne s’y oppose.
 
-**Dans le projet** : corrigé. Dix échecs par quart d’heure et par adresse, quelle que soit l’adresse (chapitre 3).
+**Dans le projet** : corrigé. Dix échecs par quart d’heure et par adresse, quelle que soit l’adresse <Cf vers="dev/auth/se-connecter" />.
 
 ---
 
@@ -251,7 +255,7 @@ Ils se voient dans **l’absence** de code — et dans ce que le serveur révèl
 
 Un système d’authentification n’est jamais terminé. Deux points sont connus, et décrits ici plutôt que tus.
 
-**Un limiteur qui survive au redémarrage.** La limite d’essais de connexion (chapitre 3) vit en mémoire : un redémarrage du site la remet à zéro, et elle ne tiendrait pas avec plusieurs serveurs. Pour le site du club, c’est suffisant ; le jour où ce ne le serait plus, les tentatives iraient en base.
+**Un limiteur qui survive au redémarrage.** La limite d’essais de connexion <Cf vers="dev/auth/se-connecter" /> vit en mémoire : un redémarrage du site la remet à zéro, et elle ne tiendrait pas avec plusieurs serveurs. Pour le site du club, c’est suffisant ; le jour où ce ne le serait plus, les tentatives iraient en base.
 
 **L’adresse IP du demandeur.** `requestIp`, enregistré avec chaque demande de réinitialisation, est lu dans l’en-tête `x-forwarded-for`, qu’un client peut écrire lui-même. Il sert à la traçabilité, jamais à décider d’un droit — et il ne doit pas devenir la clé d’un limiteur sans qu’on sache exactement quelle adresse le proxy du serveur y inscrit.
 

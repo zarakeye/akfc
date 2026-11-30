@@ -3,6 +3,8 @@ title: "Fermer une session"
 description: "Comment une session meurt : la déconnexion (la ligne en base, puis le cookie), la purge quotidienne des sessions abandonnées, les limites d’une minuterie dans le serveur, et le changement de mot de passe qui ferme les autres appareils."
 section: "Authentification et droits"
 order: 6
+prerequis:
+  - dev/auth/lire-la-session
 entities:
   User: [email, password, lastLoginAt]
   Session: [userId, expiresAt]
@@ -50,7 +52,7 @@ Nous savons construire une session. Voyons maintenant comment la détruire propr
 
 Imaginons que nous supprimions seulement le cookie, sans toucher à la base. Le navigateur du membre est déconnecté — mais la session, elle, reste valide en base pendant sept jours. Si le jeton avait été copié (un ordinateur partagé, une extension de navigateur malveillante), il resterait utilisable tout ce temps. La déconnexion n’aurait rien révoqué : elle aurait seulement fait oublier le jeton à **un** navigateur.
 
-Inversement, si nous supprimions seulement la ligne en base : le membre est bien déconnecté, puisque son jeton ne désigne plus rien (chapitre 4). Mais son navigateur continue d’envoyer, à chaque requête, un cookie devenu inutile, que le serveur vérifie, cherche en base, et rejette, encore et encore. Et l’interface, qui ne voit plus de session, a besoin de savoir que l’absence est voulue.
+Inversement, si nous supprimions seulement la ligne en base : le membre est bien déconnecté, puisque son jeton ne désigne plus rien <Cf vers="dev/auth/lire-la-session" />. Mais son navigateur continue d’envoyer, à chaque requête, un cookie devenu inutile, que le serveur vérifie, cherche en base, et rejette, encore et encore. Et l’interface, qui ne voit plus de session, a besoin de savoir que l’absence est voulue.
 
 **Les deux suppressions sont complémentaires.** La ligne en base fait la révocation ; le cookie supprimé fait le ménage côté navigateur.
 
@@ -151,7 +153,7 @@ Le changement de mot de passe est une autre façon, plus ciblée, de faire mouri
   fullFileTitle="Voir le fichier complet"
 />
 
-Cette logique est dans un **service**, une fonction du backend que deux entrées appellent : la procédure tRPC `auth.changePassword`, et la server action du formulaire de la page profil (partie « Formulaires »). Ni l’une ni l’autre ne contient de règle. Chacune lit l’identifiant du membre dans sa session, jamais dans ce qu’il a envoyé, et celui de la session en cours dans le cookie, avec `getCurrentSessionId` :
+Cette logique est dans un **service**, une fonction du backend que deux entrées appellent : la procédure tRPC `auth.changePassword`, et la server action du formulaire de la page profil <Cf vers="dev/formulaires/server-actions" />. Ni l’une ni l’autre ne contient de règle. Chacune lit l’identifiant du membre dans sa session, jamais dans ce qu’il a envoyé, et celui de la session en cours dans le cookie, avec `getCurrentSessionId` :
 
 <CodeExample
   language="ts"

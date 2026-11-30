@@ -1,0 +1,23 @@
+---
+title: "La vie d’une session"
+description: "Pourquoi l’authentification prend dix chapitres : suivre une session de sa naissance à sa mort, puis ce qui l’entoure (le navigateur, le proxy, les droits), et tout recomposer en traquant les pièges."
+section: "Authentification et droits"
+kind: plan
+order: 0
+prerequis:
+  - dev/api/contexte-et-intention
+---
+
+L’API sait déjà distinguer une procédure publique d’une procédure protégée. Elle ne sait pas encore d’où vient la personne qui l’appelle. C’est le sujet de cette partie : comment le serveur reconnaît un membre à chaque requête, alors que le web ne garde aucun souvenir d’une requête à l’autre ; puis ce que ce membre a le droit de faire.
+
+On pourrait découper le sujet par fichier : le service, le routeur, le cookie, le proxy. Nous l’avons découpé en suivant **une session**, de sa naissance à sa mort. Une authentification n’est pas une fonction. C’est une chaîne de responsabilités, et une chaîne se comprend en la parcourant.
+
+**La naissance.** <Chapitre vers="dev/auth/pourquoi-une-chaine" /> commence par les mots, définis avant d’être employés : cookie, jeton signé, empreinte, révocation. Il suit ensuite une session de bout en bout, d’un seul trait. <Chapitre vers="dev/auth/le-modele-et-le-contrat" /> lit les tables qu’elle met en jeu, et le contrat qui fixe ce que le navigateur a le droit d’en savoir. <Chapitre vers="dev/auth/se-connecter" /> pose enfin le cookie, avec le même message et le même temps de réponse pour une adresse inconnue que pour un mauvais mot de passe.
+
+**La vie, puis la mort.** <Chapitre vers="dev/auth/lire-la-session" /> reconstruit l’identité à chaque requête. <Chapitre vers="dev/auth/la-session-dans-le-backend" /> la confie au contexte de tRPC, et donc à toutes les procédures. <Chapitre vers="dev/auth/fermer-une-session" /> raconte comment une session meurt : la déconnexion, l’expiration, le changement de mot de passe. <Chapitre vers="dev/auth/le-mot-de-passe-oublie" /> referme le cycle avec le seul chemin vers un compte sans son mot de passe. Ce sous-flux a son propre chapitre, parce qu’il est le plus sensible.
+
+**Autour de la session.** <Chapitre vers="dev/auth/le-navigateur-et-le-proxy" /> passe côté navigateur : comment React sait qui est connecté dès le premier affichage, et ce que le proxy filtre, ou ne filtre pas, à l’entrée des pages. <Chapitre vers="dev/auth/les-droits-par-les-groupes" /> traite la seconde question, celle des droits : des groupes plutôt que des rôles, des niveaux d’accès, un héritage. Nous l’avons gardée pour la fin. On ne peut parler de ce qu’un membre a le droit de faire qu’une fois qu’on sait, sans doute possible, qui il est.
+
+**Recomposer.** <Chapitre vers="dev/auth/vue-d-ensemble" /> relit le parcours complet d’un clic. Il passe ensuite en revue dix pièges, et le projet en était tombé dans plusieurs : ils ont été corrigés pendant l’écriture de cette partie.
+
+Pour qui lit dans le désordre : les droits se lisent dès que la session est dans le backend, sans passer par la mort d’une session ni par le navigateur. La boucle ouverte par l’API se referme ici : nous savons maintenant d’où vient le contexte de chaque procédure.

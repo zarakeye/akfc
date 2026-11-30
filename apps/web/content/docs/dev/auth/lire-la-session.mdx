@@ -3,6 +3,8 @@ title: "Lire la session à chaque requête"
 description: "Le routeur d’authentification et ses six procédures, puis getSessionFromRequest : la lecture du jeton, sa vérification, la session relue en base avec le membre et son groupe Administrateurs en une requête, l’expiration, la double vérification jeton + base, et la projection vers SessionClient."
 section: "Authentification et droits"
 order: 4
+prerequis:
+  - dev/auth/se-connecter
 entities:
   User: [email, password, lastLoginAt]
   Session: [userId, expiresAt]
@@ -51,7 +53,7 @@ Nous avons vu le service. Voyons maintenant comment il est exposé par tRPC.
 
 ---
 
-Rappel de la partie « API » : une **procédure** est une fonction du serveur que le navigateur appelle par son nom (`auth.login`), avec une entrée validée. Une procédure **publique** (`publicProcedure`) peut être appelée par n’importe qui ; une procédure **protégée** (`protectedProcedure`) refuse tout appel sans session valide.
+Rappel de la partie « API » <Cf vers="dev/api/fabriquer-une-procedure" /> : une **procédure** est une fonction du serveur que le navigateur appelle par son nom (`auth.login`), avec une entrée validée. Une procédure **publique** (`publicProcedure`) peut être appelée par n’importe qui ; une procédure **protégée** (`protectedProcedure`) refuse tout appel sans session valide.
 
 Le routeur `auth` expose **six procédures** :
 
@@ -95,7 +97,7 @@ Si `getSession` était protégée, l’application ne pourrait jamais apprendre 
   snippetStart="login: publicProcedure"
   snippetEnd="}),"
   title="login : du formulaire au résultat exploitable"
-  stepsJson='[{"title": "publicProcedure : un choix explicite", "body": "La connexion DOIT être publique. Avec protectedProcedure, personne ne pourrait jamais se connecter.", "scope": "1-32", "focus": "1-1"}, {"title": "Le schéma partagé", "body": "loginSchema vient de packages/contracts : le formulaire valide avec le même schéma, et affiche le même message. La première version du tutoriel notait ici un schéma redéfini dans le routeur, « à améliorer » : c’est fait.", "scope": "1-32", "focus": "2-3"}, {"title": "Délégation immédiate à loginService", "body": "La procédure ne fait aucun travail métier. Elle reçoit une entrée typée et la passe au service : le routeur reste lisible en quelques lignes.", "scope": "1-32", "focus": "4-8"}, {"title": "Une union discriminée", "body": "Le retour est { success: true } ou { success: false, error }. Le as const transforme les valeurs en types littéraux : côté front, if (!res.success) restreint le type, et TypeScript sait que error existe.", "scope": "1-32", "focus": "10-18"}, {"title": "Des résultats attendus, et rien d’autre", "body": "INVALID_CREDENTIALS et TOO_MANY_ATTEMPTS deviennent des résultats : ce sont des retours métier, qui méritent un message à l’écran. Toute autre erreur est relancée et journalisée (partie « API », chapitre 8).", "scope": "1-32", "focus": "13-30"}]'
+  stepsJson='[{"title": "publicProcedure : un choix explicite", "body": "La connexion DOIT être publique. Avec protectedProcedure, personne ne pourrait jamais se connecter.", "scope": "1-32", "focus": "1-1"}, {"title": "Le schéma partagé", "body": "loginSchema vient de packages/contracts : le formulaire valide avec le même schéma, et affiche le même message. La première version du tutoriel notait ici un schéma redéfini dans le routeur, « à améliorer » : c’est fait.", "scope": "1-32", "focus": "2-3"}, {"title": "Délégation immédiate à loginService", "body": "La procédure ne fait aucun travail métier. Elle reçoit une entrée typée et la passe au service : le routeur reste lisible en quelques lignes.", "scope": "1-32", "focus": "4-8"}, {"title": "Une union discriminée", "body": "Le retour est { success: true } ou { success: false, error }. Le as const transforme les valeurs en types littéraux : côté front, if (!res.success) restreint le type, et TypeScript sait que error existe.", "scope": "1-32", "focus": "10-18"}, {"title": "Des résultats attendus, et rien d’autre", "body": "INVALID_CREDENTIALS et TOO_MANY_ATTEMPTS deviennent des résultats : ce sont des retours métier, qui méritent un message à l’écran. Toute autre erreur est relancée et journalisée (partie « API », « Gérer les erreurs »).", "scope": "1-32", "focus": "13-30"}]'
 />
 
 ---
@@ -142,7 +144,7 @@ C’est le rôle de `getSessionFromRequest`.
   snippetStart="async function readAuthToken(req?: Request): Promise<string | null> {"
   snippetLines="35"
   title="Le voyage du cookie au SessionClient"
-  stepsJson='[{"title": "readAuthToken : deux sources possibles", "body": "Le jeton est lu dans l’en-tête Cookie de la requête quand elle est fournie (tRPC, routes de fichiers), sinon avec cookies() de Next (pages rendues par le serveur). La fonction sert ainsi partout.", "scope": "1-13", "focus": "1-13"}, {"title": "verifyJwt : signature, algorithme, date", "body": "Pas de jeton, une signature fausse, un autre algorithme que HS256, une date dépassée : verifyJwt renvoie null. Ce n’est pas une erreur : le visiteur est simplement anonyme, et les procédures publiques fonctionnent normalement.", "scope": "15-35", "focus": "16-17"}, {"title": "Une seule requête", "body": "La session est cherchée par son identifiant, avec sessionSelect : la session, les champs utiles du membre et son éventuelle adhésion au groupe Administrateurs. Avec relationJoins, Prisma lit le tout en une requête SQL.", "scope": "15-35", "focus": "19-22"}, {"title": "Révocation : la ligne n’existe plus", "body": "Si la session n’est pas trouvée, null. C’est ce qui rend la révocation possible : après une déconnexion ou un changement de mot de passe, le jeton est toujours bien signé, mais il ne désigne plus rien.", "scope": "15-35", "focus": "24-24"}, {"title": "Expiration, et suppression au passage", "body": "Si expiresAt est dépassée, la session est supprimée et null est renvoyé. C’est un nettoyage opportuniste, que complète la purge de chaque nuit (plus loin, chapitre 6).", "scope": "15-35", "focus": "26-32"}, {"title": "La projection vers le contrat", "body": "mapSessionDBToSessionClient construit le SessionClient. C’est lui qui sera placé dans ctx.sessionClient, et transmis au navigateur.", "scope": "15-35", "focus": "34-34"}]'
+  stepsJson='[{"title": "readAuthToken : deux sources possibles", "body": "Le jeton est lu dans l’en-tête Cookie de la requête quand elle est fournie (tRPC, routes de fichiers), sinon avec cookies() de Next (pages rendues par le serveur). La fonction sert ainsi partout.", "scope": "1-13", "focus": "1-13"}, {"title": "verifyJwt : signature, algorithme, date", "body": "Pas de jeton, une signature fausse, un autre algorithme que HS256, une date dépassée : verifyJwt renvoie null. Ce n’est pas une erreur : le visiteur est simplement anonyme, et les procédures publiques fonctionnent normalement.", "scope": "15-35", "focus": "16-17"}, {"title": "Une seule requête", "body": "La session est cherchée par son identifiant, avec sessionSelect : la session, les champs utiles du membre et son éventuelle adhésion au groupe Administrateurs. Avec relationJoins, Prisma lit le tout en une requête SQL.", "scope": "15-35", "focus": "19-22"}, {"title": "Révocation : la ligne n’existe plus", "body": "Si la session n’est pas trouvée, null. C’est ce qui rend la révocation possible : après une déconnexion ou un changement de mot de passe, le jeton est toujours bien signé, mais il ne désigne plus rien.", "scope": "15-35", "focus": "24-24"}, {"title": "Expiration, et suppression au passage", "body": "Si expiresAt est dépassée, la session est supprimée et null est renvoyé. C’est un nettoyage opportuniste, que complète la purge de chaque nuit (plus loin, « Fermer une session »).", "scope": "15-35", "focus": "26-32"}, {"title": "La projection vers le contrat", "body": "mapSessionDBToSessionClient construit le SessionClient. C’est lui qui sera placé dans ctx.sessionClient, et transmis au navigateur.", "scope": "15-35", "focus": "34-34"}]'
 />
 
 ## 🔭 Pour aller plus loin — la double vérification (jeton + base)
@@ -155,10 +157,10 @@ Trois scénarios concrets justifient la double vérification.
 Un membre se déconnecte. Le backend supprime la ligne `Session`, le navigateur supprime le cookie. Mais imaginons qu’un intrus ait copié le jeton quelques secondes avant. Sans vérification en base, ce jeton resterait utilisable jusqu’à son expiration, sept jours plus tard. Avec elle, la recherche échoue dès la déconnexion : le jeton ne désigne plus rien.
 
 **Scénario 2 — Le changement de mot de passe.**  
-Un membre change son mot de passe parce qu’il soupçonne qu’on l’a deviné. Le backend supprime toutes ses autres sessions (plus loin, chapitre 6). À la requête suivante, l’intrus présente un jeton à la signature parfaite — mais la session qu’il désigne n’existe plus. Accès refusé.
+Un membre change son mot de passe parce qu’il soupçonne qu’on l’a deviné. Le backend supprime toutes ses autres sessions <Cf vers="dev/auth/fermer-une-session" />. À la requête suivante, l’intrus présente un jeton à la signature parfaite — mais la session qu’il désigne n’existe plus. Accès refusé.
 
 **Scénario 3 — La réinitialisation.**  
-Même mécanisme quand le mot de passe est réinitialisé par « Mot de passe oublié » (plus loin, chapitre 7) : toutes les sessions sont supprimées, sur tous les appareils.
+Même mécanisme quand le mot de passe est réinitialisé par « Mot de passe oublié » <Cf vers="dev/auth/le-mot-de-passe-oublie" /> : toutes les sessions sont supprimées, sur tous les appareils.
 
 Sans la double vérification, aucun de ces trois scénarios ne serait possible. Le jeton seul ne donne aucune révocabilité.
 
@@ -172,7 +174,7 @@ Sans la double vérification, aucun de ces trois scénarios ne serait possible. 
 
 Nous avons vu le contrat `SessionClient`. Voyons maintenant comment la donnée de Prisma est projetée vers ce contrat.
 
-Deux étapes, à ne pas confondre. La **sélection** (`sessionSelect`) dit à Prisma **quels champs lire** dans la base : ce qui n’est pas sélectionné n’est jamais chargé en mémoire. La **projection** (`mapSessionDBToSessionClient`) **met en forme** ce qui a été lu, pour respecter le contrat (chapitre 2). La sélection protège en amont, la projection façonne en aval.
+Deux étapes, à ne pas confondre. La **sélection** (`sessionSelect`) dit à Prisma **quels champs lire** dans la base : ce qui n’est pas sélectionné n’est jamais chargé en mémoire. La **projection** (`mapSessionDBToSessionClient`) **met en forme** ce qui a été lu, pour respecter le contrat <Cf vers="dev/auth/le-modele-et-le-contrat" />. La sélection protège en amont, la projection façonne en aval.
 
 <CodeExample
   language="ts"

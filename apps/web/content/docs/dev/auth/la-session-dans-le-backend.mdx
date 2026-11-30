@@ -3,6 +3,9 @@ title: "La session dans le backend"
 description: "Comment createTRPCContext injecte la session dans chaque procédure, qui d’autre lit la session (layouts serveur, pages), et comment protectedProcedure en fait des garanties : un membre toujours présent, un identifiant qui vient de la session, jamais de l’entrée."
 section: "Authentification et droits"
 order: 5
+prerequis:
+  - dev/auth/lire-la-session
+  - dev/api/proteger-une-procedure
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -18,7 +21,7 @@ Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune 
 
 Nous avons construit `getSessionFromRequest`. Mais cette fonction est inerte tant que personne ne l’appelle.
 
-Qui l’appelle ? `createTRPCContext`, exactement comme nous l’avons vu dans la partie « API ».
+Qui l’appelle ? `createTRPCContext`, exactement comme nous l’avons vu dans la partie « API » <Cf vers="dev/api/la-carte-du-systeme" section="Étape 2 — Le contexte (introduit tôt, ancré dans le code)" />.
 
 <Callout type="concept">
 **Définition — le contexte d’une requête.** Le **contexte** (`ctx`) est un objet fabriqué **une fois par requête**, avant que la procédure ne s’exécute, et passé à toutes les fonctions qui la traitent. Il contient ce que la requête « sait » d’elle-même : l’accès à la base (`ctx.prisma`), la racine de l’application, et surtout **qui** l’envoie (`ctx.sessionClient`). C’est comme le dossier qui accompagne un client d’un guichet à l’autre : chaque guichet le lit, personne n’a à reposer les mêmes questions.
@@ -57,7 +60,7 @@ Qui l’appelle ? `createTRPCContext`, exactement comme nous l’avons vu dans l
 
 À partir de là, **toutes les procédures** du backend ont accès à `ctx.sessionClient`. Une procédure publique reçoit `null` si personne n’est connecté. Une procédure protégée bénéficie du contexte resserré, et lit `ctx.sessionClient.user.id` sans vérification.
 
-tRPC n’est pas le seul client de `getSessionFromRequest`. Les pages rendues par le serveur l’appellent aussi, sans requête à lui passer : la fonction lit alors le cookie avec `cookies()` de Next. C’est le cas du layout racine (plus loin, chapitre 8), du layout qui garde le tableau de bord, et des pages éditoriales encore en construction (plus loin, chapitre 9).
+tRPC n’est pas le seul client de `getSessionFromRequest`. Les pages rendues par le serveur l’appellent aussi, sans requête à lui passer : la fonction lit alors le cookie avec `cookies()` de Next. C’est le cas du layout racine <Cf vers="dev/auth/le-navigateur-et-le-proxy" />, du layout qui garde le tableau de bord, et des pages éditoriales encore en construction <Cf vers="dev/auth/les-droits-par-les-groupes" />.
 
 C’est ce que nous avons construit dans la partie « API », mais maintenant nous savons précisément **d’où vient cette session** et **comment elle est reconstruite**.
 
@@ -132,7 +135,7 @@ Tout cela est **garanti par la chaîne** :
 - `createTRPCContext` a injecté le résultat dans `ctx.sessionClient` ;
 - `protectedProcedure` a vérifié que `user` est présent, et a resserré le type.
 
-Le proxy, lui, n’est pas dans cette chaîne : il ne s’exécute que devant les pages du tableau de bord et du profil, jamais devant `/api/trpc` (plus loin, chapitre 8). Une procédure ne doit donc jamais compter sur lui.
+Le proxy, lui, n’est pas dans cette chaîne : il ne s’exécute que devant les pages du tableau de bord et du profil, jamais devant `/api/trpc` <Cf vers="dev/auth/le-navigateur-et-le-proxy" />. Une procédure ne doit donc jamais compter sur lui.
 
 Quand la procédure écrit `ctx.sessionClient.user.id`, elle s’appuie sur **toute cette chaîne**. Et l’identifiant vient de la session, jamais de l’entrée : un membre ne peut pas enregistrer la présentation de quelqu’un d’autre en envoyant un autre identifiant.
 

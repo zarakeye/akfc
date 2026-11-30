@@ -3,6 +3,8 @@ title: "Les droits par les groupes"
 description: "L’autorisation dans le projet : des groupes plutôt que des rôles, les niveaux VIEWER et EDITOR, l’héritage par la hiérarchie, le groupe Administrateurs et ses deux protections, les gardes qui s’appuient sur une seule source pour chaque règle, le layout du tableau de bord et les pages en construction."
 section: "Authentification et droits"
 order: 9
+prerequis:
+  - dev/auth/la-session-dans-le-backend
 entities:
   User: [email]
   MemberGroup: [name, isCollaborative, isAdminGroup, parentGroupId]
@@ -37,7 +39,7 @@ Ce chapitre regarde les groupes du point de vue de la sécurité : qui a le droi
 
 ## Être administrateur
 
-**Être administrateur, c’est appartenir au groupe Administrateurs.** Aucun champ de `User` ne le dit. `getSessionFromRequest` le lit avec la session, en une requête (chapitre 4), et le pose dans `SessionClient.user.isAdmin`. Les services qui n’ont pas la session sous la main — une garde appelée depuis une route de fichiers, par exemple — appliquent la même règle :
+**Être administrateur, c’est appartenir au groupe Administrateurs.** Aucun champ de `User` ne le dit. `getSessionFromRequest` le lit avec la session, en une requête <Cf vers="dev/auth/lire-la-session" />, et le pose dans `SessionClient.user.isAdmin`. Les services qui n’ont pas la session sous la main — une garde appelée depuis une route de fichiers, par exemple — appliquent la même règle :
 
 <CodeExample
   language="ts"
@@ -63,7 +65,7 @@ Le groupe lui-même est garanti au démarrage du site, par `instrumentation.ts` 
   fullFileTitle="Voir le fichier complet"
 />
 
-Deux règles protègent ce groupe contre une fausse manœuvre, toutes deux dans les procédures (partie « API ») : il ne peut pas être supprimé, et un administrateur ne peut pas s’en retirer lui-même. Sans la seconde, le dernier administrateur pouvait se retirer et laisser le club sans personne pour gérer le site.
+Deux règles protègent ce groupe contre une fausse manœuvre, toutes deux dans les procédures <Cf vers="dev/api/proteger-une-procedure" /> : il ne peut pas être supprimé, et un administrateur ne peut pas s’en retirer lui-même. Sans la seconde, le dernier administrateur pouvait se retirer et laisser le club sans personne pour gérer le site.
 
 ---
 

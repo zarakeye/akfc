@@ -3,6 +3,8 @@ title: "Le navigateur et le proxy"
 description: "Autour de la session : le layout racine qui lit la session côté serveur, SessionLoader, le contexte et le store (et pourquoi les deux), le formulaire de connexion, puis le proxy des pages protégées, un matcher qui ne correspondait à aucune adresse, et la division du travail entre les couches."
 section: "Authentification et droits"
 order: 8
+prerequis:
+  - dev/auth/la-session-dans-le-backend
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -46,7 +48,7 @@ La première version du projet avait exactement ce défaut. Un composant, `Sessi
         </AppProviders>
 ```
 
-`getSessionFromRequest`, sans requête en argument, lit le cookie avec `cookies()` de Next (chapitre 5). Le `.catch(() => null)` dit ce qui se passe si la base ne répond pas : le visiteur est traité comme anonyme, et le site s’affiche quand même.
+`getSessionFromRequest`, sans requête en argument, lit le cookie avec `cookies()` de Next <Cf vers="dev/auth/la-session-dans-le-backend" />. Le `.catch(() => null)` dit ce qui se passe si la base ne répond pas : le visiteur est traité comme anonyme, et le site s’affiche quand même.
 
 La session lue part ensuite dans `SessionLoader`, qui alimente deux endroits à la fois :
 
@@ -117,7 +119,7 @@ Le store a d’ailleurs été allégé pendant l’écriture de cette partie. Il
 
 ## Le formulaire de connexion : le cœur de la soumission
 
-La connexion suit le modèle hybride de la partie « Formulaires ». React Hook Form valide la saisie avec le schéma partagé ; la server action `loginFormAction` revalide, puis appelle le même service que la procédure `auth.login`, `loginService`, qui pose le cookie de session.
+La connexion suit le modèle hybride de la partie « Formulaires » <Cf vers="dev/formulaires/le-modele-hybride-face-au-reel" />. React Hook Form valide la saisie avec le schéma partagé ; la server action `loginFormAction` revalide, puis appelle le même service que la procédure `auth.login`, `loginService`, qui pose le cookie de session.
 
 <CodeExample
   language="ts"
@@ -230,7 +232,7 @@ Le commentaire du `matcher` raconte une erreur instructive. Les pages du tableau
 
 L’ancien `matcher` visait pourtant `"/(admin)/:path*"`. Aucune adresse ne commençant par `/(admin)`, le proxy ne s’exécutait **jamais**. Rien ne le signalait : aucune erreur, aucune page cassée. Un visiteur sans jeton qui ouvrait `/dashboard` n’était pas renvoyé à l’accueil par le proxy — il passait.
 
-Ce qui a évité le pire, c’est que le proxy n’était pas seul : chaque procédure d’administration exige `isAdmin`. Le visiteur voyait au mieux le squelette du tableau de bord, dont aucune donnée ne se chargeait. Depuis, le `matcher` vise les vraies adresses, et un layout serveur garde aussi l’interface du tableau de bord (plus loin, chapitre 9).
+Ce qui a évité le pire, c’est que le proxy n’était pas seul : chaque procédure d’administration exige `isAdmin`. Le visiteur voyait au mieux le squelette du tableau de bord, dont aucune donnée ne se chargeait. Depuis, le `matcher` vise les vraies adresses, et un layout serveur garde aussi l’interface du tableau de bord <Cf vers="dev/auth/les-droits-par-les-groupes" />.
 
 C’est la meilleure démonstration du principe de la section suivante : la protection qui compte vit **plus bas**, là où elle ne dépend pas d’une configuration qu’on ne voit pas fonctionner.
 

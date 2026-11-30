@@ -3,6 +3,8 @@ title: "Qui parle au backend ? Une chaîne, pas une fonction"
 description: "Les mots de l’authentification définis avant d’être employés (requête sans état, cookie, session, jeton signé, empreinte, expiration, révocation), une session AKFC suivie de bout en bout, les questions que pose toute authentification, la différence entre authentification et autorisation, et les trois mécanismes que le projet combine : bcrypt, jeton signé, session en base."
 section: "Authentification et droits"
 order: 1
+prerequis:
+  - dev/api/contexte-et-intention
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -59,7 +61,7 @@ Dans le projet, un seul cookie concerne l’authentification. Il s’appelle `__
 
 <DocsTable columnsJson='["Réglage", "Ce qu’il veut dire", "Ce qu’il protège"]' rowsJson='[["HttpOnly", "Le JavaScript de la page ne peut pas lire le cookie ; seul le navigateur l’envoie.", "Un script malveillant injecté dans une page ne peut pas le voler."], ["Secure (en production)", "Le cookie ne voyage que sur une connexion chiffrée (HTTPS).", "Personne sur le réseau (un wifi public) ne peut le lire en passant."], ["SameSite=Lax", "Le cookie n’accompagne pas les requêtes envoyées depuis un autre site, sauf un simple lien suivi.", "Un autre site ne peut pas faire agir le membre à son insu avec sa propre session."], ["Expires", "Le navigateur l’efface à cette date : sept jours après la connexion.", "Un cookie oublié ne vit pas indéfiniment."], ["Path=/", "Le cookie accompagne toutes les pages du site.", "Rien : c’est un choix de portée."]]' />
 
-Le chapitre 3 revient sur chacun de ces réglages, au moment où le cookie est posé.
+Nous reviendrons sur chacun de ces réglages au moment où le cookie est posé <Cf vers="dev/auth/se-connecter" section="🔭 Pour aller plus loin — anatomie des options du cookie" />.
 
 ### La session : une confiance qui dure
 
@@ -125,7 +127,7 @@ Avec ces mots, suivons une session réelle du projet, du clic sur « Se connecte
 Si une seule étape de la vérification échoue (signature fausse, date dépassée, ligne absente), la requête est traitée comme celle d’un visiteur anonyme.
 
 <Callout type="concept">
-**Deux moitiés, deux contrôles.** La signature prouve que le ticket vient bien du serveur ; la ligne en base prouve que la session est toujours ouverte. Le projet exige les deux, à chaque requête. Ces six étapes sont, à peu de chose près, le plan des chapitres 3 à 5.
+**Deux moitiés, deux contrôles.** La signature prouve que le ticket vient bien du serveur ; la ligne en base prouve que la session est toujours ouverte. Le projet exige les deux, à chaque requête. Ces six étapes sont, à peu de chose près, le plan des chapitres qui suivent, de la connexion <Cf vers="dev/auth/se-connecter" /> à la session dans le backend <Cf vers="dev/auth/la-session-dans-le-backend" />.
 </Callout>
 
 ---
@@ -153,30 +155,15 @@ Ces sous-questions se rangent en deux familles, qu’il faut distinguer dès mai
 - **Qui est-ce ?** C’est l’**authentification** : relier une requête à un compte, de façon fiable, à chaque fois.
 - **A-t-il le droit ?** C’est l’**autorisation** : décider, pour ce compte, si l’action demandée est permise.
 
-Le projet traite la première avec un mot de passe, un cookie et une session en base (chapitres 1 à 8) ; la seconde avec des groupes de membres (plus loin, chapitre 9). La partie « API » a montré où ces deux réponses sont consommées — `protectedProcedure`, `isAdmin`. Il reste à voir d’où elles viennent.
+Le projet traite la première avec un mot de passe, un cookie et une session en base ; la seconde avec des groupes de membres <Cf vers="dev/auth/les-droits-par-les-groupes" />. La partie « API » a montré où ces deux réponses sont consommées — `protectedProcedure`, `isAdmin`. Il reste à voir d’où elles viennent.
 
 ---
 
 ## 🗺️ La feuille de route de cette partie
 
-Cette partie est dense. Pour ne pas nous y perdre, elle suit la vie complète d’une session, en **trois mouvements** répartis sur dix chapitres.
-
-**Mouvement 1 — La naissance d’une session** (ce chapitre et les deux suivants).  
-Nous partons du clic du membre et nous suivons son adresse et son mot de passe jusqu’à ce qu’un cookie soit posé dans son navigateur : les mécanismes en jeu, le modèle de données et le contrat partagé, la validation, le service de connexion, la création de la session.
-
-**Mouvement 2 — La vie d’une session** (chapitres 4 à 7).  
-Le cookie est posé. Que se passe-t-il à la requête suivante ? Comment le backend reconstruit-il l’identité à chaque appel, comment l’injecte-t-il dans le contexte tRPC ? Comment la session meurt-elle — déconnexion, expiration, changement de mot de passe — et comment le mot de passe oublié permet-il de reprendre la main ?
-
-**Mouvement 3 — Autour de la session** (chapitres 8 à 10).  
-Le navigateur (comment React sait « qui je suis » dès le premier affichage), le proxy à l’entrée du site, puis l’autorisation : les groupes, les espaces, l’administrateur. Le dernier chapitre recompose l’ensemble, et passe en revue les pièges — dont plusieurs que le projet n’avait **pas** évités, et qui ont été corrigés pendant l’écriture de cette partie.
-
----
-
-👉 À la fin, nous saurons exactement comment, à chaque requête entrant dans le système, le backend reconstruit l’identité du membre, et comment cette identité est ensuite mise à la disposition de toutes les procédures.
+Cette partie est dense. Pour ne pas nous y perdre, elle suit la vie complète d’une session, en trois mouvements : la naissance, la vie et la mort, puis ce qui l’entoure. Le plan de la partie <Cf vers="dev/auth/plan" /> explique ce découpage.
 
 Un fil conducteur nous suivra du début à la fin : nous n’inventerons rien. Nous lirons du **vrai code du projet**, ligne par ligne, pour comprendre comment chaque pièce s’assemble avec les autres.
-
----
 
 <Callout type="tip">
 Un bon système d’authentification ne repose jamais sur un seul fichier.
@@ -333,7 +320,7 @@ Dans le projet, tout ce qui touche aux empreintes passe par un seul fichier :
   fullFileTitle="Voir le fichier complet"
 />
 
-Ce fichier est récent. Jusqu’ici, le coût `12` était recopié dans quatre fichiers (`bcrypt.hash(…, 12)`), et la connexion appelait `bcrypt.compare` directement alors qu’une fonction `verifyPassword` existait déjà. Le jour où il aurait fallu relever le coût, un oubli aurait suffi pour qu’une partie des mots de passe reste moins protégée. La dernière constante du fichier, `UNKNOWN_ACCOUNT_HASH`, prendra tout son sens au chapitre 3.
+Ce fichier est récent. Jusqu’ici, le coût `12` était recopié dans quatre fichiers (`bcrypt.hash(…, 12)`), et la connexion appelait `bcrypt.compare` directement alors qu’une fonction `verifyPassword` existait déjà. Le jour où il aurait fallu relever le coût, un oubli aurait suffi pour qu’une partie des mots de passe reste moins protégée. La dernière constante du fichier, `UNKNOWN_ACCOUNT_HASH`, prendra tout son sens à la connexion <Cf vers="dev/auth/se-connecter" />.
 
 ---
 

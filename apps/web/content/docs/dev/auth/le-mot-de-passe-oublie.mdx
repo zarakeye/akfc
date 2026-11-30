@@ -3,6 +3,8 @@ title: "Le mot de passe oublié"
 description: "Le seul chemin vers un compte sans son mot de passe : le jeton brut et son empreinte SHA-256, une demande qui ne trahit pas les comptes (ni par son message, ni par sa durée), et une réinitialisation en transaction, dont le lien est consommé une seule fois, même en cas d’envois simultanés."
 section: "Authentification et droits"
 order: 7
+prerequis:
+  - dev/auth/fermer-une-session
 entities:
   User: [email, password]
   Session: [userId, expiresAt]
@@ -111,7 +113,7 @@ La demande tient dans une fonction du service, à la suite des deux précédente
 
 ---
 
-Cette demande a eu le même défaut que la connexion (chapitre 3), en plus visible. Elle attendait la fin de l’envoi de l’e-mail avant de répondre : plusieurs secondes, le temps de joindre le serveur de messagerie. Pour une adresse sans compte, elle répondait aussitôt. Le texte affiché était identique — « Si un compte existe pour cet email, un lien a été envoyé. » —, mais un simple chronomètre disait qui était membre du club. L’envoi part désormais sans être attendu.
+Cette demande a eu le même défaut que la connexion <Cf vers="dev/auth/se-connecter" />, en plus visible. Elle attendait la fin de l’envoi de l’e-mail avant de répondre : plusieurs secondes, le temps de joindre le serveur de messagerie. Pour une adresse sans compte, elle répondait aussitôt. Le texte affiché était identique — « Si un compte existe pour cet email, un lien a été envoyé. » —, mais un simple chronomètre disait qui était membre du club. L’envoi part désormais sans être attendu.
 
 ---
 
@@ -119,7 +121,7 @@ Cette demande a eu le même défaut que la connexion (chapitre 3), en plus visib
 
 La demande et la réinitialisation ont chacune deux portes d’entrée, et aucune ne contient la logique. Prenons la demande.
 
-Sur le site, le formulaire « Mot de passe oublié » suit le modèle hybride de la partie « Formulaires » : React Hook Form signale une adresse mal formée sous le champ, `useActionState` suit l’envoi, et une server action reçoit le formulaire. Elle revalide l’adresse avec le schéma partagé, puis appelle le service :
+Sur le site, le formulaire « Mot de passe oublié » suit le modèle hybride de la partie « Formulaires » <Cf vers="dev/formulaires/le-modele-hybride-face-au-reel" /> : React Hook Form signale une adresse mal formée sous le champ, `useActionState` suit l’envoi, et une server action reçoit le formulaire. Elle revalide l’adresse avec le schéma partagé, puis appelle le service :
 
 <CodeExample
   language="ts"
@@ -213,7 +215,7 @@ Mais la transaction ne règle pas tout. Elle protège contre une erreur **au mil
 
 Les vérifications (le lien existe, n’a pas servi, n’a pas expiré) sont faites **avant** la transaction. Si le même lien est envoyé deux fois au même instant — un double clic, ou un intrus qui a intercepté l’e-mail et agit en même temps que le membre —, les deux requêtes passent toutes les deux les vérifications, puis entrent chacune dans sa transaction. La première version marquait le lien avec un simple `update`, qui réussissait les deux fois : deux mots de passe étaient enregistrés l’un après l’autre, et le dernier gagnait.
 
-La correction est la même idée que l’erreur P2002 de la partie « Données (2) » : confier la règle à la base. `updateMany` avec `usedAt: null` dans sa condition ne marque la ligne **que si elle ne l’était pas encore**. PostgreSQL verrouille la ligne le temps de l’écriture : des deux requêtes, une seule obtient `count === 1` ; l’autre lève une erreur, et sa transaction est annulée, nouveau mot de passe compris.
+La correction est la même idée que l’erreur P2002 de la partie « Données (2) » <Cf vers="dev/donnees/ecrire-et-faire-evoluer" section="Écrire de façon cohérente : les transactions" /> : confier la règle à la base. `updateMany` avec `usedAt: null` dans sa condition ne marque la ligne **que si elle ne l’était pas encore**. PostgreSQL verrouille la ligne le temps de l’écriture : des deux requêtes, une seule obtient `count === 1` ; l’autre lève une erreur, et sa transaction est annulée, nouveau mot de passe compris.
 
 ---
 

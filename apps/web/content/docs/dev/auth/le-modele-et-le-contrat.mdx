@@ -3,6 +3,8 @@ title: "Les modèles de l’authentification et leur contrat"
 description: "Les tables que l’authentification met en jeu, lues champ par champ : le membre (adresse, empreinte, première connexion, dernière connexion), la session, le jeton de réinitialisation, les groupes et l’adhésion ; ce que la base garde sans s’en servir ; pourquoi aucun droit n’est recopié ; et le contrat SessionClient qui décide de ce qui part vers le navigateur."
 section: "Authentification et droits"
 order: 2
+prerequis:
+  - dev/auth/pourquoi-une-chaine
 entities:
   User: [email, password, isFirstLogin, lastLoginAt, emailVerified]
   Session: [userId, createdAt, expiresAt]
@@ -44,7 +46,7 @@ Avant d’écrire la moindre ligne de code d’authentification, regardons ce qu
 
 <DocsTable columnsJson='["Modèle", "Ce qu’il garde pour l’authentification", "Qui l’écrit"]' rowsJson='[["User", "L’adresse de connexion, l’empreinte du mot de passe, la première connexion, la dernière connexion.", "Un administrateur (création), le membre (profil, mot de passe), la connexion (dernière connexion)."], ["Session", "Une connexion ouverte sur un appareil, et sa date de fin.", "La connexion ; la déconnexion et le changement de mot de passe la suppriment."], ["PasswordResetToken", "L’empreinte d’un lien « mot de passe oublié », sa validité, son usage unique.", "La demande de lien ; la réinitialisation le consomme."], ["MemberGroup", "Le groupe marqué Administrateurs ; les autres groupes, leur arbre.", "Un administrateur ; le démarrage du site (groupe Administrateurs)."], ["MemberGroupMembership", "L’adhésion d’un membre à un groupe, et son droit sur l’espace du groupe.", "Un administrateur."], ["Verification", "Rien : modèle hérité, jamais lu ni écrit.", "Personne."]]' />
 
-Le chapitre « Le noyau » de la partie « Données (1) » a lu ces modèles comme une architecture : qui dépend de qui, et pourquoi. Ici, nous les relisons avec une seule question en tête : **qu’est-ce que chaque champ change à la connexion, à la session, aux droits ?**
+Le chapitre « Le noyau » de la partie « Données (1) » <Cf vers="dev/donnees/le-noyau-du-modele" /> a lu ces modèles comme une architecture : qui dépend de qui, et pourquoi. Ici, nous les relisons avec une seule question en tête : **qu’est-ce que chaque champ change à la connexion, à la session, aux droits ?**
 
 ## Le membre, vu par l’authentification
 
@@ -74,7 +76,7 @@ L’adresse est **unique** : c’est la clé de recherche de la connexion. Uniqu
   fullFileTitle="Voir le fichier complet"
 />
 
-`password` ne contient jamais un mot de passe : c’est une **empreinte bcrypt**, de coût 12 (le chapitre « Qui parle au backend ? » explique ce que ce coût achète). Entre les deux, `emailVerified` attire l’œil : un champ qui semble promettre une vérification d’adresse. Il n’en est rien. Personne ne le lit ; c’est le vestige d’une ancienne librairie d’authentification, que le commentaire du schéma signale honnêtement.
+`password` ne contient jamais un mot de passe : c’est une **empreinte bcrypt**, de coût 12 <Cf vers="dev/auth/pourquoi-une-chaine" section="bcrypt — pourquoi l’empreinte compte" />. Entre les deux, `emailVerified` attire l’œil : un champ qui semble promettre une vérification d’adresse. Il n’en est rien. Personne ne le lit ; c’est le vestige d’une ancienne librairie d’authentification, que le commentaire du schéma signale honnêtement.
 
 Plus bas dans le modèle, deux dates et un drapeau :
 
@@ -260,7 +262,7 @@ Ce chapitre fait naître ce que l’authentification garde en plus du noyau : la
   snippetTitle="Être administrateur, en une ligne au plus"
   fullFileTitle="Voir le fichier complet"
 />
- Les droits plus fins — l’accès à l’espace d’un groupe — se calculent à la demande, quand une procédure en a besoin (plus loin, chapitre 9).
+ Les droits plus fins — l’accès à l’espace d’un groupe — se calculent à la demande, quand une procédure en a besoin <Cf vers="dev/auth/les-droits-par-les-groupes" />.
 
 C’est cette chaîne qui rend possible l’écriture, dans n’importe quelle procédure, de :
 
@@ -284,7 +286,7 @@ Mais avant d’arriver là, nous devons d’abord décider de ce que cette struc
 Avant de manipuler la session, posons une frontière : que recevra exactement le navigateur ?
 
 <Callout type="concept">
-**Contrat et projection, deux mots à distinguer.** Un **contrat** est la description, partagée par le serveur et le navigateur, de la **forme** d’une donnée : ses champs et leurs types. Il vit dans `packages/contracts`, que les deux côtés importent, et TypeScript vérifie que chacun le respecte. Une **projection** est l’**opération** qui fabrique cette forme à partir des données de la base : choisir certains champs, en écarter d’autres, en calculer un (ici, `isAdmin`). Le contrat dit *ce qui doit sortir* ; la projection, *comment on le produit*. Nous lirons la projection au chapitre 4.
+**Contrat et projection, deux mots à distinguer.** Un **contrat** est la description, partagée par le serveur et le navigateur, de la **forme** d’une donnée : ses champs et leurs types. Il vit dans `packages/contracts`, que les deux côtés importent, et TypeScript vérifie que chacun le respecte. Une **projection** est l’**opération** qui fabrique cette forme à partir des données de la base : choisir certains champs, en écarter d’autres, en calculer un (ici, `isAdmin`). Le contrat dit *ce qui doit sortir* ; la projection, *comment on le produit*. Nous lirons la projection plus loin <Cf vers="dev/auth/lire-la-session" />.
 </Callout>
 
 Le projet définit cette frontière dans `packages/contracts`, partagé entre frontend et backend.
@@ -317,12 +319,12 @@ Le projet définit cette frontière dans `packages/contracts`, partagé entre fr
 ---
 
 <Callout type="tip">
-`SessionClient` est un contrat : il décrit ce que le système promet d’exposer au navigateur, et rien de plus. La projection qui le remplit (plus loin, chapitre 4) ne peut rien y ajouter que le contrat ne prévoie : TypeScript refuserait.
+`SessionClient` est un contrat : il décrit ce que le système promet d’exposer au navigateur, et rien de plus. La projection qui le remplit <Cf vers="dev/auth/lire-la-session" /> ne peut rien y ajouter que le contrat ne prévoie : TypeScript refuserait.
 </Callout>
 
 ---
 
-Cette définition gouverne tout ce qui suit. Quand nous lirons `getSessionFromRequest` (plus loin, chapitre 4), la construction du `SessionClient` sera vérifiée par TypeScript contre ce contrat.
+Cette définition gouverne tout ce qui suit. Quand nous lirons `getSessionFromRequest` <Cf vers="dev/auth/lire-la-session" />, la construction du `SessionClient` sera vérifiée par TypeScript contre ce contrat.
 
 Si demain quelqu’un ajoute un champ sensible à `User` dans Prisma, ce champ ne sortira pas tant qu’il n’aura pas été explicitement ajouté au contrat **et** à la sélection qui lit la session. C’est une protection passive, qui ne demande aucune vigilance répétée, parce qu’elle est portée par les types.
 
