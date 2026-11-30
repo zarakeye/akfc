@@ -393,7 +393,7 @@ export function TourOverlay({
     if (!field) return;
     setTyping(true);
     field.focus({ preventScroll: true });
-    // Une zone de texte déjà commencée (« Bonjour Membre Démo, ») : la suite s'écrit après.
+    // Une zone de texte déjà commencée (« Bonjour Nicolas Fontaine, ») : la suite s'écrit après.
     const start = field instanceof HTMLTextAreaElement && field.value.trim() && !field.value.includes(text) ? `${field.value.trimEnd()}\n\n` : "";
     let i = 0;
     const typeNext = (): void => {

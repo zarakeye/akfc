@@ -27,20 +27,21 @@ const prisma = new PrismaClient({ datasourceUrl: E2E_DATABASE_URL });
 const hash = await bcrypt.hash("sandbox-demo", 10);
 const domain = "sandbox.local";
 
-/** @param {string} key @param {string} firstName @param {object} [extra] */
-const account = (key, firstName, extra = {}) =>
+/** @param {string} key @param {string} firstName @param {string} lastName @param {object} [extra] */
+const account = (key, firstName, lastName, extra = {}) =>
   prisma.user.upsert({
     where: { email: `${key}@${domain}` },
     update: {},
-    create: { email: `${key}@${domain}`, firstName, lastName: "Démo", password: hash, emailVerified: true, isFirstLogin: false, legalAge: "ADULT", ...extra },
+    create: { email: `${key}@${domain}`, firstName, lastName, password: hash, emailVerified: true, isFirstLogin: false, legalAge: "ADULT", ...extra },
   });
-const admin = await account("admin", "Admin");
-const membre = await account("membre", "Membre");
-await account("mineur", "Mineur", {
+// Les mêmes noms inventés que la sandbox (prisma/seed.sandbox.mjs) : les parcours les cherchent.
+const admin = await account("admin", "Hélène", "Rousseau");
+const membre = await account("membre", "Nicolas", "Fontaine");
+await account("mineur", "Léo", "Mercier", {
   legalAge: "MINOR",
   birthDate: new Date("2012-05-04T00:00:00.000Z"),
   birthDateVerified: true,
-  guardianName: "Parent Démo",
+  guardianName: "Nathalie Mercier",
   guardianRelation: "mère",
   guardianEmail: `parent@${domain}`,
 });

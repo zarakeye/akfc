@@ -16,6 +16,22 @@ const DEMO_PASSWORD = "sandbox-demo";
 // (le site ne leur envoie ni bienvenue, ni réponse aux demandes), et rien d'autre.
 const IN_SANDBOX = process.env.DEMO_MODE === "1";
 const DOMAIN = IN_SANDBOX ? "sandbox.local" : "akfc.demo";
+// Dans la sandbox, les comptes portent des noms inventés : le site les affiche comme ceux d'un vrai
+// club (aucun ne correspond à un membre réel). La pastille du panneau de la démo dit, elle, quel
+// type de session est ouverte. En développement, les noms restent ceux qui disent le rôle.
+const NAMES = IN_SANDBOX
+  ? {
+      admin: { firstName: "Hélène", lastName: "Rousseau" },
+      membre: { firstName: "Nicolas", lastName: "Fontaine" },
+      mineur: { firstName: "Léo", lastName: "Mercier" },
+      parent: "Nathalie Mercier",
+    }
+  : {
+      admin: { firstName: "Admin", lastName: null },
+      membre: { firstName: "Membre", lastName: "Démo" },
+      mineur: { firstName: "Mineur", lastName: "Démo" },
+      parent: "Parent Démo",
+    };
 
 async function ensureAdminGroup() {
   let group = await prisma.memberGroup.findFirst({
@@ -38,7 +54,9 @@ async function ensureAdminGroup() {
 async function ensureUser({ email, firstName, hash, admin, adminGroupId, legal = {} }) {
   const user = await prisma.user.upsert({
     where: { email },
-    update: { password: hash, emailVerified: true, isFirstLogin: false, ...legal },
+    // Dans la sandbox, le nom aussi est remis à son état connu ; en développement, on garde ce que
+    // le développeur a pu changer.
+    update: { ...(IN_SANDBOX ? { firstName } : {}), password: hash, emailVerified: true, isFirstLogin: false, ...legal },
     create: {
       email,
       firstName,
@@ -67,33 +85,34 @@ async function main() {
 
   const adminId = await ensureUser({
     email: `admin@${DOMAIN}`,
-    firstName: "Admin",
+    firstName: NAMES.admin.firstName,
     hash,
     admin: true,
     adminGroupId,
+    legal: NAMES.admin.lastName ? { lastName: NAMES.admin.lastName } : {},
   });
   const memberId = await ensureUser({
     email: `membre@${DOMAIN}`,
-    firstName: "Membre",
+    firstName: NAMES.membre.firstName,
     hash,
     admin: false,
     adminGroupId,
     // Majeur : il donne lui-même son autorisation de droit à l'image, en ligne.
-    legal: { lastName: "Démo", legalAge: "ADULT" },
+    legal: { lastName: NAMES.membre.lastName, legalAge: "ADULT" },
   });
   await ensureUser({
     email: `mineur@${DOMAIN}`,
-    firstName: "Mineur",
+    firstName: NAMES.mineur.firstName,
     hash,
     admin: false,
     adminGroupId,
     // Mineur, fiche complète : il indique ses souhaits, le lien part à « son parent ».
     legal: {
-      lastName: "Démo",
+      lastName: NAMES.mineur.lastName,
       legalAge: "MINOR",
       birthDate: new Date("2012-05-04T00:00:00.000Z"),
       birthDateVerified: true,
-      guardianName: "Parent Démo",
+      guardianName: NAMES.parent,
       guardianRelation: "mère",
       guardianEmail: `parent@${DOMAIN}`,
     },

@@ -12,7 +12,7 @@ import type { Tour, TourSkip } from "../tour.types";
 const GALLERY = "Démo du droit à l'image";
 const TO_TAG = "droit-image-a-taguer";
 const NO_ANSWER = "droit-image-sans-reponse";
-const MEMBER = "Membre Démo";
+const MEMBER = "Nicolas Fontaine";
 
 /** La photo a quitté « À taguer » : la liste est chargée (son en-tête, ou « rien ») et elle n'y est plus. */
 const tagged: TourSkip[] = [
@@ -57,7 +57,7 @@ export const demoDroitsTaguer: Tour = {
       title: "Cherchez le membre",
       body: "Par son nom ou son adresse.",
       advance: { kind: "input" },
-      expect: "Membre",
+      expect: "Nicolas",
       skipWhen: tagged,
     },
     {

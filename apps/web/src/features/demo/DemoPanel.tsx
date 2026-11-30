@@ -4,7 +4,8 @@ import { useEffect, useState, useSyncExternalStore, useTransition, type JSX } fr
 import { Clock, FlaskConical, Mail, UserRound, X } from "lucide-react";
 
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "#features/demo/demoAccounts.ts";
-import { DemoTours } from "#features/demo/DemoTours.tsx";
+import { DemoTours, ROLE_BADGE } from "#features/demo/DemoTours.tsx";
+import type { DemoRole } from "#features/demo/demoTours.ts";
 import { readOpen, subscribeOpen, writeOpen } from "#features/demo/demoPanelOpen.ts";
 import { markDemoMode } from "#features/demo/demoMode.ts";
 import { useSessionStore } from "#lib/stores/useSessionStore.ts";
@@ -21,6 +22,34 @@ const readClock = (): number => Math.floor(Date.now() / 1000) * 1000;
 const noClock = (): number | null => null;
 
 /** « 47:05 », « 0:42 » : le temps restant, minutes et secondes. */
+/**
+ * Le type de la session ouverte, en clair : ce que flotte la pastille à côté du panneau replié.
+ * Le nom du compte n'y figure pas : le site l'affiche déjà partout où il sert.
+ */
+const SESSION_LABEL: Record<Exclude<DemoRole, "parent">, string> = {
+  visiteur: "Visiteur",
+  admin: "Administrateur",
+  membre: "Membre majeur",
+  mineur: "Membre mineur",
+  support: "Bénévole du support",
+};
+
+/**
+ * La pastille du compte : flotte doucement (une bouée) pour rester visible sans rien demander.
+ * `motion-safe:` : immobile pour qui a demandé moins d'animations à son système.
+ */
+function SessionBadge({ role, known }: { role: Exclude<DemoRole, "parent">; known: boolean }): JSX.Element {
+  return (
+    <span
+      role="status"
+      aria-label={`Session ouverte : ${known ? SESSION_LABEL[role] : "autre compte"}`}
+      className={`pointer-events-none select-none rounded-full px-3 py-1 text-xs font-semibold shadow-md motion-safe:animate-demo-float ${ROLE_BADGE[role].className}`}
+    >
+      {known ? SESSION_LABEL[role] : "Autre compte"}
+    </span>
+  );
+}
+
 function formatRemaining(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000));
   const minutes = Math.floor(total / 60);
@@ -77,17 +106,22 @@ export function DemoPanel({ info, currentEmail }: { info: DemoInfo; currentEmail
     );
 
   if (!open) {
+    // Un compte connecté hors de la liste (une personne du décor) : « Autre compte », en neutre.
+    const role: Exclude<DemoRole, "parent"> = current?.key ?? "visiteur";
     return (
+      <div className="fixed bottom-4 left-4 z-[60] flex items-center gap-3">
       <button
         type="button"
         onClick={() => toggle(true)}
-        className="fixed bottom-4 left-4 z-[60] inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg hover:bg-primary/90"
+        className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-lg hover:bg-primary/90"
         aria-label="Ouvrir le panneau de la démo"
       >
         <FlaskConical className="h-4 w-4" aria-hidden />
         Démo
         {timer}
       </button>
+      <SessionBadge role={role} known={current !== null || !email} />
+      </div>
     );
   }
 

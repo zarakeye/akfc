@@ -65,7 +65,13 @@ export async function seedTicketsDecor({ prisma, hash, domain, adminId, adminGro
     create: { groupId: supportGroupId, userId: sam.id, access: "EDITOR" },
   });
 
-  const member = { id: memberId, email: `membre@${domain}`, name: "Membre Démo" };
+  // Les noms viennent de la base : le seed les choisit (noms inventés dans la sandbox).
+  const nameOf = async (/** @type {string} */ id) => {
+    const u = await prisma.user.findUniqueOrThrow({ where: { id }, select: { firstName: true, lastName: true } });
+    return [u.firstName, u.lastName].filter(Boolean).join(" ");
+  };
+  const member = { id: memberId, email: `membre@${domain}`, name: await nameOf(memberId) };
+  const adminName = await nameOf(adminId);
   const now = Date.now();
   const at = (/** @type {number} */ ms) => new Date(now + ms);
 
@@ -184,7 +190,7 @@ export async function seedTicketsDecor({ prisma, hash, domain, adminId, adminGro
     steps: {
       out: {
         by: adminId,
-        name: "Admin, pour la gestion du club",
+        name: `${adminName}, pour la gestion du club`,
         body: "Bonjour,\n\nVoici votre attestation, signée par le bureau. Bonne saison !",
         after: 1 * DAY,
       },

@@ -53,7 +53,7 @@ function subscribe(listener: () => void): () => void {
  * La pastille d'un rôle : qui l'on est pendant l'étape ou le parcours. Une couleur par rôle, pour
  * savoir d'un coup d'œil dans quelle session on se trouve.
  */
-const ROLE_BADGE: Record<DemoRole, { label: string; className: string }> = {
+export const ROLE_BADGE: Record<DemoRole, { label: string; className: string }> = {
   visiteur: { label: "Visiteur", className: "bg-muted text-muted-foreground border border-border" },
   admin: { label: "Admin", className: "bg-destructive-muted text-destructive" },
   membre: { label: "Membre", className: "bg-success-muted text-success" },
