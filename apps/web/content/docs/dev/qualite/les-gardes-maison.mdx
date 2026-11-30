@@ -141,6 +141,8 @@ La documentation se réorganise au fil du projet : des chapitres changent de par
 
 `check-doc-components.mjs` relit ces trois contrats à chaque `pnpm check` : une promesse vers un chapitre déplacé, un encadré d’un type que le composant ne connaît pas, un terme dont la définition a disparu ou une forme revendiquée par deux termes arrêtent la chaîne. Les types d’encadré ne sont pas recopiés dans la garde : elle les lit dans `Callout.tsx`, là où le composant les déclare.
 
+Elle relit de même les renvois `Cf` et `Chapitre`, puis les liens Markdown vers la documentation, comme `[Gérer un groupe](/docs/admin/gerer-un-groupe)`, dans les trois espaces. Un tel lien n’affiche aucun numéro qui se périme, mais une page renommée ou une section retitrée le casse sans bruit. La garde vérifie que la page visée existe et, pour un lien vers une ancre (`#…`), qu’un titre de cette page porte bien ce slug, calculé comme le site calcule les ancres de ses titres.
+
 <Callout type="info">
 Le numéro affiché par une promesse (« Approfondi en 10.7 ») n’est écrit nulle part : le composant le calcule au rendu, à partir du menu. C’est ce qui permet de réordonner les parties sans réécrire les renvois ; la garde, elle, vérifie seulement que la cible existe.
 </Callout>
