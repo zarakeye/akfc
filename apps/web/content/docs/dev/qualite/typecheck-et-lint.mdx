@@ -3,6 +3,8 @@ title: "Le typecheck et le lint"
 description: "Deux vérifications automatiques, deux questions : les types sont-ils cohérents, et le code respecte-t-il les règles de React ? Le lint ramené à zéro et ajouté à pnpm check, et ce que les règles du React Compiler apprennent sur la façon d'écrire un composant."
 section: "Qualité (1) : vérifier avant d’enregistrer"
 order: 2
+prerequis:
+  - dev/qualite/la-chaine-pnpm-check
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -24,7 +26,7 @@ Le typecheck ne connaît que les types : un composant parfaitement typé peut qu
 
 ## Le lint dans pnpm check
 
-Le lint s'exécute à la fin de `pnpm check`, sur `apps/web` puis sur les paquets (chapitre précédent), et n'accepte **aucun** avertissement :
+Le lint s'exécute à la fin de `pnpm check`, sur `apps/web` puis sur les paquets <Cf vers="dev/qualite/la-chaine-pnpm-check" section="Le lint, de tout le code écrit à la main" />, et n'accepte **aucun** avertissement :
 
 <CodeExample
   language="json"

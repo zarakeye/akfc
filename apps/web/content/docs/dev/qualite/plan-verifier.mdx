@@ -1,0 +1,19 @@
+---
+title: "Ce qu’un outil peut trouver"
+description: "Pourquoi vérifier avant d’écrire le moindre écran, et pourquoi en deux chapitres : la chaîne entière d’abord, puis ses deux maillons les plus bavards."
+section: "Qualité (1) : vérifier avant d’enregistrer"
+kind: plan
+order: 0
+prerequis:
+  - dev/demarrer/facon-de-travailler
+---
+
+Une erreur qu’un outil peut trouver ne devrait jamais attendre qu’un humain la croise. C’est le principe de cette partie. Elle arrive à un moment précis : la configuration est posée, Docker tourne, et nous n’avons pas encore écrit une ligne de l’application. C’est le bon moment pour installer le filet, avant d’en avoir besoin.
+
+Le sujet aurait pu tenir en un chapitre, une liste de vérifications. Mais deux questions se posent, et elles ne se posent pas au même niveau.
+
+La première porte sur l’ensemble : que lance-t-on, dans quel ordre, et qu’est-ce qui reste invisible ? <Chapitre vers="dev/qualite/la-chaine-pnpm-check" /> présente la commande unique qu’on lance avant chaque commit. Il la suit maillon par maillon et finit par ce qu’elle ne voit pas, parce qu’un filet dont on ignore les trous donne une confiance fausse.
+
+La seconde porte sur les deux maillons qui parlent le plus, les types et le lint. <Chapitre vers="dev/qualite/typecheck-et-lint" /> les distingue : l’un demande si les types sont cohérents, l’autre si le code respecte les règles de React. Ce chapitre ne se contente pas de configurer : il tire de chaque erreur une règle d’écriture, valable pour tous les composants que nous écrirons ensuite.
+
+Cette partie a deux suites, chacune quand le besoin s’en fait sentir. Les gardes maison et les tests de bout en bout viendront quand la relecture ne suffira plus <Cf vers="dev/qualite/les-gardes-maison" />. L’intégration continue viendra au moment de mettre en ligne <Cf vers="dev/qualite/l-integration-continue" />. Pour l’heure, le filet est tendu : nous pouvons construire le premier écran.

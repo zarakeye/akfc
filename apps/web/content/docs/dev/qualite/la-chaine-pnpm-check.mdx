@@ -3,6 +3,9 @@ title: "pnpm check, une chaîne de gardes"
 description: "Une seule commande avant chaque commit : des gardes rapides d’abord, puis les types de trois projets TypeScript et le lint de tout le code écrit à la main. Ce que chaque étape couvre, ce qu’elle ne voit pas, et ce que l’extension du lint aux paquets a trouvé dès son premier passage."
 section: "Qualité (1) : vérifier avant d’enregistrer"
 order: 1
+prerequis:
+  - dev/demarrer/facon-de-travailler
+  - dev/configuration/typescript-et-tsconfig
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -62,7 +65,7 @@ L’ordre n’est pas indifférent : les **gardes maison** passent d’abord, pa
 
 ## Trois projets TypeScript
 
-Le dépôt n’est pas **un** projet TypeScript mais plusieurs, chacun avec son `tsconfig.json` (partie « Configuration »). `pnpm typecheck` les vérifie l’un après l’autre :
+Le dépôt n’est pas **un** projet TypeScript mais plusieurs, chacun avec son `tsconfig.json` <Cf vers="dev/configuration/typescript-et-tsconfig" />. `pnpm typecheck` les vérifie l’un après l’autre :
 
 <DocsTable columnsJson='["Projet", "Commande", "Ce qu’il vérifie"]' rowsJson='[["apps/web", "pnpm --filter web typecheck", "L’application, et avec ses propres règles tout ce qu’elle inclut : les contrats, le moteur du Finder, la configuration partagée."], ["packages/backend", "pnpm --filter backend typecheck", "Le backend et les contrats, avec les règles du backend."], ["La racine", "tsc -p tsconfig.json", "prisma.config.ts, les scripts TypeScript de prisma/, et les tests de bout en bout (playwright.config.ts, e2e/, chapitre 4)."]]' />
 
