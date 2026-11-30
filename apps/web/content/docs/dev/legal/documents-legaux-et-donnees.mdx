@@ -3,6 +3,8 @@ title: "Les pages légales"
 description: "Des mentions légales et une politique de confidentialité générées depuis les réglages, qui annoncent ce qui manque au lieu de l’inventer ; des coordonnées légales distinctes des coordonnées publiques ; et un registre des traitements décrit une seule fois pour deux publics."
 section: "Légal (1) : les pages légales"
 order: 1
+prerequis:
+  - dev/contenu/reglages-du-site
 entities:
   SiteSettings: [legalName, legalRna, legalSiret, legalAddress, legalPhone, legalEmail, publicationDirector, hostName, storageRegion, accountRetentionMonths, ticketRetentionMonths, legalUpdatedAt]
   SitePage: [slug, content]
@@ -79,7 +81,7 @@ La page annonce ce qui manque au lieu de l’inventer :
 
 Une page à moitié remplie le **dit**, plutôt que de paraître complète avec de fausses valeurs. Une mention facultative (le numéro RNA, le SIRET, le numéro d’établissement attribué par l’Insee, nécessaire notamment pour employer ou recevoir une subvention) n’apparaît que si elle existe ; une mention obligatoire absente est annoncée « en cours de renseignement ».
 
-Chaque page légale accepte enfin un **complément libre**, rédigé dans le constructeur de pages (une page de contenu du même slug) et affiché à la suite. Ces pages n’ont pas d’interrupteur de publication : elles sont publiques dès qu’elles existent, leurs fichiers aussi (partie « Contenu éditorial »).
+Chaque page légale accepte enfin un **complément libre**, rédigé dans le constructeur de pages (une page de contenu du même slug) et affiché à la suite. Ces pages n’ont pas d’interrupteur de publication : elles sont publiques dès qu’elles existent, leurs fichiers aussi <Cf vers="dev/contenu/le-recensement-des-fichiers" />.
 
 L’enregistrement des informations est réservé aux administrateurs et date la mise à jour, que la page affiche :
 

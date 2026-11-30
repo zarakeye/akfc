@@ -1,0 +1,16 @@
+---
+title: "Quand le modèle ne suffit plus"
+description: "Pourquoi le domaine du club revient dans une seconde partie : ce qui ne rentrait pas dans ses cases ne pouvait s’accueillir qu’une fois l’écriture et les migrations connues."
+section: "Le domaine du club (2) : un modèle qui s’ouvre"
+kind: plan
+order: 0
+prerequis:
+  - dev/domaine/ce-que-voit-le-visiteur
+  - dev/donnees/ecrire-et-faire-evoluer
+---
+
+La première partie sur le domaine a décrit le club tel que le site le montre. Puis la réalité a frappé : un intervenant extérieur à accueillir, un événement qui n’est pas un stage, une origine qui ne tient plus dans un simple texte. Le modèle a dû s’ouvrir.
+
+<Chapitre vers="dev/domaine/un-modele-qui-s-ouvre" /> raconte cette ouverture : l’origine et la famille devenues des entités, l’événement séparé du stage, la règle « au moins un des trois », le renommage de `Stage` en `Seminar`, des adresses stables.
+
+Ce chapitre ne pouvait pas rester avec les trois premiers. Faire évoluer un modèle qui contient déjà des données suppose de savoir écrire de façon cohérente et migrer sans rien perdre. Un renommage de modèle, mal migré, efface une table entière. Nous l’avons donc gardé pour le moment où ces outils sont connus. C’est aussi la forme la plus honnête de raconter un projet : un modèle n’est jamais juste du premier coup.

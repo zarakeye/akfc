@@ -3,6 +3,8 @@ title: "L’intégration continue"
 description: "À chaque push, GitHub refait ce que fait le Mac avant un commit — pnpm check — puis lance les tests de bout en bout sur une machine neuve, sans aucun secret. Comment le workflow est construit, pourquoi il ne déploie rien, et le réflexe à prendre avant un déploiement."
 section: "Qualité (3) : l’intégration continue"
 order: 1
+prerequis:
+  - dev/qualite/tester-de-bout-en-bout
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -52,7 +54,7 @@ Les tests de bout en bout parlent à des adresses fixes (`e2e/env.mjs`) : Postgr
 
 La toute première exécution a échoué en une demi-minute, avant le moindre test : `pull access denied for minio/minio`. MinIO, le stockage local de l’époque, avait retiré ses images de Docker Hub en septembre 2026. Le Mac ne s’en était pas aperçu : Docker ne télécharge une image que s’il ne l’a pas déjà, et la sienne était en cache depuis des mois. La machine de GitHub, elle, part de zéro à chaque exécution : elle voit ce que verrait un nouveau développeur, ou un recruteur qui lance la sandbox.
 
-Le message parle de `docker login`, mais se connecter n’y aurait rien changé : Docker répond la même chose pour un dépôt privé et pour un dépôt qui n’existe plus. Le stockage local est passé à SeaweedFS, un logiciel libre, à une **version figée** (partie « Stockage et médias ») ; Mailpit, jusque-là en `latest`, a été figé dans la foulée. C’est le même principe que pour les actions de ce workflow : une dépendance ne change pas sans qu’on l’ait décidé. L’application ne parle que le S3 standard : en changer n’a touché que les fichiers compose, pas une ligne de code.
+Le message parle de `docker login`, mais se connecter n’y aurait rien changé : Docker répond la même chose pour un dépôt privé et pour un dépôt qui n’existe plus. Le stockage local est passé à SeaweedFS, un logiciel libre, à une **version figée** <Cf vers="dev/stockage/un-stockage-objet" /> ; Mailpit, jusque-là en `latest`, a été figé dans la foulée. C’est le même principe que pour les actions de ce workflow : une dépendance ne change pas sans qu’on l’ait décidé. L’application ne parle que le S3 standard : en changer n’a touché que les fichiers compose, pas une ligne de code.
 
 ### Quand un test échoue
 
@@ -70,7 +72,7 @@ Le rapport de Playwright — captures, traces pas à pas — et les journaux des
 
 ## Après la CI : les images de la démo
 
-Un second workflow, `.github/workflows/images.yml`, démarre quand la CI a réussi sur `main`. Il construit les images Docker du site et du migrateur, et les publie sur GHCR, le registre d’images de GitHub, où la sandbox les télécharge (partie « Infrastructure », chapitre « La sandbox »). Il construit le commit que la CI a testé, et pas le dernier de `main` : une image publiée a toujours passé les vérifications et les tests.
+Un second workflow, `.github/workflows/images.yml`, démarre quand la CI a réussi sur `main`. Il construit les images Docker du site et du migrateur, et les publie sur GHCR, le registre d’images de GitHub, où la sandbox les télécharge <Cf vers="dev/infrastructure/la-sandbox" />. Il construit le commit que la CI a testé, et pas le dernier de `main` : une image publiée a toujours passé les vérifications et les tests.
 
 Chaque image existe pour deux architectures, amd64 et arm64. Chacune se construit sur une machine de GitHub de la même architecture, sans émulation, qui serait plusieurs fois plus lente. Un dernier job réunit les deux sous un même nom (`:main`, et `:<commit>`).
 

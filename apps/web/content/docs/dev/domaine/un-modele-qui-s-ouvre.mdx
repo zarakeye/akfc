@@ -3,6 +3,9 @@ title: "Un modèle qui s’ouvre"
 description: "Comment le modèle a accueilli ce qui ne rentrait pas dans ses cases : l’origine et la famille devenues des entités, l’événement distinct du stage, la règle « au moins un des trois » vérifiée à la création et à la modification, le renommage de Stage en Seminar, des slugs stables, et des dossiers qui ne dépendent plus d’un nom affiché."
 section: "Le domaine du club (2) : un modèle qui s’ouvre"
 order: 1
+prerequis:
+  - dev/domaine/ce-que-voit-le-visiteur
+  - dev/donnees/ecrire-et-faire-evoluer
 entities:
   Origin: [name, slug, country, region, flag, historicalPeriod, sortOrder]
   DisciplineFamily: [name, slug, sortOrder]
@@ -69,7 +72,7 @@ Un texte libre laisse coexister des doublons orthographiques. « Chine », « ch
   codeJson='"SELECT DISTINCT origin FROM \"Discipline\";\n-- \"Chine\"\n-- \"chine\"\n-- \"China\"\n-- \"Fujian\"   ← rattaché à la Chine, mais comment le savoir ?"'
 />
 
-Une entité dédiée règle tout cela d’un coup. Le chapitre « Ce que le club modélise » a présenté `Origin` sous sa forme minimale, rattachée aux disciplines ; elle gagne ici ses métadonnées, son rang, et s’ouvre aux stages et aux événements :
+Une entité dédiée règle tout cela d’un coup. Le chapitre <Chapitre vers="dev/domaine/comprendre-le-domaine" /> a présenté `Origin` sous sa forme minimale, rattachée aux disciplines ; elle gagne ici ses métadonnées, son rang, et s’ouvre aux stages et aux événements :
 
 <SchemaModel model="Origin" shows="id,name,slug,description,disciplines" />
 
@@ -95,7 +98,7 @@ Nous avons choisi la seconde, parce que **le stage et l’événement ont des se
 
 <DocsTable columnsJson='["Aspect", "Stage (Seminar)", "Événement (Event)"]' rowsJson='[["Contenus", "Deux : description et programme (plus un résumé)", "Un : content (plus un résumé)"], ["Animation", "Un animateur principal et des co-animateurs", "Un organisateur"], ["Disciplines du club", "Au plus une (disciplineId)", "Autant que voulu (table EventDiscipline)"], ["Disciplines extérieures", "Un nom (externalDisciplineLabel)", "Une liste (externalDisciplineLabels)"], ["Fichiers déposés par les membres", "Non", "Oui (mediaAssets)"], ["Séances", "SeminarSession", "EventSession, de même structure"], ["Rattachement", "Au moins un des trois", "Au moins un des trois"]]' />
 
-L’option « un seul modèle » nous aurait donné un stage avec deux contenus dont l’un serait souvent vide, deux niveaux d’animation dont l’un serait rarement rempli, et une liste de disciplines qui n’a de sens que pour certains rendez-vous. Aucun gain de simplicité, et une perte de clarté : l’administrateur ne saurait plus quel champ remplir. Le prix de la séparation est faible — deux modèles de séances de même structure — et l’agenda public les réunit de toute façon dans une seule liste (chapitre « Ce que voit le visiteur »).
+L’option « un seul modèle » nous aurait donné un stage avec deux contenus dont l’un serait souvent vide, deux niveaux d’animation dont l’un serait rarement rempli, et une liste de disciplines qui n’a de sens que pour certains rendez-vous. Aucun gain de simplicité, et une perte de clarté : l’administrateur ne saurait plus quel champ remplir. Le prix de la séparation est faible — deux modèles de séances de même structure — et l’agenda public les réunit de toute façon dans une seule liste <Cf vers="dev/domaine/ce-que-voit-le-visiteur" />.
 
 <Callout type="info">
 La règle que nous appliquons : **deux modèles distincts quand le sens métier diverge**, même si la structure technique se ressemble. La duplication de structure coûte peu ; la confusion de sens coûte à chaque formulaire.
@@ -153,7 +156,7 @@ L’événement applique la même règle à ses listes : au moins une discipline
   fullFileTitle="Voir le fichier complet"
 />
 
-Ce n’est pas une particularité des stages : c’est la règle générale de toute validation qui porte sur **plusieurs champs**, et la partie « Le domaine du club (1) » l’a appliquée aux horaires (« la fin après le début »). Une règle sur plusieurs champs se vérifie sur l’état qui sera enregistré, pas sur la requête seule.
+Ce n’est pas une particularité des stages : c’est la règle générale de toute validation qui porte sur **plusieurs champs**, et la partie « Le domaine du club (1) » l’a appliquée aux horaires <Cf vers="dev/domaine/les-conventions" section="Les heures : le format HHMM" /> (« la fin après le début »). Une règle sur plusieurs champs se vérifie sur l’état qui sera enregistré, pas sur la requête seule.
 
 <Callout type="tip">
 « Au moins un des trois » est la **règle de cohérence** des rendez-vous qui ne sont plus obligatoirement rattachés à une discipline du club. Elle se vérifie dans le schéma à la création, et dans le routeur, après fusion avec l’état en base, à la modification.
@@ -163,7 +166,7 @@ Ce n’est pas une particularité des stages : c’est la règle générale de t
 
 Le modèle s’est appelé `Stage` jusqu’en novembre 2026. Le projet nomme pourtant en anglais tout ce qui relève du code : modèles, procédures, URL, dossiers de stockage. « Stage » était l’exception, et une exception trompeuse : en anglais, *stage* veut dire « étape » ou « scène ». Il a été renommé `Seminar`.
 
-Un renommage de modèle Prisma est le cas d’école du chapitre « Écrire et faire évoluer » : généré automatiquement, il devient « supprimer la table `Stage`, créer la table `Seminar` », et efface les données. La migration a donc été écrite à la main, en ne faisant que des **renommages** : tables, colonnes, séquences, contraintes et index.
+Un renommage de modèle Prisma est le cas d’école du chapitre <Chapitre vers="dev/donnees/ecrire-et-faire-evoluer" /> : généré automatiquement, il devient « supprimer la table `Stage`, créer la table `Seminar` », et efface les données. La migration a donc été écrite à la main, en ne faisant que des **renommages** : tables, colonnes, séquences, contraintes et index.
 
 <CodeExample
   language="sql"

@@ -1,0 +1,15 @@
+---
+title: "Le même filet, sur une machine neuve"
+description: "Pourquoi l’intégration continue a sa partie, juste avant la mise en ligne : refaire sur GitHub, à chaque push, ce que le Mac fait avant un commit."
+section: "Qualité (3) : l’intégration continue"
+kind: plan
+order: 0
+prerequis:
+  - dev/qualite/tester-de-bout-en-bout
+---
+
+`pnpm check` et les tests de bout en bout tournent sur notre machine. Rien ne garantit qu’ils y tournent à chaque fois, ni qu’ils ne dépendent pas, sans le dire, de quelque chose que seul notre Mac possède.
+
+<Chapitre vers="dev/qualite/l-integration-continue" /> confie cette vérification à GitHub : à chaque push, une machine neuve, sans aucun secret, refait la chaîne entière. Il dit aussi ce que la CI ne fait **pas**. Elle ne déploie rien, et ce choix entraîne un réflexe à prendre avant chaque mise en ligne.
+
+C’est la troisième partie « Qualité ». Chacune est venue quand son besoin est apparu : vérifier avant d’écrire, tester quand les droits existent, puis automatiser juste avant la mise en ligne, qui fait l’objet de la partie suivante.
