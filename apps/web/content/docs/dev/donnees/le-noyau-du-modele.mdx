@@ -3,6 +3,8 @@ title: "Le noyau : membres, sessions, groupes"
 description: "Les modèles cœur du projet lus comme une architecture : User, central mais pas souverain ; MemberGroup, charnière entre identité et autorisation ; le niveau d’accès porté par l’adhésion ; la table de jointure ; Session ; une vue technique et une vue mentale du même noyau."
 section: "Données (1) : modéliser et lire"
 order: 3
+prerequis:
+  - dev/donnees/lire-le-schema
 entities:
   User: [email, password, isFirstLogin]
   Session: [userId, expiresAt]
@@ -28,7 +30,7 @@ import PrismaCoreMemoryDiagram from "#features/docs/diagrams/PrismaCoreMemoryDia
 Savoir lire un schéma est une chose ; comprendre ce que ses entités et leurs relations disent de l’application en est une autre, et c’est là que commence le vrai travail de modélisation. Dans ce mouvement, nous cessons de parler de Prisma « en général » pour lire **ce projet**, à travers ses choix :
 
 - **Section 3** (ce chapitre) : les modèles cœur, `User`, `Session`, `MemberGroup` et `MemberGroupMembership`, lus non comme une liste de tables mais comme une architecture qui dit déjà la philosophie du système ;
-- **Section 4** (chapitre suivant) : les relations, pour ce qu’elles sont vraiment, des décisions d’architecture, avec leurs contraintes, leurs libertés et leur manière d’engager l’avenir du projet.
+- **Section 4** <Cf vers="dev/donnees/les-relations" /> : les relations, pour ce qu’elles sont vraiment, des décisions d’architecture, avec leurs contraintes, leurs libertés et leur manière d’engager l’avenir du projet.
 
 À la fin de ce mouvement, le `schema.prisma` ne sera plus un document technique : ce sera la photographie d’un système, où chaque relation dit ce que le projet se permet, et ce qu’il refuse.
 

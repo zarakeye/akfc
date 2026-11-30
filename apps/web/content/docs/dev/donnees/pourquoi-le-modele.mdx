@@ -3,6 +3,9 @@ title: "Pourquoi tout commence par le modèle"
 description: "Pourquoi la donnée précède les routes et les écrans, la chaîne complète du stockage à l’interface, et l’installation de Prisma dans le monorepo : sa place à la racine, ses dépendances, prisma.config.ts et le client unique du backend."
 section: "Données (1) : modéliser et lire"
 order: 1
+prerequis:
+  - dev/demarrer/organiser-le-depot
+  - dev/demarrer/mise-en-route
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -85,13 +88,7 @@ Cette partie **lit** le modèle. Les migrations, les transactions et le SQL écr
 
 ## 🗺️ Ce que nous allons traverser
 
-Nous n’allons pas simplement « installer Prisma ». Nous allons voir, étape par étape, comment un modèle de données devient la fondation typée sur laquelle tout le reste de l’application se tient : trois mouvements, répartis sur les cinq chapitres de cette partie. Leurs sections sont numérotées d’une seule traite, de 1 à 5 : la section 1 est dans ce chapitre, la section 5 dans le dernier.
-
-- **Mouvement 1 — Installer et lire** (ce chapitre et le suivant). Nous branchons Prisma au bon endroit dans le monorepo, puis nous apprenons à lire `schema.prisma` non plus comme un fichier technique, mais comme la carte d’un système.
-- **Mouvement 2 — Modéliser le système** (chapitres 3 et 4). Nous regardons les entités cœur — membres, sessions, groupes — comme une architecture, puis nous voyons les relations pour ce qu’elles sont vraiment : des décisions qui engagent l’avenir du projet. Le projet lui-même en donnera la preuve, avec un modèle qui a dû changer.
-- **Mouvement 3 — Rendre le modèle vivant** (chapitre 5). Nous franchissons le pas qui transforme un schéma déclaratif en code exécutable, typé, que le site peut interroger.
-
-Une fois la donnée modélisée, une première question apparaît : **que montre le site de ce modèle ?** C’est ce que traitent les deux parties suivantes : le domaine du club (ce qu’il modélise, et ce qu’en voit le visiteur), puis le header qui mène à tout cela. Viendra ensuite la seconde question, **comment un utilisateur fait-il entrer des données dans ce modèle ?** Écrire de façon cohérente et faire évoluer la base, ce sera la partie « Données (2) », juste avant les formulaires. Un site vitrine montre avant d’enregistrer : nous suivons le même ordre.
+Nous n’allons pas simplement « installer Prisma ». Nous allons voir comment un modèle de données devient la fondation typée de toute l’application, en trois mouvements : installer et lire, modéliser, rendre exécutable. Le plan de la partie <Cf vers="dev/donnees/plan-modeliser" /> explique ce découpage. Ce chapitre ouvre le premier mouvement.
 
 ## Mouvement 1 — Installer et lire
 
@@ -254,7 +251,7 @@ Dans ce projet, le client Prisma est centralisé dans `packages/backend/src/pris
 
 Pourquoi tant de soin pour une seule ligne de création ? Parce que chaque `PrismaClient` ouvre son propre **pool de connexions** à PostgreSQL : un petit groupe de connexions gardées ouvertes et réutilisées d'une requête à l'autre. En développement, le rechargement à chaud de Next.js réévalue les modules à chaque modification de fichier. Sans ce rangement dans `globalThis`, chaque sauvegarde ouvrirait un nouveau pool, sans fermer l'ancien, jusqu'à épuiser les connexions que PostgreSQL accepte. En production, le module n'est évalué qu'une fois : la dernière ligne n'y sert à rien, et elle est donc limitée au développement.
 
-Une seconde précaution vit ailleurs : `@prisma/client` est déclaré comme paquet externe au bundle serveur, dans `next.config.ts`, pour que tout le code du serveur partage le même module. Le chapitre « Next.js et next.config.ts » l'explique.
+Une seconde précaution vit ailleurs : `@prisma/client` est déclaré comme paquet externe au bundle serveur, dans `next.config.ts`, pour que tout le code du serveur partage le même module. La configuration de Next l'explique <Cf vers="dev/configuration/next-config" section="Les paquets laissés hors du bundle" />.
 
 Là encore, le point n’est pas seulement technique. Il est architectural. Centraliser le client Prisma, c’est reconnaître que l’accès aux données est une dépendance transversale du backend. Cela évite que chaque module s’organise dans son coin et renforce l’idée que Prisma n’est pas une petite dépendance utilitaire, mais une colonne vertébrale technique.
 

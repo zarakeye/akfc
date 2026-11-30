@@ -1,0 +1,22 @@
+---
+title: "Trois mouvements, du fichier au type"
+description: "Pourquoi la donnée vient avant les écrans, et pourquoi en trois mouvements sur cinq chapitres : installer et lire, modéliser, rendre le modèle exécutable. L’écriture, elle, attendra."
+section: "Données (1) : modéliser et lire"
+kind: plan
+order: 0
+prerequis:
+  - dev/demarrer/organiser-le-depot
+  - dev/demarrer/mise-en-route
+---
+
+Une application commence par ce qu’elle manipule. Avant de savoir comment s’affiche un cours ou qui peut modifier une galerie, il faut savoir ce qu’est un cours, une galerie, un membre, et ce qui les relie. Cette partie pose ce socle. Nous ne l’avons pas découpée par modèle, mais par **mouvement** : trois gestes successifs, dont chacun suppose le précédent.
+
+**Installer et lire.** On ne lit pas un schéma qu’on ne sait pas où trouver. <Chapitre vers="dev/donnees/pourquoi-le-modele" /> dit pourquoi la donnée précède les routes et les écrans. Il branche ensuite Prisma au bon endroit du monorepo, avec un seul client pour tout le backend. <Chapitre vers="dev/donnees/lire-le-schema" /> apprend à lire `schema.prisma` comme la carte d’un système plutôt que comme un fichier technique, commentaires `///` compris.
+
+**Modéliser.** Savoir lire ne dit pas pourquoi le modèle a cette forme. <Chapitre vers="dev/donnees/le-noyau-du-modele" /> regarde les quatre modèles du cœur (le membre, sa session, ses groupes, son adhésion) comme une architecture. <Chapitre vers="dev/donnees/les-relations" /> montre que relier deux modèles est une décision : être administrateur se calcule au lieu de se stocker, `null` a un sens, et une suppression emporte, détache ou refuse. Ces deux chapitres auraient pu n’en faire qu’un. Nous les avons séparés parce que le premier décrit **ce qui existe**, et le second **ce que le système se permet**.
+
+**Rendre exécutable.** Un modèle bien pensé reste une description tant que rien ne le transforme en code. <Chapitre vers="dev/donnees/le-modele-executable" /> franchit ce pas avec `prisma generate`. Les types ne se dupliquent plus à la main, et le code passe d’un typage décoratif à un typage qui vient du modèle lui-même.
+
+Les sections de ces cinq chapitres sont numérotées d’une seule traite, de 1 à 5 : elles forment un seul raisonnement, réparti sur cinq pages.
+
+Une absence est voulue : cette partie ne fait que **lire**. Un site vitrine montre avant d’enregistrer. Les parties suivantes regardent donc d’abord ce que le site montre du modèle (le domaine du club, puis le header). L’écriture cohérente et les migrations viendront avec « Données (2) » <Cf vers="dev/donnees/ecrire-et-faire-evoluer" />, juste avant les formulaires.

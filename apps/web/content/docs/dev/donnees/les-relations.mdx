@@ -3,6 +3,8 @@ title: "Les relations, des décisions d’architecture"
 description: "Pourquoi une relation n’est jamais technique : isAdmin calculé plutôt que stocké, l’histoire du passage des rôles aux groupes, one-to-many et hiérarchie, many-to-many implicite ou explicite, null qui a un sens, et les règles de suppression (Cascade, SetNull, Restrict)."
 section: "Données (1) : modéliser et lire"
 order: 4
+prerequis:
+  - dev/donnees/le-noyau-du-modele
 entities:
   User: [email, password, isFirstLogin]
   Session: [userId, expiresAt]
@@ -156,7 +158,7 @@ Prisma sait d’ailleurs la créer tout seul. Le projet en a un exemple, les co-
 
 Deux listes qui se répondent (`Seminar.animators`, `User.seminarsAsAnimator`), et c’est tout : Prisma crée en base une table cachée, `_SeminarAnimators`, qui n’apparaît pas dans le schéma et qu’on n’écrit jamais soi-même. C’est une relation *many-to-many* **implicite**.
 
-Pour les groupes, le projet a choisi une table **explicite**, `MemberGroupMembership`, vue au chapitre précédent. La raison tient en un champ : `access`. Une table implicite ne peut porter que les deux clés ; dès que le lien lui-même a une propriété (ici, le niveau d’accès du membre **dans** ce groupe), il faut un modèle à part entière.
+Pour les groupes, le projet a choisi une table **explicite**, `MemberGroupMembership`, vue au chapitre précédent <Cf vers="dev/donnees/le-noyau-du-modele" />. La raison tient en un champ : `access`. Une table implicite ne peut porter que les deux clés ; dès que le lien lui-même a une propriété (ici, le niveau d’accès du membre **dans** ce groupe), il faut un modèle à part entière.
 
 Beaucoup de développeurs voient cette table comme un détail technique ; elle matérialise pourtant une relation essentielle du système. Sans elle, on duplique les droits sur le membre, on rigidifie les groupes et on perd en cohérence. Avec elle, on compose les accès et on fait évoluer les groupes sans casser le reste. Elle a un coût, cependant : elle complique la lecture, les requêtes et le modèle mental.
 
@@ -175,7 +177,7 @@ Le coût des requêtes se voit dans le code qui calcule l’accès d’un membre
 
 La boucle remonte la hiérarchie, du groupe visé vers ses ancêtres. À chaque étage, elle cherche une adhésion du membre et garde le niveau le plus élevé : un membre du groupe parent hérite de l’accès aux espaces des sous-groupes. L’ensemble `seen` protège d’une boucle infinie si la base contenait un jour un cycle (le routeur les refuse, mais une protection de plus ne coûte rien).
 
-C’est pour cela que le chapitre précédent a deux diagrammes, un technique, complet, et un mental, simplifié.
+C’est pour cela que le chapitre précédent <Cf vers="dev/donnees/le-noyau-du-modele" /> a deux diagrammes, un technique, complet, et un mental, simplifié.
 
 <Callout type="info">
 Une bonne architecture accepte une complexité technique pour simplifier la compréhension métier : la table de jointure est complexe à manipuler, mais elle simplifie le système dans son ensemble.

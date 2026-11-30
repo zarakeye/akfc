@@ -3,6 +3,8 @@ title: "Quand le modèle devient exécutable"
 description: "prisma generate comme point de bascule : ce que Prisma génère (méthodes, types, entrées, noms dérivés des contraintes), la fin de la duplication des types, le passage du typage décoratif au typage structurel dans le code du projet, et la limite des colonnes JSON."
 section: "Données (1) : modéliser et lire"
 order: 5
+prerequis:
+  - dev/donnees/le-noyau-du-modele
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -160,7 +162,7 @@ Les contenus éditables au constructeur de pages (la description d’une discipl
 Cette structure, des blocs versionnés, est donc garantie ailleurs : par un schéma Zod de `packages/contracts` (`pageContentSchemaV1`), que chaque procédure applique avant d’écrire. Dans le code qui enregistre une discipline, un `as Prisma.InputJsonValue` marque précisément ce passage : la donnée a été validée par Zod, puis remise à Prisma comme un JSON sans type.
 
 <Promesse vers="dev/contenu/un-contenu-fait-de-blocs" section="Un seul format pour tous les contenus">
-Un contenu de page est une liste de **blocs** (un texte, une galerie, une liste de documents…), rangée dans une enveloppe qui porte un numéro de version. Le domaine du club, juste après, en donne la forme ; la partie « Contenu éditorial » la construit bloc par bloc.
+Un contenu de page est une liste de **blocs** (un texte, une galerie, une liste de documents…), rangée dans une enveloppe qui porte un numéro de version. Le domaine du club, juste après, en donne la forme <Cf vers="dev/domaine/comprendre-le-domaine" /> ; la partie « Contenu éditorial » la construit bloc par bloc <Cf vers="dev/contenu/un-contenu-fait-de-blocs" />.
 </Promesse>
 
 Ce choix permet d’ajouter un type de bloc sans migration, au prix d’une règle : on lit un contenu avec les fonctions de `packages/contracts/src/page` (`parseContent`, `extractMediaIds`…), qui connaissent ses versions, plutôt qu’en accédant directement aux propriétés du JSON. Là où le schéma Prisma ne décrit plus la forme, c’est un schéma Zod qui prend le relais.
