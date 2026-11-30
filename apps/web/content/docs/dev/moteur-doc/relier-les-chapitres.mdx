@@ -123,9 +123,33 @@ Quand deux résultats doivent toujours concorder (l’ancre posée dans la page,
 
 La garde `check-doc-components.mjs` vérifie enfin le glossaire lui-même : chaque terme a une définition, son « défini en » et son « approfondi en » visent une section qui existe, et aucune variante n’est revendiquée par deux termes.
 
+## Lire dans le désordre : prérequis, renvois et plans 🧭
+
+La doc se lit d’un bout à l’autre, mais tout le monde ne la lit pas ainsi. Celui qui vient pour l’authentification n’a pas envie de traverser vingt chapitres pour savoir lesquels lui manquent. Trois outils lui ouvrent d’autres chemins.
+
+**Les prérequis.** Un chapitre déclare dans son en-tête ce qu’il faut avoir lu avant lui, mais seulement ses prérequis **directs** :
+
+```yaml
+prerequis:
+  - dev/actualites/commenter-et-repondre
+```
+
+En tête de page, l’encadré « Avant ce chapitre » affiche toute la chaîne. `Prerequis` remonte les prérequis des prérequis et les range dans l’ordre de lecture. Les prérequis directs sont en clair, les autres en retrait. Une liste vide affiche « Se lit seul ».
+
+**Les renvois.** `<Cf vers="…" section="…" />` glisse « (cf. 22.1 Publier une actualité) » dans une phrase. Contrairement à la promesse, il n’explique rien et peut viser un chapitre passé. Il remplace les numéros écrits en dur, qui mentiraient au premier déplacement.
+
+**Les plans.** Une partie s’ouvre par une page `kind: plan`, sans numéro. C’est une prose qui expose le découpage, et chaque chapitre y est cité par `<Chapitre vers="…" />` : son numéro et son titre viennent du chapitre lui-même.
+
+`check-doc-prerequis.mjs` tient l’ensemble. Il refuse trois choses :
+- un prérequis qui n’existe pas ;
+- un prérequis qui vient **après** le chapitre : ce serait une promesse, et l’interdire écarte aussi les cycles ;
+- un plan qui oublie un chapitre de sa partie.
+
+Il signale, sans échouer, un prérequis déjà supposé par un autre de la liste. Comme pour le schéma, un manque n’est pas une erreur : la garde affiche la couverture, et la doc s’en dote à son rythme.
+
 ## Récapitulatif
 
-<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Comment renvoyer à un chapitre plus loin ?", "Par une promesse : une explication courte, et un lien dont le numéro est calculé."], ["Qui vérifie qu’une promesse ne pointe pas dans le vide ?", "check-doc-components.mjs, à chaque pnpm check."], ["Où vivent les définitions du glossaire ?", "Dans glossary.dev.json : une définition courte, ses variantes, le chapitre qui la définit."], ["Quand les termes sont-ils repérés ?", "À la compilation, par un plugin remark qui parcourt l’arbre du texte."], ["Comment le glossaire ramène-t-il au bon endroit ?", "Le clic note l’ancre de l’occurrence dans le sessionStorage de l’onglet ; le bouton Retour y mène."], ["Pourquoi l’index des citations est-il toujours juste ?", "Il est calculé par la même fonction de repérage que la page."]]' />
+<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Comment renvoyer à un chapitre plus loin ?", "Par une promesse : une explication courte, et un lien dont le numéro est calculé."], ["Qui vérifie qu’une promesse ne pointe pas dans le vide ?", "check-doc-components.mjs, à chaque pnpm check."], ["Où vivent les définitions du glossaire ?", "Dans glossary.dev.json : une définition courte, ses variantes, le chapitre qui la définit."], ["Quand les termes sont-ils repérés ?", "À la compilation, par un plugin remark qui parcourt l’arbre du texte."], ["Comment le glossaire ramène-t-il au bon endroit ?", "Le clic note l’ancre de l’occurrence dans le sessionStorage de l’onglet ; le bouton Retour y mène."], ["Pourquoi l’index des citations est-il toujours juste ?", "Il est calculé par la même fonction de repérage que la page."], ["Comment lire un chapitre hors de l’ordre ?", "Son encadré « Avant ce chapitre » liste ses prérequis, chaîne complète calculée depuis les prérequis directs de chaque en-tête."], ["Comment s’ouvre une partie ?", "Par un plan (kind: plan), sans numéro, qui cite chacun de ses chapitres par le composant Chapitre ; check-doc-prerequis vérifie qu’aucun n’est oublié."]]' />
 
 ## À suivre
 

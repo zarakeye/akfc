@@ -3,6 +3,8 @@ title: "Réagir et voter"
 description: "Des réactions emoji qui visent une actualité ou un commentaire sans clé étrangère : ce que coûte un lien polymorphe, un interrupteur, un regroupement par emoji partagé avec la page d’accueil. Puis des sondages : un au plus par actualité, à un ou plusieurs choix, avec une clôture facultative, et un vote qui remplace toujours le précédent."
 section: "Les actualités et leur vie sociale"
 order: 3
+prerequis:
+  - dev/actualites/commenter-et-repondre
 entities:
   Reaction: [emoji, userId, targetType, targetId]
   Poll: [postId, question, multiple, closesAt]
@@ -105,7 +107,7 @@ Chaque groupe donne :
 
 Les emojis restent dans l’ordre où ils sont apparus.
 
-`groupReactions` est **exportée**, et ce n’est pas un hasard. La page d’accueil l’appelle elle-même pour préparer les réactions de toutes ses cartes en une requête (chapitre 22.1). Elle produit ainsi exactement la forme que renverrait `getByTarget`. Seule différence : sans session côté serveur, `reactedByMe` y est toujours faux, et `ReactionsBar` relit les groupes une fois la page chargée pour un membre connecté.
+`groupReactions` est **exportée**, et ce n’est pas un hasard. La page d’accueil l’appelle elle-même pour préparer les réactions de toutes ses cartes en une requête <Cf vers="dev/actualites/publier-une-actualite" section="Sur le mur : une carte, pas une page" />. Elle produit ainsi exactement la forme que renverrait `getByTarget`. Seule différence : sans session côté serveur, `reactedByMe` y est toujours faux, et `ReactionsBar` relit les groupes une fois la page chargée pour un membre connecté.
 
 Comme pour les commentaires, l’auteur est choisi champ par champ (`userSelect`) : jamais d’adresse e-mail dans une lecture publique.
 

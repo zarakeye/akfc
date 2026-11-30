@@ -3,6 +3,13 @@ title: "Publier une actualité"
 description: "L’actualité, de son écriture à sa suppression : des écritures réservées aux administrateurs, un auteur pris dans la session, un contenu validé et recensé dans la même transaction ; deux listes, publique et d’administration ; une suppression qui nettoie elle-même ce que la base ne relie pas ; et une carte sur le mur, rendue au serveur et repliée au navigateur."
 section: "Les actualités et leur vie sociale"
 order: 1
+prerequis:
+  - dev/domaine/les-conventions
+  - dev/contenu/la-page-d-accueil
+  - dev/contenu/le-recensement-des-fichiers
+  - dev/contenu/un-contenu-ecrit-par-un-membre
+  - dev/api/proteger-une-procedure
+  - dev/donnees/ecrire-et-faire-evoluer
 entities:
   Post: [id, title, content, authorId, author, publicationDate, createdAt, updatedAt]
 ---
@@ -40,7 +47,7 @@ L’auteur est **l’utilisateur courant** : `authorId` vient de `ctx.sessionCli
 
 Avant d’écrire, deux gardes relisent le contenu reçu :
 
-- `assertOwnAvatars`, déjà rencontrée : on ne pose dans un contenu que son propre avatar ;
+- `assertOwnAvatars`, déjà rencontrée <Cf vers="dev/contenu/un-contenu-ecrit-par-un-membre" /> : on ne pose dans un contenu que son propre avatar ;
 - `assertPublicContentRights` : un média dont une personne taguée a refusé le site public ne peut pas y entrer. Seul un refus bloque ; un média sans tag ou sans réponse passe. Nous y reviendrons dans la partie « Légal (2) ».
 
 L’écriture et le recensement des médias se font ensuite **dans une même transaction** :
@@ -55,7 +62,7 @@ L’écriture et le recensement des médias se font ensuite **dans une même tra
   fullFileTitle="Voir le fichier complet"
 />
 
-`syncPageMediaReferences` est le recensement des fichiers que nous connaissons, avec ici `pageType: "POST"`. Si l’un des deux échoue, rien n’est enregistré : pas d’actualité dont les images seraient oubliées du recensement, ni de recensement qui pointerait vers une actualité absente.
+`syncPageMediaReferences` est le recensement des fichiers que nous connaissons <Cf vers="dev/contenu/le-recensement-des-fichiers" />, avec ici `pageType: "POST"`. Si l’un des deux échoue, rien n’est enregistré : pas d’actualité dont les images seraient oubliées du recensement, ni de recensement qui pointerait vers une actualité absente.
 
 `update` suit le même chemin, avec deux nuances :
 
@@ -66,13 +73,13 @@ L’écriture et le recensement des médias se font ensuite **dans une même tra
 
 <DocsTable columnsJson='["Procédure", "Qui", "Ce qu’elle renvoie"]' rowsJson='[["getAll", "Tout le monde", "Les actualités publiées (date non nulle et passée), de la plus récente à la plus ancienne."], ["getAllAdmin", "Administrateurs", "Toutes, brouillons en tête (nulls: \"first\"), puis par date de création."], ["getByIdAdmin", "Administrateurs", "Une actualité, même brouillon ou programmée : elle alimente la fiche et l’édition."]]' />
 
-Le filtre de publication est dans la requête, jamais dans l’interface. Un brouillon n’a donc aucun moyen de sortir par la lecture publique. La liste du panneau (`/dashboard/posts`) traduit la même convention en trois pastilles : « Brouillon », « Programmé », « Publié ».
+Le filtre de publication est dans la requête, jamais dans l’interface. Un brouillon n’a donc aucun moyen de sortir par la lecture publique. La liste du panneau (`/dashboard/posts`) traduit la même convention <Cf vers="dev/domaine/les-conventions" /> en trois pastilles : « Brouillon », « Programmé », « Publié ».
 
 ## Supprimer : ce que la base ne fait pas seule
 
 Supprimer une actualité, c’est aussi supprimer tout ce qui s’y rattache. Pour une partie, la base s’en charge : les commentaires et le sondage auront une clé étrangère vers `Post` avec `onDelete: Cascade`. Nous les poserons dans les chapitres suivants.
 
-Les réactions, elles, n’en auront pas. Une réaction vise **soit** une actualité, **soit** un commentaire : elle garde la nature de sa cible et son identifiant, sans clé étrangère (le chapitre 22.3 dira pourquoi). La base ne sait donc pas qu’elle doit les effacer. C’est le routeur qui le fait :
+Les réactions, elles, n’en auront pas. Une réaction vise **soit** une actualité, **soit** un commentaire : elle garde la nature de sa cible et son identifiant, sans clé étrangère ; le dernier chapitre de la partie dira pourquoi <Cf vers="dev/actualites/reagir-et-voter" section="Une réaction, deux cibles possibles" />. La base ne sait donc pas qu’elle doit les effacer. C’est le routeur qui le fait :
 
 <CodeExample
   language="ts"

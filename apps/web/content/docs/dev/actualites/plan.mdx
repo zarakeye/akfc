@@ -1,0 +1,26 @@
+---
+title: "Une actualité qui fait parler"
+description: "Pourquoi la vie sociale du site tient en trois chapitres : l’objet lui-même, la parole des membres, puis les gestes qui en tiennent lieu."
+section: "Les actualités et leur vie sociale"
+kind: plan
+order: 0
+prerequis:
+  - dev/contenu/la-page-d-accueil
+  - dev/editeur/un-modele-adopte-puis-taille
+  - dev/api/proteger-une-procedure
+  - dev/donnees/ecrire-et-faire-evoluer
+---
+
+Une actualité, sur le site, n’est pas qu’un article. C’est le seul endroit où les membres répondent au club : ils commentent, ils réagissent, ils votent. Tout le reste du site est écrit par les administrateurs et lu par les autres. Ici, pour la première fois, la parole circule dans les deux sens.
+
+Nous aurions pu tout traiter d’un bloc, sous un titre comme « le mur des actualités ». Mais le sujet pose trois questions différentes, et chacune a besoin de la précédente.
+
+La première porte sur l’objet lui-même : qui l’écrit, comment il se lit, comment il disparaît. C’est <Chapitre vers="dev/actualites/publier-une-actualite" />. Rien n’y est nouveau pour la base, puisque l’actualité existe depuis le domaine. Le chapitre rassemble pourtant ce que les parties précédentes ont dispersé : les droits d’une procédure, le recensement des médias, la transaction, le contenu en blocs. Il pose aussi la question qui traverse toute la partie. En supprimant une actualité, nous découvrons que la base ne sait pas tout effacer seule.
+
+La deuxième porte sur la parole des membres. <Chapitre vers="dev/actualites/commenter-et-repondre" /> fait naître le premier contenu que n’importe quel membre connecté peut écrire. Deux problèmes se posent alors. Il y a d’abord une forme : des réponses qui s’emboîtent, que le serveur garde à plat et que le front remet en arbre. Il y a ensuite une confiance : ce que l’API reçoit ne vient plus seulement des administrateurs, et l’affichage doit s’en défendre.
+
+La troisième porte sur ce qui remplace la parole quand elle serait de trop : un emoji, un vote. <Chapitre vers="dev/actualites/reagir-et-voter" /> vient en dernier pour une raison de construction. Une réaction vise une actualité **ou** un commentaire : il faut donc que les deux existent. Ce chapitre explique enfin pourquoi la base ne sait pas effacer seule, ce que les deux premiers chapitres ont constaté sans le justifier. Le sondage, lui, montre l’autre visage du même compromis : une copie volontaire, sans clé étrangère, au service d’une lecture fréquente.
+
+Ce découpage suit donc un fil : l’objet, puis la parole, puis le geste. Une question reste ouverte du début à la fin, et ne trouve sa réponse qu’au dernier chapitre : que doit-on supprimer soi-même quand la base ne le peut pas ?
+
+Au bout de cette partie, chaque modèle du schéma a été présenté dans le chapitre qui en avait besoin. La partie suivante revient au domaine du club, là où la première l’avait laissé.

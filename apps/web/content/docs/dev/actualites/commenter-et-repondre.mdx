@@ -3,6 +3,10 @@ title: "Commenter et répondre"
 description: "Le modèle Comment et ses réponses : une auto-relation, une liste plate renvoyée par le serveur et remise en arbre par le front ; un éditeur bridé et un rendu qui ne fait confiance qu’à ce qu’il connaît ; des droits d’auteur, une modération par les administrateurs, et une suppression qui nettoie les réactions de tout un sous-arbre."
 section: "Les actualités et leur vie sociale"
 order: 2
+prerequis:
+  - dev/actualites/publier-une-actualite
+  - dev/editeur/un-modele-adopte-puis-taille
+  - dev/donnees/les-relations
 entities:
   Comment: [id, content, authorId, postId, parentId, createdAt, updatedAt]
   Post: [id]
@@ -89,7 +93,7 @@ Pourquoi ne pas construire l’arbre en base ? Une requête par niveau coûterai
 
 ## Un éditeur bridé, un rendu méfiant
 
-Le texte d’un commentaire est un document ProseMirror, comme un bloc de texte du constructeur. Mais ce n’est pas le même éditeur. `CommentEditor` est une instance Tiptap à part, **bridée** : gras, italique et liens, rien d’autre. Pas de titres, pas de listes, pas d’images. Un commentaire n’est pas une page.
+Le texte d’un commentaire est un document ProseMirror, comme un bloc de texte du constructeur <Cf vers="dev/editeur/un-modele-adopte-puis-taille" />. Mais ce n’est pas le même éditeur. `CommentEditor` est une instance Tiptap à part, **bridée** : gras, italique et liens, rien d’autre. Pas de titres, pas de listes, pas d’images. Un commentaire n’est pas une page.
 
 <CodeExample
   language="tsx"
@@ -115,7 +119,7 @@ Il en découle une règle : le bridage de l’éditeur est un confort, pas une p
 
 <DocsTable columnsJson='["Action", "Qui", "Contrôle"]' rowsJson='[["Lire", "Tout le monde", "getByPost est public."], ["Commenter, répondre", "Tout membre connecté", "L’actualité doit exister ; un parent doit appartenir à la même actualité."], ["Modifier", "L’auteur seulement", "authorId comparé à la session, sinon FORBIDDEN."], ["Supprimer", "L’auteur, ou un administrateur", "La modération : sans elle, le commentaire d’un compte supprimé ne pourrait plus être retiré."]]' />
 
-Comme pour l’actualité, l’auteur vient de la session et non de l’entrée.
+Comme pour l’actualité <Cf vers="dev/actualites/publier-une-actualite" section="Écrire : réservé aux administrateurs" />, l’auteur vient de la session et non de l’entrée.
 
 La création vérifie que la réponse vise **un commentaire de la même actualité**. Sans ce contrôle, on pourrait accrocher une réponse sous un commentaire d’une autre actualité : elle serait comptée ici et affichée là-bas.
 

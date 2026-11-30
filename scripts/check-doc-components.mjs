@@ -49,7 +49,9 @@ for (const file of walk(DOCS)) {
       errors.push(`${rel} : promesse vers « ${vers} », section « ${section} » introuvable`);
     }
   }
-  for (const m of src.matchAll(/<(Cf|Chapitre)\b([^>]*)>/g)) {
+  // Hors code : un exemple écrit entre accents graves n'est pas un renvoi.
+  const prose = src.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
+  for (const m of prose.matchAll(/<(Cf|Chapitre)\b([^>]*)>/g)) {
     refs += 1;
     const vers = m[2].match(/vers="([^"]*)"/)?.[1];
     const section = m[2].match(/section="([^"]*)"/)?.[1];
