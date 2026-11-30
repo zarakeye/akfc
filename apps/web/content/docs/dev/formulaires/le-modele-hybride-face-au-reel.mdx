@@ -3,6 +3,8 @@ title: "Le modèle hybride, assemblé puis confronté au réel"
 description: "Le modèle hybride complet, sur un formulaire réel : le contrat, la server action qui concentre la vérité (ou la confie à un service quand plusieurs entrées la partagent), le client recentré sur l’interface, le flux complet. Puis sa confrontation au réel : backend externe, contrats partagés et leurs limites, hiérarchie de vérité, et un contre-exemple tiré du formulaire de connexion."
 section: "Formulaires"
 order: 5
+prerequis:
+  - dev/formulaires/server-actions
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -122,7 +124,7 @@ Sans contrat : des types flous, des erreurs difficiles à tracer, des comporteme
 👉 le serveur ne se contente plus de répondre  
 👉 il devient le point de décision du système
 
-Nous avons lu une action ligne par ligne au chapitre précédent, celle de la catégorie. Elle vérifie les droits, valide avec le schéma partagé, applique les règles que seul le serveur connaît, écrit avec Prisma et renvoie un état. La logique métier n’est plus atteinte par `fetch` : elle est exécutée là où elle doit vivre.
+Nous avons lu une action ligne par ligne au chapitre précédent <Cf vers="dev/formulaires/server-actions" section="Une server action du projet, ligne par ligne" />, celle de la catégorie. Elle vérifie les droits, valide avec le schéma partagé, applique les règles que seul le serveur connaît, écrit avec Prisma et renvoie un état. La logique métier n’est plus atteinte par `fetch` : elle est exécutée là où elle doit vivre.
 
 👉 ce n’est pas une étape technique de plus  
 👉 c’est un changement d’autorité

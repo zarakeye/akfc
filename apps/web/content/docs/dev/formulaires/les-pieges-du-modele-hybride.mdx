@@ -3,6 +3,8 @@ title: "Les pièges du modèle hybride"
 description: "Là où le modèle casse sans bruit : la validation client prise pour une barrière, useActionState détourné en gestionnaire d’état, le FormData converti trop vite, l’interface qui ment après un enregistrement, la règle écrite deux fois, l’excès d’application, l’état en mémoire chargé deux fois ; chaque piège confronté au code du projet."
 section: "Formulaires"
 order: 6
+prerequis:
+  - dev/formulaires/le-modele-hybride-face-au-reel
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -17,7 +19,7 @@ Jusqu’ici, nous avons construit. Ce mouvement change de posture : nous ne cher
 Voici les deux étapes que nous allons traverser :
 
 - **Section 7** (ce chapitre) : les pièges réels du modèle hybride, c’est-à-dire les détournements confortables, les fausses sécurités, les moments où l’interface ment à l’utilisateur. Tout ce qui donne l’impression que ça marche… jusqu’à ce que ça casse ;
-- **Section 8** (chapitre suivant) : situer le modèle, savoir quand il est le bon choix et quand il ne l’est pas, et distinguer un pattern utilisé à bon escient d’un pattern appliqué par réflexe.
+- **Section 8** <Cf vers="dev/formulaires/choisir-son-modele" /> : situer le modèle, savoir quand il est le bon choix et quand il ne l’est pas, et distinguer un pattern utilisé à bon escient d’un pattern appliqué par réflexe.
 
 À la fin de ce mouvement, nous ne saurons plus seulement utiliser React Hook Form, `useActionState` et les server actions : nous saurons aussi dire, avec lucidité, quand ne pas les utiliser.
 
@@ -295,11 +297,11 @@ Nous découvrons un modèle puissant, alors nous voulons tout faire avec. Nous c
 - de l’interrogation régulière du serveur (*polling*) ;
 - du cache.
 
-C’est une erreur. Ce modèle est optimisé pour **une action ponctuelle** (un envoi, une réponse), pas pour **un flux continu** de données. Chaque outil a son terrain ; le chapitre suivant trace ces frontières.
+C’est une erreur. Ce modèle est optimisé pour **une action ponctuelle** (un envoi, une réponse), pas pour **un flux continu** de données. Chaque outil a son terrain ; le chapitre suivant trace ces frontières <Cf vers="dev/formulaires/choisir-son-modele" section="8 — Choisir le bon modèle d’échange" />.
 
 ### 7.7 — Le piège des deux entrées : un état chargé deux fois
 
-Le chapitre précédent a montré une logique à deux entrées : la server action du formulaire et la procédure tRPC, qui appellent le même service. Les règles du service sont partagées. Son état en mémoire, lui, ne l’est pas forcément.
+Le chapitre précédent <Cf vers="dev/formulaires/le-modele-hybride-face-au-reel" section="6.2 — La server action concentre la vérité métier" /> a montré une logique à deux entrées : la server action du formulaire et la procédure tRPC, qui appellent le même service. Les règles du service sont partagées. Son état en mémoire, lui, ne l’est pas forcément.
 
 Next compile à part la route `/api/trpc` et les server actions : un même module y est chargé deux fois, avec deux copies de ses variables. Prenons le compteur qui limite les essais de mot de passe : une simple `Map` dans un module. Elle existe alors en double. Cinq essais par la procédure, cinq de plus par le formulaire : rien ne casse, aucune erreur ne s’affiche, la limite est simplement deux fois moins stricte que prévu.
 

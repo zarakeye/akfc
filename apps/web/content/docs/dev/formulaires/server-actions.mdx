@@ -3,6 +3,8 @@ title: "Les server actions : le serveur au bout du formulaire"
 description: "Du Pages Router à l’App Router : le formulaire n’appelle plus une URL mais une fonction serveur. Une server action du projet lue ligne par ligne, la vérification des droits qu’elle doit faire elle-même, et le contrat de ses états de retour."
 section: "Formulaires"
 order: 4
+prerequis:
+  - dev/formulaires/use-action-state
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -58,7 +60,7 @@ Le vrai changement ne vient pas de `useActionState` seul, mais du couple server 
 
 ## Une server action du projet, ligne par ligne
 
-Le schéma `<form>` → `formAction` → server action → Prisma reste abstrait tant que nous ne l’avons pas lu dans du vrai code. Voici l’action qui enregistre une catégorie, celle que le `CategoryForm` du chapitre précédent passe à `useActionState`. Son fichier commence par sa directive, ses imports et le type de son état de retour :
+Le schéma `<form>` → `formAction` → server action → Prisma reste abstrait tant que nous ne l’avons pas lu dans du vrai code. Voici l’action qui enregistre une catégorie, celle que le `CategoryForm` du chapitre précédent <Cf vers="dev/formulaires/use-action-state" /> passe à `useActionState`. Son fichier commence par sa directive, ses imports et le type de son état de retour :
 
 <CodeExample
   language="ts"
@@ -88,7 +90,7 @@ Prenons-la dans l'ordre.
 
 **`'use server'`, première ligne.** C'est elle qui fait de ce fichier un module d'actions serveur. Le composant client importe `saveCategoryFormAction` comme une fonction ordinaire ; au build, Next.js remplace cet import par une **référence** : un identifiant, et le moyen de l'appeler. Le code de l'action ne part jamais dans le navigateur, et pas davantage `prisma` qu'elle importe.
 
-**La signature `(prevState, formData)`.** C'est le contrat de `useActionState` vu au chapitre précédent : l'état précédent, puis le `FormData` brut que le navigateur a construit à partir des champs `name`. La valeur renvoyée devient le nouvel état du composant.
+**La signature `(prevState, formData)`.** C'est le contrat de `useActionState` vu au chapitre précédent <Cf vers="dev/formulaires/use-action-state" /> : l'état précédent, puis le `FormData` brut que le navigateur a construit à partir des champs `name`. La valeur renvoyée devient le nouvel état du composant.
 
 **Le contrôle des droits, avant tout le reste.** Nous y revenons juste après : c'est la ligne la plus importante du fichier.
 

@@ -1,0 +1,21 @@
+---
+title: "Une frontière, pas une couche"
+description: "Pourquoi les formulaires prennent sept chapitres en trois mouvements : ce que React a cassé, la réconciliation avec le contrat natif du web, puis les limites du modèle obtenu."
+section: "Formulaires"
+kind: plan
+order: 0
+prerequis:
+  - dev/donnees/ecrire-et-faire-evoluer
+---
+
+Un formulaire a l’air d’un détail d’interface : quelques champs, un bouton. C’est en réalité la frontière par laquelle une saisie humaine, libre et imprévisible, entre dans un modèle strict. La partie précédente a montré comment le serveur écrit dans ce modèle. Celle-ci montre comment la saisie y arrive, et ce qui se passe quand on se trompe de chemin.
+
+Nous aurions pu présenter directement la solution du projet. Nous avons préféré **refaire l’histoire**, en trois mouvements. On ne comprend ce qu’un modèle restaure qu’en voyant ce qui avait été perdu.
+
+**La rupture.** <Chapitre vers="dev/formulaires/du-html-a-react" /> revient au contrat d’origine du web : le navigateur transmet, le serveur décide. Il montre ensuite ce que React a cassé en interceptant l’envoi. <Chapitre vers="dev/formulaires/react-hook-form" /> présente la réponse des bibliothèques : un confort réel côté client, qui soigne le symptôme sans toucher la cause.
+
+**La réconciliation.** Trois chapitres, un par pièce du pont. <Chapitre vers="dev/formulaires/use-action-state" /> relie un `<form>` réel à une fonction métier. <Chapitre vers="dev/formulaires/server-actions" /> fait de cette fonction une fonction du serveur, que l’App Router appelle sans URL, et rappelle qu’elle reste une porte ouverte. <Chapitre vers="dev/formulaires/le-modele-hybride-face-au-reel" /> assemble le tout sur un vrai formulaire, puis le confronte à un backend externe, à la concurrence, aux règles partagées. Nous aurions pu fusionner ces trois chapitres. Les garder séparés permet de voir chaque pièce seule, avant de voir ce qu’elle apporte au tout.
+
+**Les limites.** Un modèle qu’on applique partout finit par être appliqué là où il ne convient pas. <Chapitre vers="dev/formulaires/les-pieges-du-modele-hybride" /> recense les pièges qui ne font aucun bruit : la validation client prise pour une barrière, l’interface qui ment après un enregistrement. <Chapitre vers="dev/formulaires/choisir-son-modele" /> en tire le critère de choix, le centre de gravité de l’écran.
+
+Les sections de ces sept chapitres sont numérotées d’une seule traite, de 1 à 9 : c’est un seul raisonnement. La dernière ouvre la suite. Tout ce qui n’est pas un formulaire, comme une liste qui se rafraîchit ou une donnée qui change de nature, appelle un autre modèle : c’est la partie « API » <Cf vers="dev/api/pourquoi-trpc" />.

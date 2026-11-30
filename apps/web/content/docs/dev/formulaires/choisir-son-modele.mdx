@@ -3,6 +3,8 @@ title: "Choisir son modèle, et ce qui déborde du formulaire"
 description: "Les actions et les flux de données, le vrai critère de choix (le centre de gravité de l’écran), les deux techniques de formulaire du projet avec leur code, les formulaires qui restent en tRPC et pourquoi, et pourquoi tout ce qui n’est pas un formulaire appelle un autre modèle d’échange : tRPC."
 section: "Formulaires"
 order: 7
+prerequis:
+  - dev/formulaires/les-pieges-du-modele-hybride
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -215,7 +217,7 @@ Ce critère n'est pas théorique : le projet l'applique, et le résultat se voit
 
 <DocsTable columnsJson='["Technique","Envoi","Utilisée pour","Exemples"]' rowsJson='[["React Hook Form + server action (useActionState)","handleSubmit valide, puis le formulaire HTML est envoyé à une fonction serveur.","Tout formulaire où la saisie domine, y compris quand une procédure tRPC existe aussi pour l’application mobile.","Connexion, mot de passe (oublié, nouveau, changé), contact, réponse à une demande, catégorie, origine, famille, galerie, profil, groupe, compte, flash info, droit à l’image"],["État contrôlé + mutation tRPC","Le composant assemble l’objet et appelle une procédure.","Formulaires riches : constructeur de pages, éditeurs, plusieurs boutons d’envoi ; dépôt de fichiers.","Discipline, cours, stage, événement, actualité ; dépôt de fichiers ; commentaires"]]' />
 
-La première technique est celle que cette série a construite, des chapitres 3 à 6. La seconde fait appel à **tRPC**, que la partie suivante détaille : une procédure tRPC est une fonction du serveur, typée, que le navigateur appelle comme une fonction locale. Une « mutation » tRPC est une procédure qui modifie des données, au sens de la section 8.1.
+La première technique est celle que cette série a construite, de `useActionState` aux pièges du modèle hybride <Cf vers="dev/formulaires/use-action-state" />. La seconde fait appel à **tRPC**, que la partie suivante détaille <Cf vers="dev/api/pourquoi-trpc" /> : une procédure tRPC est une fonction du serveur, typée, que le navigateur appelle comme une fonction locale. Une « mutation » tRPC est une procédure qui modifie des données, au sens de la section 8.1.
 
 #### Une seule logique, deux entrées
 

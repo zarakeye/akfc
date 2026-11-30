@@ -3,6 +3,8 @@ title: "Le formulaire, du HTML à React"
 description: "Pourquoi un formulaire est une frontière et non une couche d’interface ; le contrat natif du web, où le navigateur transmet et le serveur décide ; et ce que React a cassé en interceptant l’envoi."
 section: "Formulaires"
 order: 1
+prerequis:
+  - dev/donnees/ecrire-et-faire-evoluer
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -339,15 +341,7 @@ Bien concevoir un formulaire, c’est comprendre où placer chaque responsabilit
 
 ## 🗺️ Ce que nous allons traverser
 
-Nous n’allons pas simplement apprendre à écrire un formulaire. Nous allons reconstruire l’histoire du formulaire dans React, et comprendre pourquoi le modèle que nous allons construire est une réconciliation avec quelque chose de plus ancien. Trois mouvements, répartis sur sept chapitres, puis une ouverture vers la suite.
-
-- **Mouvement 1 — La rupture** (ce chapitre et le suivant). Nous revenons au point de départ — le contrat natif entre le formulaire et le serveur —, puis nous regardons ce que React a cassé en le réinterprétant, et comment les bibliothèques ont tenté de soigner le symptôme sans toucher la cause.
-- **Mouvement 2 — La réconciliation** (chapitres 3 à 5). Nous découvrons le pont que `useActionState` construit, puis comment App Router en fait une vraie route retour au serveur via les server actions, et enfin comment ces pièces se combinent avec React Hook Form dans un modèle hybride qui tient.
-- **Mouvement 3 — Les limites du modèle** (chapitres 6 et 7). Nous regardons où ce modèle casse, où son confort devient dangereux, et comment choisir lucidement quand l’utiliser — et quand aller chercher autre chose.
-
-La **section 9**, à la fin du dernier chapitre, ouvrira ensuite la porte vers la suite du parcours — tRPC — en montrant pourquoi, malgré tout ce que nous venons de construire, un problème reste entier.
-
-À chaque étape, le code du projet viendra confronter le récit au réel : les formulaires du tableau de bord, du profil et de la connexion, tels qu’ils sont écrits aujourd’hui.
+Nous n’allons pas simplement apprendre à écrire un formulaire. Nous allons refaire l’histoire du formulaire dans React, en trois mouvements : la rupture, la réconciliation, les limites. Le plan de la partie <Cf vers="dev/formulaires/plan" /> explique ce découpage. À chaque étape, le code du projet confronte le récit au réel : les formulaires du tableau de bord, du profil et de la connexion, tels qu’ils sont écrits aujourd’hui.
 
 ---
 
