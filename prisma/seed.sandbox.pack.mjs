@@ -137,7 +137,10 @@ export async function seedDemoPack({ prisma, adminId, adminGroupId, hash }) {
     }
 
     // 2. Les personnes fictives. Un instructeur est administrateur, comme au club : sa bio peut
-    // montrer des photos de la bibliothèque.
+    // montrer des photos de la bibliothèque. Le premier instructeur EST le compte admin de la démo
+    // (admin@…) : comme au club, celui qui administre le site est un instructeur, avec ses cours,
+    // sa bio et son avatar. Les autres ont leur propre compte.
+    const adminPersonKey = manifest.persons.find((p) => p.instructor)?.key ?? null;
     /** @type {Map<string, { id: string; firstName: string; lastName: string; pseudo: string | null; space: string }>} */
     const persons = new Map();
     for (const p of manifest.persons) {
@@ -146,7 +149,9 @@ export async function seedDemoPack({ prisma, adminId, adminGroupId, hash }) {
       const lastName = LAST_NAMES[(n * 7) % LAST_NAMES.length];
       const pseudo = p.instructor ? firstName : null;
       const email = `${slug(firstName)}.${slug(lastName)}@${EMAIL_DOMAIN}`;
-      const user = await prisma.user.upsert({
+      const user = p.key === adminPersonKey
+        ? await prisma.user.update({ where: { id: adminId }, data: { firstName, lastName, pseudo }, select: { id: true } })
+        : await prisma.user.upsert({
         where: { email },
         update: { firstName, lastName, pseudo },
         create: {

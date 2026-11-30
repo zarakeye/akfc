@@ -19,6 +19,8 @@ const DOMAIN = IN_SANDBOX ? "sandbox.local" : "akfc.demo";
 // Dans la sandbox, les comptes portent des noms inventés : le site les affiche comme ceux d'un vrai
 // club (aucun ne correspond à un membre réel). La pastille du panneau de la démo dit, elle, quel
 // type de session est ouverte. En développement, les noms restent ceux qui disent le rôle.
+// Avec le paquet de démo, l'admin prend l'identité du premier instructeur (seed.sandbox.pack.mjs) :
+// le nom ci-dessous ne sert que dans une sandbox sans paquet, où l'admin donne déjà tous les cours.
 const NAMES = IN_SANDBOX
   ? {
       admin: { firstName: "Hélène", lastName: "Rousseau" },
