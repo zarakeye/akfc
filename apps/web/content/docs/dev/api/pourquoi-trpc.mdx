@@ -3,6 +3,8 @@ title: "Quand la donnée change de nature : pourquoi tRPC"
 description: "La fracture entre un front et un back typés qui se parlent en JSON écrit à la main, la bascule d’un modèle « URL + JSON » vers des capacités appelées comme des fonctions, et pourquoi tRPC est ici une conséquence plutôt qu’une mode."
 section: "API"
 order: 1
+prerequis:
+  - dev/formulaires/choisir-son-modele
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -193,15 +195,7 @@ Et c’est exactement ce que nous allons construire.
 
 ## 🗺️ Ce que nous allons traverser
 
-Nous n’allons pas simplement empiler des notions. Nous allons construire une compréhension progressive, en trois mouvements répartis sur dix chapitres, puis recomposer le tout à la fin.
-
-- **Mouvement 1 — Comprendre la fracture** (ce chapitre et les deux suivants). Nous regardons le modèle REST en face, nous identifions où et pourquoi il devient incohérent dans un monorepo TypeScript, et nous découvrons la forme que prend sa remplaçante : un flux structuré, où le contexte et l’intention sont séparés.
-- **Mouvement 2 — Composer une procédure** (chapitres 4 et 5). Nous ouvrons un vrai routeur métier, nous voyons comment la logique se répartit entre procédure, garde, service et Prisma, et nous apprenons à fabriquer une procédure dans le bon ordre.
-- **Mouvement 3 — Durcir chaque étape** (chapitres 6 à 9). Nous reprenons chaque couche pour la solidifier : protéger (la session, le groupe Administrateurs, les règles métier), valider l’entrée (Zod), gérer les erreurs (`TRPCError`), maîtriser la sortie (DTO).
-
-Le **chapitre 10** reprendra ensuite le flux complet, du clic dans le navigateur à la réponse, pour le lire d’un seul regard, avec ce qui se passe côté navigateur : les deux clients, le cache, l’invalidation.
-
-Le projet servira de terrain à chaque étape. Et il ne sera pas montré sous son meilleur jour seulement : en le relisant pour écrire ces chapitres, nous y avons trouvé une empreinte de mot de passe renvoyée au navigateur, des messages d’erreur internes exposés, une règle qui ne vivait que dans l’interface, une garde recopiée procédure par procédure. Tout cela a été corrigé, et chaque correction est racontée là où elle éclaire une notion.
+Nous n’allons pas simplement empiler des notions. Nous allons construire une compréhension progressive en trois mouvements (comprendre la fracture, composer une procédure, durcir chaque étape), puis recomposer le tout. Le plan de la partie <Cf vers="dev/api/plan" /> explique ce découpage.
 
 ---
 
@@ -346,7 +340,7 @@ Mais c’est suffisant pour provoquer un déclic.
 Parce qu’une fonction, contrairement à une URL, porte son contrat dans sa signature. TypeScript sait ce qu’elle attend. TypeScript sait ce qu’elle retourne. Il n’y a plus rien à reconstruire.
 
 <Callout type="info">
-**Une précision, pour ne rien laisser de flou.** Sur le réseau, il y a toujours une requête HTTP, et son contenu est toujours du texte au format JSON : c’est ce que le web sait transporter. Ce qui disparaît, ce n’est pas le JSON comme format de transport, c’est le JSON comme **contrat écrit à la main**. Nous ne fabriquons plus la requête, nous ne relisons plus un `unknown` à l’arrivée, et les types que JSON ne connaît pas (une `Date`, par exemple) sont reconstruits de l’autre côté par un outil dédié, `superjson`, que le chapitre suivant présente.
+**Une précision, pour ne rien laisser de flou.** Sur le réseau, il y a toujours une requête HTTP, et son contenu est toujours du texte au format JSON : c’est ce que le web sait transporter. Ce qui disparaît, ce n’est pas le JSON comme format de transport, c’est le JSON comme **contrat écrit à la main**. Nous ne fabriquons plus la requête, nous ne relisons plus un `unknown` à l’arrivée, et les types que JSON ne connaît pas (une `Date`, par exemple) sont reconstruits de l’autre côté par un outil dédié, `superjson`, que le chapitre suivant présente <Cf vers="dev/api/la-carte-du-systeme" section="🔭 Pour aller plus loin — le transformer superjson" />.
 </Callout>
 
 

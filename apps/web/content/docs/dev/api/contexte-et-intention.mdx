@@ -3,6 +3,8 @@ title: "Contexte et intention"
 description: "Les deux dimensions d’une requête que REST mélange et que tRPC sépare : le contexte (l’environnement) et la procédure (l’intention), le routeur comme regroupement de procédures, et l’assemblage des domaines du projet dans appRouter."
 section: "API"
 order: 3
+prerequis:
+  - dev/api/la-carte-du-systeme
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -10,7 +12,7 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** Le contexte est défini une fois dans `core.ts`, reconstruit à chaque requête par la route `/api/trpc`, et injecté dans chaque procédure. `superjson` garde les types intacts d’un bout à l’autre.
 
-Nous avons vu au chapitre précédent :
+Nous avons vu au chapitre précédent <Cf vers="dev/api/la-carte-du-systeme" /> :
 
 - où le contexte est défini → `core.ts`  
 - quand il est créé → à chaque requête via `/api/trpc`  
@@ -161,7 +163,7 @@ Ce fichier révèle tout de suite la structure fonctionnelle du backend. Nous ne
 
 C’est cette carte que le développeur utilise pour s’orienter dans le système. Et c’est aussi cette carte que TypeScript utilise pour l’autocomplétion côté client : le nom de la clé devient l’espace de noms. `trpc.discipline.*`, `trpc.storage.*`, `trpc.memberGroup.*` : taper le point suffit pour voir ce que chaque domaine sait faire.
 
-Deux lignes de ce fichier comptent plus que les autres. La dernière, `export type AppRouter = typeof appRouter`, est le **type** de toute l’API : c’est lui que le navigateur importe (`import type`, chapitre 2). Et l’ensemble du routeur est confié à une seule route HTTP, `/api/trpc/[trpc]`, qui reçoit le nom de la procédure dans l’adresse.
+Deux lignes de ce fichier comptent plus que les autres. La dernière, `export type AppRouter = typeof appRouter`, est le **type** de toute l’API : c’est lui que le navigateur importe (`import type`) <Cf vers="dev/api/la-carte-du-systeme" section="Étape 1 — L’appel (sans sérialisation JSON)" />. Et l’ensemble du routeur est confié à une seule route HTTP, `/api/trpc/[trpc]`, qui reçoit le nom de la procédure dans l’adresse.
 
 Ajouter un domaine, c’est donc créer son dossier et son routeur, puis l’ajouter ici. Son API est aussitôt disponible, et typée, dans tout le front. Rien d’autre à déclarer : ni route, ni client, ni documentation d’API à régénérer.
 

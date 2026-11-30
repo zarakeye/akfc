@@ -3,6 +3,8 @@ title: "Fabriquer une procédure"
 description: "Ce qui fait d’une fonction une procédure : la forme canonique, l’ordre de construction (accès, entrée, intention, contexte, délégation), query ou mutation, et trois exemples réels du projet — la connexion, la présentation d’un instructeur, la création d’une discipline."
 section: "API"
 order: 5
+prerequis:
+  - dev/api/le-routeur-metier
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -166,7 +168,7 @@ La procédure ne doit plus seulement être valide. Elle doit aussi être réserv
 
 C’est ici que `protectedProcedure` change vraiment de dimension.
 
-Le bon candidat est la procédure par laquelle un instructeur enregistre sa présentation, celle qui s’affiche sur la page publique des instructeurs. (La modification du profil, elle, passe par une server action : la partie « Formulaires » l’a étudiée.)
+Le bon candidat est la procédure par laquelle un instructeur enregistre sa présentation, celle qui s’affiche sur la page publique des instructeurs. (La modification du profil, elle, passe par une server action : la partie « Formulaires » l’a étudiée <Cf vers="dev/formulaires/server-actions" />.)
 
 <CodeExample
   language="ts"
@@ -266,7 +268,7 @@ Les deux exemples précédents sont courts. Une écriture réelle accumule plus 
   fullFileTitle="Voir le fichier complet"
 />
 
-**2. Les références sont vérifiées.** Une catégorie, un instructeur, une famille ou une origine inexistants produisent une erreur `BAD_REQUEST` explicite, plutôt qu’une violation de clé étrangère incompréhensible. C’est le service `assertDisciplineReferences` du chapitre précédent.
+**2. Les références sont vérifiées.** Une catégorie, un instructeur, une famille ou une origine inexistants produisent une erreur `BAD_REQUEST` explicite, plutôt qu’une violation de clé étrangère incompréhensible. C’est le service `assertDisciplineReferences` du chapitre précédent <Cf vers="dev/api/le-routeur-metier" />.
 
 **3. L’écriture et ses conséquences forment une transaction.** Créer une discipline, c’est aussi enregistrer les médias que sa description utilise, pour que la route publique accepte de les servir et que personne ne puisse les supprimer tant qu’ils sont affichés :
 
@@ -283,7 +285,7 @@ Les deux exemples précédents sont courts. Une écriture réelle accumule plus 
 
 Si l’enregistrement des médias échoue (par exemple parce que la description utilise un média encore en attente de validation), la création est annulée : il n’existe jamais de discipline enregistrée dont les médias ne le seraient pas.
 
-**4. Les erreurs de la base deviennent des erreurs lisibles.** L’unicité du slug et celle du nom dans une catégorie sont garanties par la base. Plutôt que de vérifier avant d’écrire, ce qui laisserait une fenêtre où deux requêtes simultanées passeraient toutes les deux, la procédure écrit, et traduit l’erreur Prisma `P2002` en `CONFLICT` en précisant quelle contrainte a sauté. Le chapitre 8 reviendra sur ce choix, que le projet n’avait pas fait partout.
+**4. Les erreurs de la base deviennent des erreurs lisibles.** L’unicité du slug et celle du nom dans une catégorie sont garanties par la base. Plutôt que de vérifier avant d’écrire, ce qui laisserait une fenêtre où deux requêtes simultanées passeraient toutes les deux, la procédure écrit, et traduit l’erreur Prisma `P2002` en `CONFLICT` en précisant quelle contrainte a sauté. Le chapitre sur les erreurs <Cf vers="dev/api/gerer-les-erreurs" /> reviendra sur ce choix, que le projet n’avait pas fait partout.
 
 Quatre étapes, et pourtant la procédure reste lisible : chacune occupe un bloc, dans l’ordre où une requête les traverse.
 

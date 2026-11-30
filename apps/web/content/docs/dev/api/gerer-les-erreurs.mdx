@@ -3,6 +3,8 @@ title: "Gérer les erreurs"
 description: "Une erreur est un signal, pas un incident à cacher : résultat attendu ou vraie erreur (la connexion), TRPCError et ses codes, l’unicité confiée à la base (P2002 → CONFLICT), une règle métier qui lève FORBIDDEN, et ce que le navigateur reçoit d’une erreur imprévue (errorFormatter, onError)."
 section: "API"
 order: 8
+prerequis:
+  - dev/api/proteger-une-procedure
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -187,7 +189,7 @@ C’est une bonne pratique : s’intégrer aux conventions existantes plutôt qu
 
 ## 5) Une règle métier peut produire une erreur inattendue
 
-Il existe un cas particulièrement instructif dans ce projet, rencontré au chapitre 6.
+Il existe un cas particulièrement instructif dans ce projet, rencontré en protégeant les procédures <Cf vers="dev/api/proteger-une-procedure" section="6) Une règle métier qui ne ressemble pas à de la sécurité" />.
 
 `user.delete` est réservée aux administrateurs. L’administrateur qui l’appelle a donc le droit d’agir.
 

@@ -3,6 +3,10 @@ title: "Le circuit complet"
 description: "Une requête suivie de bout en bout, du client à la réponse typée, en onze étapes ; le navigateur (deux clients sur un seul lien, regroupement des appels, cache et invalidation) ; ce qui n’appelle pas tRPC ; et le récapitulatif de la partie."
 section: "API"
 order: 10
+prerequis:
+  - dev/api/valider-l-entree
+  - dev/api/gerer-les-erreurs
+  - dev/api/maitriser-la-sortie
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -233,13 +237,13 @@ Une lecture passe par `useQuery`, qui met le résultat en cache sous une clé d�
   fullFileTitle="Voir le fichier complet"
 />
 
-`invalidate()` marque la liste comme périmée : tout composant qui l’affiche la recharge de lui-même. Le composant qui crée n’a pas à savoir qui affiche la liste. C’est la règle que la partie « Formulaires » avait posée : après un enregistrement, on relit la vérité du serveur, on ne complète pas un état local à la main.
+`invalidate()` marque la liste comme périmée : tout composant qui l’affiche la recharge de lui-même. Le composant qui crée n’a pas à savoir qui affiche la liste. C’est la règle que la partie « Formulaires » avait posée <Cf vers="dev/formulaires/les-pieges-du-modele-hybride" /> : après un enregistrement, on relit la vérité du serveur, on ne complète pas un état local à la main.
 
 Une invalidation oubliée ne casse rien de visible tout de suite : la liste reste simplement ancienne jusqu’au prochain chargement. Une invalidation de trop non plus. Le tableau des disciplines invalidait ainsi une lecture, `getAllPublished`, qu’aucun écran n’appelait plus ; la procédure elle-même, doublon exact de `getAllForMenu`, a été retirée.
 
 ### Et côté serveur ?
 
-Les composants serveur n’appellent pas tRPC : ils lisent la base directement avec Prisma (partie « Fondations front »), ce qui évite une requête HTTP vers soi-même. Les server actions non plus (partie « Formulaires »). tRPC est l’API **du navigateur**.
+Les composants serveur n’appellent pas tRPC : ils lisent la base directement avec Prisma <Cf vers="dev/front/frontiere-serveur-client" />, ce qui évite une requête HTTP vers soi-même. Les server actions non plus <Cf vers="dev/formulaires/server-actions" />. tRPC est l’API **du navigateur**.
 
 Un test qui doit passer par les procédures, avec leurs gardes et leurs validations, les appelle sans HTTP : `appRouter.createCaller(contexte)` rend un objet qui expose chaque procédure comme une fonction. C’est ainsi qu’ont été vérifiées les corrections racontées dans cette partie : un contexte d’administrateur, un appel à `user.delete` avec son propre identifiant, et la réponse `FORBIDDEN` attendue.
 

@@ -3,6 +3,8 @@ title: "Valider l’entrée"
 description: "Zod comme frontière formelle du backend : l’inférence de types, la validation à l’entrée de la procédure, le schéma inline et le contrat partagé (les règles d’authentification), une frontière laissée ouverte (z.any()) et sa correction, et qui valide quoi."
 section: "API"
 order: 7
+prerequis:
+  - dev/api/fabriquer-une-procedure
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -203,7 +205,7 @@ Dans le projet, quelques schémas ont ainsi monté dans `packages/contracts` :
 
 C’est ici que l’effet devient concret, et le projet en a un exemple qui montre aussi ce qui se passe **sans** cette frontière.
 
-La présentation d’un instructeur (chapitre 5) est un document du constructeur de pages. Jusqu’à récemment, la procédure l’acceptait ainsi :
+La présentation d’un instructeur <Cf vers="dev/api/fabriquer-une-procedure" section="Lecture guidée de saveMyInstructorBio" /> est un document du constructeur de pages. Jusqu’à récemment, la procédure l’acceptait ainsi :
 
 <CodeSnippet
   language="ts"

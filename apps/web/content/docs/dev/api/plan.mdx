@@ -1,0 +1,23 @@
+---
+title: "Des capacités, pas des adresses"
+description: "Pourquoi l’API tient en dix chapitres et trois mouvements : comprendre ce que REST cassait, composer une procédure, durcir chacune de ses étapes, puis tout recomposer d’un seul regard."
+section: "API"
+kind: plan
+order: 0
+prerequis:
+  - dev/formulaires/choisir-son-modele
+---
+
+Les formulaires ont trouvé leur modèle, mais tout ce qui n’est pas un formulaire reste sans réponse : une liste qui se recharge, une donnée qu’un écran lit et qu’un autre modifie. Ces échanges-là passent par une API. Dans un monorepo TypeScript, une API « URL + JSON écrit à la main » casse exactement ce que le typage avait réparé. Cette partie raconte comment le projet en est sorti.
+
+Nous aurions pu commencer par tRPC. Nous avons préféré commencer par **le problème**, pour que l’outil apparaisse comme une conséquence plutôt que comme une mode. Le reste suit le trajet d’une requête.
+
+**Comprendre la fracture.** <Chapitre vers="dev/api/pourquoi-trpc" /> regarde REST en face et montre où il devient incohérent ici. <Chapitre vers="dev/api/la-carte-du-systeme" /> ancre tout de suite le nouveau modèle dans le code : l’appel typé, le contexte reconstruit à chaque requête, la route unique par laquelle tout entre. <Chapitre vers="dev/api/contexte-et-intention" /> sépare ce que REST mélangeait : l’environnement de la requête et son intention.
+
+**Composer une procédure.** <Chapitre vers="dev/api/le-routeur-metier" /> ouvre un vrai routeur et répartit les rôles entre procédure, garde, service et Prisma. <Chapitre vers="dev/api/fabriquer-une-procedure" /> en tire l’ordre de construction d’une procédure, sur trois exemples réels.
+
+**Durcir chaque étape.** Une procédure bien construite n’est pas encore une procédure sûre. Nous la reprenons dans l’ordre où une requête la traverse : qui a le droit d’entrer <Chapitre vers="dev/api/proteger-une-procedure" />, ce qui entre <Chapitre vers="dev/api/valider-l-entree" />, ce qui peut échouer <Chapitre vers="dev/api/gerer-les-erreurs" />, ce qui sort <Chapitre vers="dev/api/maitriser-la-sortie" />. Un chapitre par étape, parce que chacune a sa propre erreur à corriger dans le projet : une garde recopiée, une frontière laissée ouverte, un message interne exposé, une empreinte de mot de passe envoyée au navigateur.
+
+**Recomposer.** <Chapitre vers="dev/api/le-circuit-complet" /> suit enfin une requête de bout en bout, du clic à la réponse typée, avec ce qui se passe dans le navigateur : les deux clients, le cache, l’invalidation.
+
+Pour qui lit dans le désordre : la validation de l’entrée et la maîtrise de la sortie ne supposent pas la protection. Elles se lisent dès qu’on sait fabriquer une procédure. Le projet sert de terrain à chaque étape, et il n’est pas montré sous son seul meilleur jour : chaque défaut trouvé en écrivant ces chapitres a été corrigé, et la correction est racontée là où elle éclaire une notion. La partie suivante s’appuie sur tout cela pour répondre à la question restée ouverte : qui parle au backend ?
