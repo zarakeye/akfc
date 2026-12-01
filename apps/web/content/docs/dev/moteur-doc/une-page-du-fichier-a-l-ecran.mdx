@@ -67,7 +67,7 @@ Quelques parties n’ont pas de numéro : l’accueil de chaque espace, en tête
 Ce choix a rendu possible la réorganisation de toute la documentation selon l’ordre de construction du projet. Déplacer une partie, c’est déplacer une ligne de `SECTION_ORDER` et changer quelques `section` dans les en-têtes : tous les numéros suivent, dans le menu, les titres, le fil d’Ariane, les liens « précédent / suivant » et les promesses. Un numéro écrit à la main (« voir le chapitre 7.3 ») aurait été faux dès la première réorganisation.
 
 <Callout type="concept">
-Un **numéro calculé** est une donnée **dérivée** : on ne la stocke pas, on la recalcule à partir de sa source (l’ordre des parties et des chapitres). Une donnée dérivée qu’on recopie finit toujours par contredire sa source. Le projet applique la même règle au verdict vert ou rouge d’un tag de personne, recalculé à chaque lecture plutôt qu’enregistré.
+Un **numéro calculé** est une donnée **dérivée** (*derived data*) : on ne la stocke pas, on la recalcule à partir de sa source (l’ordre des parties et des chapitres). Une donnée dérivée qu’on recopie finit toujours par contredire sa source. Le projet applique la même règle au verdict vert ou rouge d’un tag de personne, recalculé à chaque lecture plutôt qu’enregistré.
 </Callout>
 
 ## La compilation, à chaque visite
@@ -85,7 +85,7 @@ Une page n’est pas construite à l’avance. Quand un lecteur ouvre `/docs/dev
   fullFileTitle="Voir le fichier complet"
 />
 
-Compiler, c’est faire trois choses. **Analyser** le texte en un arbre (l’arbre *mdast* : des paragraphes, des titres, des listes, du texte, et les composants écrits dans le texte). **Transformer** cet arbre, par des *plugins remark* : c’est là que le glossaire repère ses termes <Cf vers="dev/moteur-doc/relier-les-chapitres" />. Puis **produire** des composants React, en remplaçant chaque nom (`Callout`, `CodeExample`, mais aussi `h2` ou `pre`) par le composant que donne la table `mdxComponents`.
+Compiler, c’est faire trois choses. **Analyser** le texte en un arbre (l’arbre *mdast* : des paragraphes, des titres, des listes, du texte, et les composants écrits dans le texte). **Transformer** cet arbre, par des **plugins remark** (*remark plugins*) : c’est là que le glossaire repère ses termes <Cf vers="dev/moteur-doc/relier-les-chapitres" />. Puis **produire** des composants React, en remplaçant chaque nom (`Callout`, `CodeExample`, mais aussi `h2` ou `pre`) par le composant que donne la table `mdxComponents`.
 
 Les composants de la documentation sont pour la plupart des **composants serveur** : `CodeExample` lit le fichier cité sur le disque, `Promesse` consulte la navigation, `Terme` prépare une définition. Le navigateur ne reçoit que leur résultat. Les seules parties interactives (ouvrir le fichier complet, survoler un terme, parcourir un walkthrough) sont de petits composants client, glissés dans ce résultat.
 

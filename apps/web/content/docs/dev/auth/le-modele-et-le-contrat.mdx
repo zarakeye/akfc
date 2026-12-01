@@ -286,7 +286,7 @@ Mais avant d’arriver là, nous devons d’abord décider de ce que cette struc
 Avant de manipuler la session, posons une frontière : que recevra exactement le navigateur ?
 
 <Callout type="concept">
-**Contrat et projection, deux mots à distinguer.** Un **contrat** est la description, partagée par le serveur et le navigateur, de la **forme** d’une donnée : ses champs et leurs types. Il vit dans `packages/contracts`, que les deux côtés importent, et TypeScript vérifie que chacun le respecte. Une **projection** est l’**opération** qui fabrique cette forme à partir des données de la base : choisir certains champs, en écarter d’autres, en calculer un (ici, `isAdmin`). Le contrat dit *ce qui doit sortir* ; la projection, *comment on le produit*. Nous lirons la projection plus loin <Cf vers="dev/auth/lire-la-session" />.
+**Contrat et projection, deux mots à distinguer.** Un **contrat** (*contract*) est la description, partagée par le serveur et le navigateur, de la **forme** d’une donnée : ses champs et leurs types. Il vit dans `packages/contracts`, que les deux côtés importent, et TypeScript vérifie que chacun le respecte. Une **projection** est l’**opération** qui fabrique cette forme à partir des données de la base : choisir certains champs, en écarter d’autres, en calculer un (ici, `isAdmin`). Le contrat dit *ce qui doit sortir* ; la projection, *comment on le produit*. Nous lirons la projection plus loin <Cf vers="dev/auth/lire-la-session" />.
 </Callout>
 
 Le projet définit cette frontière dans `packages/contracts`, partagé entre frontend et backend.

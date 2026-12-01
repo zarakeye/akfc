@@ -41,15 +41,15 @@ Un fichier traverse trois mondes : le navigateur qui le choisit, le réseau qui 
 ### Ce qui accompagne un fichier sur le réseau
 
 - Le **type MIME** (`image/jpeg`, `application/pdf`) dit ce que contient un fichier. Il est **annoncé** par le navigateur : une annonce se vérifie, elle ne se croit pas.
-- Un **en-tête HTTP** est une ligne qui accompagne une requête ou une réponse : `Content-Type` porte le type MIME, `Content-Length` la taille, `Cache-Control` la durée pendant laquelle un navigateur peut garder la réponse sans la redemander.
-- Les **métadonnées** d’un fichier sont ce qu’on sait de lui sans l’ouvrir : sa taille, son type, sa date, ses dimensions.
+- Un **en-tête HTTP** (*HTTP header*) est une ligne qui accompagne une requête ou une réponse : `Content-Type` porte le type MIME, `Content-Length` la taille, `Cache-Control` la durée pendant laquelle un navigateur peut garder la réponse sans la redemander.
+- Les **métadonnées** (*metadata*) d’un fichier sont ce qu’on sait de lui sans l’ouvrir : sa taille, son type, sa date, ses dimensions.
 
 ### Le stockage
 
-- Un **stockage objet** garde des fichiers, appelés **objets**, dans un espace plat : chacun sous une **clé** (`AKFC/courses/tchoy-lee-fut/salut-final.jpg`), sans vrais dossiers. Ce chapitre montre ce que cela change.
+- Un **stockage objet** (*object storage*) garde des fichiers, appelés **objets**, dans un espace plat : chacun sous une **clé** (`AKFC/courses/tchoy-lee-fut/salut-final.jpg`), sans vrais dossiers. Ce chapitre montre ce que cela change.
 - Un **bucket** est le conteneur de ces objets : un nom, des droits, un fournisseur.
 - **S3** est l’API du stockage d’Amazon, devenue un standard : Cloudflare **R2**, en production, et **SeaweedFS**, sur la machine du développeur, dans les tests et la sandbox, la parlent tous deux. Le même code fonctionne avec chacun.
-- Une **URL présignée** est une adresse fabriquée et signée par le serveur, qui autorise **une** opération sur **une** clé pendant quelques minutes. Le navigateur s’en sert pour envoyer le fichier directement au stockage.
+- Une **URL présignée** (*presigned URL*) est une adresse fabriquée et signée par le serveur, qui autorise **une** opération sur **une** clé pendant quelques minutes. Le navigateur s’en sert pour envoyer le fichier directement au stockage.
 
 ### Les formats d’image
 

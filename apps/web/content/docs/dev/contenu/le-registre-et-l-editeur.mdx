@@ -132,7 +132,7 @@ Un cast acceptable est **local**, **justifié** par un invariant que le compilat
 
 ## Un éditeur contrôlé
 
-`PageBuilder` affiche les blocs les uns sous les autres, chacun dans un cadre commun (`BlockShell` : poignée de déplacement, icône, bouton de suppression), puis le menu « + ». Il ne garde **pas** le contenu dans son propre état : il le reçoit (`value`) et signale chaque modification (`onChange`). C’est un composant **contrôlé**, comme un `<input value onChange>`.
+`PageBuilder` affiche les blocs les uns sous les autres, chacun dans un cadre commun (`BlockShell` : poignée de déplacement, icône, bouton de suppression), puis le menu « + ». Il ne garde **pas** le contenu dans son propre état : il le reçoit (`value`) et signale chaque modification (`onChange`). C’est un composant **contrôlé** (*controlled component*), comme un `<input value onChange>`.
 
 Chaque action fabrique un nouveau contenu à partir du précédent, sans le modifier :
 

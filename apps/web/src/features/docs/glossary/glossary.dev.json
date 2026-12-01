@@ -1863,7 +1863,8 @@
    "sorte": "traduit"
   },
   "definiEn": {
-   "vers": "dev/legal/documents-legaux-et-donnees"
+   "vers": "dev/legal/documents-legaux-et-donnees",
+   "section": "Le registre des traitements, décrit une seule fois"
   },
   "approfondiEn": {
    "vers": "dev/legal/donnees-personnelles"
@@ -1882,7 +1883,8 @@
    "sorte": "traduit"
   },
   "definiEn": {
-   "vers": "dev/legal/documents-legaux-et-donnees"
+   "vers": "dev/legal/documents-legaux-et-donnees",
+   "section": "Le registre des traitements, décrit une seule fois"
   }
  },
  {
@@ -1898,7 +1900,8 @@
    "sorte": "traduit"
   },
   "definiEn": {
-   "vers": "dev/legal/documents-legaux-et-donnees"
+   "vers": "dev/legal/documents-legaux-et-donnees",
+   "section": "Le registre des traitements, décrit une seule fois"
   }
  },
  {

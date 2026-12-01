@@ -42,7 +42,7 @@ Deux parcours traversent ce chapitre : le club qui renseigne ses informations l�
 
 ## Des pages générées depuis les réglages ⚖️
 
-L’association n’a pas toutes ses informations légales sous la main d’un coup : le siège, le numéro RNA (l’identifiant de l’association au Répertoire national des associations), l’hébergeur se renseignent au fil de l’eau. Les pages « Mentions légales » et « Politique de confidentialité » ne sont donc pas rédigées à la main : ce sont des composants serveur qui lisent la rubrique « Informations légales » des Réglages du site, à chaque affichage.
+L’association n’a pas toutes ses informations légales sous la main d’un coup : le siège, le numéro RNA (l’identifiant de l’association au Répertoire national des associations), l’hébergeur se renseignent au fil de l’eau. Les pages « Mentions légales » (*legal notice*) et « Politique de confidentialité » ne sont donc pas rédigées à la main : ce sont des composants serveur qui lisent la rubrique « Informations légales » des Réglages du site, à chaque affichage.
 
 <CodeWalkthrough
   language="ts"
@@ -107,7 +107,7 @@ Les réglages reçoivent donc ce que les pages légales demandent : les identifi
 
 ## Le registre des traitements, décrit une seule fois
 
-Le RGPD demande deux documents qui disent la même chose à deux publics. La **politique de confidentialité** explique aux personnes ce qu’on fait de leurs données. Le **registre des activités de traitement** (article 30) est le document interne de l’association. Les deux sont produits à partir d’une description unique, dans `packages/contracts` :
+Le **RGPD** (en anglais *GDPR*, *General Data Protection Regulation*) demande deux documents qui disent la même chose à deux publics. La **politique de confidentialité** (*privacy policy*) explique aux personnes ce qu’on fait de leurs données. Le **registre des activités de traitement** (*record of processing activities*, article 30) est le document interne de l’association. Les deux sont produits à partir d’une description unique, dans `packages/contracts` :
 
 <CodeExample
   language="ts"

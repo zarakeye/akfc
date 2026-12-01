@@ -101,7 +101,7 @@ La règle ne dépend pas de la session : un administrateur voit la vraie page, m
 
 ## Le plan du site, généré depuis la base
 
-`sitemap.xml` liste les pages que le site **souhaite** voir indexées, avec leur date de dernière modification. Le fichier `app/sitemap.ts` le construit à chaque demande (`force-dynamic`), à partir de la base :
+Le **plan du site** (*sitemap*), `sitemap.xml`, liste les pages que le site **souhaite** voir indexées, avec leur date de dernière modification. Le fichier `app/sitemap.ts` le construit à chaque demande (`force-dynamic`), à partir de la base :
 
 <DocsTable columnsJson='["Pages","Dans le plan du site"]' rowsJson='[["Accueil, association, contacts, inscription","Seulement si elles sont publiées ; date = dernière publication."],["Instructeurs, galeries, agenda","Toujours : ces pages sont toujours publiques."],["Stages, disciplines, évènements","Seulement les contenus publiés (adresse et date de publication passée) ; date = publication."],["Profil, documents, espaces, panneau de contrôle","Jamais : réservés aux membres."]]' />
 

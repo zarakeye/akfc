@@ -87,7 +87,7 @@ Avant de construire des pages d’administration, des formulaires, des sélecteu
 
 « Le cours de Tchoy Lee Fut » peut désigner l’art martial lui-même, le créneau du mardi soir, ou la séance d’hier. Chacun de ces sens correspond à un modèle différent, avec des règles différentes. Confondre deux d’entre eux mène à des formulaires qui demandent des informations absurdes (une date pour un créneau hebdomadaire) ou qui n’en demandent pas assez (aucune date pour un stage).
 
-Un mot, d’abord, qui reviendra sans cesse. Le **domaine métier**, souvent dit « le domaine » tout court, désigne l’ensemble des notions, des règles et du vocabulaire propres à l’activité que le logiciel sert : ici, la vie d’un club d’arts martiaux. Rien à voir avec le nom de domaine `akfc.fr`, qui n’est que l’adresse du site. Les développeurs disent aussi « métier » seul : une **règle métier** vient du club (« un stage a au moins une séance pour paraître dans l’agenda »), pas de la technique.
+Un mot, d’abord, qui reviendra sans cesse. Le **domaine métier** (*business domain*), souvent dit « le domaine » tout court, désigne l’ensemble des notions, des règles et du vocabulaire propres à l’activité que le logiciel sert : ici, la vie d’un club d’arts martiaux. Rien à voir avec le nom de domaine `akfc.fr`, qui n’est que l’adresse du site. Les développeurs disent aussi « métier » seul : une **règle métier** (*business rule*) vient du club (« un stage a au moins une séance pour paraître dans l’agenda »), pas de la technique.
 
 Ce chapitre construit donc une compréhension **conceptuelle** des entités du club : non pas une description des tables, mais une lecture de ce qu’elles représentent dans la vie réelle d’un club d’arts martiaux et de pratiques culturelles asiatiques. Le modèle distingue **ce qui est enseigné** (les disciplines, rangées par catégorie, famille et origine), **quand on le pratique régulièrement** (les cours) et **ce qui se passe ponctuellement** (les stages et les événements, avec leurs séances datées). À côté, l’**actualité** vit sa propre vie.
 
@@ -100,9 +100,9 @@ Dans le code, un **stage** s’appelle `Seminar`. Le modèle s’appelait `Stage
 <Callout type="concept">
 **Trois mots que cette partie emprunte à la suite du parcours.** Le domaine se lit dans le schéma, mais ses règles sont appliquées par des pièces que nous n’avons pas encore construites. Il suffit pour l’instant d’en connaître le rôle :
 
-- une **procédure** (`discipline.update`, `course.create`) est une fonction du serveur que le panneau de contrôle appelle par son nom, pour lire ou pour écrire ; un **routeur** regroupe les procédures d’une même entité ;
+- une **procédure** (`discipline.update`, `course.create`) est une fonction du serveur que le panneau de contrôle appelle par son nom, pour lire ou pour écrire ; un **routeur** (*router*) regroupe les procédures d’une même entité ;
 - un **schéma de validation** (écrit avec la bibliothèque Zod) décrit la forme qu’une donnée doit avoir, et la refuse si elle ne l’a pas ; un `refine` lui ajoute une règle libre, comme « la fin après le début » ;
-- le **constructeur de pages** est l’éditeur du panneau de contrôle qui assemble un contenu à partir de blocs : un texte, une galerie, une liste de documents.
+- le **constructeur de pages** (*page builder*) est l’éditeur du panneau de contrôle qui assemble un contenu à partir de blocs : un texte, une galerie, une liste de documents.
 </Callout>
 
 <Promesse vers="dev/api/le-routeur-metier" section="Le router métier (là où l’intention devient action)">

@@ -108,7 +108,7 @@ Un contenu rendu en HTML brut est une **entrée utilisateur** jusqu’à preuve 
 
 ## Une allowlist
 
-Deux stratégies existent pour assainir. Une **liste noire** retire ce qu’on sait dangereux (`javascript:`, `position: fixed`…) ; elle échoue au premier cas qu’on n’a pas prévu (`JaVaScRiPt:`, une entité HTML, une autre propriété CSS). Une **allowlist** (en français, *liste blanche*) ne garde que ce qu’on sait sûr ; un cas imprévu est retiré par défaut. Le projet utilise la seconde, dans `packages/contracts/src/page/richText.ts`.
+Deux stratégies existent pour **assainir** (*sanitize*). Une **liste noire** retire ce qu’on sait dangereux (`javascript:`, `position: fixed`…) ; elle échoue au premier cas qu’on n’a pas prévu (`JaVaScRiPt:`, une entité HTML, une autre propriété CSS). Une **allowlist** (en français, *liste blanche*) ne garde que ce qu’on sait sûr ; un cas imprévu est retiré par défaut. Le projet utilise la seconde, dans `packages/contracts/src/page/richText.ts`.
 
 D’abord, ce qu’est un lien sûr :
 

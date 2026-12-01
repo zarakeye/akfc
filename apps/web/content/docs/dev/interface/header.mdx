@@ -137,7 +137,7 @@ Une cloche qui a quelque chose à signaler s'agite brièvement toutes les six se
 Les compteurs viennent de requêtes tRPC (`useQuery`), donc du cache de React Query. Une action qui change un compteur (un dépôt, une validation, une lecture) invalide la requête correspondante, et la cloche se met à jour sans rien savoir de l'action. Une version antérieure faisait un seul appel au montage, rangé dans un `useState` : hors du cache, aucune invalidation ne pouvait l'atteindre, et il fallait recharger la page pour voir un compteur juste.
 
 <Promesse vers="dev/api/le-circuit-complet" section="🖥️ Côté navigateur : deux clients">
-Une requête tRPC appelle une procédure du serveur depuis le navigateur. Sa réponse est gardée dans un **cache** (celui de React Query), partagé par tous les composants qui posent la même question. **Invalider** une requête, c’est déclarer sa réponse périmée : chaque composant qui l’affiche la redemande, et se met à jour.
+Une requête tRPC appelle une procédure du serveur depuis le navigateur. Sa réponse est gardée dans un **cache** (celui de React Query), partagé par tous les composants qui posent la même question. **Invalider** (*invalidate*) une requête, c’est déclarer sa réponse périmée : chaque composant qui l’affiche la redemande, et se met à jour.
 </Promesse>
 
 ## Le menu du membre

@@ -49,7 +49,7 @@ Cette partie emploie, dès ses premières lignes, une poignée de mots que l’o
 
 Le navigateur et le serveur ne se parlent pas en continu. Ils échangent des **requêtes** et des **réponses** HTTP : le navigateur envoie une requête (« donne-moi la page /profil », « exécute la procédure `auth.changePassword` »), le serveur répond, et l’échange est terminé. Chaque clic, chaque chargement de page, chaque appel tRPC est une requête **indépendante**.
 
-HTTP est dit **sans état** : le serveur ne garde, d’une requête à l’autre, aucun souvenir de celui qui lui parle. La deuxième requête d’un membre lui arrive exactement comme la première d’un inconnu. Si rien d’autre n’existait, il faudrait renvoyer son adresse et son mot de passe à chaque clic.
+HTTP est dit **sans état** (*stateless*) : le serveur ne garde, d’une requête à l’autre, aucun souvenir de celui qui lui parle. La deuxième requête d’un membre lui arrive exactement comme la première d’un inconnu. Si rien d’autre n’existait, il faudrait renvoyer son adresse et son mot de passe à chaque clic.
 
 Toute l’authentification qui suit sert à **réparer cet oubli**, sans redemander le mot de passe.
 
@@ -92,7 +92,7 @@ L’analogie la plus juste est celle du **vestiaire**. On dépose son manteau (o
 
 ### Le jeton signé : un ticket infalsifiable
 
-Le cookie ne contient pas l’identifiant de session tel quel : il contient un **jeton**, au format **JWT** (*JSON Web Token*). Un JWT est une chaîne en trois parties séparées par des points : un en-tête (l’algorithme employé), un **contenu** (dans le projet : l’identifiant de la session, la date d’émission et la date d’expiration), et une **signature**.
+Le cookie ne contient pas l’identifiant de session tel quel : il contient un **jeton** signé (*signed token*), au format **JWT** (*JSON Web Token*). Un JWT est une chaîne en trois parties séparées par des points : un en-tête (l’algorithme employé), un **contenu** (dans le projet : l’identifiant de la session, la date d’émission et la date d’expiration), et une **signature**.
 
 La signature est calculée à partir du contenu et d’un **secret** que seul le serveur connaît (`JWT_SECRET`, algorithme HS256). Changer une seule lettre du contenu rend la signature fausse, et refaire une signature juste exige le secret. À chaque requête, le serveur recalcule la signature : si elle ne correspond pas, le jeton est rejeté sans même interroger la base.
 
@@ -109,7 +109,7 @@ Le mot de passe, lui, n’est jamais stocké. La base garde son **hash** (en fra
 Deux façons pour une session de finir, à ne pas confondre :
 
 - l’**expiration** est **prévue** : une date de fin, fixée à la naissance (sept jours ici). Personne n’a à intervenir ;
-- la **révocation** est une **décision**, prise avant cette date : le membre se déconnecte, change son mot de passe, ou le réinitialise. Dans le projet, révoquer, c’est **supprimer la ligne** `Session` : le cookie, même intact et bien signé, ne désigne plus rien.
+- la **révocation** (*revocation*) est une **décision**, prise avant cette date : le membre se déconnecte, change son mot de passe, ou le réinitialise. Dans le projet, révoquer, c’est **supprimer la ligne** `Session` : le cookie, même intact et bien signé, ne désigne plus rien.
 
 C’est précisément pour pouvoir révoquer que la session vit en base, et pas seulement dans le jeton (« Pour aller plus loin », plus bas).
 
@@ -152,8 +152,8 @@ Et chaque maillon doit être correctement compris pour que l'ensemble tienne.
 
 Ces sous-questions se rangent en deux familles, qu’il faut distinguer dès maintenant parce que tout le reste de la partie les sépare.
 
-- **Qui est-ce ?** C’est l’**authentification** : relier une requête à un compte, de façon fiable, à chaque fois.
-- **A-t-il le droit ?** C’est l’**autorisation** : décider, pour ce compte, si l’action demandée est permise.
+- **Qui est-ce ?** C’est l’**authentification** (*authentication*, abrégé *authn*) : relier une requête à un compte, de façon fiable, à chaque fois.
+- **A-t-il le droit ?** C’est l’**autorisation** (*authorization*, abrégé *authz*) : décider, pour ce compte, si l’action demandée est permise.
 
 Le projet traite la première avec un mot de passe, un cookie et une session en base ; la seconde avec des groupes de membres <Cf vers="dev/auth/les-droits-par-les-groupes" />. La partie « API » a montré où ces deux réponses sont consommées — `protectedProcedure`, `isAdmin`. Il reste à voir d’où elles viennent.
 

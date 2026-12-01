@@ -42,7 +42,7 @@ Si une étape échoue, les précédentes ne doivent pas rester à moitié faites
   fullFileTitle="Voir le fichier complet"
 />
 
-Dans la fonction passée à `$transaction`, toutes les requêtes passent par `tx`, et non par `prisma` : elles s’exécutent dans la même transaction PostgreSQL. Si une exception sort de la fonction, PostgreSQL annule l’ensemble : la discipline n’est pas créée, et son dossier n’a pas de libellé. On dit de l’opération qu’elle est **atomique** : vue de l’extérieur, elle réussit tout entière ou n’a jamais eu lieu.
+Dans la fonction passée à `$transaction`, toutes les requêtes passent par `tx`, et non par `prisma` : elles s’exécutent dans la même transaction PostgreSQL. Si une exception sort de la fonction, PostgreSQL annule l’ensemble : la discipline n’est pas créée, et son dossier n’a pas de libellé. On dit de l’opération qu’elle est **atomique** (*atomic*) : vue de l’extérieur, elle réussit tout entière ou n’a jamais eu lieu.
 
 Deux détails de ce bloc valent d’être lus.
 
@@ -94,7 +94,7 @@ Ce bloc montre aussi que le SQL brut demande plus d’attention que l’API. Dan
   fullFileTitle="Voir le fichier complet"
 />
 
-Ces deux requêtes ressemblent à des chaînes de caractères, mais ce n’en sont pas. `$executeRaw` est un **gabarit étiqueté** : les valeurs écrites entre `${…}` ne sont pas collées dans le texte SQL, elles sont transmises à PostgreSQL comme des **paramètres**, à part. Un chemin de dossier contenant une apostrophe ou un fragment de SQL ne peut donc rien **injecter**. Une **injection SQL**, c’est une valeur qui, collée telle quelle dans le texte d’une requête, en change le sens : `'; DROP TABLE "User"; --` termine la chaîne attendue et ajoute un ordre de son cru. La règle qui en découle : ne jamais construire une requête SQL par concaténation, et ne jamais utiliser `$executeRawUnsafe` avec une valeur venue de l’extérieur.
+Ces deux requêtes ressemblent à des chaînes de caractères, mais ce n’en sont pas. `$executeRaw` est un **gabarit étiqueté** (*tagged template*) : les valeurs écrites entre `${…}` ne sont pas collées dans le texte SQL, elles sont transmises à PostgreSQL comme des **paramètres**, à part. Un chemin de dossier contenant une apostrophe ou un fragment de SQL ne peut donc rien **injecter**. Une **injection SQL** (*SQL injection*), c’est une valeur qui, collée telle quelle dans le texte d’une requête, en change le sens : `'; DROP TABLE "User"; --` termine la chaîne attendue et ajoute un ordre de son cru. La règle qui en découle : ne jamais construire une requête SQL par concaténation, et ne jamais utiliser `$executeRawUnsafe` avec une valeur venue de l’extérieur.
 
 <Callout type="info">
 Le SQL brut sort du filet de Prisma : ni le type du résultat ni le nom des colonnes ne sont vérifiés à la compilation. Une colonne renommée dans le schéma casse ces requêtes sans que `pnpm typecheck` le voie. C’est pour cela qu’elles restent rares, courtes, et commentées.
