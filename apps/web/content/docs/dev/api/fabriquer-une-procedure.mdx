@@ -245,14 +245,14 @@ Il faut être très net sur ces termes. Ils sont souvent confondus, et cette con
 Le troisième niveau ne peut pas vivre dans la chaîne : pour savoir si un membre peut écrire dans un dossier, il faut connaître le dossier, c’est-à-dire l’entrée. Les procédures du finder commencent donc par une garde qui reçoit le chemin (`assertCanReadPath`, `assertCanTrashPaths`…).
 
 <Promesse vers="dev/finder/trois-finders-en-un" section="Déposer, à côté du finder">
-Le **finder** est l’explorateur de fichiers du tableau de bord : des dossiers, des fichiers, des droits qui dépendent du dossier. Ses gardes se lisent avec lui.
+Le **finder** est l’explorateur de fichiers du panneau de contrôle : des dossiers, des fichiers, des droits qui dépendent du dossier. Ses gardes se lisent avec lui.
 </Promesse>
 
 ---
 
 ## Troisième exemple : une écriture complète
 
-Les deux exemples précédents sont courts. Une écriture réelle accumule plus d’étapes ; `discipline.create`, qu’un administrateur appelle depuis le tableau de bord, les montre toutes.
+Les deux exemples précédents sont courts. Une écriture réelle accumule plus d’étapes ; `discipline.create`, qu’un administrateur appelle depuis le panneau de contrôle, les montre toutes.
 
 **1. L’entrée est validée par Zod.** Le schéma décrit chaque champ, et tRPC refuse la requête avant même d’exécuter la procédure si l’entrée ne le respecte pas. Le type TypeScript de l’entrée est déduit du schéma : une seule déclaration sert de validation et de type.
 

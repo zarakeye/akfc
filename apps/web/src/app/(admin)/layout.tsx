@@ -6,14 +6,14 @@ import { getSessionFromRequest } from "@akfc/backend/modules/auth/getSessionFrom
 import { handledCategoryIds } from "@akfc/backend/modules/tickets/ticketQueries.service.ts";
 
 /**
- * Garde SERVEUR de tout le tableau de bord (`/dashboard/**`).
+ * Garde SERVEUR de tout le panneau de contrôle (`/dashboard/**`).
  *
- * Le layout du tableau de bord est un composant client : il ne peut pas lire la session en
+ * Le layout du panneau de contrôle est un composant client : il ne peut pas lire la session en
  * base. Ce layout serveur, placé au-dessus de lui, s'exécute avant tout rendu et ne laisse
  * passer que :
  *   - les administrateurs ;
  *   - les membres qui traitent des demandes (tickets) d'au moins une catégorie.
- * Les autres sont renvoyés à l'accueil, sans voir le squelette du tableau de bord.
+ * Les autres sont renvoyés à l'accueil, sans voir le squelette du panneau de contrôle.
  *
  * Ce n'est pas la seule protection : le proxy filtre déjà les visiteurs sans jeton, et chaque
  * procédure tRPC d'administration exige `isAdmin`. Ce layout ajoute la garde de l'INTERFACE.

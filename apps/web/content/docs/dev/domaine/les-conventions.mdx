@@ -315,7 +315,7 @@ Chaque routeur l’applique par une petite fonction, `visibleTo`, qui rend un fi
   fullFileTitle="Voir le fichier complet"
 />
 
-Toutes les lectures du routeur l’ajoutent à leur `where`, y compris celles qui servent surtout le tableau de bord : une procédure publique peut être appelée par n’importe qui.
+Toutes les lectures du routeur l’ajoutent à leur `where`, y compris celles qui servent surtout le panneau de contrôle : une procédure publique peut être appelée par n’importe qui.
 
 <Promesse vers="dev/api/proteger-une-procedure" section="5) Le piège des lectures publiques : l’histoire des brouillons">
 Une procédure **publique** répond sans demander qui appelle ; une procédure **protégée** exige un membre connecté. Une lecture publique qui oublierait le filtre livrerait les brouillons à quiconque sait l’appeler, même sans passer par le site.

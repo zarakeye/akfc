@@ -4,7 +4,7 @@ import { DISCIPLINES } from "./data.mjs";
 
 /**
  * La galerie publique range ses disciplines comme le menu « Nos disciplines » : la famille d'abord
- * (son rang, réglé dans le tableau de bord), puis le nom. Elle suivait une liste de noms écrite
+ * (son rang, réglé dans le panneau de contrôle), puis le nom. Elle suivait une liste de noms écrite
  * dans le code : une discipline renommée ou nouvelle tombait en fin de liste. Les données de test
  * placent « Arnis (e2e) », première dans l'alphabet, dans la famille de rang 2.
  */

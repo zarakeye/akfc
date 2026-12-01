@@ -1,6 +1,6 @@
 ---
 title: "Le routage : dossiers, groupes et layouts"
-description: "Comment une URL devient une page, pourquoi le site, le tableau de bord et la documentation ont chacun leur enveloppe, et comment l'accès au tableau de bord est contrôlé à trois niveaux ?"
+description: "Comment une URL devient une page, pourquoi le site, le panneau de contrôle et la documentation ont chacun leur enveloppe, et comment l'accès au panneau de contrôle est contrôlé à trois niveaux ?"
 section: "Fondations front"
 order: 1
 prerequis:
@@ -90,7 +90,7 @@ Le projet abrite trois mondes aux mises en page opposées.
 
 Le **site public** est fait de pages longues dont le document entier défile. Un visiteur arrive souvent par un moteur de recherche : la page doit être complète dès le premier octet reçu.
 
-Le **panneau de contrôle** (`/dashboard`, qu’on appelle aussi le tableau de bord) est une application : il occupe exactement la hauteur de l'écran, avec un header fixe, une barre latérale, et une zone de contenu qui défile seule.
+Le **panneau de contrôle** (`/dashboard`) est une application : il occupe exactement la hauteur de l'écran, avec un header fixe, une barre latérale, et une zone de contenu qui défile seule.
 
 La **documentation** a sa propre barre latérale et pas de header du site.
 
@@ -108,7 +108,7 @@ Un nom entre parenthèses n'existe que dans les fichiers. Partout où l'on raiso
 
 ## Trois niveaux de contrôle
 
-Le tableau de bord contient des données personnelles. Son accès est contrôlé à trois niveaux, chacun avec un rôle précis.
+Le panneau de contrôle contient des données personnelles. Son accès est contrôlé à trois niveaux, chacun avec un rôle précis.
 
 Cette section emploie des mots de l’authentification, traitée plus loin. Pour la suivre, il suffit de ceci :
 
@@ -172,7 +172,7 @@ Ils restent disponibles en développement et répondent 404 en production, comme
 
 ### Le layout serveur : vérifier les rôles
 
-Le dossier `(admin)` porte un layout serveur, `app/(admin)/layout.tsx`. Il s'exécute avant tout rendu du tableau de bord et a le droit de lire la base :
+Le dossier `(admin)` porte un layout serveur, `app/(admin)/layout.tsx`. Il s'exécute avant tout rendu du panneau de contrôle et a le droit de lire la base :
 
 ```tsx
 // apps/web/src/app/(admin)/layout.tsx (extrait)
@@ -191,7 +191,7 @@ export default async function AdminZoneLayout({ children }: { children: ReactNod
 }
 ```
 
-Il laisse passer deux profils : les administrateurs, et les membres qui traitent les demandes d'au moins une catégorie de tickets (leur boîte de réception est dans le tableau de bord). `handledCategoryIds` est la fonction du module des tickets : la règle « qui traite quoi » n'est écrite qu'une fois dans le projet. Tout autre membre est renvoyé à l'accueil avant qu'une seule ligne du tableau de bord ne soit rendue.
+Il laisse passer deux profils : les administrateurs, et les membres qui traitent les demandes d'au moins une catégorie de tickets (leur boîte de réception est dans le panneau de contrôle). `handledCategoryIds` est la fonction du module des tickets : la règle « qui traite quoi » n'est écrite qu'une fois dans le projet. Tout autre membre est renvoyé à l'accueil avant qu'une seule ligne du panneau de contrôle ne soit rendue.
 
 ### tRPC : protéger les données
 
@@ -217,11 +217,11 @@ C'est lui qui a le dernier mot : même une requête qui contournerait l'interfac
 **Défense en profondeur** : le proxy écarte les visiteurs sans session, le layout serveur vérifie les rôles avant d'afficher l'interface, tRPC protège les données. Chaque niveau reste correct même si le précédent cédait.
 </Callout>
 
-Pourquoi la vérification des rôles vit-elle dans un layout à part, au-dessus de celui du tableau de bord ? La réponse tient à la nature de chaque layout.
+Pourquoi la vérification des rôles vit-elle dans un layout à part, au-dessus de celui du panneau de contrôle ? La réponse tient à la nature de chaque layout.
 
 ## Le layout racine
 
-`app/layout.tsx` enveloppe tout : le site, le tableau de bord, la documentation. Chaque ligne qu'on y ajoute s'exécute pour chaque page. Il ne contient donc que l'universel, et il s'exécute côté serveur.
+`app/layout.tsx` enveloppe tout : le site, le panneau de contrôle, la documentation. Chaque ligne qu'on y ajoute s'exécute pour chaque page. Il ne contient donc que l'universel, et il s'exécute côté serveur.
 
 Il lit dans la base le titre et la description du site, réglés par les administrateurs :
 
@@ -282,7 +282,7 @@ La mise en page laisse défiler le document. `min-h-dvh` garde le footer en bas 
 Le principe : **ce que le serveur peut savoir avant d'envoyer la page, il le met dans la page**. Le navigateur n'a pas à redemander ce que le serveur connaissait déjà.
 </Callout>
 
-## Le layout du tableau de bord
+## Le layout du panneau de contrôle
 
 `app/(admin)/dashboard/layout.tsx` commence par `'use client'`. Il gère un état (l'ouverture du tiroir de navigation sur téléphone) et réagit au clavier, ce qu'un composant serveur ne sait pas faire. Un composant client, en revanche, ne lit pas la base : c'est pourquoi la vérification des rôles se fait un niveau au-dessus, dans le layout serveur de `(admin)`. **Le serveur décide, le client affiche.**
 
@@ -397,7 +397,7 @@ Pour savoir qui est connecté dans un composant, on appelle `useCurrentUser()`, 
 
 ## À suivre
 
-Trois décisions de ce chapitre reposent sur la même distinction. Le proxy ne vérifie pas les rôles parce qu'il n'a pas accès à la base. La vérification des rôles vit au-dessus du tableau de bord parce que celui-ci est un composant client. Le header lit une session fournie par le serveur parce que le store client y est vide.
+Trois décisions de ce chapitre reposent sur la même distinction. Le proxy ne vérifie pas les rôles parce qu'il n'a pas accès à la base. La vérification des rôles vit au-dessus du panneau de contrôle parce que celui-ci est un composant client. Le header lit une session fournie par le serveur parce que le store client y est vide.
 
 D'un côté, du code qui s'exécute sur le serveur, lit la base et connaît le visiteur. De l'autre, du code qui s'exécute dans le navigateur, réagit aux clics, et ne sait que ce qu'on lui transmet. Cette frontière traverse chaque fichier du projet, et elle se déclare d'un seul mot en première ligne : `'use client'`.
 

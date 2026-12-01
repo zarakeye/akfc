@@ -17,7 +17,7 @@ Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune 
 <Installer paquets="clsx tailwind-merge class-variance-authority lucide-react radix-ui @radix-ui/react-slot @radix-ui/react-label" dans="web" />
 <Installer paquets="@tailwindcss/typography tw-animate-css" dans="web" dev />
 
-Ce chapitre suit le chemin d'une couleur et d'un espacement, de leur déclaration jusqu'à l'écran. Tout repose sur un même outil : les **variables CSS**. Elles portent les couleurs du thème, ce qui permet de basculer en mode sombre sans réécrire un composant ; elles portent aussi la typographie des pages, ce qui permet à un administrateur de la régler depuis le tableau de bord.
+Ce chapitre suit le chemin d'une couleur et d'un espacement, de leur déclaration jusqu'à l'écran. Tout repose sur un même outil : les **variables CSS**. Elles portent les couleurs du thème, ce qui permet de basculer en mode sombre sans réécrire un composant ; elles portent aussi la typographie des pages, ce qui permet à un administrateur de la régler depuis le panneau de contrôle.
 
 ## Tailwind 4 : la configuration est dans la feuille de style
 
@@ -168,7 +168,7 @@ Deux écritures restent permises partout, parce qu'elles disent exactement ce qu
 - le blanc et le noir **translucides** (`bg-black/50`, `text-white/70`) : un voile posé sur une photo ou une vidéo, pas sur la page ;
 - une **valeur arbitraire** (`bg-[#fff]`) : une couleur qui ne doit pas suivre le thème. La pastille blanche des logos de partenaires en est l'exemple : un logo est dessiné pour un fond blanc, en clair comme en sombre.
 
-Le reste passe par une **liste d'exceptions**, un fichier par ligne avec sa raison : l'en-tête et le pied de page, noirs dans les deux thèmes ; la barre latérale du centre de contrôle ; la caméra, dont le flash blanc éclaire réellement le visage ; les badges de statut ; les encadrés et les blocs de code de la doc, qui ont leur propre palette. Une exception qui n'a plus de couleur fixe doit sortir de la liste, et la garde le signale aussi.
+Le reste passe par une **liste d'exceptions**, un fichier par ligne avec sa raison : l'en-tête et le pied de page, noirs dans les deux thèmes ; la barre latérale du panneau de contrôle ; la caméra, dont le flash blanc éclaire réellement le visage ; les badges de statut ; les encadrés et les blocs de code de la doc, qui ont leur propre palette. Une exception qui n'a plus de couleur fixe doit sortir de la liste, et la garde le signale aussi.
 
 <CodeExample
   language="javascript"
@@ -220,7 +220,7 @@ Quelques choix de valeurs :
 
 - la largeur du texte (`--akfc-measure`) est en **`ch`**, la largeur d'un caractère : la ligne garde environ 68 caractères quelle que soit la taille de la police, dans la plage de lecture confortable (45 à 75) ;
 - les trois premiers niveaux de titre sont **fluides** : la taille grandit avec la fenêtre, entre un minimum et un maximum lisibles ;
-- les blocs à deux colonnes interrogent **leur propre largeur** avec des container queries (`@container`), et non celle de la fenêtre. Un même bloc s'affiche en effet sur toute la largeur du site public et, dans le tableau de bord, à côté d'une barre latérale.
+- les blocs à deux colonnes interrogent **leur propre largeur** avec des container queries (`@container`), et non celle de la fenêtre. Un même bloc s'affiche en effet sur toute la largeur du site public et, dans le panneau de contrôle, à côté d'une barre latérale.
 
 Pour les titres, seules les bornes sont des variables. Le `clamp(minimum, valeur préférée, maximum)` est écrit sur la règle du titre :
 
@@ -316,7 +316,7 @@ L'enregistrement est réservé aux administrateurs, comme celui du texte d'accue
   fullFileTitle="Voir le fichier complet"
 />
 
-Le tableau de bord ne s'affiche qu'aux administrateurs, mais une procédure tRPC peut être appelée directement, sans passer par aucune page. Le contrôle doit donc se trouver dans la procédure elle-même. Une server action obéit à la même règle : point d'accès public, elle lit elle-même la session <Cf vers="dev/membres/profil-et-premiere-connexion" />.
+Le panneau de contrôle ne s'affiche qu'aux administrateurs, mais une procédure tRPC peut être appelée directement, sans passer par aucune page. Le contrôle doit donc se trouver dans la procédure elle-même. Une server action obéit à la même règle : point d'accès public, elle lit elle-même la session <Cf vers="dev/membres/profil-et-premiere-connexion" />.
 
 ### L'injection : une feuille calculée au rendu serveur
 

@@ -2,7 +2,7 @@ import { STORAGE_REGION_LABEL, type StorageRegion } from "./legalSettings.schema
 
 /*
  * Les traitements de données personnelles du site, décrits UNE fois : la politique de
- * confidentialité (page publique) et le registre des traitements (art. 30 RGPD, tableau de bord)
+ * confidentialité (page publique) et le registre des traitements (art. 30 RGPD, panneau de contrôle)
  * en sont deux présentations. Toute évolution du site qui collecte une donnée nouvelle s'ajoute
  * ici, et les deux documents suivent.
  */

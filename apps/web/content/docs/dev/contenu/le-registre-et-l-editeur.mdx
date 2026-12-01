@@ -35,13 +35,13 @@ Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune 
 
 ## Les parcours du chapitre
 
-Un parcours traverse ce chapitre : l’administrateur qui compose une page dans le tableau de bord, choisit des fichiers, regarde les aperçus et enregistre.
+Un parcours traverse ce chapitre : l’administrateur qui compose une page dans le panneau de contrôle, choisit des fichiers, regarde les aperçus et enregistre.
 
 <Parcours />
 
 ## Ce qu’il faut pour un bloc
 
-Pour qu’un type de bloc existe vraiment, il faut quatre choses : un **schéma** dans le contrat <Cf vers="dev/contenu/un-contenu-fait-de-blocs" />, un **éditeur** dans le tableau de bord, un **rendu** sur le site, et une entrée dans le menu « + » qui l’ajoute. Les trois dernières sont réunies dans une **définition** :
+Pour qu’un type de bloc existe vraiment, il faut quatre choses : un **schéma** dans le contrat <Cf vers="dev/contenu/un-contenu-fait-de-blocs" />, un **éditeur** dans le panneau de contrôle, un **rendu** sur le site, et une entrée dans le menu « + » qui l’ajoute. Les trois dernières sont réunies dans une **définition** :
 
 <CodeExample
   language="tsx"
@@ -69,7 +69,7 @@ Voici une définition complète :
   fullFileTitle="Voir le fichier complet"
 />
 
-`Editor` est un composant **client**, utilisé dans le tableau de bord. `View` est un composant **serveur** : son fichier s’appelle `view.server.tsx`, et il ne s’exécute jamais dans le navigateur <Cf vers="dev/contenu/le-rendu-serveur" />. `defaultData` fabrique le bloc vide que le menu « + » insère ; l’identifiant lui est fourni par le constructeur.
+`Editor` est un composant **client**, utilisé dans le panneau de contrôle. `View` est un composant **serveur** : son fichier s’appelle `view.server.tsx`, et il ne s’exécute jamais dans le navigateur <Cf vers="dev/contenu/le-rendu-serveur" />. `defaultData` fabrique le bloc vide que le menu « + » insère ; l’identifiant lui est fourni par le constructeur.
 
 ## Un registre que le compilateur vérifie
 

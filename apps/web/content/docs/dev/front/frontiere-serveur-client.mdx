@@ -10,7 +10,7 @@ prerequis:
 import { Callout } from "#features/docs/ui/Callout.tsx"
 import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
-> **Précédemment.** Le proxy ne vérifie pas les rôles parce qu'il n'a pas accès à la base. La vérification des rôles vit au-dessus du tableau de bord parce que celui-ci est un composant client. Le header lit une session fournie par le serveur parce que le store client y est vide. Trois décisions, une même frontière.
+> **Précédemment.** Le proxy ne vérifie pas les rôles parce qu'il n'a pas accès à la base. La vérification des rôles vit au-dessus du panneau de contrôle parce que celui-ci est un composant client. Le header lit une session fournie par le serveur parce que le store client y est vide. Trois décisions, une même frontière.
 
 ## Deux mondes dans le même dépôt
 
@@ -18,7 +18,7 @@ Dans l'App Router, un composant est **serveur par défaut**. Il s'exécute sur l
 
 Un composant **client** est envoyé au navigateur, où il s'exécute aussi. Il peut garder un état (`useState`), réagir aux événements, utiliser les API du navigateur. Il ne peut ni lire la base, ni lire un secret.
 
-<DocsTable columnsJson='["","Composant serveur","Composant client"]' rowsJson='[["S’exécute","sur le serveur, à chaque requête (ou au build)","sur le serveur pour le premier HTML, puis dans le navigateur"],["Peut être async, lire Prisma, les cookies, les secrets","oui","non"],["Peut utiliser useState, useEffect, des gestionnaires d’événements","non","oui"],["Son code part dans le JavaScript du navigateur","non","oui"],["Dans le projet","les pages publiques, les layouts racine, public et (admin)","le header, les formulaires, le finder, le tableau de bord : environ 300 fichiers"]]' />
+<DocsTable columnsJson='["","Composant serveur","Composant client"]' rowsJson='[["S’exécute","sur le serveur, à chaque requête (ou au build)","sur le serveur pour le premier HTML, puis dans le navigateur"],["Peut être async, lire Prisma, les cookies, les secrets","oui","non"],["Peut utiliser useState, useEffect, des gestionnaires d’événements","non","oui"],["Son code part dans le JavaScript du navigateur","non","oui"],["Dans le projet","les pages publiques, les layouts racine, public et (admin)","le header, les formulaires, le finder, le panneau de contrôle : environ 300 fichiers"]]' />
 
 Le choix par défaut sert le site public : une page serveur arrive complète, sans JavaScript à télécharger pour l'afficher, et sans aller-retour pour charger ses données. Le JavaScript n'est envoyé que pour ce qui doit être interactif.
 
@@ -82,7 +82,7 @@ Un composant serveur peut rendre un composant client : c'est le cas courant. Le 
 
 L'inverse est impossible par import : un fichier importé par un composant client devient client à son tour. Un composant client ne peut pas importer une page qui lit la base.
 
-Il peut en revanche **recevoir** du contenu serveur, déjà rendu, par une propriété, le plus souvent `children`. C'est exactement ce que fait le layout du tableau de bord : il est client (tiroir, clavier), mais chaque page qu'il enveloppe reste un composant serveur, rendu sur le serveur puis passé comme `children` :
+Il peut en revanche **recevoir** du contenu serveur, déjà rendu, par une propriété, le plus souvent `children`. C'est exactement ce que fait le layout du panneau de contrôle : il est client (tiroir, clavier), mais chaque page qu'il enveloppe reste un composant serveur, rendu sur le serveur puis passé comme `children` :
 
 <CodeExample
   language="tsx"
@@ -95,7 +95,7 @@ Il peut en revanche **recevoir** du contenu serveur, déjà rendu, par une propr
   fullFileTitle="Voir le fichier complet"
 />
 
-Le layout client ne sait rien de ces pages ; il place un contenu qu'il reçoit tout fait. C'est ce qui permet à une page du tableau de bord de lire la base elle-même, bien qu'elle s'affiche à l'intérieur d'un composant client.
+Le layout client ne sait rien de ces pages ; il place un contenu qu'il reçoit tout fait. C'est ce qui permet à une page du panneau de contrôle de lire la base elle-même, bien qu'elle s'affiche à l'intérieur d'un composant client.
 
 <Callout type="info">
 Pour mettre du serveur dans du client, on ne l'importe pas : on le **passe** (children, ou toute propriété qui reçoit du JSX).

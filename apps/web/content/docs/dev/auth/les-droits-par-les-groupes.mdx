@@ -1,6 +1,6 @@
 ---
 title: "Les droits par les groupes"
-description: "L’autorisation dans le projet : des groupes plutôt que des rôles, les niveaux VIEWER et EDITOR, l’héritage par la hiérarchie, le groupe Administrateurs et ses deux protections, les gardes qui s’appuient sur une seule source pour chaque règle, le layout du tableau de bord et les pages en construction."
+description: "L’autorisation dans le projet : des groupes plutôt que des rôles, les niveaux VIEWER et EDITOR, l’héritage par la hiérarchie, le groupe Administrateurs et ses deux protections, les gardes qui s’appuient sur une seule source pour chaque règle, le layout du panneau de contrôle et les pages en construction."
 section: "Authentification et droits"
 order: 9
 prerequis:
@@ -110,7 +110,7 @@ Une **garde** est une fonction qui vérifie un droit **avant** une action, et qu
 
 Les gardes du projet s’appuient toutes sur ces deux règles — administrateur, accès à un espace :
 
-<DocsTable columnsJson='["Garde","Règle"]' rowsJson='[["assertCanReadPath","Lire un dossier du finder : administrateur, ou accès à l’espace du groupe visé."],["assertCanWriteGroupSpace","Déposer dans l’espace d’un groupe : administrateur, ou EDITOR."],["canReadStorageKey","Obtenir un fichier privé : administrateur, accès à l’espace du groupe, ou propriétaire de l’espace personnel."],["assertCanTrashPaths","Jeter : administrateur partout, EDITOR dans l’espace de son groupe."],["Layout serveur (admin)","Ouvrir le tableau de bord : administrateur, ou traitant d’au moins une catégorie de demandes."]]' />
+<DocsTable columnsJson='["Garde","Règle"]' rowsJson='[["assertCanReadPath","Lire un dossier du finder : administrateur, ou accès à l’espace du groupe visé."],["assertCanWriteGroupSpace","Déposer dans l’espace d’un groupe : administrateur, ou EDITOR."],["canReadStorageKey","Obtenir un fichier privé : administrateur, accès à l’espace du groupe, ou propriétaire de l’espace personnel."],["assertCanTrashPaths","Jeter : administrateur partout, EDITOR dans l’espace de son groupe."],["Layout serveur (admin)","Ouvrir le panneau de contrôle : administrateur, ou traitant d’au moins une catégorie de demandes."]]' />
 
 <Callout type="info">
 Une seule source pour chaque règle : « administrateur » se lit toujours dans le groupe Administrateurs, « accès à un espace » toujours par `resolveGroupAccessForUser`. Aucune garde ne réécrit sa propre version de la règle.
@@ -120,9 +120,9 @@ Les gardes d’espace ne peuvent pas vivre dans la chaîne d’une procédure, c
 
 ---
 
-## Le tableau de bord : une garde pour l’interface
+## Le panneau de contrôle : une garde pour l’interface
 
-Les procédures d’administration se protègent elles-mêmes. Mais l’**interface** du tableau de bord mérite aussi sa garde : sans elle, un membre qui ouvre `/dashboard` verrait le squelette des écrans, avec des listes vides et des erreurs. Un **layout**, dans Next, est un composant qui enveloppe toutes les pages d’un dossier (`app/(admin)/dashboard/layout.tsx` enveloppe chaque page du tableau de bord). Rendu sur le serveur, il s’exécute avant elles, et peut refuser de les afficher. C’est ce que fait celui-ci :
+Les procédures d’administration se protègent elles-mêmes. Mais l’**interface** du panneau de contrôle mérite aussi sa garde : sans elle, un membre qui ouvre `/dashboard` verrait le squelette des écrans, avec des listes vides et des erreurs. Un **layout**, dans Next, est un composant qui enveloppe toutes les pages d’un dossier (`app/(admin)/dashboard/layout.tsx` enveloppe chaque page du panneau de contrôle). Rendu sur le serveur, il s’exécute avant elles, et peut refuser de les afficher. C’est ce que fait celui-ci :
 
 <CodeExample
   language="tsx"
@@ -131,7 +131,7 @@ Les procédures d’administration se protègent elles-mêmes. Mais l’**interf
   snippetStart="import type { ReactNode } from"
   snippetEnd="^}"
   snippetHighlight="21-33"
-  snippetTitle="Le layout serveur du tableau de bord"
+  snippetTitle="Le layout serveur du panneau de contrôle"
   fullFileTitle="Voir le fichier complet"
 />
 

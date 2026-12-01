@@ -165,7 +165,7 @@ Les responsabilités se découpent enfin proprement : `submitLogin` porte la log
 
 Relisons le `LoginForm` pédagogique avec un œil plus sévère. React Hook Form y affiche bien ses erreurs (`Email requis`) quand l’utilisateur quitte un champ vide. Mais rien, dans ce composant, n’empêche l’envoi : le `<form>` est branché sur `formAction`, et React l’appelle dès que le bouton est cliqué. Les règles de `register` sont vérifiées quand un champ perd le focus (quand le curseur du clavier le quitte), pour afficher l’erreur ; seul `handleSubmit` les vérifie avant d’envoyer, et `handleSubmit` n’est appelé nulle part. Le formulaire affiche l’erreur… et part quand même.
 
-Le projet a rencontré ce piège, et l’a réglé dans chaque formulaire qui valide côté client avant une server action : catégorie, origine, famille, création et modification de galerie. (Le formulaire de profil, lui, ne valide qu’au serveur : il n’a rien à bloquer, nous le verrons au chapitre 6.) Voici le même montage dans le formulaire d’une catégorie du tableau de bord :
+Le projet a rencontré ce piège, et l’a réglé dans chaque formulaire qui valide côté client avant une server action : catégorie, origine, famille, création et modification de galerie. (Le formulaire de profil, lui, ne valide qu’au serveur : il n’a rien à bloquer, nous le verrons au chapitre 6.) Voici le même montage dans le formulaire d’une catégorie du panneau de contrôle :
 
 <CodeExample
   language="tsx"

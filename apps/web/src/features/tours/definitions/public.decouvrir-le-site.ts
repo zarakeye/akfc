@@ -28,7 +28,7 @@ export const publicDecouvrirLeSite: Tour = {
     {
       target: "header.account",
       title: "Votre compte",
-      body: "Ici, vous vous connectez. Une fois connecté, votre menu (cliquez sur votre prénom) mène à votre profil et à vos documents, et les cloches signalent les nouveautés. Les administrateurs y trouvent aussi le tableau de bord.",
+      body: "Ici, vous vous connectez. Une fois connecté, votre menu (cliquez sur votre prénom) mène à votre profil et à vos documents, et les cloches signalent les nouveautés. Les administrateurs y trouvent aussi le panneau de contrôle.",
       advance: { kind: "next" },
     },
     {

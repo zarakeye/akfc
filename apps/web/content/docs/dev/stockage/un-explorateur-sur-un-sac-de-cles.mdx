@@ -128,7 +128,7 @@ Seule `list` est obligatoire. Les autres méthodes sont des **capacités** <Cf v
 
 Ce découpage permet d’utiliser **le même composant à trois endroits** :
 
-- la **bibliothèque** du tableau de bord (`<Finder adapter={finderStorageAdapter} rootPath={APP_ROOT} />`), qui parle aux procédures `storage.*` ;
+- la **bibliothèque** du panneau de contrôle (`<Finder adapter={finderStorageAdapter} rootPath={APP_ROOT} />`), qui parle aux procédures `storage.*` ;
 - la page **Mes espaces** des membres, avec `memberFinder.adapter.ts`, dont la racine est **virtuelle** — elle n’existe pas dans le stockage — et ne liste que les espaces de groupe accessibles au membre ; Son adapter dit aussi où chercher : sa racine n’existe pas dans le stockage, et la recherche couvre alors tous les espaces du membre.
 - le **sélecteur de médias** (`MediaPicker`), qui monte le Finder en mode panier pour choisir les images d’une page ou d’une galerie <Cf vers="dev/finder/trois-finders-en-un" />.
 

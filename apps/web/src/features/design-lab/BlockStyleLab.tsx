@@ -214,7 +214,7 @@ export function BlockStyleLab(): JSX.Element {
   }
 
   // Réglage enregistré → curseurs, par AJUSTEMENT D'ÉTAT PENDANT LE RENDU et non par un
-  // effet (même motif que le layout du tableau de bord) : un effet qui appelle setState
+  // effet (même motif que le layout du panneau de contrôle) : un effet qui appelle setState
   // déclenche un rendu en cascade, ce que React signale (react-hooks/set-state-in-effect).
   // Ici React relance le rendu sans valider le premier. Le repère `seededFrom` garantit
   // qu'on n'applique chaque réponse du serveur qu'une fois.

@@ -258,7 +258,7 @@ Un même routeur mélange souvent les niveaux. Celui des disciplines expose ses 
 
 Une discipline n’est publique qu’à partir de sa date de publication : sans date, c’est un brouillon ; avec une date future, une publication programmée. Les administrateurs préparent ainsi une nouvelle discipline à leur rythme, et la page publique `/disciplines/[slug]` répond 404 tant qu’elle n’est pas publiée.
 
-Pendant longtemps, pourtant, les brouillons n’étaient pas secrets. Les lectures `discipline.getAll` et `discipline.getById` étaient des `publicProcedure` sans filtre : le tableau de bord en avait besoin pour lister et éditer toutes les disciplines, et seuls les écrans d’administration les appelaient. La page publique, elle, filtrait correctement. Tout semblait juste.
+Pendant longtemps, pourtant, les brouillons n’étaient pas secrets. Les lectures `discipline.getAll` et `discipline.getById` étaient des `publicProcedure` sans filtre : le panneau de contrôle en avait besoin pour lister et éditer toutes les disciplines, et seuls les écrans d’administration les appelaient. La page publique, elle, filtrait correctement. Tout semblait juste.
 
 Mais une procédure publique n’est pas publique « pour les écrans qui l’utilisent » : elle l’est pour quiconque connaît son nom. N’importe quel visiteur pouvait ouvrir `/api/trpc/discipline.getAll` dans son navigateur et lire la liste complète, brouillons compris, avec leur nom, leur description et leur date de publication prévue. Aucune page n’affichait ces informations ; l’API les donnait.
 

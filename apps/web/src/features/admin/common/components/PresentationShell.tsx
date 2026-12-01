@@ -22,7 +22,7 @@ export function PresentationShell({
 }): JSX.Element {
   return (
     // Même puits que les pages publiques : sans lui, l'aperçu admin
-    // s'étalait sur toute la zone du tableau de bord et ne montrait pas la
+    // s'étalait sur toute la zone du panneau de contrôle et ne montrait pas la
     // largeur que la page aurait en ligne.
     <div className="akfc-page">
       <Link

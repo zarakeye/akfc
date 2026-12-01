@@ -38,7 +38,7 @@ function SubmitButton(props: { disabled?: boolean }): JSX.Element {
 /** Destination de retour selon le contexte d'appel (?from=). */
 function resolveBackHref(from: string | null): { href: string; label: string } {
   if (from === "dashboard") {
-    return { href: "/dashboard", label: "Retour au tableau de bord" };
+    return { href: "/dashboard", label: "Retour au panneau de contrôle" };
   }
   return { href: "/profil", label: "Retour au profil" };
 }

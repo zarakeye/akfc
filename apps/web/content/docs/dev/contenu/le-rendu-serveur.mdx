@@ -164,7 +164,7 @@ if (!access) notFound();
 <PageRenderer content={description} audience={audienceFor(access)} />
 ```
 
-`draftAccess` rend `"public"` pour un contenu publié, `"preview"` pour un brouillon vu par un administrateur, `null` sinon. Les aperçus du tableau de bord rendent toujours en `admin`.
+`draftAccess` rend `"public"` pour un contenu publié, `"preview"` pour un brouillon vu par un administrateur, `null` sinon. Les aperçus du panneau de contrôle rendent toujours en `admin`.
 
 `?variant=large` demande la déclinaison de 1 200 pixels d’une image, fabriquée au besoin par la route <Cf vers="dev/stockage/servir-un-fichier" section="Les déclinaisons" /> ; `&as=poster`, l’affiche d’une vidéo.
 

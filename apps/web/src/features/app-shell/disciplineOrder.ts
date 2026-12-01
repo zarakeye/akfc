@@ -1,7 +1,7 @@
 /**
  * L'ordre des disciplines du site, à un seul endroit : celui du menu « Nos disciplines ».
  *
- * Les familles par leur rang (`sortOrder`, réglé dans le tableau de bord), puis par nom ; dans une
+ * Les familles par leur rang (`sortOrder`, réglé dans le panneau de contrôle), puis par nom ; dans une
  * famille, les disciplines par nom ; les disciplines sans famille à la fin. Le menu et la galerie
  * publique le suivent tous deux : changer le rang d'une famille les réordonne ensemble, et
  * renommer une discipline ne la déplace qu'à sa place alphabétique.

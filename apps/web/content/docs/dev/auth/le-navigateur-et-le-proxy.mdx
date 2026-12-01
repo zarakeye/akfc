@@ -154,7 +154,7 @@ Côté navigateur, une fois l’action réussie, le formulaire termine le travai
   filename="LoginForm.tsx"
   snippetStart="  useEffect(() => {"
   snippetLines="21"
-  title="Du cookie au tableau de bord"
+  title="Du cookie au panneau de contrôle"
   stepsJson='[{"title": "Relire la session", "body": "Le cookie est posé, mais la connexion ne renvoie pas la session : le formulaire la demande à getSession, voir l’encart ci-dessous.", "scope": "1-21", "focus": "2-10"}, {"title": "Remplir le store, puis partir", "body": "loginSuccess range la session dans le store, puis le routeur mène à l’accueil.", "scope": "1-21", "focus": "11-12"}, {"title": "Les refus du serveur, sous les champs", "body": "Une erreur de champ renvoyée par l’action rejoint React Hook Form, comme celles qu’il a trouvées lui-même.", "scope": "1-21", "focus": "17-20"}]'
 />
 
@@ -195,7 +195,7 @@ Deux appels, deux responsabilités. Le coût est imperceptible pour le membre ; 
 
 ## Le proxy : pré-filtre à l’entrée des pages protégées
 
-Avant que le tableau de bord ou le profil ne soient rendus, la requête passe par `proxy.ts`.
+Avant que le panneau de contrôle ou le profil ne soient rendus, la requête passe par `proxy.ts`.
 
 Le **proxy**, dans Next, est un fichier spécial (`apps/web/src/proxy.ts`) dont la fonction s’exécute sur le serveur **avant** qu’une page ne soit rendue. Il voit la requête (son adresse, ses cookies) et peut la laisser passer, la rediriger, ou y répondre lui-même. Son `matcher` dit pour quelles adresses il s’exécute : partout ailleurs, il n’est même pas appelé.
 
@@ -228,11 +228,11 @@ Le **proxy**, dans Next, est un fichier spécial (`apps/web/src/proxy.ts`) dont 
 
 ## 🔭 Pour aller plus loin — un proxy qui ne tournait jamais
 
-Le commentaire du `matcher` raconte une erreur instructive. Les pages du tableau de bord vivent dans `app/(admin)/dashboard/…`. Le dossier `(admin)` est un **groupe de routes** : ses parenthèses disent à Next de l’ignorer dans les adresses. La page est servie à `/dashboard/…`, pas à `/(admin)/dashboard/…`.
+Le commentaire du `matcher` raconte une erreur instructive. Les pages du panneau de contrôle vivent dans `app/(admin)/dashboard/…`. Le dossier `(admin)` est un **groupe de routes** : ses parenthèses disent à Next de l’ignorer dans les adresses. La page est servie à `/dashboard/…`, pas à `/(admin)/dashboard/…`.
 
 L’ancien `matcher` visait pourtant `"/(admin)/:path*"`. Aucune adresse ne commençant par `/(admin)`, le proxy ne s’exécutait **jamais**. Rien ne le signalait : aucune erreur, aucune page cassée. Un visiteur sans jeton qui ouvrait `/dashboard` n’était pas renvoyé à l’accueil par le proxy — il passait.
 
-Ce qui a évité le pire, c’est que le proxy n’était pas seul : chaque procédure d’administration exige `isAdmin`. Le visiteur voyait au mieux le squelette du tableau de bord, dont aucune donnée ne se chargeait. Depuis, le `matcher` vise les vraies adresses, et un layout serveur garde aussi l’interface du tableau de bord <Cf vers="dev/auth/les-droits-par-les-groupes" />.
+Ce qui a évité le pire, c’est que le proxy n’était pas seul : chaque procédure d’administration exige `isAdmin`. Le visiteur voyait au mieux le squelette du panneau de contrôle, dont aucune donnée ne se chargeait. Depuis, le `matcher` vise les vraies adresses, et un layout serveur garde aussi l’interface du panneau de contrôle <Cf vers="dev/auth/les-droits-par-les-groupes" />.
 
 C’est la meilleure démonstration du principe de la section suivante : la protection qui compte vit **plus bas**, là où elle ne dépend pas d’une configuration qu’on ne voit pas fonctionner.
 
@@ -278,7 +278,7 @@ Et il ne s’exécute **que** devant les pages listées dans son `matcher` : `/d
 <DocsTable
   title="Qui vérifie quoi ?"
   columnsJson='["Couche","Ce qu’elle vérifie","Ce qu’elle ne fait pas"]'
-  rowsJson='[["proxy.ts (pages /dashboard, /profil)","Présence du cookie, signature du jeton","Recherche en base, droits, membre"],["getSessionFromRequest","Signature + existence en base + expiration + projection","Autorisation"],["Layout serveur du tableau de bord","Session + administrateur (ou traitant de demandes)","Données : chaque procédure se protège elle-même"],["protectedProcedure","Session présente, type resserré","Règles métier de la procédure"],["isAdmin, gardes d’espace","Droit précis : groupe Administrateurs, niveau sur un espace","Validation de l’entrée, exécution"]]'
+  rowsJson='[["proxy.ts (pages /dashboard, /profil)","Présence du cookie, signature du jeton","Recherche en base, droits, membre"],["getSessionFromRequest","Signature + existence en base + expiration + projection","Autorisation"],["Layout serveur du panneau de contrôle","Session + administrateur (ou traitant de demandes)","Données : chaque procédure se protège elle-même"],["protectedProcedure","Session présente, type resserré","Règles métier de la procédure"],["isAdmin, gardes d’espace","Droit précis : groupe Administrateurs, niveau sur un espace","Validation de l’entrée, exécution"]]'
 />
 
 Chaque couche ajoute quelque chose que les précédentes n’ont pas fait. Et surtout : **si une couche tombe**, les autres continuent de protéger — le proxy l’a démontré malgré lui. C’est la définition de la défense en profondeur.
@@ -296,5 +296,5 @@ La CVE-2025-29927 l’a montré à grande échelle, et le `matcher` du projet à
 Nous savons qui parle à chaque requête, côté serveur comme côté navigateur. Reste la seconde question du premier chapitre : a-t-il le droit ?
 
 <Callout type="tip">
-**Chapitre suivant : les droits par les groupes.** Groupes, niveaux d’accès, héritage, le groupe Administrateurs et ses deux protections, les gardes, le tableau de bord et les pages en construction.
+**Chapitre suivant : les droits par les groupes.** Groupes, niveaux d’accès, héritage, le groupe Administrateurs et ses deux protections, les gardes, le panneau de contrôle et les pages en construction.
 </Callout>

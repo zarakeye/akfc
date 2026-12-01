@@ -49,7 +49,7 @@ Deux détails de ce bloc valent d’être lus.
 **L’erreur P2002.** Le `catch` qui entoure la création reconnaît une erreur précise de Prisma : `P2002`, une violation de contrainte d’unicité. Le schéma déclare le slug unique (`@unique`) ; plutôt que de vérifier l’unicité avant d’écrire (une vérification qu’une autre requête pourrait rendre fausse entre-temps), le code laisse la base refuser, puis traduit son refus en erreur lisible (`CONFLICT`). C’est la contrainte du schéma qui fait foi, pas le code.
 
 <Promesse vers="dev/api/gerer-les-erreurs" section="4) Les codes d’erreur tRPC ne sont pas arbitraires">
-Ce code vit dans une **procédure** : une fonction du serveur que le tableau de bord appelle par son nom, et qui reçoit `ctx.prisma`, le client Prisma de la requête. `TRPCError` est la façon dont elle répond « non » ; son `code` (`CONFLICT`, `NOT_FOUND`…) dit à l’interface quel genre de refus c’est.
+Ce code vit dans une **procédure** : une fonction du serveur que le panneau de contrôle appelle par son nom, et qui reçoit `ctx.prisma`, le client Prisma de la requête. `TRPCError` est la façon dont elle répond « non » ; son `code` (`CONFLICT`, `NOT_FOUND`…) dit à l’interface quel genre de refus c’est.
 </Promesse>
 
 **Le commentaire « UNION des deux composites ».** Une discipline a deux contenus (sa description et sa présentation synthétique) et une image de carte. `syncPageMediaReferences` recalcule la liste **complète** des médias utilisés : lui passer un seul des contenus ferait passer les images de l’autre pour orphelines. Le commentaire explique un bug avant qu’il n’arrive.
@@ -65,7 +65,7 @@ Prisma couvre l’immense majorité des besoins. Le projet descend en SQL dans d
 **Une opération que l’API ne sait pas exprimer.** Déplacer un dossier dans le finder, c’est réécrire le début de `fullPath` pour tous les médias qu’il contient (`rewriteAssetPaths`, la seule fonction qui le fait, pour le déplacement comme pour la corbeille). `updateMany` sait donner la même valeur à plusieurs lignes, pas transformer la valeur de chacune :
 
 <Promesse vers="dev/stockage/modifier-sans-casser" section="Déplacer, c’est copier puis supprimer">
-Le **finder** est l’explorateur de fichiers du tableau de bord. Chaque fichier y a, en base, son chemin complet (`fullPath`, par exemple `AKFC/courses/tchoy-lee-fut/salut-final.jpg`) : déplacer un dossier oblige à réécrire le début du chemin de tous les fichiers qu’il contient. Seule la requête SQL compte ici ; le déplacement complet, fichiers compris, est raconté avec le stockage.
+Le **finder** est l’explorateur de fichiers du panneau de contrôle. Chaque fichier y a, en base, son chemin complet (`fullPath`, par exemple `AKFC/courses/tchoy-lee-fut/salut-final.jpg`) : déplacer un dossier oblige à réécrire le début du chemin de tous les fichiers qu’il contient. Seule la requête SQL compte ici ; le déplacement complet, fichiers compris, est raconté avec le stockage.
 </Promesse>
 
 <CodeExample

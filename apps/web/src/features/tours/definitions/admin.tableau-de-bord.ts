@@ -1,28 +1,28 @@
 import type { Tour } from "../tour.types";
 
 /**
- * Le tableau de bord (admin) — où se trouve chaque outil d'administration.
+ * Le panneau de contrôle (admin) — où se trouve chaque outil d'administration.
  * Fiche de doc associée : même identifiant, « admin.tableau-de-bord ».
  * Rien n'est cliqué : des explications.
  */
 export const adminTableauDeBord: Tour = {
   id: "admin.tableau-de-bord",
-  title: "Le tableau de bord",
-  description: "Repérer le panneau de contrôle et les raccourcis vers les contenus.",
+  title: "Le panneau de contrôle",
+  description: "Repérer le menu et les raccourcis vers les contenus.",
   audience: "admin",
   routes: ["/dashboard"],
   startRoute: "/dashboard",
   doc: "/docs/admin/tableau-de-bord",
   steps: [
     {
-      title: "Le tableau de bord",
+      title: "Le panneau de contrôle",
       body: "C'est d'ici que l'on administre le site : les membres, les activités, les pages, les médias et les réglages.",
       advance: { kind: "next" },
     },
     {
       target: "dashboard.sidebar",
-      title: "Le panneau de contrôle",
-      body: "Toutes les pages d'administration, rangées par section. Le « + » à droite d'un élément ouvre directement sa création. Sur un petit écran, ce bouton ouvre le panneau.",
+      title: "Le menu",
+      body: "Toutes les pages d'administration, rangées par section. Le « + » à droite d'un élément ouvre directement sa création. Sur un petit écran, ce bouton ouvre le menu.",
       advance: { kind: "next" },
     },
     {

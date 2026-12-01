@@ -5,10 +5,9 @@
   "variantes": [
    "panneau de contrôle"
   ],
-  "definition": "Le menu du tableau de bord, à gauche, qui mène à toutes les pages d'administration, rangées par rubrique.",
+  "definition": "L’espace d’administration du site (`/dashboard`) : à gauche, son menu mène à toutes les pages d’administration, rangées par rubrique. Synonyme courant : le *tableau de bord* (en anglais, *dashboard*).",
   "definiEn": {
-   "vers": "admin/tableau-de-bord",
-   "section": "Le panneau de contrôle"
+   "vers": "admin/tableau-de-bord"
   }
  },
  {
@@ -351,7 +350,7 @@
    "tutoriel",
    "tutoriels"
   ],
-  "definition": "Un guidage sur la vraie page du tableau de bord : seul l'élément de l'étape est actif, une bulle dit quoi faire.",
+  "definition": "Un guidage sur la vraie page du panneau de contrôle : seul l'élément de l'étape est actif, une bulle dit quoi faire.",
   "definiEn": {
    "vers": "admin/index"
   }

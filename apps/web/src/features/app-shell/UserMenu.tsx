@@ -98,7 +98,7 @@ export default function UserMenu({ variant = "bar" }: { variant?: "bar" | "panel
               className="block w-full px-4 py-2 text-left text-sm text-foreground hover:bg-muted"
               onClick={menu.close}
             >
-              Dashboard
+              Panneau de contrôle
             </Link>
           )}
           {ticketAccess.data?.canHandle && (

@@ -28,5 +28,5 @@ test("un membre introuvable reste dans le panneau de contrôle", async ({ page }
   const res = await page.goto("/dashboard/users/membre-qui-n-existe-pas");
   expect(res?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Page introuvable", level: 1 })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Retour au tableau de bord" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Retour au panneau de contrôle" })).toBeVisible();
 });

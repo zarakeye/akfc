@@ -21,9 +21,9 @@ test.beforeEach(async ({ page }) => {
   await loginAs(page, USERS.admin.email);
 });
 
-test("« Le tableau de bord » se lit d'un bout à l'autre", async ({ page }) => {
-  await launch(page, "/dashboard", /Le tableau de bord.*Repérer/);
-  const t = "Le tableau de bord";
+test("« Le panneau de contrôle » se lit d'un bout à l'autre", async ({ page }) => {
+  await launch(page, "/dashboard", /Le panneau de contrôle.*Repérer/);
+  const t = "Le panneau de contrôle";
   for (const n of [1, 2, 3]) {
     await expect(bubble(page, t, n, 4)).toBeVisible();
     await nextButton(page).click();

@@ -145,13 +145,13 @@ Relancer est alors sans danger : la soumission ne reprend que les fichiers en `p
 
 ## Après le lot
 
-Deux suites, seulement si au moins un fichier est arrivé. Le finder recharge le dossier courant, et les compteurs du tableau de bord (fichiers en attente de validation) sont invalidés : un dépôt dans la bibliothèque est toujours **en attente**.
+Deux suites, seulement si au moins un fichier est arrivé. Le finder recharge le dossier courant, et les compteurs du panneau de contrôle (fichiers en attente de validation) sont invalidés : un dépôt dans la bibliothèque est toujours **en attente**.
 
 Ensuite, si l’administrateur a coché « mettre les PDF à disposition des membres », chaque PDF arrivé est publié avec `memberDocument.publish`, à tous les membres ou à une liste choisie. Le chemin vient du résultat de l’envoi, pas d’un nouvel appel. Une publication qui échoue (le document l’était déjà, par exemple) n’annule rien : elle est ignorée, et le dépôt reste réussi.
 
 ## L’espace personnel : un quota, un par un
 
-Le formulaire vit dans le profil d’un instructeur qui n’est pas administrateur, à la section « Ma présentation d’instructeur » : ce sont les photos que sa présentation pourra montrer, une fois validées. Un administrateur ne le voit pas : son sélecteur s’ouvre sur toute la bibliothèque. Il a longtemps été monté sur une page du tableau de bord, `/dashboard/mes-photos`, réservée aux administrateurs et que rien n’annonçait : les instructeurs, à qui il était destiné, n’y avaient pas accès.
+Le formulaire vit dans le profil d’un instructeur qui n’est pas administrateur, à la section « Ma présentation d’instructeur » : ce sont les photos que sa présentation pourra montrer, une fois validées. Un administrateur ne le voit pas : son sélecteur s’ouvre sur toute la bibliothèque. Il a longtemps été monté sur une page du panneau de contrôle, `/dashboard/mes-photos`, réservée aux administrateurs et que rien n’annonçait : les instructeurs, à qui il était destiné, n’y avaient pas accès.
 
 L’espace personnel d’un membre a un quota d’images, en attente et validées confondues. Le formulaire lit la place restante avant d’accepter quoi que ce soit, et ne prend dans le lot que ce qui tient :
 

@@ -18,7 +18,7 @@ Certaines erreurs n’appartiennent qu’à ce projet. Elles ont un point commun
 
 ## Les fichiers que Next lit en silence 🧭
 
-Next reconnaît quelques fichiers à leur **nom** : `proxy.ts` (le filtre qui s’exécute avant chaque requête, ancien `middleware.ts`), `instrumentation.ts` (exécuté au démarrage du serveur). Il ne les cherche qu’à un endroit : le dossier qui contient `app/`. Ce projet range son application dans `apps/web/src/app` ; un `proxy.ts` posé dans `apps/web/` serait ignoré, sans un mot. Le filtre d’authentification du tableau de bord ne s’exécuterait plus, et rien ne le dirait.
+Next reconnaît quelques fichiers à leur **nom** : `proxy.ts` (le filtre qui s’exécute avant chaque requête, ancien `middleware.ts`), `instrumentation.ts` (exécuté au démarrage du serveur). Il ne les cherche qu’à un endroit : le dossier qui contient `app/`. Ce projet range son application dans `apps/web/src/app` ; un `proxy.ts` posé dans `apps/web/` serait ignoré, sans un mot. Le filtre d’authentification du panneau de contrôle ne s’exécuterait plus, et rien ne le dirait.
 
 <CodeWalkthrough
   language="js"

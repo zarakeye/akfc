@@ -53,7 +53,7 @@ Trois règles de cette API guident tout le reste :
 </Callout>
 
 <Callout type="info">
-**Aucune bibliothèque.** Le projet a longtemps installé `react-dnd`, dont le fournisseur enveloppait le tableau de bord sans qu’aucun composant ne s’en serve. Il faisait pourtant une chose utile, sans le dire : la section « Un fichier venu du bureau » la reprend explicitement, et la dépendance est partie.
+**Aucune bibliothèque.** Le projet a longtemps installé `react-dnd`, dont le fournisseur enveloppait le panneau de contrôle sans qu’aucun composant ne s’en serve. Il faisait pourtant une chose utile, sans le dire : la section « Un fichier venu du bureau » la reprend explicitement, et la dépendance est partie.
 </Callout>
 
 ## Saisir
@@ -272,7 +272,7 @@ Le glisser-déposer tient en trois pièces indépendantes : un paquet typé et v
 
 ## Un fichier venu du bureau
 
-Le navigateur a son propre comportement pour un fichier qu’on lâche sur une page : il l’**ouvre**, à la place de la page. Une photo glissée depuis le bureau, lâchée à côté d’une zone d’envoi, remplacerait le tableau de bord ou « Mes espaces », et une page en cours d’édition serait perdue.
+Le navigateur a son propre comportement pour un fichier qu’on lâche sur une page : il l’**ouvre**, à la place de la page. Une photo glissée depuis le bureau, lâchée à côté d’une zone d’envoi, remplacerait le panneau de contrôle ou « Mes espaces », et une page en cours d’édition serait perdue.
 
 Les zones d’envoi des formulaires gèrent leurs fichiers et annulent ce comportement elles-mêmes. Pour le reste, les fournisseurs de l’application (`AppProviders`, sur toutes les pages) appellent un petit hook :
 

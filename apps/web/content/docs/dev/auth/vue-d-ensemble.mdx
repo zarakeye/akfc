@@ -45,15 +45,15 @@ stories:
       - label: Il se déconnecte ; sa session est supprimée
         call: auth.logout
         section: Changer de mot de passe, se déconnecter
-  - title: Un administrateur ouvre le tableau de bord
+  - title: Un administrateur ouvre le panneau de contrôle
     actor: Administrateur
     steps:
-      - label: Le gabarit du tableau de bord vérifie l'appartenance au groupe Administrateurs
+      - label: Le gabarit du panneau de contrôle vérifie l'appartenance au groupe Administrateurs
         call: layout /(admin)
-        section: Ouvrir le tableau de bord en administrateur
+        section: Ouvrir le panneau de contrôle en administrateur
       - label: Il publie une page restée en construction
         call: pageVisibility.setPublished
-        section: Ouvrir le tableau de bord en administrateur
+        section: Ouvrir le panneau de contrôle en administrateur
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
@@ -68,12 +68,12 @@ Mettons maintenant toutes les pièces côte à côte, pour voir ce qui se passe,
 Imaginons un administrateur, déjà connecté, qui ouvre `/dashboard/users`. Voici ce que le système traverse :
 
 <ArchitectureDiagram
-  steps="Clic | Navigateur | Cookie __session | proxy.ts (présence, signature) | Layout racine : getSessionFromRequest | Layout du tableau de bord : administrateur ? | Page (composant client) | Appel tRPC user.getAll | createTRPCContext : getSessionFromRequest | protectedProcedure | isAdmin | Procédure | Prisma | Réponse sans empreinte | Rendu React"
+  steps="Clic | Navigateur | Cookie __session | proxy.ts (présence, signature) | Layout racine : getSessionFromRequest | Layout du panneau de contrôle : administrateur ? | Page (composant client) | Appel tRPC user.getAll | createTRPCContext : getSessionFromRequest | protectedProcedure | isAdmin | Procédure | Prisma | Réponse sans empreinte | Rendu React"
 />
 
 ---
 
-Cette chaîne n’est pas théorique. Chaque étape correspond à un fichier réel, à une fonction que nous avons lue ensemble. On y remarque que la session est lue **plusieurs fois** pour une seule page : par le layout racine, par le layout du tableau de bord, puis par chaque requête tRPC. Chaque lecture est une requête SQL ; c’est le prix de la révocation immédiate, et il reste faible.
+Cette chaîne n’est pas théorique. Chaque étape correspond à un fichier réel, à une fonction que nous avons lue ensemble. On y remarque que la session est lue **plusieurs fois** pour une seule page : par le layout racine, par le layout du panneau de contrôle, puis par chaque requête tRPC. Chaque lecture est une requête SQL ; c’est le prix de la révocation immédiate, et il reste faible.
 
 ---
 
@@ -131,9 +131,9 @@ Le formulaire valide l’adresse et le mot de passe avec `loginSchema`, puis app
 
 `auth.changePassword` vérifie le mot de passe actuel — une saisie fausse est une `BAD_REQUEST`, pas une absence de session —, puis enregistre la nouvelle empreinte et ferme toutes les **autres** sessions, dans une transaction. `auth.logout` supprime la ligne `Session`, puis le cookie <Cf vers="dev/auth/fermer-une-session" />.
 
-### Ouvrir le tableau de bord en administrateur
+### Ouvrir le panneau de contrôle en administrateur
 
-Le proxy vérifie la présence et la signature du jeton <Cf vers="dev/auth/le-navigateur-et-le-proxy" />. Le layout serveur du tableau de bord relit la session et vérifie l’appartenance au groupe Administrateurs. Chaque écran charge ses données par des procédures `protectedProcedure.use(isAdmin)` — par exemple pour publier une page restée en construction <Cf vers="dev/auth/les-droits-par-les-groupes" />.
+Le proxy vérifie la présence et la signature du jeton <Cf vers="dev/auth/le-navigateur-et-le-proxy" />. Le layout serveur du panneau de contrôle relit la session et vérifie l’appartenance au groupe Administrateurs. Chaque écran charge ses données par des procédures `protectedProcedure.use(isAdmin)` — par exemple pour publier une page restée en construction <Cf vers="dev/auth/les-droits-par-les-groupes" />.
 
 ---
 

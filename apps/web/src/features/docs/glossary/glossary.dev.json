@@ -2326,7 +2326,7 @@
    "panneau de contrôle",
    "panneaux de contrôle"
   ],
-  "definition": "L’interface d’administration du site, sous `/dashboard` : son en-tête l’appelle « Panneau de contrôle », on dit aussi le tableau de bord.",
+  "definition": "L’interface d’administration du site, sous `/dashboard`, que son en-tête appelle « Panneau de contrôle ». Synonyme courant, qu’on rencontrera ailleurs : le *tableau de bord* (en anglais, *dashboard*).",
   "definiEn": {
    "vers": "dev/front/routage",
    "section": "Les groupes de routes"

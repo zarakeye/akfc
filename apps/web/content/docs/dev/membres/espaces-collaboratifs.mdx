@@ -120,7 +120,7 @@ Une garde ne fait pas confiance à deux informations séparées qui devraient co
 
 ## Le finder des membres
 
-Un membre retrouve ses espaces sur la page « Mes espaces ». La page réutilise le **même composant `Finder`** que le tableau de bord, avec deux différences :
+Un membre retrouve ses espaces sur la page « Mes espaces ». La page réutilise le **même composant `Finder`** que le panneau de contrôle, avec deux différences :
 
 <CodeExample
   language="tsx"
@@ -169,7 +169,7 @@ L’espace courant se déduit du dossier ouvert : le premier espace dont le chem
 
 ## Récapitulatif
 
-<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Qu’est-ce qu’un espace collaboratif ?", "Le dossier collaborative-group-spaces/<nom>-<id> d’un groupe marqué isCollaborative, un seul pour toute sa vie."], ["Que se passe-t-il quand le groupe est renommé ?", "Rien ne bouge dans le stockage : le nom affiché change, le chemin reste."], ["Comment une garde trouve-t-elle le groupe ?", "Dans le chemin visé, par position, avec l’identifiant qui termine le dossier de l’espace."], ["Qui peut déposer ?", "Un administrateur, ou un éditeur du groupe (héritage compris) ; le serveur calcule le dossier."], ["Que vérifie la publication d’un dépôt ?", "L’accès éditeur, et que le fichier est bien dans l’espace du groupe visé ; un fichier déjà publié ne l’est pas deux fois."], ["Comment un membre parcourt-il ses espaces ?", "Avec le finder du tableau de bord, en lecture seule, sur une racine virtuelle qui réunit ses espaces."]]' />
+<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Qu’est-ce qu’un espace collaboratif ?", "Le dossier collaborative-group-spaces/<nom>-<id> d’un groupe marqué isCollaborative, un seul pour toute sa vie."], ["Que se passe-t-il quand le groupe est renommé ?", "Rien ne bouge dans le stockage : le nom affiché change, le chemin reste."], ["Comment une garde trouve-t-elle le groupe ?", "Dans le chemin visé, par position, avec l’identifiant qui termine le dossier de l’espace."], ["Qui peut déposer ?", "Un administrateur, ou un éditeur du groupe (héritage compris) ; le serveur calcule le dossier."], ["Que vérifie la publication d’un dépôt ?", "L’accès éditeur, et que le fichier est bien dans l’espace du groupe visé ; un fichier déjà publié ne l’est pas deux fois."], ["Comment un membre parcourt-il ses espaces ?", "Avec le finder du panneau de contrôle, en lecture seule, sur une racine virtuelle qui réunit ses espaces."]]' />
 
 ## À suivre
 

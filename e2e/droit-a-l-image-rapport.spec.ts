@@ -4,7 +4,7 @@ import { loginAs, trpcMutation, trpcQuery } from "./helpers";
 import { DISCIPLINES, TAG_PUBLIC_GALLERY, USERS } from "./data.mjs";
 
 /**
- * « Droit à l'image » (centre de contrôle) : les médias montrés sur le site public qui demandent une
+ * « Droit à l'image » (panneau de contrôle) : les médias montrés sur le site public qui demandent une
  * action. Un média refusé par une personne taguée y est « à retirer », avec l'endroit où il est
  * montré ; réglé depuis la fenêtre des tags, il quitte la liste. L'image de carte d'une discipline
  * suit la même règle que les contenus.

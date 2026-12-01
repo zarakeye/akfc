@@ -164,7 +164,7 @@ const updateInput = z.object({
  * (date de publication renseignée et passée). Une discipline sans date est un brouillon, une date
  * future une publication programmée : ni l'un ni l'autre ne doit sortir de l'API pour le public.
  * Toutes les lectures du routeur passent par ce filtre — y compris celles qui servent surtout le
- * tableau de bord, puisqu'une procédure publique peut être appelée par n'importe qui.
+ * panneau de contrôle, puisqu'une procédure publique peut être appelée par n'importe qui.
  */
 function visibleTo(ctx: { sessionClient: { user?: { isAdmin?: boolean } | null } | null }): Prisma.DisciplineWhereInput {
   if (ctx.sessionClient?.user?.isAdmin) return {};
@@ -187,7 +187,7 @@ export const disciplineRouter = router({
   /**
    * Disciplines du menu « Nos disciplines » : les seules PUBLIÉES, pour TOUT LE MONDE, administrateurs
    * compris. Le menu est la navigation publique, et la page d'un brouillon répond 404 à tous : un
-   * brouillon dans le menu serait un lien mort. Les brouillons se gèrent depuis le tableau de bord.
+   * brouillon dans le menu serait un lien mort. Les brouillons se gèrent depuis le panneau de contrôle.
    */
   getAllForMenu: publicProcedure.query(async ({ ctx }) => {
     return ctx.prisma.discipline.findMany({

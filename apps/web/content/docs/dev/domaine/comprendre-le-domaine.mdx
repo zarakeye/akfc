@@ -100,9 +100,9 @@ Dans le code, un **stage** s’appelle `Seminar`. Le modèle s’appelait `Stage
 <Callout type="concept">
 **Trois mots que cette partie emprunte à la suite du parcours.** Le domaine se lit dans le schéma, mais ses règles sont appliquées par des pièces que nous n’avons pas encore construites. Il suffit pour l’instant d’en connaître le rôle :
 
-- une **procédure** (`discipline.update`, `course.create`) est une fonction du serveur que le tableau de bord appelle par son nom, pour lire ou pour écrire ; un **routeur** regroupe les procédures d’une même entité ;
+- une **procédure** (`discipline.update`, `course.create`) est une fonction du serveur que le panneau de contrôle appelle par son nom, pour lire ou pour écrire ; un **routeur** regroupe les procédures d’une même entité ;
 - un **schéma de validation** (écrit avec la bibliothèque Zod) décrit la forme qu’une donnée doit avoir, et la refuse si elle ne l’a pas ; un `refine` lui ajoute une règle libre, comme « la fin après le début » ;
-- le **constructeur de pages** est l’éditeur du tableau de bord qui assemble un contenu à partir de blocs : un texte, une galerie, une liste de documents.
+- le **constructeur de pages** est l’éditeur du panneau de contrôle qui assemble un contenu à partir de blocs : un texte, une galerie, une liste de documents.
 </Callout>
 
 <Promesse vers="dev/api/le-routeur-metier" section="Le router métier (là où l’intention devient action)">

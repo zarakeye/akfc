@@ -14,7 +14,7 @@ import { BlockStyleLab } from "#features/design-lab/BlockStyleLab.tsx";
  */
 export default function DesignLabPage(): JSX.Element {
   return (
-    // Le layout du tableau de bord pose la règle : le <main> défile par
+    // Le layout du panneau de contrôle pose la règle : le <main> défile par
     // défaut, et une page qui gère son propre défilement se borne elle-même
     // (`h-full overflow-hidden`), comme la bibliothèque. Le laboratoire est
     // ce cas-là — mais seulement à partir de `lg`, où il y a deux colonnes à

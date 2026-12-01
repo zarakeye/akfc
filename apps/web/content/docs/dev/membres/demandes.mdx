@@ -173,7 +173,7 @@ Toutes les opérations passent par cette vérification : prendre en charge, tran
 
 ## Répondre : l'e-mail d'abord
 
-La réponse est écrite dans le tableau de bord et part par e-mail au demandeur, depuis l'adresse d'envoi du site. Le formulaire de réponse suit le modèle hybride ; sa server action et la procédure `ticket.reply` appellent le même service, `answerTicket`. Le transfert fait de même avec `transferTicket`. L'ordre des opérations est délibéré :
+La réponse est écrite dans le panneau de contrôle et part par e-mail au demandeur, depuis l'adresse d'envoi du site. Le formulaire de réponse suit le modèle hybride ; sa server action et la procédure `ticket.reply` appellent le même service, `answerTicket`. Le transfert fait de même avec `transferTicket`. L'ordre des opérations est délibéré :
 
 ```ts
 // packages/backend/src/modules/tickets/answerTicket.service.ts (extrait)

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
  * robots.txt généré par Next.
  *
  * Autorise l'indexation du site vitrine, exclut les espaces PRIVÉS ou
- * fonctionnels (tableau de bord, profil, documents membres, espaces
+ * fonctionnels (panneau de contrôle, profil, documents membres, espaces
  * collaboratifs, dépôt, API), et déclare le sitemap. Les fichiers PUBLICS des pages (images, logo,
  * avatars) restent permis : un moteur qui affiche une page a besoin de ses images, et un fichier
  * public n'a rien à cacher. Une page éditoriale non publiée

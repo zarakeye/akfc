@@ -1570,7 +1570,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 /* On interroge la largeur du BLOC, pas celle de la fenêtre.
-   Le même bloc s'affiche derrière la barre latérale du tableau de bord
+   Le même bloc s'affiche derrière la barre latérale du panneau de contrôle
    (240px de moins) et en pleine largeur sur le site : une media query
    répondait juste dans un cas et faux dans l'autre — deux colonnes de 370px
    sur une fenêtre de 1024px. */

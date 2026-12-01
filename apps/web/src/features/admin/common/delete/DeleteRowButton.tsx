@@ -19,7 +19,7 @@ export interface DeleteRowButtonProps {
 }
 
 /**
- * Corbeille rouge d'une ligne de liste du tableau de bord. Le clic ne remonte pas jusqu'à la
+ * Corbeille rouge d'une ligne de liste du panneau de contrôle. Le clic ne remonte pas jusqu'à la
  * ligne (qui ouvrirait la fiche) et ouvre la confirmation « supprimer <nom> ».
  */
 export function DeleteRowButton({

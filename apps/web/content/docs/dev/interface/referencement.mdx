@@ -73,7 +73,7 @@ Un brouillon (sans date de publication) ou un contenu programmé (date future) n
 
 ### Les pages « en construction »
 
-Les pages éditoriales (accueil, association, contacts) peuvent être dépubliées depuis le tableau de bord <Cf vers="dev/auth/les-droits-par-les-groupes" section="Les pages en construction" />. Le visiteur voit alors un message « Page en construction », **à la même adresse** que la vraie page. Pour un moteur, c'est une page comme une autre : sans consigne, il pourrait l'indexer, et « Page en construction » s'afficherait dans les résultats sous le nom du club. Chacune de ces pages ajoute donc la consigne tant qu'elle n'est pas publiée :
+Les pages éditoriales (accueil, association, contacts) peuvent être dépubliées depuis le panneau de contrôle <Cf vers="dev/auth/les-droits-par-les-groupes" section="Les pages en construction" />. Le visiteur voit alors un message « Page en construction », **à la même adresse** que la vraie page. Pour un moteur, c'est une page comme une autre : sans consigne, il pourrait l'indexer, et « Page en construction » s'afficherait dans les résultats sous le nom du club. Chacune de ces pages ajoute donc la consigne tant qu'elle n'est pas publiée :
 
 <CodeExample
   language="ts"
@@ -103,7 +103,7 @@ La règle ne dépend pas de la session : un administrateur voit la vraie page, m
 
 `sitemap.xml` liste les pages que le site **souhaite** voir indexées, avec leur date de dernière modification. Le fichier `app/sitemap.ts` le construit à chaque demande (`force-dynamic`), à partir de la base :
 
-<DocsTable columnsJson='["Pages","Dans le plan du site"]' rowsJson='[["Accueil, association, contacts, inscription","Seulement si elles sont publiées ; date = dernière publication."],["Instructeurs, galeries, agenda","Toujours : ces pages sont toujours publiques."],["Stages, disciplines, évènements","Seulement les contenus publiés (adresse et date de publication passée) ; date = publication."],["Profil, documents, espaces, tableau de bord","Jamais : réservés aux membres."]]' />
+<DocsTable columnsJson='["Pages","Dans le plan du site"]' rowsJson='[["Accueil, association, contacts, inscription","Seulement si elles sont publiées ; date = dernière publication."],["Instructeurs, galeries, agenda","Toujours : ces pages sont toujours publiques."],["Stages, disciplines, évènements","Seulement les contenus publiés (adresse et date de publication passée) ; date = publication."],["Profil, documents, espaces, panneau de contrôle","Jamais : réservés aux membres."]]' />
 
 Les contenus y sont filtrés par la même règle de publication que les pages elles-mêmes :
 
@@ -140,7 +140,7 @@ Le plan du site et les consignes `noindex` disent donc la même chose de deux fa
   snippetStart="export default function robots(): MetadataRoute.Robots {"
   snippetEnd="};"
   title="robots.ts"
-  stepsJson='[{"title": "Tout, sauf…", "body": "`allow: \"/\"` : le site vitrine est ouvert à l’exploration.", "scope": "3-6", "focus": "6-6"}, {"title": "…les espaces privés et l’API", "body": "Le tableau de bord, le profil, les documents, les espaces et le dépôt des membres, et l’API : rien à indexer, seulement des pages de connexion à visiter pour rien.", "scope": "7-15", "focus": "7-15"}, {"title": "…mais pas les fichiers publics", "body": "Les images d’une page passent par `/api/media/public/…`. Interdire tout `/api/` interdisait aussi ces images aux moteurs, qui affichent une page avec ses images pour la comprendre (et indexent les images). La règle la plus précise l’emporte : `/api/media/public/` est permis malgré `/api/`. Un fichier servi publiquement n’a rien à cacher.", "scope": "6-6", "focus": "6-6"}, {"title": "Le plan du site", "body": "L’adresse absolue du plan, par la même constante que le reste.", "scope": "17-18", "focus": "17-17"}]'
+  stepsJson='[{"title": "Tout, sauf…", "body": "`allow: \"/\"` : le site vitrine est ouvert à l’exploration.", "scope": "3-6", "focus": "6-6"}, {"title": "…les espaces privés et l’API", "body": "Le panneau de contrôle, le profil, les documents, les espaces et le dépôt des membres, et l’API : rien à indexer, seulement des pages de connexion à visiter pour rien.", "scope": "7-15", "focus": "7-15"}, {"title": "…mais pas les fichiers publics", "body": "Les images d’une page passent par `/api/media/public/…`. Interdire tout `/api/` interdisait aussi ces images aux moteurs, qui affichent une page avec ses images pour la comprendre (et indexent les images). La règle la plus précise l’emporte : `/api/media/public/` est permis malgré `/api/`. Un fichier servi publiquement n’a rien à cacher.", "scope": "6-6", "focus": "6-6"}, {"title": "Le plan du site", "body": "L’adresse absolue du plan, par la même constante que le reste.", "scope": "17-18", "focus": "17-17"}]'
 />
 
 <Callout type="warning">
