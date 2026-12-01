@@ -3469,5 +3469,22 @@
    "vers": "dev/qualite/tester-avec-la-base",
    "section": "Un petit club, construit puis effacé"
   }
+ },
+ {
+  "id": "doublure",
+  "terme": "doublure",
+  "variantes": [
+   "doublure",
+   "doublures"
+  ],
+  "definition": "Une fausse version d’un module, déclarée dans un test (`vi.mock`) : mêmes noms, même forme, mais elle fait ce que le test lui demande, comme garder le jeton d’un e-mail au lieu de l’envoyer.",
+  "anglais": {
+   "forme": "mock",
+   "sorte": "traduit"
+  },
+  "definiEn": {
+   "vers": "dev/qualite/tester-avec-la-base",
+   "section": "Les doublures"
+  }
  }
 ]

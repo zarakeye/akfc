@@ -1,6 +1,6 @@
 ---
 title: "Tester avec la base"
-description: "Des tests d’intégration : les règles qui ne se décident qu’en lisant la base, comme les droits hérités des groupes, et le droit à l’image des photos, vérifiées sur une base réservée, avec un petit club construit puis effacé par chaque fichier de test."
+description: "Des tests d’intégration : les règles qui ne se décident qu’en lisant la base, comme les droits hérités des groupes, le droit à l’image des photos et le lien envoyé au parent d’un mineur, vérifiées sur une base réservée, avec un petit club construit puis effacé par chaque fichier de test."
 section: "Qualité (2) : gardes maison et tests"
 order: 3
 prerequis:
@@ -97,6 +97,51 @@ Une deuxième fabrique, `mediaWorld.ts`, crée ce qu’il faut : quatre membres 
   fullFileTitle="Voir le fichier complet"
 />
 
+## Le lien du parent
+
+Un membre mineur coche ses souhaits ; son parent référent reçoit un lien par e-mail et signe pour lui, sans compte ni mot de passe. Ce lien est la partie la plus sensible du droit à l’image, et toutes ses garanties se lisent dans la base :
+
+- la base ne garde que le hash du jeton, jamais le jeton : la lire ne permet pas de reconstituer le lien ;
+- un nouveau lien grille l’ancien, un lien expiré ne vaut plus rien, et on ne peut pas en redemander un dans les deux minutes ;
+- le lien ne sert qu’une fois, **même si le parent clique deux fois d’affilée** ;
+- si l’e-mail ne part pas, la demande est neutralisée : rien ne laisse croire qu’un lien attend le parent.
+
+### Les doublures
+
+Ces règles envoient des e-mails et rangent un PDF dans le stockage des fichiers. Démarrer Mailpit et SeaweedFS pour ces tests serait possible, mais il faudrait ensuite aller lire la boîte de Mailpit pour y retrouver le lien. Le test remplace plutôt ces deux modules par des **doublures** (*mocks*) : de fausses versions, déclarées avec `vi.mock`, qui ont les mêmes noms et la même forme que les vraies, mais font ce que le test leur demande.
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/imageConsent/guardianLink.int.test.ts"
+  filename="guardianLink.int.test.ts"
+  snippetStart='vi.mock("#email/templates/imageConsentGuardian.ts", () => ({'
+  snippetEnd="}));"
+  snippetTitle="La doublure de l’e-mail garde le jeton, ou échoue sur demande"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+La doublure de l’e-mail note le jeton que le parent aurait reçu : le test s’en sert ensuite comme le parent, en validant. On peut aussi lui demander d’échouer, pour vérifier que la demande est neutralisée.
+
+<Callout type="warning">
+**Quand remplacer un module, et quand surtout pas.** On remplace ce qui est **autour** de la règle (l’envoi d’e-mails, le stockage), jamais ce qui **est** la règle. Ici, la base reste réelle : c’est elle qui garantit l’usage unique. Si on la remplaçait aussi, le test vérifierait la doublure, pas le code.
+</Callout>
+
+### Deux clics en même temps
+
+Le cas le plus intéressant lance deux validations du même lien **en même temps** (`Promise.allSettled`). Les deux lisent la demande, fabriquent le PDF, puis entrent dans la transaction. Une seule doit réussir. Ce qui l’assure tient en une ligne du service : dans la transaction, la demande est supprimée **à condition qu’elle porte encore ce jeton**, et si rien n’a été supprimé, c’est que l’autre clic est passé avant.
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/imageConsent/imageConsentGuardian.service.ts"
+  filename="imageConsentGuardian.service.ts"
+  snippetStart="      const { count } = await tx.imageConsentRequest.deleteMany({"
+  snippetEnd="      if (count !== 1) linkInvalid();"
+  snippetTitle="L’usage unique, garanti par la base"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Nous avons vérifié que le test sert à quelque chose : en retirant cette ligne, il échoue, avec deux validations réussies et deux formulaires. Un test qui passerait quand même ne protégerait rien.
+
 ## Hors de `pnpm check`, dans la CI
 
 <Callout type="info">
@@ -121,6 +166,8 @@ La purge de la corbeille et l’effacement définitif touchent aussi le stockage
 - Pourquoi la base des tests est écrite en dur et vérifiée, plutôt que lue dans l’environnement.
 - Pourquoi chaque fichier construit et efface ses propres données.
 - Pourquoi le droit à l’image se teste deux fois : ses verdicts sans base, sa lecture avec.
+- Ce qu’est une doublure, ce qu’on a le droit de remplacer, et ce qu’on ne remplace jamais.
+- Comment un lien reste à usage unique quand deux clics arrivent en même temps.
 - Pourquoi ces tests sont hors de `pnpm check`, et où ils tournent quand même.
 
 ## À suivre
