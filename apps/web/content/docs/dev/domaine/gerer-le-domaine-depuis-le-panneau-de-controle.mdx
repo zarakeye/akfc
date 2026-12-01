@@ -1,0 +1,149 @@
+---
+title: "Gérer le domaine depuis le panneau de contrôle"
+description: "Le domaine métier vu du panneau de contrôle : deux techniques de formulaire selon le poids de l’entité, des sélecteurs qui interrogent la base au lieu de demander des identifiants, des animateurs composés par le serveur, des séances enregistrées à part, des suppressions qui refusent ou emportent, et des conflits d’unicité traduits en français."
+section: "Le domaine du club (2) : un modèle qui s’ouvre"
+order: 2
+prerequis:
+  - dev/domaine/un-modele-qui-s-ouvre
+  - dev/contenu/le-recensement-des-fichiers
+---
+
+import { Callout } from "#features/docs/ui/Callout.tsx"
+import DocsTable from "#features/docs/ui/DocsTable.tsx"
+
+> **Précédemment.** Le modèle du domaine s’est ouvert : des origines devenues entités, un événement distinct du stage, la règle « au moins un des trois ».
+
+## Le domaine, côté panneau de contrôle 🗂️
+
+Nous connaissons le domaine métier du club sous deux angles : son modèle, et ce qu’en voit le visiteur. Il manque celui des administrateurs, qui le font vivre : ils créent une discipline, ouvrent un créneau, programment un stage et ses séances, retirent une origine devenue inutile.
+
+Ce chapitre ne refait pas le tour de chaque écran (le guide des administrateurs s’en charge, par exemple [Créer un stage](/docs/admin/creer-un-stage)). Il dégage les **décisions** que ces écrans partagent. Elles sont au nombre de six :
+
+- deux techniques de formulaire ;
+- des sélecteurs qui interrogent la base ;
+- des animateurs composés par le serveur ;
+- des séances enregistrées à part ;
+- des suppressions qui refusent ou qui emportent ;
+- des conflits d’unicité traduits en français.
+
+## Deux techniques, selon le poids de l’entité
+
+Le domaine compte deux sortes d’entités. Les **référentiels** sont des listes de valeurs que les autres entités désignent : une catégorie, une origine, une famille. Ils changent rarement et ne portent que quelques champs. Les autres, discipline, cours, stage, événement, sont le contenu même du site.
+
+Leurs écrans n’utilisent pas tous la même technique de formulaire, et ce n’est pas un oubli. C’est le critère de la partie « Formulaires » appliqué entité par entité <Cf vers="dev/formulaires/choisir-son-modele" section="8.6 — Les deux techniques du projet" />.
+
+<DocsTable columnsJson='["Entités", "Technique", "Pourquoi"]' rowsJson='[["Catégorie, origine, famille", "React Hook Form + server action", "Des champs texte et un ordre : la saisie domine. Le formulaire HTML transmet tout, la server action valide et enregistre."], ["Discipline, cours, stage, événement", "État contrôlé + mutation tRPC", "Des contenus de blocs (un ou deux constructeurs de pages), des sélecteurs multiples, deux boutons (brouillon, publier) : les valeurs sont des objets qu’un formulaire HTML ne sait pas transmettre."]]' />
+
+Les référentiels (catégorie, origine, famille) ont donc une server action pour enregistrer, et une procédure tRPC pour supprimer. La server action vérifie les droits avant de lire le moindre champ, puis valide avec le schéma partagé :
+
+<CodeExample
+  language="ts"
+  filepath="apps/web/src/features/admin/origins/actions/saveOriginForm.action.ts"
+  filename="saveOriginForm.action.ts"
+  snippetStart="export const saveOriginFormAction = async ("
+  snippetEnd="  const d = parsed.data;"
+  snippetTitle="Les droits d’abord, puis le schéma"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+La catégorie a servi d’exemple tout au long de la partie « Formulaires » <Cf vers="dev/formulaires/use-action-state" /> ; l’origine et la famille suivent exactement le même chemin.
+
+## Choisir dans la base, jamais un identifiant
+
+Un stage a une discipline, une origine, un animateur principal. Le formulaire ne demande jamais de taper un identifiant : chaque relation a son **sélecteur partagé** (`DisciplineSelect`, `OriginSelect`, `FamilySelect`, `CategorySelect`, `InstructorSelect`, `AnimatorsMultiSelect`), qui interroge la base et affiche des noms.
+
+Ils vivent dans `features/admin/common/components`, à côté de `TimeInput` (une heure saisie, enregistrée au format HHMM <Cf vers="dev/domaine/les-conventions" section="Les heures : le format HHMM" />).
+
+Le formulaire d’un cours, par exemple, ne vérifie lui-même que deux choses : une discipline choisie, et une heure de fin après l’heure de début. Le reste est l’affaire du serveur.
+
+## Un animateur principal, des co-animateurs
+
+Un stage a plusieurs animateurs, dont un principal. Le schéma les range dans une seule liste, `animators`, qui **contient** le principal, et garde à part `primaryAnimatorId`. L’API, elle, demande deux champs distincts : `primaryAnimatorId` et `coAnimatorIds`. Personne ne compose la liste à la main ; c’est le serveur qui le fait.
+
+À la création, un `refine` refuse un co-animateur qui serait aussi le principal, ou cité deux fois. À la modification, la requête peut ne changer que l’un des deux. Le routeur recompose donc la liste à partir de ce qui est déjà en base :
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/seminars/router.ts"
+  filename="router.ts"
+  snippetStart="      const animatorsChanged ="
+  snippetEnd="        finalAnimatorIds = [newPrimary, ...newCo];"
+  snippetTitle="Recomposer la liste à la modification"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+C’est le même raisonnement que pour « au moins un des trois » <Cf vers="dev/domaine/un-modele-qui-s-ouvre" section="« Au moins un des trois »" /> : une modification partielle ne se juge qu’une fois fusionnée avec l’état actuel.
+
+## Les séances, enregistrées à part
+
+Un stage ou un événement n’a pas de date : ce sont ses **séances** qui en portent une. Elles ne font pas partie du formulaire. Elles ont leurs propres procédures (`seminarSession.*`, `eventSession.*`), et chacune s’enregistre aussitôt, indépendamment du formulaire du dessus.
+
+Ce choix découle d’une règle simple : une séance n’existe pas sans son parent. Les séances ne s’ajoutent donc qu’à l’édition, une fois le stage créé ; la page de création n’en propose pas.
+
+Un seul composant les gère pour les deux parents, `SessionsManager`. Il ne sait pas s’il manipule des séances de stage ou d’événement : il reçoit la liste et trois fonctions, et la page lui fournit les bonnes.
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/app/(admin)/dashboard/seminars/[id]/edit/page.tsx"
+  filename="page.tsx"
+  snippetStart="function SeminarSessions({ seminarId }: { seminarId: number }): JSX.Element {"
+  snippetEnd="^}"
+  snippetTitle="Un gestionnaire, branché sur le bon routeur"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Après chaque enregistrement, la page invalide deux lectures : la liste des séances, et la fiche du stage, dont les dates affichées dépendent. Le composant applique aussi la convention de la date pure : il lit les dates en UTC et les affiche à l’heure de Paris, pour qu’une séance du 15 mars reste le 15 mars quel que soit le fuseau.
+
+Un stage sans séance n’apparaît pas dans l’agenda. Le guide des administrateurs le rappelle, et un tutoriel du panneau de contrôle montre où les ajouter.
+
+## Supprimer : refuser ou emporter
+
+Supprimer une entité du domaine pose toujours la même question : que deviennent celles qui en dépendent ? Le projet répond de deux façons, selon la nature du lien.
+
+**Refuser**, quand la dépendance a une vie propre. Une origine désignée par une discipline, un stage ou un événement ne se supprime pas. Le routeur compte les dépendances et répond par un `CONFLICT` qui dit quoi détacher d’abord :
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/origins/router.ts"
+  filename="router.ts"
+  snippetStart="      const [disciplineCount, stageCount, eventCount] = await Promise.all(["
+  snippetEnd="      if (deps.length > 0) {"
+  snippetTitle="Compter avant de supprimer"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Les catégories, les familles et les disciplines suivent la même règle. La discipline ajoute une vérification de plus : son dossier de fichiers doit être **vide**, contrôlé sur le stockage lui-même et non d’après la base, où des lignes peuvent survivre à un vidage.
+
+**Emporter**, quand la dépendance n’a pas de sens seule. Supprimer un stage ou un événement supprime ses séances, par la cascade du schéma.
+
+Quand l’entité supprimée a un contenu de blocs (une discipline, un cours, un stage, un événement), une chose échappe encore à la base : les références de ce contenu vers des fichiers, que rien ne relie par une clé étrangère. La suppression les libère elle-même, dans sa transaction <Cf vers="dev/contenu/le-recensement-des-fichiers" />.
+
+## Des conflits traduits en français
+
+Deux origines ne peuvent pas porter le même nom, ni deux stages le même slug. C’est la base qui l’interdit, par une contrainte d’unicité, et Prisma remonte l’erreur `P2002`, en indiquant dans `meta.target` la colonne en cause.
+
+Chaque routeur et chaque server action du domaine traduit cette erreur en un message qui nomme ce qui coince : « Une origine porte déjà ce nom. », « Ce slug est déjà utilisé. », « Un créneau existe déjà pour cette discipline, ce jour, cette heure de début et ce public. ». Une séance en double, à la même date et à la même heure, reçoit le sien. L’administrateur sait ainsi quoi corriger, au lieu de lire une erreur interne <Cf vers="dev/api/gerer-les-erreurs" />.
+
+## Récapitulatif
+
+<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Quelle technique de formulaire pour une entité du domaine ?", "Server action pour les référentiels (catégorie, origine, famille) ; état contrôlé et tRPC pour les entités à contenus de blocs."], ["Comment un formulaire désigne une relation ?", "Par un sélecteur partagé qui interroge la base, jamais par un identifiant saisi."], ["Qui compose la liste des animateurs d’un stage ?", "Le serveur, à partir de primaryAnimatorId et coAnimatorIds, fusionnés avec l’existant à la modification."], ["Pourquoi les séances ne sont pas dans le formulaire ?", "Une séance n’existe pas sans son parent : elle a ses procédures, s’enregistre aussitôt, et ne s’ajoute qu’à l’édition."], ["Que se passe-t-il à la suppression ?", "Refus (CONFLICT) si des entités en dépendent ; cascade pour les séances ; références médias libérées dans la transaction."], ["Que voit l’administrateur en cas de doublon ?", "Un message qui nomme le champ, tiré de meta.target de l’erreur P2002."]]' />
+
+## Ce que nous devons savoir expliquer
+
+Avant de passer à la suite, nous devrions pouvoir expliquer :
+
+- pourquoi le domaine utilise deux techniques de formulaire, et laquelle pour quelle entité ;
+- pourquoi aucun formulaire ne demande d’identifiant ;
+- pourquoi la liste des animateurs se recompose côté serveur à la modification ;
+- pourquoi les séances ont leurs propres procédures, et pourquoi elles n’apparaissent qu’à l’édition ;
+- quand une suppression refuse, quand elle emporte, et ce qu’elle doit nettoyer elle-même ;
+- comment un `P2002` devient un message utile.
+
+## À suivre
+
+Le contenu public est complet, et le panneau de contrôle sait le faire vivre. Reste à le faire trouver. Un visiteur arrive rarement par la page d’accueil : il arrive d’un moteur de recherche, ou d’un lien partagé dont l’aperçu lui a donné envie de cliquer.
+
+<Callout type="tip">
+**Partie suivante : le référencement.** Une seule adresse du site pour toutes les métadonnées, des brouillons jamais indexés, un plan du site calculé à chaque demande, un robots.txt qui laisse passer les images publiques.
+</Callout>
+

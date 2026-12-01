@@ -87,7 +87,7 @@ Puis dans la page elle-même, qui répond « introuvable » à un brouillon comm
 Un fichier du site s’affiche par une adresse de l’application, pas par celle du stockage. Il y en a deux : une **route publique**, qui ne sert que les fichiers validés d’un contenu publié, et une **route privée**, réservée aux membres connectés. L’aperçu d’un brouillon passe par la seconde.
 </Promesse>
 
-Le chapitre 2 a montré que la règle ne s’arrête pas à l’entité. Les fiches l’appliquent aussi à ce qu’elles **mentionnent** : la fiche d’un créneau exige que sa discipline soit publiée (un créneau d’un brouillon répond 404) ; celle d’un événement ne nomme que ses disciplines publiées ; celle d’un stage n’affiche sa discipline que si elle l’est :
+Le chapitre <Chapitre vers="dev/domaine/les-conventions" /> a montré que la règle ne s’arrête pas à l’entité. Les fiches l’appliquent aussi à ce qu’elles **mentionnent** : la fiche d’un créneau exige que sa discipline soit publiée (un créneau d’un brouillon répond 404) ; celle d’un événement ne nomme que ses disciplines publiées ; celle d’un stage n’affiche sa discipline que si elle l’est :
 
 <CodeExample
   language="tsx"
@@ -135,7 +135,7 @@ Un repli (`??`, `||`) est une **sortie** comme une autre : le dernier cas d’un
 
 ## L’agenda : deux modèles, une liste
 
-Pour un visiteur, la différence entre un stage et un événement n’a pas d’importance : il veut savoir ce qui arrive. La page « Agenda » fond donc les deux dans une seule liste chronologique, triée sur la **prochaine séance à venir** de chacun. Le chapitre 2 a montré la requête et la comparaison au début du jour ; voici la fusion :
+Pour un visiteur, la différence entre un stage et un événement n’a pas d’importance : il veut savoir ce qui arrive. La page « Agenda » fond donc les deux dans une seule liste chronologique, triée sur la **prochaine séance à venir** de chacun. Le chapitre <Chapitre vers="dev/domaine/les-conventions" /> a montré la requête et la comparaison au début du jour ; voici la fusion :
 
 <CodeExample
   language="tsx"
@@ -168,7 +168,7 @@ Chaque fiche de stage ou d’événement propose d’ajouter le rendez-vous à s
 
 La route applique le même filtre de publication que la fiche : un brouillon n’est pas plus téléchargeable qu’il n’est visible. L’identifiant de chaque rendez-vous (`UID`) est stable : un visiteur qui importe le fichier une seconde fois met à jour ses rendez-vous au lieu de les dupliquer.
 
-C’est ici que les deux conventions du chapitre 2 se rejoignent. La date d’une séance est un jour pur, lu en `getUTC*` ; l’heure est un entier HHMM. Le fichier les assemble en une heure **locale**, marquée du fuseau du club :
+C’est ici que les deux conventions du chapitre <Chapitre vers="dev/domaine/les-conventions" /> se rejoignent. La date d’une séance est un jour pur, lu en `getUTC*` ; l’heure est un entier HHMM. Le fichier les assemble en une heure **locale**, marquée du fuseau du club :
 
 <CodeExample
   language="ts"

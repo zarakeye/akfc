@@ -86,7 +86,7 @@ La troisième ligne est récente. La configuration de la racine ne servait qu’
 
 ## Le lint, de tout le code écrit à la main
 
-`pnpm lint` relisait seulement `apps/web`. Le backend, les contrats et le moteur du Finder — la moitié du code, celle qui touche la base et décide des droits — n’étaient relus par aucune règle. Le script de la racine lance maintenant deux passes, la seconde sur les paquets et sur les tests de bout en bout (chapitre 4) :
+`pnpm lint` relisait seulement `apps/web`. Le backend, les contrats et le moteur du Finder — la moitié du code, celle qui touche la base et décide des droits — n’étaient relus par aucune règle. Le script de la racine lance maintenant deux passes, la seconde sur les paquets et sur les tests de bout en bout <Cf vers="dev/qualite/tester-de-bout-en-bout" /> :
 
 <CodeExample
   language="json"

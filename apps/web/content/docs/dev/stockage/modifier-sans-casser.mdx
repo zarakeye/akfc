@@ -225,7 +225,7 @@ La corbeille jette par **morceaux entiers** : un élément, une `TrashEntry`, un
   fullFileTitle="Voir le fichier complet"
 />
 
-Le découpage garde les morceaux aussi gros que possible : une racine sans exclusion sous elle part entière ; sinon on descend d’un niveau, et seulement là où une exclusion se cache. Une photo exclue dans `stages/2026/jour-1` laisse `stages/2026/jour-2` partir d’un bloc. La liste des descendants compte aussi les dossiers connus en base, pour qu’un sous-dossier vide parte avec le reste. La validation (`media.setStatus`) lit la même sélection, exclusions comprises (chapitre 4).
+Le découpage garde les morceaux aussi gros que possible : une racine sans exclusion sous elle part entière ; sinon on descend d’un niveau, et seulement là où une exclusion se cache. Une photo exclue dans `stages/2026/jour-1` laisse `stages/2026/jour-2` partir d’un bloc. La liste des descendants compte aussi les dossiers connus en base, pour qu’un sous-dossier vide parte avec le reste. La validation (`media.setStatus`) lit la même sélection, exclusions comprises <Cf vers="dev/stockage/servir-un-fichier" />.
 
 👉 le déplacement garde la structure ; la corbeille, elle, jette par morceaux entiers
 

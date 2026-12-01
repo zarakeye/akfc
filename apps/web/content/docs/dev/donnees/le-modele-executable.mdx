@@ -82,7 +82,7 @@ Regardons la requête que le serveur exécute, à chaque requête d’un membre 
   fullFileTitle="Voir le fichier complet"
 />
 
-Avec le réglage `relationJoins` vu au chapitre 2, Prisma lit le tout en une seule requête SQL, par des jointures. (Une première version faisait une seconde requête, à chaque requête du site, pour savoir si le membre était administrateur ; l’adhésion demandée ici la remplace.)
+Avec le réglage `relationJoins` vu au chapitre <Chapitre vers="dev/donnees/lire-le-schema" />, Prisma lit le tout en une seule requête SQL, par des jointures. (Une première version faisait une seconde requête, à chaque requête du site, pour savoir si le membre était administrateur ; l’adhésion demandée ici la remplace.)
 
 Ce code n’est pas qu’une requête : c’est une projection directe du modèle, qui reflète ses relations et sa structure, et qui définit la forme du résultat. Surtout, TypeScript sait exactement ce que cette requête renvoie, non parce que nous l’avons écrit, mais parce que Prisma l’a généré. Un type incorrect n’est pas ignoré : il devient impossible à écrire.
 
@@ -134,7 +134,7 @@ Le client généré fournit ainsi bien plus que des types de modèles. Il fourni
   fullFileTitle="Voir le fichier complet"
 />
 
-Il fournit aussi des **noms dérivés des contraintes** : `@@unique([groupId, userId])`, vu au chapitre 3, devient dans le client une clé de recherche nommée `groupId_userId`, que la garde des espaces utilise pour trouver une adhésion précise :
+Il fournit aussi des **noms dérivés des contraintes** : `@@unique([groupId, userId])`, vu au chapitre <Chapitre vers="dev/donnees/le-noyau-du-modele" />, devient dans le client une clé de recherche nommée `groupId_userId`, que la garde des espaces utilise pour trouver une adhésion précise :
 
 <CodeExample
   language="ts"

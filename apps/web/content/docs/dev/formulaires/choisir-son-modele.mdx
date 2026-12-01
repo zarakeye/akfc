@@ -213,7 +213,7 @@ Ce critère n'est pas théorique : le projet l'applique, et le résultat se voit
 3. **l'utilisateur voit l'état** : envoi en cours, erreur sous le champ concerné, message de réussite ;
 4. **la donnée affichée ailleurs se met à jour** après l'enregistrement.
 
-(Le formulaire de connexion ne tenait pas la première : nous avons vu au chapitre 5 comment elle a été rétablie.)
+(Le formulaire de connexion ne tenait pas la première : nous avons vu au chapitre <Chapitre vers="dev/formulaires/le-modele-hybride-face-au-reel" /> comment elle a été rétablie.)
 
 <DocsTable columnsJson='["Technique","Envoi","Utilisée pour","Exemples"]' rowsJson='[["React Hook Form + server action (useActionState)","handleSubmit valide, puis le formulaire HTML est envoyé à une fonction serveur.","Tout formulaire où la saisie domine, y compris quand une procédure tRPC existe aussi pour l’application mobile.","Connexion, mot de passe (oublié, nouveau, changé), contact, réponse à une demande, catégorie, origine, famille, galerie, profil, groupe, compte, flash info, droit à l’image"],["État contrôlé + mutation tRPC","Le composant assemble l’objet et appelle une procédure.","Formulaires riches : constructeur de pages, éditeurs, plusieurs boutons d’envoi ; dépôt de fichiers.","Discipline, cours, stage, événement, actualité ; dépôt de fichiers ; commentaires"]]' />
 
@@ -221,7 +221,7 @@ La première technique est celle que cette série a construite, de `useActionSta
 
 #### Une seule logique, deux entrées
 
-Beaucoup de formulaires de la première technique ont aussi une procédure tRPC : l’application mobile prévue n’aura pas de server actions. Le chapitre 5 a montré la règle : ni la procédure ni la server action ne contiennent la logique, elle est dans un **service** qu’elles appellent toutes les deux. Le formulaire du site passe par sa server action, l’application mobile passera par la procédure, et la règle n’est écrite qu’une fois.
+Beaucoup de formulaires de la première technique ont aussi une procédure tRPC : l’application mobile prévue n’aura pas de server actions. Le chapitre <Chapitre vers="dev/formulaires/le-modele-hybride-face-au-reel" /> a montré la règle : ni la procédure ni la server action ne contiennent la logique, elle est dans un **service** qu’elles appellent toutes les deux. Le formulaire du site passe par sa server action, l’application mobile passera par la procédure, et la règle n’est écrite qu’une fois.
 
 Une procédure existante n’est donc pas une raison de garder un formulaire en tRPC : elle devient simplement la seconde porte du même service.
 
@@ -290,7 +290,7 @@ Le composant garde donc chaque valeur dans un état React, vérifie à l'envoi c
   };
 ```
 
-Les vérifications du composant sont du confort, au sens du chapitre 6 : elles évitent un aller-retour pour une erreur évidente. La procédure, elle, revalide tout avec son schéma, et c'est elle qui refuse un slug déjà utilisé, dont le message s'affiche par le `catch`.
+Les vérifications du composant sont du confort, au sens du chapitre <Chapitre vers="dev/formulaires/les-pieges-du-modele-hybride" /> : elles évitent un aller-retour pour une erreur évidente. La procédure, elle, revalide tout avec son schéma, et c'est elle qui refuse un slug déjà utilisé, dont le message s'affiche par le `catch`.
 
 Le choix entre brouillon et publication se fait **au bouton** :
 

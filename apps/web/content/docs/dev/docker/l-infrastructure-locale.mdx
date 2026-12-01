@@ -46,7 +46,7 @@ Le site tourne **hors** de Docker et joint chaque service par son port publié, 
 />
 
 - **`name: akfc-dev`** fixe le nom du projet Compose. Sans lui, Compose prendrait le nom du dossier (`akfc`), et deux clones du dépôt dans deux dossiers différents auraient deux bases différentes. Ce nom préfixe les volumes : `akfc-dev_akfc-dev-pgdata`.
-- **`image: postgres:17-alpine`** : la version majeure est écrite dans ce fichier pour le développement, les tests et l’intégration continue. La sandbox l’écrit aussi, à l’identique ; c’est la seule autre copie. La variante `alpine` est la plus légère ; pour une base qu’on ne fait que lancer, elle suffit (l’image du site, elle, a ses raisons de ne pas l’être, chapitre 3).
+- **`image: postgres:17-alpine`** : la version majeure est écrite dans ce fichier pour le développement, les tests et l’intégration continue. La sandbox l’écrit aussi, à l’identique ; c’est la seule autre copie. La variante `alpine` est la plus légère ; pour une base qu’on ne fait que lancer, elle suffit (l’image du site, elle, a ses raisons de ne pas l’être) <Cf vers="dev/docker/l-image-docker" />.
 - **`environment`** : l’image officielle de Postgres lit ces trois variables **au premier démarrage**, quand le volume est vide, pour créer l’utilisateur et la base. Les changer ensuite ne change rien : la base existe déjà dans le volume.
 - **`ports: "127.0.0.1:5435:5432"`** se lit « adresse de la machine : port de la machine : port du conteneur ». Le port 5435, et non 5432, laisse la place à un Postgres déjà installé ; `127.0.0.1` réserve l’accès à la machine elle-même. Sans cette adresse, Docker publierait le port **sur toutes les interfaces**, et la base, avec son mot de passe public, serait joignable depuis le Wi-Fi du café. La sandbox suit la même règle, pour la même raison : ses secrets de démonstration et sa boîte mail ne regardent que la machine qui la lance.
 - **`volumes`** : le dossier où Postgres range ses données, `/var/lib/postgresql/data`, est un volume nommé. Supprimer le conteneur ne touche pas aux données.
@@ -97,7 +97,7 @@ Mailpit accepte n’importe quel identifiant SMTP et ne transmet rien : envoyer 
   fullFileTitle="Voir le fichier complet"
 />
 
-Un volume nommé se déclare en bas du fichier, puis s’utilise dans un service. Docker le crée au premier `up` et le garde jusqu’à un `down -v` ou un `docker volume rm`. En local, un volume nommé suffit : on ne sauvegarde pas une base de développement, on la recrée (`pnpm db:migrate`, puis `pnpm db:seed:dev`). Sur le serveur, ce sera un dossier de la machine, qu’on peut sauvegarder (chapitre 4).
+Un volume nommé se déclare en bas du fichier, puis s’utilise dans un service. Docker le crée au premier `up` et le garde jusqu’à un `down -v` ou un `docker volume rm`. En local, un volume nommé suffit : on ne sauvegarde pas une base de développement, on la recrée (`pnpm db:migrate`, puis `pnpm db:seed:dev`). Sur le serveur, ce sera un dossier de la machine, qu’on peut sauvegarder <Cf vers="dev/docker/une-infrastructure-serveur" />.
 
 ## Les mêmes conteneurs pour les tests
 

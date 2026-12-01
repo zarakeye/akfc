@@ -94,7 +94,7 @@ Prenons-la dans l'ordre.
 
 **Le contrôle des droits, avant tout le reste.** Nous y revenons juste après : c'est la ligne la plus importante du fichier.
 
-**La validation par le schéma.** Le `FormData` est converti en objet, puis passé au **même** schéma que celui du résolveur côté client, mais complet cette fois (`id` compris). Le `?? undefined` n'est pas un détail : nous verrons au chapitre 6 ce qu'il évite.
+**La validation par le schéma.** Le `FormData` est converti en objet, puis passé au **même** schéma que celui du résolveur côté client, mais complet cette fois (`id` compris). Le `?? undefined` n'est pas un détail : nous verrons au chapitre <Chapitre vers="dev/formulaires/les-pieges-du-modele-hybride" /> ce qu'il évite.
 
 **Les règles que seul le serveur connaît.** La catégorie se choisit dans une liste fixe (`course`, `seminar`, `event`), et ne change plus une fois choisie : le formulaire ne la propose plus, mais une requête fabriquée le pourrait, alors l'action le refuse. L'unicité de la clé et du libellé ne peut pas non plus être vérifiée dans le navigateur : il faudrait connaître toutes les catégories existantes. C'est le serveur, avec Prisma, qui la vérifie, en s'excluant lui-même en édition.
 
@@ -161,7 +161,7 @@ Le projet a un contrat commun pour ces états, dans `packages/contracts` :
   fullFileTitle="Voir le fichier complet"
 />
 
-Trois états possibles, que TypeScript distingue par `status` : rien n'a encore été envoyé, l'envoi a réussi, ou il a échoué. En cas d'échec, `fieldErrors` peut associer un message à chaque champ : le formulaire de profil s'en sert pour afficher, sous chaque champ, l'erreur trouvée par le serveur (plus loin, chapitre 6). Les formulaires plus anciens (catégorie, origine, famille, galerie) utilisent une forme plus simple, `{ success, error }`, comme `SaveCategoryFormState` plus haut.
+Trois états possibles, que TypeScript distingue par `status` : rien n'a encore été envoyé, l'envoi a réussi, ou il a échoué. En cas d'échec, `fieldErrors` peut associer un message à chaque champ : le formulaire de profil s'en sert pour afficher, sous chaque champ, l'erreur trouvée par le serveur <Cf vers="dev/formulaires/les-pieges-du-modele-hybride" />. Les formulaires plus anciens (catégorie, origine, famille, galerie) utilisent une forme plus simple, `{ success, error }`, comme `SaveCategoryFormState` plus haut.
 
 Un piège propre aux fichiers `"use server"` : ils ne peuvent exporter **que des fonctions asynchrones**, puisque chaque export devient un point d'accès. Une constante, même un simple état initial, y provoque une erreur au premier envoi. L'état initial du formulaire de profil vit donc dans un fichier de types à part, sans la directive :
 

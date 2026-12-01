@@ -58,7 +58,7 @@ Le vrai fichier commence par ses deux premiers blocs :
 
 Trois réglages du `generator` méritent un mot, parce qu’ils ne sont pas ceux d’un projet minimal :
 
-- `previewFeatures = ["relationJoins"]` active une fonction encore marquée « en aperçu » par Prisma : quand une requête demande une entité **avec** ses relations, Prisma la lit en une seule requête SQL, par une jointure, au lieu d’enchaîner plusieurs requêtes. Le chapitre 5 en montre un usage ;
+- `previewFeatures = ["relationJoins"]` active une fonction encore marquée « en aperçu » par Prisma : quand une requête demande une entité **avec** ses relations, Prisma la lit en une seule requête SQL, par une jointure, au lieu d’enchaîner plusieurs requêtes. Le chapitre <Chapitre vers="dev/donnees/le-modele-executable" /> en montre un usage ;
 - `engineType = "binary"` et `binaryTargets = ["native"]` décident de la façon dont Prisma exécute les requêtes : un petit programme séparé (le « moteur »), compilé pour la machine qui génère le client. Le client est généré **dans** l’image Docker (l’étape `pnpm prisma generate` du Dockerfile), donc pour la machine qui l’exécutera.
 
 Le `datasource`, lui, lit l’adresse de la base dans la variable `DATABASE_URL`, comme `prisma.config.ts`. Le schéma ne contient jamais l’adresse elle-même : seulement le nom de la variable qui la porte.

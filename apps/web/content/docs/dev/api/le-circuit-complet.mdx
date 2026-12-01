@@ -191,7 +191,7 @@ Le circuit commence et se termine dans le navigateur. Le front dispose de deux c
 
 <DocsTable columnsJson='["Client","Usage"]' rowsJson='[["trpc (hooks React)","Dans les composants : useQuery, useMutation, useUtils. Branché sur React Query par AppProviders (app/providers.tsx)."],["trpcClient (appels directs)","Hors des composants, ou là où un hook ne convient pas : adaptateurs du finder, formulaire de connexion."]]' />
 
-`httpBatchLink` **regroupe** les appels lancés au même moment en une seule requête HTTP : une page qui charge la liste des disciplines, des familles et des origines n’envoie qu’une requête (`/api/trpc/discipline.getAll,disciplineFamily.getAll,origin.getAll?batch=1`). L’adresse est relative : le navigateur appelle le même site que la page, et y joint donc le cookie de session sans réglage particulier. Et le lien déclare `superjson`, le même transformateur que le serveur (chapitre 2).
+`httpBatchLink` **regroupe** les appels lancés au même moment en une seule requête HTTP : une page qui charge la liste des disciplines, des familles et des origines n’envoie qu’une requête (`/api/trpc/discipline.getAll,disciplineFamily.getAll,origin.getAll?batch=1`). L’adresse est relative : le navigateur appelle le même site que la page, et y joint donc le cookie de session sans réglage particulier. Et le lien déclare `superjson`, le même transformateur que le serveur <Cf vers="dev/api/la-carte-du-systeme" />.
 
 Ce lien était écrit deux fois, une par client, à l’identique ; une différence introduite dans l’un seulement (un en-tête, un autre transformateur) n’aurait touché que la moitié des appels. Il est désormais déclaré une fois.
 

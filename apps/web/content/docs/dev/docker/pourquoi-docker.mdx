@@ -50,7 +50,7 @@ Docker sert quatre fois, à partir de trois fichiers du dépôt :
 
 <DocsTable columnsJson='["Usage", "Fichier", "Ce qui tourne dans Docker", "Où c’est expliqué"]' rowsJson='[["Les services de développement", "docker-compose.dev.yml", "La base, le stockage et la boîte mail. Le site, lui, tourne sur la machine (pnpm dev).", "Chapitre 2, l’infrastructure locale."], ["Les tests de bout en bout et l’intégration continue", "docker-compose.dev.yml, le même", "Les mêmes services, avec une base et un bucket réservés aux tests ; sur GitHub, les mêmes conteneurs, aux mêmes adresses.", "Chapitre 2, puis la partie « Qualité (2) »."], ["L’image de production", "Dockerfile", "Le site lui-même, construit et empaqueté, plus un migrateur qui applique les migrations.", "Chapitre 3, l’image Docker."], ["La sandbox", "docker-compose.sandbox.yml", "Tout : la base, le stockage, la boîte mail, le migrateur, les données de démonstration et le site, construit avec le Dockerfile.", "Partie « Infrastructure et déploiement »."]]' />
 
-Le serveur de production, enfin, fait tourner l’image du chapitre 3 dans son propre compose, avec la base et le serveur web : c’est le chapitre 4.
+Le serveur de production, enfin, fait tourner l’image du chapitre <Chapitre vers="dev/docker/l-image-docker" /> dans son propre compose, avec la base et le serveur web : c’est le chapitre 4.
 
 ## Ce que Docker ne fait pas ici
 

@@ -847,7 +847,7 @@
   "variantes": [
    "constructeur de pages"
   ],
-  "definition": "L’éditeur du tableau de bord qui assemble un contenu à partir de blocs : un texte, une galerie, une liste de documents.",
+  "definition": "L’éditeur du panneau de contrôle qui assemble un contenu à partir de blocs : un texte, une galerie, une liste de documents.",
   "definiEn": {
    "vers": "dev/domaine/comprendre-le-domaine",
    "section": "Pourquoi commencer par le vocabulaire"
@@ -2278,6 +2278,58 @@
   "definiEn": {
    "vers": "dev/corbeille/jeter-retrouver-effacer",
    "section": "Combien de temps la corbeille garde"
+  }
+ },
+ {
+  "id": "domaine-metier",
+  "terme": "domaine métier",
+  "variantes": [
+   "domaine métier",
+   "domaines métier"
+  ],
+  "definition": "L’ensemble des notions, des règles et du vocabulaire propres à l’activité que le logiciel sert : ici, la vie d’un club d’arts martiaux (disciplines, cours, stages…). Rien à voir avec un nom de domaine comme `akfc.fr`.",
+  "definiEn": {
+   "vers": "dev/domaine/comprendre-le-domaine",
+   "section": "Pourquoi commencer par le vocabulaire"
+  }
+ },
+ {
+  "id": "regle-metier",
+  "terme": "règle métier",
+  "variantes": [
+   "règle métier",
+   "règles métier"
+  ],
+  "definition": "Une règle qui vient de l’activité servie, et non de la technique : « un stage a au moins une séance pour paraître dans l’agenda ».",
+  "definiEn": {
+   "vers": "dev/domaine/comprendre-le-domaine",
+   "section": "Pourquoi commencer par le vocabulaire"
+  }
+ },
+ {
+  "id": "referentiel",
+  "terme": "référentiel",
+  "variantes": [
+   "référentiel",
+   "référentiels"
+  ],
+  "definition": "Une liste de valeurs que d’autres entités désignent, qui change rarement et ne porte que quelques champs : les catégories, les origines, les familles.",
+  "definiEn": {
+   "vers": "dev/domaine/gerer-le-domaine-depuis-le-panneau-de-controle",
+   "section": "Deux techniques, selon le poids de l’entité"
+  }
+ },
+ {
+  "id": "panneau-de-controle",
+  "terme": "panneau de contrôle",
+  "variantes": [
+   "panneau de contrôle",
+   "panneaux de contrôle"
+  ],
+  "definition": "L’interface d’administration du site, sous `/dashboard` : son en-tête l’appelle « Panneau de contrôle », on dit aussi le tableau de bord.",
+  "definiEn": {
+   "vers": "dev/front/routage",
+   "section": "Les groupes de routes"
   }
  }
 ]

@@ -89,7 +89,7 @@ L’union discriminée apporte un second bénéfice, cette fois au compilateur. 
 
 <DocsTable columnsJson='["Destination","Pour qui","Ce qu’elle désigne"]' rowsJson='[["existing-discipline","tout membre connecté","une discipline existante, avec sa catégorie"],["new-discipline","tout membre connecté","une discipline proposée, que l’administrateur créera s’il l’accepte"],["seminar, event","tout membre connecté","un stage, un événement ; seul un administrateur peut y rattacher des disciplines"],["common_repository","tout membre connecté","le dépôt commun, avec un sujet facultatif"],["perso","tout membre connecté","son propre espace, images seulement, dans la limite d’un quota"],["group","éditeur du groupe, ou administrateur","l’espace d’un groupe collaboratif"]]' />
 
-Déposer est un droit de membre ; **publier** est un pouvoir d’administrateur. Tout envoi naît **en attente** (`pending`) : il n’apparaît dans aucun contenu tant qu’un administrateur ne l’a pas validé. C’est ce qui permet d’ouvrir le dépôt à tous sans ouvrir la publication — le chapitre 3 y revient.
+Déposer est un droit de membre ; **publier** est un pouvoir d’administrateur. Tout envoi naît **en attente** (`pending`) : il n’apparaît dans aucun contenu tant qu’un administrateur ne l’a pas validé. C’est ce qui permet d’ouvrir le dépôt à tous sans ouvrir la publication — le chapitre <Chapitre vers="dev/stockage/enregistrer-ce-qui-est-arrive" /> y revient.
 
 ## Du besoin métier au chemin réel
 
@@ -242,7 +242,7 @@ La procédure répond deux choses. Les noms **déjà présents** à cet endroit,
 
 L’espace personnel n’accepte que des images, dans la limite de trente. Le quota est compté en base (`countPersoImages`) : les images enregistrées par ce membre sous son espace personnel. Un remplacement ne compte pas, puisqu’il ne crée pas de fichier.
 
-Compter ce qui est **enregistré** a une conséquence : vérifier le quota à la signature ne suffit pas. Signer n’enregistre rien. Un client qui demanderait dix signatures avant d’enregistrer un seul fichier verrait les dix acceptées, sur un compte resté à vingt-neuf. Le quota se vérifie donc **deux fois**, à la signature et à l’enregistrement (chapitre 3). Refusé à l’enregistrement, le fichier déjà arrivé au stockage en est retiré : sans ligne en base, plus rien ne le retrouverait.
+Compter ce qui est **enregistré** a une conséquence : vérifier le quota à la signature ne suffit pas. Signer n’enregistre rien. Un client qui demanderait dix signatures avant d’enregistrer un seul fichier verrait les dix acceptées, sur un compte resté à vingt-neuf. Le quota se vérifie donc **deux fois**, à la signature et à l’enregistrement <Cf vers="dev/stockage/enregistrer-ce-qui-est-arrive" />. Refusé à l’enregistrement, le fichier déjà arrivé au stockage en est retiré : sans ligne en base, plus rien ne le retrouverait.
 
 👉 une limite comptée sur ce qui est enregistré se vérifie là où l’on enregistre
 

@@ -52,7 +52,7 @@ Le format HHMM range l’heure dans un entier qui se **lit directement** : les d
   codeJson='"SELECT id, \"beginTime\" FROM \"Course\";\n-- id | beginTime\n-- 1  | 1830      ← 18h30\n-- 2  | 1900      ← 19h00\n-- 3  | 905       ← 9h05"'
 />
 
-L’entier se compare et se trie directement (`905 < 1830`), sans conversion, et c’est ce qui rend la règle « la fin après le début » triviale : une comparaison. Il n’a pas de fuseau : c’est l’heure locale du club, et le chapitre 3 montre comment l’agenda personnel des visiteurs la reçoit quand même dans le bon fuseau.
+L’entier se compare et se trie directement (`905 < 1830`), sans conversion, et c’est ce qui rend la règle « la fin après le début » triviale : une comparaison. Il n’a pas de fuseau : c’est l’heure locale du club, et le chapitre <Chapitre vers="dev/domaine/ce-que-voit-le-visiteur" /> montre comment l’agenda personnel des visiteurs la reçoit quand même dans le bon fuseau.
 
 ### Un seul schéma, trois modèles
 
