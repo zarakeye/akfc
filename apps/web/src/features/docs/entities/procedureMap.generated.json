@@ -38851,6 +38851,101 @@
    ],
    "emails": []
   },
+  "buildMediaWorld": {
+   "file": "packages/backend/src/test/mediaWorld.ts",
+   "line": 12,
+   "effects": [
+    {
+     "model": "ImageConsentForm",
+     "op": "create",
+     "fields": [
+      "fileName",
+      "memberName",
+      "mimeType",
+      "size",
+      "storageKey",
+      "usages",
+      "userId"
+     ],
+     "trails": [
+      [
+       [
+        "prisma.imageConsentForm.create",
+        "packages/backend/src/test/mediaWorld.ts:56"
+       ]
+      ]
+     ]
+    },
+    {
+     "model": "MediaAsset",
+     "op": "create",
+     "fields": [
+      "appRoot",
+      "bytes",
+      "fullPath",
+      "mimeType",
+      "originalFileName",
+      "status"
+     ],
+     "trails": [
+      [
+       [
+        "prisma.mediaAsset.create",
+        "packages/backend/src/test/mediaWorld.ts:29"
+       ]
+      ]
+     ]
+    },
+    {
+     "model": "MediaPerson",
+     "op": "create",
+     "fields": [
+      "mediaAssetId",
+      "userId"
+     ],
+     "trails": [
+      [
+       [
+        "prisma.mediaPerson.create",
+        "packages/backend/src/test/mediaWorld.ts:47"
+       ]
+      ]
+     ]
+    },
+    {
+     "model": "MediaPerson",
+     "op": "delete",
+     "fields": [],
+     "trails": [
+      [
+       [
+        "prisma.mediaPerson.deleteMany",
+        "packages/backend/src/test/mediaWorld.ts:49"
+       ]
+      ]
+     ]
+    },
+    {
+     "model": "User",
+     "op": "create",
+     "fields": [
+      "email",
+      "firstName",
+      "imageConsent",
+      "password"
+     ],
+     "trails": [
+      [
+       [
+        "prisma.user.create",
+        "packages/backend/src/test/mediaWorld.ts:19"
+       ]
+      ]
+     ]
+    }
+   ],
+   "emails": []
+  },
   "createTRPCContext": {
    "file": "packages/backend/src/trpc/core.ts",
    "line": 27,
