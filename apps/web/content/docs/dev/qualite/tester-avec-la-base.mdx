@@ -106,9 +106,9 @@ Un membre mineur coche ses souhaits ; son parent référent reçoit un lien par 
 - le lien ne sert qu’une fois, **même si le parent clique deux fois d’affilée** ;
 - si l’e-mail ne part pas, la demande est neutralisée : rien ne laisse croire qu’un lien attend le parent.
 
-### Les doublures
+### Les mocks
 
-Ces règles envoient des e-mails et rangent un PDF dans le stockage des fichiers. Démarrer Mailpit et SeaweedFS pour ces tests serait possible, mais il faudrait ensuite aller lire la boîte de Mailpit pour y retrouver le lien. Le test remplace plutôt ces deux modules par des **doublures** (*mocks*) : de fausses versions, déclarées avec `vi.mock`, qui ont les mêmes noms et la même forme que les vraies, mais font ce que le test leur demande.
+Ces règles envoient des e-mails et rangent un PDF dans le stockage des fichiers. Démarrer Mailpit et SeaweedFS pour ces tests serait possible, mais il faudrait ensuite aller lire la boîte de Mailpit pour y retrouver le lien. Le test remplace plutôt ces deux modules par des **mocks** (*mock*, parfois traduit « doublure de test ») : de fausses versions, déclarées avec `vi.mock`, qui ont les mêmes noms et la même forme que les vraies, mais font ce que le test leur demande.
 
 <CodeExample
   language="ts"
@@ -116,14 +116,14 @@ Ces règles envoient des e-mails et rangent un PDF dans le stockage des fichiers
   filename="guardianLink.int.test.ts"
   snippetStart='vi.mock("#email/templates/imageConsentGuardian.ts", () => ({'
   snippetEnd="}));"
-  snippetTitle="La doublure de l’e-mail garde le jeton, ou échoue sur demande"
+  snippetTitle="Le mock de l’e-mail garde le jeton, ou échoue sur demande"
   fullFileTitle="Voir le fichier complet"
 />
 
-La doublure de l’e-mail note le jeton que le parent aurait reçu : le test s’en sert ensuite comme le parent, en validant. On peut aussi lui demander d’échouer, pour vérifier que la demande est neutralisée.
+Le mock de l’e-mail note le jeton que le parent aurait reçu : le test s’en sert ensuite comme le parent, en validant. On peut aussi lui demander d’échouer, pour vérifier que la demande est neutralisée.
 
 <Callout type="warning">
-**Quand remplacer un module, et quand surtout pas.** On remplace ce qui est **autour** de la règle (l’envoi d’e-mails, le stockage), jamais ce qui **est** la règle. Ici, la base reste réelle : c’est elle qui garantit l’usage unique. Si on la remplaçait aussi, le test vérifierait la doublure, pas le code.
+**Quand remplacer un module, et quand surtout pas.** On remplace ce qui est **autour** de la règle (l’envoi d’e-mails, le stockage), jamais ce qui **est** la règle. Ici, la base reste réelle : c’est elle qui garantit l’usage unique. Si on la remplaçait aussi, le test vérifierait le mock, pas le code.
 </Callout>
 
 ### Deux clics en même temps
@@ -166,7 +166,7 @@ La purge de la corbeille et l’effacement définitif touchent aussi le stockage
 - Pourquoi la base des tests est écrite en dur et vérifiée, plutôt que lue dans l’environnement.
 - Pourquoi chaque fichier construit et efface ses propres données.
 - Pourquoi le droit à l’image se teste deux fois : ses verdicts sans base, sa lecture avec.
-- Ce qu’est une doublure, ce qu’on a le droit de remplacer, et ce qu’on ne remplace jamais.
+- Ce qu’est un mock, ce qu’on a le droit de remplacer, et ce qu’on ne remplace jamais.
 - Comment un lien reste à usage unique quand deux clics arrivent en même temps.
 - Pourquoi ces tests sont hors de `pnpm check`, et où ils tournent quand même.
 

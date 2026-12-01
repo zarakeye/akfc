@@ -10,7 +10,7 @@ import { confirmGuardianConsent, hashToken, requestGuardianConsent } from "./ima
  * Le lien envoyé au parent d'un membre mineur : un e-mail suffit à signer pour lui, sans compte ni
  * mot de passe. Toutes ses garanties se jouent en base, et c'est la base que l'on teste.
  *
- * L'e-mail et le stockage du PDF sont remplacés par des DOUBLURES (`vi.mock`) : la doublure de
+ * L'e-mail et le stockage du PDF sont remplacés par des MOCKS (`vi.mock`) : le mock de
  * l'e-mail garde le jeton que le parent aurait reçu, comme si on lisait sa boîte ; on peut aussi
  * lui demander d'échouer. Le PDF, lui, est vraiment fabriqué.
  */
