@@ -61,7 +61,7 @@ function walkDocs(dir: string, slug: string[] = []): DocPage[] {
           : undefined,
       order:
         typeof frontmatter.order === "number" ? frontmatter.order : undefined,
-      kind: frontmatter.kind === "plan" ? "plan" : undefined,
+      kind: frontmatter.kind === "plan" || frontmatter.kind === "etape" ? frontmatter.kind : undefined,
       prerequis: Array.isArray(frontmatter.prerequis)
         ? frontmatter.prerequis.filter((p): p is string => typeof p === "string")
         : undefined,

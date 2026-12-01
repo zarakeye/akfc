@@ -6,6 +6,7 @@ import { Callout } from "#features/docs/ui/Callout.tsx"
 import { Promesse } from "#features/docs/ui/Promesse.tsx"
 import { Cf } from "#features/docs/ui/Cf.tsx"
 import { Chapitre } from "#features/docs/ui/Chapitre.tsx"
+import { EtapeSommaire } from "#features/docs/ui/EtapeSommaire.tsx"
 import { Terme } from "#features/docs/glossary/Terme.tsx"
 import { Glossaire } from "#features/docs/glossary/Glossaire.tsx"
 import { GlossaireCartes } from "#features/docs/glossary/GlossaireCartes.tsx"
@@ -78,6 +79,8 @@ export const mdxComponents: MDXComponents = {
   Cf,
   // Un chapitre cité par son numéro et son titre, dans la prose d'un plan de partie.
   Chapitre,
+  // Sur la page d'ouverture d'une étape de lecture : ses parties et leurs chapitres.
+  EtapeSommaire,
   Terme,
   Glossaire,
   GlossaireCartes,

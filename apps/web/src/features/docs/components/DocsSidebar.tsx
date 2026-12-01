@@ -5,14 +5,31 @@ import Link from "next/link"
 
 import type { DocPage } from "#features/docs/lib/docs.types.ts"
 import { ThemeToggle } from "#features/theme/index.ts"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, ChevronRight } from "lucide-react"
 import { OsSelect } from "#features/docs/ui/OsSelect.tsx"
+import { etapeLabel, type Etape } from "#features/docs/lib/etapes.ts"
 
 type NavigationSection = {
   section: string
   /** Rang de la partie dans l'espace ; null pour l'accueil. */
   number?: number | null
   items: DocPage[]
+  /** L'étape de lecture de la partie (doc dev), s'il y en a une. */
+  etape?: Etape | null
+}
+
+/** Des parties consécutives de la même étape (ou hors étape : l'introduction, l'annexe). */
+type Block = { etape: Etape | null; sections: NavigationSection[] }
+
+function toBlocks(navigation: NavigationSection[]): Block[] {
+  const blocks: Block[] = []
+  for (const s of navigation) {
+    const etape = s.etape ?? null
+    const last = blocks.at(-1)
+    if (last && etape && last.etape?.page === etape.page) last.sections.push(s)
+    else blocks.push({ etape, sections: [s] })
+  }
+  return blocks
 }
 
 /*
@@ -45,6 +62,15 @@ export function DocsSidebar({
   const closeIfOverlay = () => {
     if (overlay) setChoice(false)
   }
+
+  // Les étapes : seule celle de la page courante est dépliée au départ ; le lecteur déplie les autres.
+  const blocks = toBlocks(navigation)
+  const currentEtape = blocks.find((b) =>
+    b.sections.some((s) => s.items.some((doc) => `/docs/${doc.slug.join("/")}` === currentPath)),
+  )?.etape?.page
+  const [toggled, setToggled] = useState<Record<string, boolean>>({})
+  const isOpen = (page: string) => toggled[page] ?? page === currentEtape
+  const toggle = (page: string) => setToggled((t) => ({ ...t, [page]: !isOpen(page) }))
 
   return (
     <>
@@ -104,7 +130,8 @@ export function DocsSidebar({
 
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
         {open ? (
-          navigation.map(({ section, number, items }) => (
+          blocks.map(({ etape, sections }) => {
+            const renderSection = ({ section, number, items }: NavigationSection) => (
             <div key={section} className="mb-8">
               {/* Titre de partie : en capitales, gras, couleur du texte (noir en clair, blanc en
                   sombre), pour se détacher des chapitres en gris dessous. */}
@@ -115,7 +142,7 @@ export function DocsSidebar({
 
               {/* Les chapitres, décalés sous leur partie : le plan se lit d'un coup d'œil. */}
               <ul className={`space-y-1 ${number ? "ml-3 border-l pl-2" : ""}`}>
-                {items.map((doc) => {
+                {items.filter((doc) => doc.kind !== "etape").map((doc) => {
                   const slug = `/docs/${doc.slug.join("/")}`
                   const active = currentPath === slug
 
@@ -144,7 +171,37 @@ export function DocsSidebar({
                 })}
               </ul>
             </div>
-          ))
+            )
+            if (!etape) return sections.map(renderSection)
+            // L'en-tête d'étape : son titre mène à sa page d'ouverture, la flèche la déplie.
+            const opened = isOpen(etape.page)
+            const href = `/docs/${etape.page}`
+            return (
+              <div key={etape.page} className="mb-4">
+                <div
+                  className={`flex items-center gap-1 rounded-md px-1 py-1.5 ${currentPath === href ? "bg-muted" : ""}`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggle(etape.page)}
+                    aria-expanded={opened}
+                    aria-label={opened ? `Replier ${etapeLabel(etape)}` : `Déplier ${etapeLabel(etape)}`}
+                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+                  >
+                    <ChevronRight className={`h-4 w-4 transition-transform ${opened ? "rotate-90" : ""}`} />
+                  </button>
+                  <Link
+                    href={href}
+                    onClick={closeIfOverlay}
+                    className="text-sm font-semibold text-brand hover:underline"
+                  >
+                    {etapeLabel(etape)}
+                  </Link>
+                </div>
+                {opened ? <div className="mt-3 pl-2">{sections.map(renderSection)}</div> : null}
+              </div>
+            )
+          })
         ) : (
           <div className="flex flex-col items-center gap-3">
             {navigation.map(({ section, number }) => (

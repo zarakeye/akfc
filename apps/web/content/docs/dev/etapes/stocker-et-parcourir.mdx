@@ -1,0 +1,22 @@
+---
+title: "Étape 5 · Stocker et parcourir"
+description: "Où vivent les fichiers, et comment s’y retrouve-t-on ?"
+section: "Stockage et médias"
+kind: etape
+order: 0
+---
+
+**Où vivent les fichiers, et comment s’y retrouve-t-on ?**
+
+Un fichier ne passe pas par l’API : il va directement dans un stockage objet, sur une adresse signée par le serveur. Cette étape explique ce circuit, puis construit un explorateur de fichiers, le finder, sur un stockage qui n’a pas de vrais dossiers.
+
+À la fin de l’étape, nous savons :
+
+- faire envoyer un fichier par le navigateur sans qu’il transite par notre serveur ;
+- garder en base la trace de ce qui a été envoyé, puis servir le fichier ;
+- concevoir un composant qui ne dépend pas du stockage, grâce à des adaptateurs ;
+- charger un arbre de fichiers par paliers, et gérer le glisser-déposer.
+
+**Avant :** [l’étape 3](/docs/dev/etapes/dialoguer-avec-le-serveur) et [l’étape 4](/docs/dev/etapes/qui-a-le-droit). · **Durée :** environ 5 heures
+
+<EtapeSommaire numero={5} />

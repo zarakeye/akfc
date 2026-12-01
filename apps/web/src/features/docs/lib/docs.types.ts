@@ -19,8 +19,10 @@ export interface DocFrontmatter {
   /**
    * `plan` : la page qui ouvre une partie et expose la réflexion qui l'a découpée en chapitres.
    * Elle se place avant les chapitres et ne prend pas de numéro (vérifié par check-doc-prerequis).
+   * `etape` : la page d'ouverture d'une étape de lecture (lib/etapes.ts). Rangée dans la première
+   * partie de son étape, avant le plan, sans numéro ; la barre latérale en fait l'en-tête de l'étape.
    */
-  kind?: "plan"
+  kind?: "plan" | "etape"
   /**
    * Les chapitres à avoir lus avant celui-ci, chemins complets sans extension (« dev/api/… ») :
    * les prérequis DIRECTS seulement ; la chaîne complète est calculée à l'affichage. Une liste vide

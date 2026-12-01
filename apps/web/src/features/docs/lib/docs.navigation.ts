@@ -1,4 +1,5 @@
 import type { DocPage } from "#features/docs/lib/docs.types.ts"
+import { etapeOfSection, type Etape } from "#features/docs/lib/etapes.ts"
 
 // Ordre des sections de la barre latérale. L'espace développeur suit le parcours en parties
 // (Démarrer → Étude de cas) ; « Accueil » sert aux espaces guide et admin, puis les parties du guide et de l'admin.
@@ -80,7 +81,9 @@ export function getPrevNext(unordered: DocPage[], slug: string[]) {
  * son rang (1, 2, 3…), un chapitre le rang de sa partie et le sien (« 3.2 »). La numérotation
  * recommence dans chaque espace, et les parties d'accueil n'en ont pas.
  */
-export function groupDocsBySection(pages: DocPage[]): { section: string; number: number | null; items: DocPage[] }[] {
+export function groupDocsBySection(
+  pages: DocPage[],
+): { section: string; number: number | null; items: DocPage[]; etape: Etape | null }[] {
   const grouped = new Map<string, DocPage[]>()
 
   for (const page of pages) {
@@ -94,8 +97,9 @@ export function groupDocsBySection(pages: DocPage[]): { section: string; number:
     .map(([section, items]) => ({
       section,
       items: [...items].sort((a, b) => {
-        // Le plan ouvre sa partie, quel que soit son `order`.
-        const planCompare = (b.kind === "plan" ? 1 : 0) - (a.kind === "plan" ? 1 : 0)
+        // L'ouverture d'étape, puis le plan, ouvrent la partie, quel que soit leur `order`.
+        const lead = (p: DocPage) => (p.kind === "etape" ? 2 : p.kind === "plan" ? 1 : 0)
+        const planCompare = lead(b) - lead(a)
         if (planCompare !== 0) return planCompare
         const orderCompare = (a.order ?? 9999) - (b.order ?? 9999)
         if (orderCompare !== 0) return orderCompare
@@ -111,15 +115,18 @@ export function groupDocsBySection(pages: DocPage[]): { section: string; number:
 
   let partNumber = 0
   return orderedSections.map(({ section, items }) => {
-    if (UNNUMBERED_SECTIONS.includes(section)) return { section, number: null, items }
+    const etape = etapeOfSection(section)
+    if (UNNUMBERED_SECTIONS.includes(section)) return { section, number: null, items, etape }
     partNumber += 1
     const number = partNumber
-    // Le plan n'est pas un chapitre : pas de numéro, et les chapitres se comptent sans lui.
+    // Le plan et l'ouverture d'étape ne sont pas des chapitres : pas de numéro, et les chapitres se
+    // comptent sans eux.
     let chapter = 0
     return {
       section,
       number,
-      items: items.map((page) => (page.kind === "plan" ? page : { ...page, number: `${number}.${(chapter += 1)}` })),
+      etape,
+      items: items.map((page) => (page.kind ? page : { ...page, number: `${number}.${(chapter += 1)}` })),
     }
   })
 }

@@ -14,6 +14,12 @@
  *
  * Les parties sans numéro (introduction, annexe) ne sont pas comptées.
  *
+ * Étapes de lecture (features/docs/lib/etapes.json) : chaque partie numérotée de la doc dev
+ * appartient à une étape et une seule ; une étape réunit des parties CONSÉCUTIVES, et les étapes
+ * se suivent dans l'ordre de lecture, numérotées 1, 2, 3… (le hors-parcours, sans numéro, en
+ * dernier). Chaque étape a sa page d'ouverture (`kind: etape`), rangée dans sa première partie.
+ * Une page d'ouverture n'est ni un chapitre ni un plan : elle n'entre pas dans les comptes.
+ *
  * Un chapitre sans en-tête de prérequis, une partie sans plan ne sont pas des erreurs : la doc s'en
  * dote à son rythme. La couverture est affichée.
  */
@@ -60,11 +66,36 @@ const pages = walk(DOCS)
       a.order - b.order ||
       String(a.data.title).localeCompare(String(b.data.title)),
   );
-const position = new Map(pages.map((p, i) => [p.key, i]));
-const byKey = new Map(pages.map((p) => [p.key, p]));
-
+// --- Étapes de lecture (avant de retirer leurs pages des comptes de chapitres).
 const errors = [];
 const notes = [];
+const ETAPES = JSON.parse(readFileSync(join(ROOT, "apps/web/src/features/docs/lib/etapes.json"), "utf8"));
+{
+  const devParts = [...new Set(pages.filter((p) => p.space === "dev" && p.data.section && !UNNUMBERED.includes(p.data.section)).map((p) => p.data.section))]
+    .sort((a, b) => SECTION_ORDER.indexOf(a) - SECTION_ORDER.indexOf(b));
+  const flat = ETAPES.flatMap((e) => e.sections);
+  for (const part of devParts) {
+    const n = flat.filter((s) => s === part).length;
+    if (n !== 1) errors.push(`étapes : la partie « ${part} » est dans ${n} étape(s) (il en faut une)`);
+  }
+  for (const s of flat) if (!devParts.includes(s)) errors.push(`étapes : « ${s} » n'est pas une partie de la doc dev`);
+  if (flat.join("|") !== devParts.join("|")) errors.push("étapes : les parties ne s'y suivent pas dans l'ordre de lecture (une étape réunit des parties consécutives)");
+  ETAPES.forEach((e, i) => {
+    const expected = i === ETAPES.length - 1 && e.numero === null ? null : i + 1;
+    if (e.numero !== expected) errors.push(`étapes : « ${e.titre} » porte le numéro ${e.numero}, attendu ${expected}`);
+    const page = pages.find((p) => p.key === e.page);
+    if (!page) errors.push(`étapes : la page d'ouverture « ${e.page} » n'existe pas`);
+    else if (page.data.kind !== "etape" || page.data.section !== e.sections[0])
+      errors.push(`étapes : « ${e.page} » doit porter kind: etape et la section « ${e.sections[0]} »`);
+  });
+  for (const p of pages.filter((p) => p.data.kind === "etape" && !ETAPES.some((e) => e.page === p.key)))
+    errors.push(`étapes : « ${p.key} » (kind: etape) n'est déclarée dans aucune étape`);
+}
+// Les pages d'ouverture ne sont ni des chapitres ni des plans.
+pages.splice(0, pages.length, ...pages.filter((p) => p.data.kind !== "etape"));
+
+const position = new Map(pages.map((p, i) => [p.key, i]));
+const byKey = new Map(pages.map((p) => [p.key, p]));
 
 // --- Prérequis.
 const closure = (key, seen = new Set()) => {
@@ -124,4 +155,4 @@ if (errors.length) {
 }
 for (const n of notes.slice(0, 10)) console.log(`  ℹ ${n}`);
 const summary = [...count].map(([space, c]) => `${space} : prérequis ${c.declared}/${c.chapters} chapitres, plans ${c.planned}/${c.parts} parties`);
-console.log(`✓ prérequis et plans — ${summary.join(" ; ")}`);
+console.log(`✓ prérequis et plans — ${summary.join(" ; ")} ; ${ETAPES.length} étapes de lecture`);
