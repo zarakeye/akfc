@@ -4,7 +4,6 @@ import { GLOSSARIES, type GlossarySpace } from "#features/docs/glossary/glossary
 import { getGlossaryCitations } from "#features/docs/glossary/glossaryCitations.ts"
 import { docTarget } from "#features/docs/glossary/glossaryLinks.ts"
 import { InlineMd } from "#features/docs/glossary/InlineMd.tsx"
-import { RetourGlossaire } from "#features/docs/glossary/RetourGlossaire.tsx"
 
 const initial = (terme: string) =>
   terme.normalize("NFD").replace(/[̀-ͯ]/g, "").charAt(0).toUpperCase()
@@ -20,7 +19,6 @@ export function Glossaire({ space = "dev" }: { space?: GlossarySpace }) {
 
   return (
     <div>
-      <RetourGlossaire />
       <nav aria-label="Lettres du glossaire" className="mb-8 flex flex-wrap gap-1">
         {letters.map((letter) => (
           <a key={letter} href={`#lettre-${letter}`} className="rounded border px-2 py-1 text-sm font-medium hover:bg-muted">

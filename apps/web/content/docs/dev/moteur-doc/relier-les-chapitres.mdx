@@ -109,7 +109,11 @@ Chaque occurrence porte une ancre (`t-transaction-3` : la troisième occurrence 
   fullFileTitle="Voir le fichier complet"
 />
 
-Ce petit **state** du glossaire vit dans le `sessionStorage` de l’onglet : il survit à un rechargement et aux allers-retours d’un terme à l’autre dans le glossaire, mais pas à la fermeture. Le bouton « Retour » du glossaire le lit avec `useSyncExternalStore`, la façon de lire une source extérieure à React sans écart entre le rendu serveur (où il n’y a pas d’origine) et le navigateur.
+Cette ancre rejoint une **pile de retours** (`readingReturn.ts`), gardée dans le `sessionStorage` de l’onglet : elle survit à un rechargement et au changement de page, mais pas à la fermeture. Un état React n’y suffirait pas, il disparaît quand on change de page.
+
+La pile ne sert pas qu’au glossaire. Tout renvoi du texte vers une autre page (un `Cf`, un `Chapitre`, une `Promesse`, un lien vers la doc) empile de même l’endroit qu’on quitte : le titre de section au-dessus du lien, et le rang de son paragraphe dans la page. C’est une ancre, et non un pourcentage de lecture, qui ne tomberait pas au même endroit sur un téléphone et sur un grand écran.
+
+La pastille « ← Reprendre la lecture de … », montée une fois pour toute la doc (`ReprendreLaLecture`), lit le dernier retour avec `useSyncExternalStore`, la façon de lire une source extérieure à React sans écart entre le rendu serveur (où il n’y a pas de retour) et le navigateur. Elle dépile un niveau à la fois : de 6.4, on revient en 11.6, puis en 22.1, et le paragraphe d’origine s’éclaire un instant à l’arrivée.
 
 <Promesse vers="dev/qualite/typecheck-et-lint" section="Une source extérieure : useSyncExternalStore">
 `useSyncExternalStore` abonne un composant à une source qui vit hors de React (ici le stockage de l’onglet), au lieu de recopier sa valeur dans un état. Les règles du React Compiler y ont conduit le projet à plusieurs endroits.
