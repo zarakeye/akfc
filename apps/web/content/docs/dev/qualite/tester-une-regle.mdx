@@ -108,7 +108,7 @@ Pour une règle de sécurité, la liste des cas refusés compte autant que celle
 ## Ce que ces tests ne voient pas
 
 <Callout type="info">
-Un test unitaire vérifie une règle, pas son branchement. Il prouve que `checkDestinations` bloque un refus ; il ne prouve pas que le service d’enregistrement l’appelle bien. Et une règle qui ne s’exprime qu’en lisant la base, comme les droits qu’un membre tient de ses groupes, ne se teste pas ainsi : il lui faut une base. Le chapitre suivant passe donc au navigateur, contre l’application entière.
+Un test unitaire vérifie une règle, pas son branchement. Il prouve que `checkDestinations` bloque un refus ; il ne prouve pas que le service d’enregistrement l’appelle bien. Et une règle qui ne s’exprime qu’en lisant la base, comme les droits qu’un membre tient de ses groupes, ne se teste pas ainsi : il lui faut une base. C’est l’objet du chapitre suivant.
 </Callout>
 
 Les deux familles se complètent. Les tests unitaires couvrent finement des règles, cas limite par cas limite, en quelques secondes. Les tests de bout en bout couvrent quelques parcours entiers, en quelques minutes. Il en faut beaucoup des premiers et peu des seconds.
@@ -123,4 +123,4 @@ Les deux familles se complètent. Les tests unitaires couvrent finement des règ
 
 ## À suivre
 
-Les règles tiennent ; reste à vérifier que l’application entière les applique, devant un vrai navigateur : <Cf vers="dev/qualite/tester-de-bout-en-bout" />.
+Les règles pures tiennent ; reste celles qui se lisent dans la base : <Cf vers="dev/qualite/tester-avec-la-base" />.

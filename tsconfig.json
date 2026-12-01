@@ -4,5 +4,5 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["vitest.config.ts", "packages/*/src/**/*.test.ts", "prisma.config.ts", "prisma/**/*.ts", "playwright.config.ts", "playwright.demo.config.ts", "e2e/**/*.ts", "e2e/**/*.mjs"]
+  "include": ["vitest.config.ts", "vitest.integration.config.ts", "packages/*/src/**/*.test.ts", "prisma.config.ts", "prisma/**/*.ts", "playwright.config.ts", "playwright.demo.config.ts", "e2e/**/*.ts", "e2e/**/*.mjs"]
 }

@@ -3433,5 +3433,41 @@
    "vers": "dev/qualite/tester-une-regle",
    "section": "Une règle, une fonction pure"
   }
+ },
+ {
+  "id": "test-integration",
+  "terme": "test d’intégration",
+  "variantes": [
+   "test d’intégration",
+   "tests d’intégration",
+   "test d'intégration",
+   "tests d'intégration"
+  ],
+  "definition": "Un test qui vérifie un morceau de code avec une vraie dépendance, le plus souvent la base de données : il construit des données, appelle le code, et lit le résultat.",
+  "anglais": {
+   "forme": "integration test",
+   "sorte": "traduit"
+  },
+  "definiEn": {
+   "vers": "dev/qualite/tester-avec-la-base",
+   "section": "Ce qu’un test unitaire ne peut pas voir"
+  }
+ },
+ {
+  "id": "fabrique",
+  "terme": "fabrique de données",
+  "variantes": [
+   "fabrique de données",
+   "fabriques de données"
+  ],
+  "definition": "Une fonction des tests qui construit en base un petit jeu de données réaliste (membres, groupes, appartenances), et sait l’effacer.",
+  "anglais": {
+   "forme": "test fixture, factory",
+   "sorte": "traduit"
+  },
+  "definiEn": {
+   "vers": "dev/qualite/tester-avec-la-base",
+   "section": "Un petit club, construit puis effacé"
+  }
  }
 ]

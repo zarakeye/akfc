@@ -8,6 +8,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     include: ["packages/*/src/**/*.test.ts", "apps/web/src/**/*.test.ts"],
+    // Les tests d'intégration ont leur propre configuration (vitest.integration.config.ts).
+    exclude: ["**/node_modules/**", "**/*.int.test.ts"],
     environment: "node",
   },
 });

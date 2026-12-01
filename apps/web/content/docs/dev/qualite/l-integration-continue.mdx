@@ -32,7 +32,7 @@ Un seul fichier, `.github/workflows/ci.yml` : un **workflow**, la recette que Gi
 
 Il compte deux étapes, la seconde ne partant que si la première passe :
 
-<DocsTable columnsJson='["Étape", "Ce qu’elle fait", "Durée"]' rowsJson='[["Vérifications", "pnpm install --frozen-lockfile (exactement le lockfile), puis pnpm check : gardes maison, typecheck, lint.", "≈ 5 min"], ["Tests de bout en bout", "Postgres, SeaweedFS et Mailpit démarrés depuis docker-compose.dev.yml, le navigateur Chromium installé, puis pnpm e2e.", "≈ 10–15 min"]]' />
+<DocsTable columnsJson='["Étape", "Ce qu’elle fait", "Durée"]' rowsJson='[["Vérifications", "pnpm install --frozen-lockfile (exactement le lockfile), puis pnpm check : gardes maison, typecheck, lint.", "≈ 5 min"], ["Tests d’intégration, puis de bout en bout", "Postgres, SeaweedFS et Mailpit démarrés depuis docker-compose.dev.yml ; pnpm test:integration (les règles qui se lisent dans la base) ; le navigateur Chromium installé, puis pnpm e2e.", "≈ 10–15 min"]]' />
 
 ### Les mêmes services que sur le Mac
 

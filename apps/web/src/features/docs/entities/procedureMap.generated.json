@@ -38763,6 +38763,94 @@
    ],
    "emails": []
   },
+  "buildGroupWorld": {
+   "file": "packages/backend/src/test/groupWorld.ts",
+   "line": 25,
+   "effects": [
+    {
+     "model": "MemberGroup",
+     "op": "create",
+     "fields": [
+      "isCollaborative",
+      "name",
+      "parentGroupId"
+     ],
+     "trails": [
+      [
+       [
+        "prisma.memberGroup.create",
+        "packages/backend/src/test/groupWorld.ts:39"
+       ]
+      ],
+      [
+       [
+        "group",
+        "packages/backend/src/test/groupWorld.ts:38"
+       ],
+       [
+        "prisma.memberGroup.create",
+        "packages/backend/src/test/groupWorld.ts:39"
+       ]
+      ]
+     ]
+    },
+    {
+     "model": "MemberGroupMembership",
+     "op": "create",
+     "fields": [
+      "access",
+      "groupId",
+      "userId"
+     ],
+     "trails": [
+      [
+       [
+        "prisma.memberGroupMembership.create",
+        "packages/backend/src/test/groupWorld.ts:47"
+       ]
+      ],
+      [
+       [
+        "join",
+        "packages/backend/src/test/groupWorld.ts:46"
+       ],
+       [
+        "prisma.memberGroupMembership.create",
+        "packages/backend/src/test/groupWorld.ts:47"
+       ]
+      ]
+     ]
+    },
+    {
+     "model": "User",
+     "op": "create",
+     "fields": [
+      "email",
+      "firstName",
+      "password"
+     ],
+     "trails": [
+      [
+       [
+        "prisma.user.create",
+        "packages/backend/src/test/groupWorld.ts:31"
+       ]
+      ],
+      [
+       [
+        "user",
+        "packages/backend/src/test/groupWorld.ts:30"
+       ],
+       [
+        "prisma.user.create",
+        "packages/backend/src/test/groupWorld.ts:31"
+       ]
+      ]
+     ]
+    }
+   ],
+   "emails": []
+  },
   "createTRPCContext": {
    "file": "packages/backend/src/trpc/core.ts",
    "line": 27,

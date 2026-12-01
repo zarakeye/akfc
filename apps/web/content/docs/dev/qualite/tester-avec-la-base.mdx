@@ -1,0 +1,106 @@
+---
+title: "Tester avec la base"
+description: "Des tests d’intégration : les règles qui ne se décident qu’en lisant la base, comme les droits hérités des groupes, vérifiées sur une base réservée, avec un petit club construit puis effacé par chaque fichier de test."
+section: "Qualité (2) : gardes maison et tests"
+order: 3
+prerequis:
+  - dev/qualite/tester-une-regle
+  - dev/docker/l-infrastructure-locale
+  - dev/auth/les-droits-par-les-groupes
+---
+
+import { Callout } from "#features/docs/ui/Callout.tsx"
+
+> **Précédemment.** Les tests unitaires vérifient des fonctions pures, sans base. Les droits par les groupes n’en sont pas : ils se lisent dans les tables, à chaque requête.
+
+## Ce qu’un test unitaire ne peut pas voir
+
+« Hélène peut-elle déposer un fichier dans l’espace des Ados du jeudi ? » La réponse n’est écrite nulle part dans le code : elle dépend de ses appartenances, de l’arbre des groupes, du niveau d’accès de chacune, tels qu’ils sont dans la base au moment de la question. `resolveGroupAccessForUser` remonte cet arbre requête après requête ; isolée de la base, elle n’a rien à remonter.
+
+Un **test d’intégration** (*integration test*) vérifie un morceau de code avec une vraie dépendance, ici Postgres. Il construit des données, appelle le service comme le ferait une procédure, et lit le résultat. Il ne démarre ni le serveur Next ni un navigateur : quelques secondes suffisent pour toute la série, contre plusieurs minutes pour un parcours de bout en bout.
+
+## Une base à part, et seulement elle
+
+Les tests tournent sur `akfc_integration`, une base du même Postgres local que les tests de bout en bout (`pnpm dev:infra`, port 5435). Son adresse est écrite en dur, et vérifiée avant toute chose :
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/test/integrationDb.ts"
+  filename="integrationDb.ts"
+  snippetStart="export function assertIntegrationDb(url: string): void {"
+  snippetEnd="(fin du bloc)"
+  snippetTitle="Une base locale, et celle-là seulement"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Aucune variable d’environnement ne peut donc faire pointer ces tests vers la base de développement, encore moins vers la production. Avant le premier test, `integrationSetup.ts` crée la base si elle n’existe pas, puis la remet à zéro par les migrations : la même commande que pour les tests de bout en bout.
+
+## Un petit club, construit puis effacé
+
+Chaque fichier de test construit son propre jeu de données avec une **fabrique de données** (*test fixture*) : un petit club, juste assez riche pour faire apparaître chaque règle.
+
+```
+Administrateurs
+└─ Kung-fu                Hélène (éditrice), Nicolas (lecteur)
+   └─ Tchoy Lee Fut       Léo (lecteur)
+      └─ Ados du jeudi    Nicolas (éditeur)
+Bureau                    Camille
+(aucun groupe)            Inès
+```
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/test/groupWorld.ts"
+  filename="groupWorld.ts"
+  snippetStart='  const admins = await group("Administrateurs", null, { isAdminGroup: true });'
+  snippetEnd='  await join(bureau, camille, "EDITOR");'
+  snippetTitle="L’arbre et les appartenances, en quelques lignes"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Les adresses e-mail portent un suffixe tiré au hasard, et le fichier efface tout en partant : aucun test ne dépend de ce qu’un autre a laissé. Les fichiers s’exécutent l’un après l’autre (`fileParallelism: false`), puisqu’ils partagent la base.
+
+## Ce que les tests vérifient
+
+Les cas se lisent comme les règles qu’ils protègent :
+
+<CodeExample
+  language="ts"
+  filepath="packages/backend/src/modules/memberGroups/groupAccess.int.test.ts"
+  filename="groupAccess.int.test.ts"
+  snippetStart='describe("resolveGroupAccessForUser : l’accès hérité", () => {'
+  snippetEnd="(fin du bloc)"
+  snippetTitle="L’accès descend, ne remonte jamais, et le plus haut l’emporte"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Les autres fichiers suivent le même modèle : lire et écrire dans un espace (un chemin piégé, rangé ailleurs, n’ouvre rien ; un éditeur ne sort pas un fichier de son espace), restaurer depuis la corbeille, voir et ouvrir un document des membres (l’appartenance est relue à chaque fois), passer à la majorité (une tâche que l’on peut relancer sans effet).
+
+## Hors de `pnpm check`, dans la CI
+
+<Callout type="info">
+Ces tests demandent que Postgres tourne. Les mettre dans `pnpm check` rendrait tout commit impossible sans Docker démarré. Ils ont donc leur propre commande, `pnpm test:integration`, à lancer quand on touche aux droits ; et la CI les fait tourner à chaque envoi, dans la tâche qui démarre déjà Postgres pour les tests de bout en bout. Rien n’arrive en production sans eux.
+</Callout>
+
+<CodeExample
+  language="ts"
+  filepath="vitest.integration.config.ts"
+  filename="vitest.integration.config.ts"
+  snippetStart="export default defineConfig({"
+  snippetEnd="(fin du bloc)"
+  snippetTitle="Une configuration à part"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+La purge de la corbeille et l’effacement définitif touchent aussi le stockage des fichiers : ils restent aux tests de bout en bout, qui le démarrent.
+
+## Ce que nous devons savoir expliquer
+
+- La différence entre un test unitaire et un test d’intégration, et ce que chacun coûte.
+- Pourquoi la base des tests est écrite en dur et vérifiée, plutôt que lue dans l’environnement.
+- Pourquoi chaque fichier construit et efface ses propres données.
+- Pourquoi ces tests sont hors de `pnpm check`, et où ils tournent quand même.
+
+## À suivre
+
+Les règles tiennent, isolées ou avec la base ; reste à vérifier que l’application entière les applique, devant un vrai navigateur : <Cf vers="dev/qualite/tester-de-bout-en-bout" />.

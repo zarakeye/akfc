@@ -18,6 +18,7 @@
     "lint": "pnpm --filter web lint && eslint --max-warnings 0 packages/backend/src packages/contracts/src packages/finder-core/src e2e playwright.config.ts playwright.demo.config.ts",
     "postinstall": "pnpm prisma generate",
     "test": "vitest run",
+    "test:integration": "vitest run -c vitest.integration.config.ts",
     "e2e": "node e2e/prepare.mjs && playwright test",
     "e2e:report": "playwright show-report",
     "e2e:demo": "node e2e/demo/run.mjs",
