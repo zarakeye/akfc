@@ -1,6 +1,6 @@
 'use client';
 
-import { JSX, startTransition, useActionState, useEffect, useState } from "react";
+import { JSX, startTransition, useActionState, useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
@@ -17,13 +17,21 @@ import {
   type LoginFormState,
   type LoginFormValues,
 } from "#features/auth/login/loginForm.types.ts";
+import {
+  forgetEmail,
+  readRememberedEmail,
+  rememberEmail,
+  subscribeRememberedEmail,
+} from "#features/auth/login/rememberedEmail.ts";
 
 /**
  * Connexion (en-tête du site), sur le modèle hybride :
  *   - React Hook Form et le schéma partagé avec la procédure auth.login préviennent les erreurs,
  *     avec les mêmes messages que le serveur ;
  *   - useActionState relie le formulaire à la server action loginFormAction, qui pose le cookie ;
- *   - une fois connecté, le formulaire relit la session (getSession) et la range dans le store.
+ *   - une fois connecté, le formulaire relit la session (getSession) et la range dans le store ;
+ *   - « Se souvenir de mon adresse » garde l'adresse dans le navigateur (rememberedEmail.ts) et la
+ *     propose à la visite suivante ; décocher la case l'oublie aussitôt.
  */
 /**
  * `compact` : dans la barre de l'en-tête (≥ xl), à côté du menu. Les champs, à leur largeur
@@ -36,6 +44,12 @@ export default function LoginForm({ compact = false }: { compact?: boolean } = {
   "use no memo";
   const [showPassword, setShowPassword] = useState(false);
   const [sessionError, setSessionError] = useState<string | null>(null);
+  // L'adresse retenue lors d'une connexion précédente. Le serveur n'a pas accès au navigateur : il
+  // rend « rien », et le client relit après l'hydratation (useSyncExternalStore), sans écart entre
+  // les deux HTML. La case suit cette adresse tant que le membre n'y a pas touché.
+  const savedEmail = useSyncExternalStore(subscribeRememberedEmail, readRememberedEmail, () => null);
+  const [rememberChoice, setRememberChoice] = useState<boolean | null>(null);
+  const remember = rememberChoice ?? savedEmail !== null;
   const loginSuccess = useSessionStore((state) => state.loginSuccess);
   const router = useRouter();
 
@@ -74,6 +88,18 @@ export default function LoginForm({ compact = false }: { compact?: boolean } = {
       if (message) setError(name as LoginField, { type: "server", message });
     }
   }, [state, loginSuccess, router, setError]);
+
+  // Le champ reçoit l'adresse retenue, s'il est encore vide (on ne remplace pas une frappe).
+  useEffect(() => {
+    if (savedEmail && !form.getValues("email")) form.setValue("email", savedEmail);
+  }, [savedEmail, form]);
+
+  // Retenue seulement après une connexion réussie : une adresse mal tapée n'est jamais proposée.
+  useEffect(() => {
+    if (state.status !== "success") return;
+    if (remember) rememberEmail(form.getValues("email").trim().toLowerCase());
+    else forgetEmail();
+  }, [state.status, remember, form]);
 
   // Une seule ligne de message, sous les deux champs côte à côte : la première erreur.
   const message =
@@ -127,6 +153,19 @@ export default function LoginForm({ compact = false }: { compact?: boolean } = {
           </button>
         </div>
       </div>
+
+      <label className="flex items-center gap-2 text-sm text-muted-foreground" data-tour="auth.login.remember">
+        <input
+          type="checkbox"
+          checked={remember}
+          onChange={(e) => {
+            setRememberChoice(e.target.checked);
+            if (!e.target.checked) forgetEmail();
+          }}
+          className="h-4 w-4"
+        />
+        <span title="Sur cet appareil seulement. Le mot de passe n'est jamais gardé.">Se souvenir de mon adresse</span>
+      </label>
 
       <button
         type="submit"

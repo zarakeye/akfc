@@ -152,11 +152,37 @@ Côté navigateur, une fois l’action réussie, le formulaire termine le travai
   language="tsx"
   filepath="apps/web/src/features/auth/login/LoginForm.tsx"
   filename="LoginForm.tsx"
-  snippetStart="  useEffect(() => {"
+  snippetStart='    if (state.status === "success") {'
+  snippetLead="1"
   snippetLines="21"
   title="Du cookie au panneau de contrôle"
   stepsJson='[{"title": "Relire la session", "body": "Le cookie est posé, mais la connexion ne renvoie pas la session : le formulaire la demande à getSession, voir l’encart ci-dessous.", "scope": "1-21", "focus": "2-10"}, {"title": "Remplir le store, puis partir", "body": "loginSuccess range la session dans le store, puis le routeur mène à l’accueil.", "scope": "1-21", "focus": "11-12"}, {"title": "Les refus du serveur, sous les champs", "body": "Une erreur de champ renvoyée par l’action rejoint React Hook Form, comme celles qu’il a trouvées lui-même.", "scope": "1-21", "focus": "17-20"}]'
 />
+
+## Se souvenir de l’adresse
+
+Sous les deux champs, une case : « Se souvenir de mon adresse ». Cochée au moment d’une connexion réussie, elle garde l’adresse dans le navigateur, et le champ la propose à la visite suivante. Quatre choix la gardent sûre :
+
+- **l’adresse seulement**, jamais le mot de passe : retenir un mot de passe est le travail du gestionnaire de mots de passe du navigateur, qui le chiffre ;
+- **décochée par défaut** : un ordinateur peut être partagé (celui d’une MJC, d’une famille), et c’est au membre de décider ;
+- **retenue après une connexion réussie**, jamais au moment de la frappe : une adresse mal tapée n’est pas proposée la fois suivante ;
+- **décocher oublie aussitôt** : la case est aussi le moyen d’effacer.
+
+L’adresse vit dans le *localStorage*, et non dans un cookie : elle ne sert qu’au formulaire, et un cookie partirait vers le serveur avec chaque requête. Le *localStorage* peut manquer (navigation privée, stockage plein) ; chaque accès est donc protégé, et un échec revient simplement à ne pas s’en souvenir :
+
+<CodeExample
+  language="ts"
+  filepath="apps/web/src/features/auth/login/rememberedEmail.ts"
+  filename="rememberedEmail.ts"
+  snippetStart="export function readRememberedEmail(): string | null {"
+  snippetEnd="(fin du bloc)"
+  snippetTitle="Lire l’adresse retenue, sans jamais échouer"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Le formulaire est rendu d’abord sur le serveur, qui n’a pas accès au navigateur. S’il lisait le *localStorage* pendant son premier rendu, le HTML du client différerait de celui du serveur, et l’hydratation échouerait <Cf vers="dev/front/frontiere-serveur-client" section="L'hydratation : le même rendu des deux côtés" />. Il passe donc par `useSyncExternalStore` : le serveur rend « aucune adresse », le client relit juste après. La case suit l’adresse retenue tant que le membre n’y a pas touché ; ensuite, c’est son choix qui compte.
+
+La politique de confidentialité le dit aussi, dans sa rubrique « Cookies » : ce stockage n’existe qu’à la demande du membre, sur son appareil.
 
 ---
 

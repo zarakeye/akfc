@@ -92,8 +92,14 @@ export default async function ConfidentialitePage(): Promise<JSX.Element> {
             navigateur.
           </p>
           <p>
-            Ces traceurs sont strictement nécessaires au fonctionnement du site et ne demandent donc pas votre
-            consentement. Le site n&apos;utilise ni publicité, ni mesure d&apos;audience, ni réseau social intégré.
+            Si vous cochez « Se souvenir de mon adresse » en vous connectant, votre adresse e-mail est gardée dans votre
+            navigateur, sur cet appareil seulement, pour remplir le champ la fois suivante. Votre mot de passe ne
+            l&apos;est jamais. Décocher la case l&apos;efface.
+          </p>
+          <p>
+            Le cookie de session et les préférences d&apos;affichage sont strictement nécessaires au fonctionnement du
+            site et ne demandent donc pas votre consentement ; l&apos;adresse n&apos;est gardée qu&apos;à votre demande.
+            Le site n&apos;utilise ni publicité, ni mesure d&apos;audience, ni réseau social intégré.
           </p>
         </LegalSection>
 
