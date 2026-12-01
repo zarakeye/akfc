@@ -39,6 +39,9 @@ export interface GlossaryOccurrence {
  *
  * Le glossaire est celui de l'espace de la page (`glossaryOfPage`). Dans le Guide et l'Admin
  * (`firstOnly`), seule la première occurrence d'un terme est liée sur une page.
+ *
+ * Un mot courant (`courant`) est lié partout, mais seule sa première occurrence de chaque section
+ * est soulignée : les suivantes portent `discret`.
  */
 export function collectGlossary(tree: MdNode, slug: string[], transform: boolean): GlossaryOccurrence[] {
   const page = slug.join("/")
@@ -47,6 +50,8 @@ export function collectGlossary(tree: MdNode, slug: string[], transform: boolean
   if (!glossary || page === glossary.page) return occurrences
   const counters = new Map<string, number>()
   let section: string | null = null
+  /** Les mots courants déjà rencontrés dans la section en cours. */
+  let seenInSection = new Set<string>()
 
   const visit = (node: MdNode) => {
     if (!node.children) return
@@ -72,6 +77,8 @@ export function collectGlossary(tree: MdNode, slug: string[], transform: boolean
         counters.set(match.id, n)
         const anchor = `t-${match.id}-${n}`
         occurrences.push({ id: match.id, anchor, section })
+        const discret = entry.courant === true && seenInSection.has(match.id)
+        if (entry.courant) seenInSection.add(match.id)
         if (!transform) continue
         if (match.start > cursor) next.push({ type: "text", value: text.slice(cursor, match.start) })
         next.push({
@@ -81,6 +88,7 @@ export function collectGlossary(tree: MdNode, slug: string[], transform: boolean
             { type: "mdxJsxAttribute", name: "id", value: match.id },
             { type: "mdxJsxAttribute", name: "anchor", value: anchor },
             { type: "mdxJsxAttribute", name: "space", value: glossary.space },
+            ...(discret ? [{ type: "mdxJsxAttribute", name: "discret", value: null }] : []),
           ],
           children: [{ type: "text", value: text.slice(match.start, match.end) }],
         })
@@ -93,7 +101,10 @@ export function collectGlossary(tree: MdNode, slug: string[], transform: boolean
   }
 
   for (const child of tree.children ?? []) {
-    if (child.type === "heading" && (child.depth === 2 || child.depth === 3)) section = headingText(child).trim()
+    if (child.type === "heading" && (child.depth === 2 || child.depth === 3)) {
+      section = headingText(child).trim()
+      seenInSection = new Set()
+    }
     // Une enveloppe autour de chaque bloc : le bloc lui-même est conservé, seuls ses enfants changent.
     visit({ type: "wrapper", children: [child] })
   }

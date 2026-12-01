@@ -248,17 +248,19 @@
   "terme": "requête",
   "variantes": [
    "requête",
-   "requêtes"
+   "requêtes",
+   "HTTP"
   ],
-  "definition": "Une demande adressée à un serveur : au site par le navigateur (une requête HTTP, suivie d’une réponse), ou à la base par le site (une requête SQL).",
+  "definition": "Une demande envoyée au serveur en HTTP (méthode, URL, en-têtes, corps), à laquelle il répond par un code et un contenu. Aussi une lecture ou une écriture adressée à la base (requête SQL).",
   "definiEn": {
-   "vers": "dev/donnees/pourquoi-le-modele",
-   "section": "La base, la table, la ligne"
+   "vers": "dev/demarrer/avant-de-commencer",
+   "section": "Qui demande, qui répond"
   },
   "approfondiEn": {
    "vers": "dev/auth/pourquoi-une-chaine",
    "section": "Une requête, et un serveur qui oublie"
-  }
+  },
+  "courant": true
  },
  {
   "id": "table",
@@ -2330,6 +2332,334 @@
   "definiEn": {
    "vers": "dev/front/routage",
    "section": "Les groupes de routes"
+  }
+ },
+ {
+  "id": "serveur",
+  "terme": "serveur",
+  "variantes": [
+   "serveur",
+   "serveurs"
+  ],
+  "definition": "Le programme qui reçoit les requêtes et y répond (ici Next.js), ou la machine qui le fait tourner. « Côté serveur » : exécuté sur cette machine, jamais dans le navigateur.",
+  "definiEn": {
+   "vers": "dev/demarrer/avant-de-commencer",
+   "section": "Qui demande, qui répond"
+  },
+  "courant": true
+ },
+ {
+  "id": "client",
+  "terme": "client",
+  "variantes": [
+   "client",
+   "clients"
+  ],
+  "definition": "Celui qui demande, le plus souvent le navigateur (« côté client »), mais aussi tout programme qui en interroge un autre : client tRPC, client Prisma, client de base de données.",
+  "definiEn": {
+   "vers": "dev/demarrer/avant-de-commencer",
+   "section": "Qui demande, qui répond"
+  },
+  "courant": true
+ },
+ {
+  "id": "url",
+  "terme": "URL",
+  "variantes": [
+   "URL",
+   "URLs"
+  ],
+  "definition": "L’adresse complète d’une ressource : protocole, domaine et chemin (`https://akfc.fr/agenda`).",
+  "definiEn": {
+   "vers": "dev/demarrer/avant-de-commencer",
+   "section": "Qui demande, qui répond"
+  },
+  "courant": true
+ },
+ {
+  "id": "route",
+  "terme": "route",
+  "variantes": [
+   "route",
+   "routes"
+  ],
+  "definition": "L’association d’une adresse à ce qui y répond : une page, ou un point d’entrée qui renvoie des données (`/api/trpc`).",
+  "definiEn": {
+   "vers": "dev/demarrer/avant-de-commencer",
+   "section": "Qui demande, qui répond"
+  },
+  "courant": true,
+  "sauf": [
+   "en route"
+  ]
+ },
+ {
+  "id": "frontend",
+  "terme": "frontend",
+  "variantes": [
+   "frontend",
+   "front",
+   "front-end"
+  ],
+  "definition": "La partie de l’application que l’utilisateur voit et manipule : pages, composants, styles. Ici, `apps/web`.",
+  "definiEn": {
+   "vers": "dev/demarrer/avant-de-commencer",
+   "section": "Les deux moitiés de l'application"
+  },
+  "courant": true
+ },
+ {
+  "id": "backend",
+  "terme": "backend",
+  "variantes": [
+   "backend",
+   "back",
+   "back-end"
+  ],
+  "definition": "La partie qui travaille sans être vue : droits, règles métier, base de données. Ici, le paquet `@akfc/backend`.",
+  "definiEn": {
+   "vers": "dev/demarrer/avant-de-commencer",
+   "section": "Les deux moitiés de l'application"
+  },
+  "courant": true
+ },
+ {
+  "id": "composant",
+  "terme": "composant",
+  "variantes": [
+   "composant",
+   "composants"
+  ],
+  "definition": "Un morceau d’interface React, une fonction qui renvoie du JSX ; une page est un composant qui en assemble d’autres.",
+  "definiEn": {
+   "vers": "dev/demarrer/avant-de-commencer",
+   "section": "Les deux moitiés de l'application"
+  },
+  "courant": true
+ },
+ {
+  "id": "module",
+  "terme": "module",
+  "variantes": [
+   "module",
+   "modules"
+  ],
+  "definition": "Un fichier qui exporte et importe des valeurs (`export`, `import`) ; dans le backend, aussi un dossier par domaine métier (`modules/avatar`).",
+  "definiEn": {
+   "vers": "dev/demarrer/avant-de-commencer",
+   "section": "Les deux moitiés de l'application"
+  },
+  "courant": true
+ },
+ {
+  "id": "service",
+  "terme": "service",
+  "variantes": [
+   "service",
+   "services"
+  ],
+  "definition": "Une fonction du backend qui porte une opération métier (`avatar.service.ts`) ; aussi un programme lancé par Docker Compose (la base, le stockage), ou un service tiers hébergé ailleurs.",
+  "definiEn": {
+   "vers": "dev/demarrer/avant-de-commencer",
+   "section": "Les deux moitiés de l'application"
+  },
+  "courant": true
+ },
+ {
+  "id": "depot",
+  "terme": "dépôt",
+  "variantes": [
+   "dépôt Git",
+   "dépôts Git"
+  ],
+  "definition": "Le dossier versionné par Git qui contient tout le projet et son historique. Rien à voir avec les fichiers qu’un membre dépose.",
+  "definiEn": {
+   "vers": "dev/demarrer/avant-de-commencer",
+   "section": "Le projet et ses morceaux"
+  },
+  "courant": true
+ },
+ {
+  "id": "paquet",
+  "terme": "paquet",
+  "variantes": [
+   "paquet",
+   "paquets"
+  ],
+  "definition": "Un ensemble de code nommé, avec son `package.json` : `react` venu d’internet, ou `@akfc/contracts` dans le monorepo.",
+  "definiEn": {
+   "vers": "dev/demarrer/avant-de-commencer",
+   "section": "Le projet et ses morceaux"
+  },
+  "courant": true,
+  "sauf": [
+   "paquet de photos",
+   "paquet de démo"
+  ]
+ },
+ {
+  "id": "dependance",
+  "terme": "dépendance",
+  "variantes": [
+   "dépendance",
+   "dépendances"
+  ],
+  "definition": "Un paquet dont un autre a besoin, déclaré dans son `package.json` (`dependencies` pour tourner, `devDependencies` pour développer).",
+  "definiEn": {
+   "vers": "dev/demarrer/avant-de-commencer",
+   "section": "Le projet et ses morceaux"
+  },
+  "courant": true
+ },
+ {
+  "id": "script",
+  "terme": "script",
+  "variantes": [
+   "script",
+   "scripts"
+  ],
+  "definition": "Une commande nommée du `package.json` (`pnpm check`), ou un petit programme lancé pour une tâche.",
+  "definiEn": {
+   "vers": "dev/demarrer/avant-de-commencer",
+   "section": "Le projet et ses morceaux"
+  },
+  "courant": true
+ },
+ {
+  "id": "environnement",
+  "terme": "environnement",
+  "variantes": [
+   "environnement",
+   "environnements"
+  ],
+  "definition": "Une installation complète de l’application avec ses réglages, sa base et ses fichiers : développement, sandbox, production.",
+  "definiEn": {
+   "vers": "dev/demarrer/avant-de-commencer",
+   "section": "Où l'application tourne"
+  },
+  "courant": true
+ },
+ {
+  "id": "production",
+  "terme": "production",
+  "variantes": [
+   "production",
+   "prod"
+  ],
+  "definition": "L’environnement réel : `akfc.fr`, les vrais membres, leurs vraies données. Le développement n’y touche jamais.",
+  "definiEn": {
+   "vers": "dev/demarrer/avant-de-commencer",
+   "section": "Où l'application tourne"
+  },
+  "courant": true
+ },
+ {
+  "id": "node",
+  "terme": "Node.js",
+  "variantes": [
+   "Node.js",
+   "Node"
+  ],
+  "definition": "Le moteur qui exécute du JavaScript hors du navigateur : il fait tourner Next.js, les scripts et les outils du projet.",
+  "definiEn": {
+   "vers": "dev/demarrer/les-outils",
+   "section": "Node.js, par nvm"
+  }
+ },
+ {
+  "id": "pnpm",
+  "terme": "pnpm",
+  "variantes": [
+   "pnpm"
+  ],
+  "definition": "Le gestionnaire de paquets du projet : il installe les dépendances, relie les paquets du monorepo et lance les scripts.",
+  "definiEn": {
+   "vers": "dev/demarrer/les-outils",
+   "section": "pnpm, par corepack"
+  }
+ },
+ {
+  "id": "commit",
+  "terme": "commit",
+  "variantes": [
+   "commit",
+   "commits"
+  ],
+  "definition": "Un enregistrement de l’état du dépôt dans l’historique Git, avec un message qui dit ce qui a changé et pourquoi.",
+  "definiEn": {
+   "vers": "dev/demarrer/les-outils",
+   "section": "Git"
+  }
+ },
+ {
+  "id": "workspace",
+  "terme": "workspace",
+  "variantes": [
+   "workspace",
+   "workspaces"
+  ],
+  "definition": "L’ensemble des paquets d’un monorepo que pnpm installe et relie, listés dans `pnpm-workspace.yaml`.",
+  "definiEn": {
+   "vers": "dev/demarrer/creer-le-projet",
+   "section": "Le workspace pnpm"
+  }
+ },
+ {
+  "id": "bundle",
+  "terme": "bundle",
+  "variantes": [
+   "bundle",
+   "bundles"
+  ],
+  "definition": "Un gros fichier produit par le build, qui regroupe le code de nombreux modules pour le navigateur ou le serveur.",
+  "definiEn": {
+   "vers": "dev/configuration/next-config",
+   "section": "Les paquets laissés hors du bundle"
+  }
+ },
+ {
+  "id": "tailwind",
+  "terme": "Tailwind CSS",
+  "variantes": [
+   "Tailwind CSS",
+   "Tailwind"
+  ],
+  "definition": "Une bibliothèque de classes CSS utilitaires (`flex`, `px-4`) que l’on compose directement dans le JSX.",
+  "definiEn": {
+   "vers": "dev/front/styles",
+   "section": "Tailwind 4 : la configuration est dans la feuille de style"
+  }
+ },
+ {
+  "id": "suppression-en-cascade",
+  "terme": "suppression en cascade",
+  "variantes": [
+   "suppression en cascade",
+   "suppressions en cascade",
+   "partent en cascade",
+   "effacée en cascade",
+   "effacé en cascade",
+   "supprimé en cascade",
+   "supprimée en cascade",
+   "supprimés en cascade"
+  ],
+  "definition": "La suppression d’une ligne qui entraîne celle des lignes qui en dépendent (`onDelete: Cascade`).",
+  "definiEn": {
+   "vers": "dev/donnees/les-relations",
+   "section": "4.7 — Choisir ce qui se passe à la suppression"
+  }
+ },
+ {
+  "id": "atomique",
+  "terme": "atomique",
+  "variantes": [
+   "atomique",
+   "atomiques"
+  ],
+  "definition": "Se dit d’une opération qui réussit entièrement ou n’a aucun effet, jamais à moitié.",
+  "definiEn": {
+   "vers": "dev/donnees/ecrire-et-faire-evoluer",
+   "section": "Écrire de façon cohérente : les transactions"
   }
  }
 ]

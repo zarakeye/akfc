@@ -13,7 +13,8 @@
  * - Chaque terme d'un glossaire (glossary.<espace>.json : dev, guide, admin) a une définition courte,
  *   un « défini en » qui vise une section existante de son espace (et un « approfondi en » aussi,
  *   s'il en a un), et des variantes que ne revendique aucun autre terme du même glossaire : sinon le
- *   même mot mènerait à deux définitions.
+ *   même mot mènerait à deux définitions. Un mot « courant » (souligné une fois par section) n'existe
+ *   que dans la doc dev, et chaque expression « sauf » contient bien une variante du terme.
  *
  * Une promesse se déplace avec la doc : son numéro est calculé à l'affichage, mais sa cible doit
  * exister. C'est ce que cette garde vérifie, à chaque pnpm check.
@@ -110,6 +111,10 @@ for (const entry of GLOSSARY) {
   ids.add(entry.id);
   if (!entry.definition?.trim()) errors.push(`${where} : définition courte vide`);
   if (!entry.variantes?.length) errors.push(`${where} : aucune variante à reconnaître`);
+  if (entry.courant !== undefined && (entry.courant !== true || space !== "dev")) errors.push(`${where} : « courant » vaut true, et seulement dans la doc dev (le Guide et l'Admin ne soulignent déjà qu'une fois par page)`);
+  for (const phrase of entry.sauf ?? []) {
+    if (!(entry.variantes ?? []).some((v) => phrase.toLowerCase().includes(v.toLowerCase()))) errors.push(`${where} : l'expression écartée « ${phrase} » ne contient aucune variante du terme`);
+  }
   checkTarget(`${where} (défini en)`, entry.definiEn);
   if (entry.approfondiEn) checkTarget(`${where} (approfondi en)`, entry.approfondiEn);
   for (const v of entry.variantes ?? []) {

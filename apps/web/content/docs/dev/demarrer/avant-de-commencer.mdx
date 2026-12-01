@@ -39,7 +39,7 @@ Il arrive qu'une partie ait besoin d'un sujet traité plus loin. Quand quelques 
 
 Le numéro du chapitre visé est calculé : il reste juste quand la documentation évolue. Et un chapitre ne s'interrompt pour traiter d'abord un autre sujet que lorsque c'est indispensable pour le comprendre ; il le dit alors explicitement.
 
-Les mots techniques, eux, sont définis une fois, là où ils servent pour la première fois, puis réunis dans le **glossaire**, en fin de documentation. Partout ailleurs, un terme du glossaire est souligné en pointillés : le survoler (ou le toucher une fois) affiche sa définition courte et le chapitre qui le définit ; cliquer dessus ouvre son entrée, qui liste toutes les pages qui l’emploient, et la pastille « Reprendre la lecture » ramène ensuite exactement là où l’on lisait. Elle fait de même après un renvoi « cf. » vers un autre chapitre.
+Les mots techniques, eux, sont définis une fois, là où ils servent pour la première fois, puis réunis dans le **glossaire**, en fin de documentation. Partout ailleurs, un terme du glossaire est souligné en pointillés (les mots les plus courants, une fois par section seulement) : le survoler (ou le toucher une fois) affiche sa définition courte et le chapitre qui le définit ; cliquer dessus ouvre son entrée, qui liste toutes les pages qui l’emploient, et la pastille « Reprendre la lecture » ramène ensuite exactement là où l’on lisait. Elle fait de même après un renvoi « cf. » vers un autre chapitre.
 
 Rien n'oblige pourtant à lire dans l'ordre. Chaque partie s'ouvre sur un **plan** : une page sans numéro qui expose la réflexion derrière son découpage, et cite chacun de ses chapitres. En tête de chaque chapitre, l'encadré « Avant ce chapitre » dit ce qu'il faut avoir lu pour le suivre, chaîne complète comprise. Dans le texte, enfin, un « (cf. …) » renvoie à un autre chapitre, plus haut ou plus loin. Celui qui vient pour un seul sujet sait ainsi d'où partir.
 
@@ -50,6 +50,38 @@ Le code montré est celui du dépôt. Quand un extrait est raccourci, il le dit.
 <Callout type="tip">
 Gardons le dépôt ouvert à côté. Chaque chemin cité s'ouvre dans l'éditeur : c'est la meilleure façon de vérifier que nous avons compris.
 </Callout>
+
+## Les mots qui reviendront partout
+
+Certains mots reviennent à chaque page de cette documentation, comme dans toute discussion entre développeurs. Nous les définissons ici une fois pour toutes, afin de ne plus buter dessus ensuite. Dans la suite, un survol (ou un appui au doigt) sur ces mots en rappelle la définition, et la carte qui s'ouvre mène à leur entrée du glossaire. Pour ne pas charger le texte, seule leur première apparition dans chaque section est soulignée.
+
+### Qui demande, qui répond
+
+Tout part d'un échange : le **client** demande, le **serveur** répond. Quand un visiteur ouvre l'agenda, son navigateur est le client. Le serveur est le programme Next.js qui tourne chez l'hébergeur, et le mot désigne aussi la machine qui le fait tourner. « Côté client » veut donc dire « dans le navigateur », et « côté serveur » « sur la machine ». « Client » désigne aussi tout programme qui en interroge un autre : le client tRPC appelle le backend, le client Prisma interroge la base, et pgAdmin est un client de base de données.
+
+Client et serveur se parlent en **HTTP**, le protocole du web. Le navigateur envoie une **requête** : une méthode (`GET` pour lire, `POST` pour envoyer), une adresse, des en-têtes et parfois un corps. Le serveur renvoie une réponse : un code (200 si tout va bien, 404 si la page n'existe pas), des en-têtes, et un corps qui contient une page HTML ou des données. Le mot « requête » sert aussi pour la base : une requête SQL lit ou écrit des lignes.
+
+L'adresse complète de ce que l'on demande est une **URL** : `https://akfc.fr/agenda`. Une **route** associe une adresse à ce qui y répond. Dans `apps/web/src/app`, les dossiers dessinent les routes : `(public)/agenda/page.tsx` répond à `/agenda`, et le dossier entre parenthèses n'entre pas dans l'adresse. Une route peut aussi répondre par des données au lieu d'une page : `/api/trpc` reçoit tous les appels tRPC.
+
+### Les deux moitiés de l'application
+
+Le **frontend** (le « front ») est ce que l'utilisateur voit et manipule : les pages, les formulaires, les styles. Il vit dans `apps/web`. Le **backend** (le « back ») travaille sans être vu : il vérifie les droits, applique les règles métier, et lit et écrit la base. Il vit dans `packages/backend`. Front et back ne recoupent pas exactement client et serveur : Next.js exécute une partie du front sur le serveur, avant d'envoyer la page.
+
+Le front est fait de **composants**. Un composant est un morceau d'interface React, une fonction qui renvoie du JSX : un bouton, une carte d'actualité ou un formulaire. Une page n'est qu'un composant qui en assemble d'autres.
+
+Le back est rangé en modules. En JavaScript, un **module** est un fichier qui exporte des valeurs (`export`) et en importe d'autres (`import`). Le backend emploie aussi le mot pour un dossier par domaine métier : `packages/backend/src/modules/avatar` regroupe tout ce qui touche aux photos de profil. On y trouve un **service**, `avatar.service.ts` : une fonction qui porte une opération métier, mise à part pour que le routeur reste mince. Le mot a deux autres sens dans cette documentation. C'est aussi un des programmes que Docker Compose démarre : `docker-compose.dev.yml` en déclare trois, la base, le stockage et la boîte mail. Enfin, un « service tiers » est un service hébergé par quelqu'un d'autre.
+
+### Le projet et ses morceaux
+
+Le **dépôt** (ou *dépôt Git*) est le dossier qui contient tout le projet, avec l'historique de chacune de ses modifications. Le mot n'a rien à voir avec les fichiers qu'un membre dépose dans un espace collaboratif.
+
+Un **paquet** est un ensemble de code qui porte un nom et qui a son propre `package.json`. Certains viennent d'internet, comme `react` ou `zod`, et pnpm les range dans `node_modules`. D'autres sont les nôtres, dans `packages/` : `@akfc/backend`, `@akfc/contracts`. Un paquet dont un autre a besoin est une **dépendance**, déclarée dans le `package.json` de celui qui l'utilise : sous `dependencies` s'il en a besoin pour tourner, sous `devDependencies` s'il n'en a besoin que pour être développé ou construit.
+
+Un **script** est soit une commande nommée du `package.json` (`pnpm check` lance toutes les vérifications du projet), soit un petit programme lancé pour une tâche précise, comme les fichiers du dossier `scripts/`.
+
+### Où l'application tourne
+
+Un **environnement** est une installation complète de l'application, avec ses réglages, sa base et ses fichiers. Le projet en a trois, que la dernière section de ce chapitre décrit : le développement sur notre machine, la sandbox de démonstration et la **production**. La production est l'environnement réel : `akfc.fr`, avec les vrais membres et leurs vraies données. Ce qui casse en production, le club le voit.
 
 ## La carte du dépôt
 

@@ -48,6 +48,8 @@ Dans WSL, le dépôt se clone dans le dossier personnel Linux (`~/akfc`), pas so
 
 ### Git
 
+Git garde l'historique du dépôt. Chaque étape enregistrée s'appelle un **commit** : un instantané de tous les fichiers, avec un message qui dit ce qui a changé et pourquoi.
+
 <OsTabs>
 <Os name="mac">
 
@@ -73,6 +75,8 @@ git --version
 </OsTabs>
 
 ### Node.js, par nvm
+
+**Node.js** exécute du JavaScript hors du navigateur. C'est lui qui fait tourner Next.js, les scripts du projet et la plupart des outils.
 
 Node.js ne s'installe pas depuis le site de Node, mais avec **nvm** (Node Version Manager). nvm installe une version de Node dans le dossier personnel, sans droits d'administrateur, et passe d'une version à l'autre d'un dossier à l'autre. La version du projet est écrite dans le fichier `.nvmrc` de la racine, qui ne contient qu'une ligne : `22`.
 
@@ -145,6 +149,8 @@ docker compose version
 `docker compose` (avec une espace) est le module Compose v2, fourni avec Docker Desktop et avec Docker Engine. L'ancienne commande `docker-compose` (avec un tiret) n'est plus utilisée par le projet.
 
 ### pnpm, par corepack
+
+**pnpm** est le gestionnaire de paquets du projet. Il télécharge les dépendances, relie entre eux les paquets du monorepo et lance les scripts du `package.json`.
 
 pnpm ne s'installe pas à la main. Node.js 22 fournit **corepack**, un outil qui procure le bon gestionnaire de paquets à chaque projet. On l'active **une fois par machine**, avant la toute première installation :
 

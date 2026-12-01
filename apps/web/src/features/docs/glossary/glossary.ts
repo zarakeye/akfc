@@ -22,6 +22,17 @@ export interface GlossaryEntry {
   definiEn: { vers: string; section?: string }
   /** Facultatif : le chapitre qui l'approfondit. */
   approfondiEn?: { vers: string; section?: string }
+  /**
+   * Un mot **courant** (doc développeur seulement) : « serveur », « client », « composant »
+   * reviennent à chaque phrase. Chaque occurrence garde sa carte au survol, mais seule la première de
+   * chaque section est soulignée ; les autres sont discrètes, soulignées au survol seulement.
+   */
+  courant?: boolean
+  /**
+   * Facultatif : des expressions où la variante ne désigne pas ce terme (« mise en route » n'est pas
+   * une route). Une occurrence comprise dans l'une d'elles n'est pas reconnue.
+   */
+  sauf?: string[]
 }
 
 export interface TermMatch {
@@ -78,6 +89,10 @@ function createGlossary(space: GlossarySpace, data: unknown, firstOnly: boolean)
   }
   const exactRe = wordRegex([...exact.keys()], "gu")
   const foldedRe = wordRegex([...folded.keys()], "giu")
+  /** Les expressions à écarter, et le terme qu'elles concernent. */
+  const excluded = new Map<string, string>()
+  for (const entry of entries) for (const phrase of entry.sauf ?? []) excluded.set(phrase.toLowerCase(), entry.id)
+  const excludedRe = wordRegex([...excluded.keys()], "giu")
 
   const findTerms = (text: string): TermMatch[] => {
     const found: TermMatch[] = []
@@ -91,9 +106,12 @@ function createGlossary(space: GlossarySpace, data: unknown, firstOnly: boolean)
         if (id && m.index !== undefined) found.push({ start: m.index, end: m.index + m[0].length, id })
       }
     }
+    const spans = excludedRe ? [...text.matchAll(excludedRe)].map((m) => ({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length, id: excluded.get(m[0].toLowerCase()) })) : []
+    const isExcluded = (match: TermMatch) => spans.some((s) => s.id === match.id && s.start <= match.start && match.end <= s.end)
     found.sort((a, b) => a.start - b.start || b.end - a.end)
     const kept: TermMatch[] = []
     for (const match of found) {
+      if (isExcluded(match)) continue
       if (kept.length === 0 || match.start >= kept[kept.length - 1].end) kept.push(match)
     }
     return kept

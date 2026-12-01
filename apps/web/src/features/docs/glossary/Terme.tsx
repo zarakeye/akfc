@@ -13,12 +13,15 @@ export function Terme({
   id,
   anchor,
   space = "dev",
+  discret = false,
   children,
 }: {
   id: string
   anchor: string
   /** L'espace du glossaire : un même identifiant peut exister dans le Guide et dans l'Admin. */
   space?: GlossarySpace
+  /** Un mot courant déjà souligné plus haut dans la section : souligné au survol seulement. */
+  discret?: boolean
   children: ReactNode
 }) {
   const glossary = GLOSSARIES[space]
@@ -28,7 +31,7 @@ export function Terme({
       id={anchor}
       href={glossary.href(id)}
       data-glossaire={id}
-      className="scroll-mt-24 rounded-sm text-inherit underline decoration-muted-foreground/60 decoration-dotted decoration-1 underline-offset-[3px] hover:decoration-foreground target:bg-warning-muted"
+      className={`scroll-mt-24 cursor-help rounded-sm text-inherit underline decoration-dotted decoration-1 underline-offset-[3px] hover:decoration-foreground target:bg-warning-muted ${discret ? "decoration-transparent" : "decoration-muted-foreground/60"}`}
     >
       {children}
     </a>

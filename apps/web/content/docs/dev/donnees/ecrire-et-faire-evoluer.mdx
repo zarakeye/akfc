@@ -42,7 +42,7 @@ Si une étape échoue, les précédentes ne doivent pas rester à moitié faites
   fullFileTitle="Voir le fichier complet"
 />
 
-Dans la fonction passée à `$transaction`, toutes les requêtes passent par `tx`, et non par `prisma` : elles s’exécutent dans la même transaction PostgreSQL. Si une exception sort de la fonction, PostgreSQL annule l’ensemble : la discipline n’est pas créée, et son dossier n’a pas de libellé.
+Dans la fonction passée à `$transaction`, toutes les requêtes passent par `tx`, et non par `prisma` : elles s’exécutent dans la même transaction PostgreSQL. Si une exception sort de la fonction, PostgreSQL annule l’ensemble : la discipline n’est pas créée, et son dossier n’a pas de libellé. On dit de l’opération qu’elle est **atomique** : vue de l’extérieur, elle réussit tout entière ou n’a jamais eu lieu.
 
 Deux détails de ce bloc valent d’être lus.
 
