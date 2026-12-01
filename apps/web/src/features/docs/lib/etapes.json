@@ -2,7 +2,7 @@
  {"numero": 1, "titre": "L'atelier", "page": "dev/etapes/l-atelier", "sections": ["Démarrer", "Configuration", "Docker : en local et sur le serveur", "Qualité (1) : vérifier avant d’enregistrer"]},
  {"numero": 2, "titre": "Les fondations", "page": "dev/etapes/les-fondations", "sections": ["Fondations front", "Données (1) : modéliser et lire", "Le domaine du club (1) : ce que le site montre", "Le site public : le header et l’accessibilité", "Données (2) : écrire et faire évoluer"]},
  {"numero": 3, "titre": "Dialoguer avec le serveur", "page": "dev/etapes/dialoguer-avec-le-serveur", "sections": ["Formulaires", "API"]},
- {"numero": 4, "titre": "Qui a le droit ?", "page": "dev/etapes/qui-a-le-droit", "sections": ["Authentification et droits", "Qualité (2) : gardes maison et tests de bout en bout"]},
+ {"numero": 4, "titre": "Qui a le droit ?", "page": "dev/etapes/qui-a-le-droit", "sections": ["Authentification et droits", "Qualité (2) : gardes maison et tests"]},
  {"numero": 5, "titre": "Stocker et parcourir", "page": "dev/etapes/stocker-et-parcourir", "sections": ["Stockage et médias", "Le finder"]},
  {"numero": 6, "titre": "La vie d'un fichier", "page": "dev/etapes/la-vie-d-un-fichier", "sections": ["La corbeille", "Les envois de fichiers", "Le recadrage", "Les galeries"]},
  {"numero": 7, "titre": "Le contenu du club", "page": "dev/etapes/le-contenu-du-club", "sections": ["Contenu éditorial", "L’éditeur de texte riche", "Les actualités et leur vie sociale", "Le domaine du club (2) : un modèle qui s’ouvre", "Le référencement", "Légal (1) : les pages légales"]},

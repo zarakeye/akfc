@@ -17,11 +17,12 @@
     "typecheck": "pnpm --filter web typecheck && pnpm --filter backend typecheck && tsc -p tsconfig.json",
     "lint": "pnpm --filter web lint && eslint --max-warnings 0 packages/backend/src packages/contracts/src packages/finder-core/src e2e playwright.config.ts playwright.demo.config.ts",
     "postinstall": "pnpm prisma generate",
+    "test": "vitest run",
     "e2e": "node e2e/prepare.mjs && playwright test",
     "e2e:report": "playwright show-report",
     "e2e:demo": "node e2e/demo/run.mjs",
     "docs:procedures": "node scripts/build-procedure-map.mjs --write",
-    "check": "node scripts/check-next-conventions.mjs && node scripts/check-tour-targets.mjs && node scripts/build-procedure-map.mjs && node scripts/check-doc-entities.mjs && node scripts/check-doc-schema.mjs && node scripts/check-doc-snippets.mjs && node scripts/check-doc-components.mjs && node scripts/check-doc-prerequis.mjs && node scripts/check-doc-mdx.mjs && node scripts/check-theme-colors.mjs && node scripts/check-doc-installs.mjs && node scripts/check-next-unique.mjs && pnpm clean && pnpm typecheck && pnpm lint"
+    "check": "node scripts/check-next-conventions.mjs && node scripts/check-tour-targets.mjs && node scripts/build-procedure-map.mjs && node scripts/check-doc-entities.mjs && node scripts/check-doc-schema.mjs && node scripts/check-doc-snippets.mjs && node scripts/check-doc-components.mjs && node scripts/check-doc-prerequis.mjs && node scripts/check-doc-mdx.mjs && node scripts/check-theme-colors.mjs && node scripts/check-doc-installs.mjs && node scripts/check-next-unique.mjs && pnpm test && pnpm clean && pnpm typecheck && pnpm lint"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
@@ -46,7 +47,8 @@
     "@types/react-dom": "^19",
     "eslint": "^9.39.4",
     "prisma": "^6.19.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
   },
   "packageManager": "pnpm@10.24.0+sha512.01ff8ae71b4419903b65c60fb2dc9d34cf8bb6e06d03bde112ef38f7a34d6904c424ba66bea5cdcf12890230bf39f9580473140ed9c946fef328b6e5238a345a"
 }

@@ -3399,5 +3399,39 @@
    "vers": "dev/stockage/un-stockage-objet",
    "section": "Le client des URL signées"
   }
+ },
+ {
+  "id": "test-unitaire",
+  "terme": "test unitaire",
+  "variantes": [
+   "test unitaire",
+   "tests unitaires"
+  ],
+  "definition": "Un test qui vérifie un seul morceau de code, isolé du reste (sans base ni navigateur) : on l’appelle avec des données choisies et on compare sa réponse à celle attendue.",
+  "anglais": {
+   "forme": "unit test",
+   "sorte": "traduit"
+  },
+  "definiEn": {
+   "vers": "dev/qualite/tester-une-regle",
+   "section": "Une règle, une fonction pure"
+  }
+ },
+ {
+  "id": "fonction-pure",
+  "terme": "fonction pure",
+  "variantes": [
+   "fonction pure",
+   "fonctions pures"
+  ],
+  "definition": "Une fonction qui ne dépend que de ses paramètres et ne fait que renvoyer un résultat : à mêmes entrées, même sortie, sans lire la base, l’heure ou un fichier.",
+  "anglais": {
+   "forme": "pure function",
+   "sorte": "traduit"
+  },
+  "definiEn": {
+   "vers": "dev/qualite/tester-une-regle",
+   "section": "Une règle, une fonction pure"
+  }
  }
 ]

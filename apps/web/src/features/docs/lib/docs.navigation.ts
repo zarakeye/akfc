@@ -26,7 +26,7 @@ const SECTION_ORDER = [
   "Formulaires",
   "API",
   "Authentification et droits",
-  "Qualité (2) : gardes maison et tests de bout en bout",
+  "Qualité (2) : gardes maison et tests",
   "Stockage et médias",
   "Le finder",
   "La corbeille",

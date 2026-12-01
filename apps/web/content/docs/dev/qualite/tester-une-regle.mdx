@@ -1,0 +1,109 @@
+---
+title: "Tester une règle, sans navigateur"
+description: "Des tests unitaires avec Vitest : une règle métier écrite comme une fonction pure se vérifie en quelques millisecondes, cas limite par cas limite, sans base ni navigateur."
+section: "Qualité (2) : gardes maison et tests"
+order: 2
+prerequis:
+  - dev/qualite/les-gardes-maison
+---
+
+import { Callout } from "#features/docs/ui/Callout.tsx"
+
+> **Précédemment.** Les gardes maison lisent le code et refusent les erreurs qu’on peut voir sans l’exécuter. Une règle métier, elle, ne se juge qu’en l’exécutant : « cette photo peut-elle aller sur le site public ? » n’a de réponse qu’une fois la fonction appelée.
+
+Ce chapitre utilise pour la première fois la dépendance suivante :
+
+<Installer paquets="vitest" dans="racine" dev />
+
+## Une règle, une fonction pure
+
+Un **test unitaire** (*unit test*) vérifie un seul morceau de code, isolé du reste : on l’appelle avec des données choisies, et on compare sa réponse à celle qu’on attend. Il ne démarre ni serveur, ni base, ni navigateur. Il tourne donc en quelques millisecondes, et on peut en écrire autant qu’il y a de cas à vérifier.
+
+Cela ne marche bien que si le code s’y prête. Une fonction qui lit la base, l’heure courante ou un fichier dépend de choses qu’un test ne maîtrise pas. Une **fonction pure** (*pure function*), elle, ne dépend que de ses paramètres et ne fait que renvoyer un résultat : à mêmes entrées, même sortie, à chaque fois.
+
+Le projet a rangé ses règles métier de cette façon, dans `packages/contracts`. Le droit à l’image en est le meilleur exemple :
+
+<Promesse vers="dev/legal/droit-a-l-image" section="Servi aux seuls ayants droit">
+Chaque membre dit, usage par usage, s’il accepte que son image soit montrée : dans l’espace membres, sur le site public, sur les réseaux sociaux du club… Une photo où il figure n’est montrée que là où il l’a accepté. La règle complète se lit dans la partie « Légal (2) ».
+</Promesse>
+
+Le service qui enregistre une galerie lit la base, rassemble le droit à l’image de chaque personne taguée, puis appelle `mediaVerdicts` et `checkDestinations`. Ces deux fonctions ne savent rien de la base : elles reçoivent des données et rendent un verdict. C’est ce découpage qui les rend testables.
+
+## Vitest, et où vivent les tests
+
+Le projet utilise **Vitest**, l’outil de test le plus courant avec TypeScript : il lit les fichiers `.ts` sans étape de compilation, et sa syntaxe (`describe`, `it`, `expect`) est celle que l’on retrouve presque partout. Sa configuration tient en quelques lignes :
+
+<CodeExample
+  language="ts"
+  filepath="vitest.config.ts"
+  filename="vitest.config.ts"
+  snippetStart="export default defineConfig({"
+  snippetEnd="(fin du bloc)"
+  snippetTitle="Les tests unitaires, et seulement eux"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Un test vit **à côté** du code qu’il vérifie : `mediaPeople.test.ts` à côté de `mediaPeople.ts`. On ouvre le fichier d’une règle, et ses cas sont juste à côté. `pnpm test` les lance tous, et `pnpm check` les lance aussi : un test cassé bloque le commit, comme une erreur de type.
+
+## Écrire un cas
+
+Chaque cas tient en une phrase, qui dit la règle en français, et en une vérification :
+
+<CodeExample
+  language="ts"
+  filepath="packages/contracts/src/legal/mediaPeople.test.ts"
+  filename="mediaPeople.test.ts"
+  snippetStart='describe("checkDestinations : ce qui bloque, ce qui avertit", () => {'
+  snippetEnd="(fin du bloc)"
+  snippetTitle="Un refus bloque le site public, jamais l’espace membres"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Lus à la suite, les titres des cas forment la spécification de la règle : « un refus bloque une destination publique », « une absence de réponse avertit, sans jamais bloquer ». Quand un test échoue, Vitest affiche ce titre : on sait aussitôt quelle promesse n’est plus tenue.
+
+Les cas les plus utiles sont les **cas limites**, ceux où une règle bascule : la veille et le jour des 18 ans, une personne née un 29 février, une photo présente deux fois dans une galerie. C’est là que les erreurs se cachent, et là qu’un test vaut le plus.
+
+## Une date fixe, pas « aujourd’hui »
+
+Une règle qui dépend de la date du jour pose un piège : un test qui calcule un âge avec `new Date()` change de résultat avec le temps, et finit par échouer un matin sans que rien n’ait changé dans le code. Les fonctions du projet reçoivent donc la date du jour en paramètre, avec la date courante par défaut :
+
+<CodeExample
+  language="ts"
+  filepath="packages/contracts/src/legal/imageConsent.ts"
+  filename="imageConsent.ts"
+  snippetStart="export function effectiveLegalAge("
+  snippetEnd="(fin du bloc)"
+  snippetTitle="La date du jour, en paramètre"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+L’application ne la passe jamais, et lit l’heure réelle. Le test, lui, la fixe :
+
+<CodeExample
+  language="ts"
+  filepath="packages/contracts/src/legal/imageConsent.test.ts"
+  filename="imageConsent.test.ts"
+  snippetStart='describe("ageOn : l’âge en années révolues", () => {'
+  snippetEnd="(fin du bloc)"
+  snippetTitle="La veille, le jour même, et le 29 février"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+## Ce que ces tests ne voient pas
+
+<Callout type="info">
+Un test unitaire vérifie une règle, pas son branchement. Il prouve que `checkDestinations` bloque un refus ; il ne prouve pas que le service d’enregistrement l’appelle bien. Et une règle qui ne s’exprime qu’en lisant la base, comme les droits qu’un membre tient de ses groupes, ne se teste pas ainsi : il lui faut une base. Le chapitre suivant passe donc au navigateur, contre l’application entière.
+</Callout>
+
+Les deux familles se complètent. Les tests unitaires couvrent finement des règles, cas limite par cas limite, en quelques secondes. Les tests de bout en bout couvrent quelques parcours entiers, en quelques minutes. Il en faut beaucoup des premiers et peu des seconds.
+
+## Ce que nous devons savoir expliquer
+
+- Ce qu’est un test unitaire, et pourquoi une fonction pure s’y prête.
+- Pourquoi les règles du projet vivent dans `packages/contracts`, à l’écart de la base.
+- Pourquoi une date passée en paramètre plutôt que `new Date()` dans le code testé.
+- Ce qu’un test unitaire ne prouve pas, et ce qui le complète.
+
+## À suivre
+
+Les règles tiennent ; reste à vérifier que l’application entière les applique, devant un vrai navigateur : <Cf vers="dev/qualite/tester-de-bout-en-bout" />.

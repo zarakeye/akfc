@@ -1,8 +1,8 @@
 ---
 title: "Tester de bout en bout"
 description: "Un vrai navigateur contre l’application construite pour la production, sur une base et un stockage réservés aux tests : dix parcours qui vérifient ce que les gardes statiques ne peuvent pas voir — les droits, les brouillons, la limite d’essais, un e-mail reçu. Comment chaque lancement repart du même état, comment un test prouve qu’il échouerait, et ce que le premier lancement a trouvé."
-section: "Qualité (2) : gardes maison et tests de bout en bout"
-order: 2
+section: "Qualité (2) : gardes maison et tests"
+order: 3
 prerequis:
   - dev/qualite/les-gardes-maison
   - dev/docker/l-infrastructure-locale
@@ -12,7 +12,7 @@ prerequis:
 import { Callout } from "#features/docs/ui/Callout.tsx"
 import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
-> **Précédemment.** Les gardes maison, le typecheck et le lint lisent le code sans l’exécuter : ils ne voient ni une règle de droits mal appliquée, ni une page qui répond ce qu’elle ne devrait pas.
+> **Précédemment.** Les gardes maison, le typecheck et le lint lisent le code sans l’exécuter ; les tests unitaires exécutent une règle, isolée du reste. Aucun ne voit une règle de droits mal branchée, ni une page qui répond ce qu’elle ne devrait pas.
 
 Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune s'ajoute au paquet qui l'importe :
 
