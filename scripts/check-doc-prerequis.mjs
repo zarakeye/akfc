@@ -20,6 +20,10 @@
  * dernier). Chaque étape a sa page d'ouverture (`kind: etape`), rangée dans sa première partie.
  * Une page d'ouverture n'est ni un chapitre ni un plan : elle n'entre pas dans les comptes.
  *
+ * Parcours express (features/docs/lib/parcoursExpress.json) : sa page et ses chapitres existent ;
+ * le bandeau de chaque chapitre cite (`sautes`) exactement ses prérequis directs hors du parcours,
+ * et son texte les appelle tous ({0}, {1}…), chacun une fois.
+ *
  * Un chapitre sans en-tête de prérequis, une partie sans plan ne sont pas des erreurs : la doc s'en
  * dote à son rythme. La couverture est affichée.
  */
@@ -91,6 +95,24 @@ const ETAPES = JSON.parse(readFileSync(join(ROOT, "apps/web/src/features/docs/li
   for (const p of pages.filter((p) => p.data.kind === "etape" && !ETAPES.some((e) => e.page === p.key)))
     errors.push(`étapes : « ${p.key} » (kind: etape) n'est déclarée dans aucune étape`);
 }
+// --- Parcours express.
+const EXPRESS = JSON.parse(readFileSync(join(ROOT, "apps/web/src/features/docs/lib/parcoursExpress.json"), "utf8"));
+{
+  const inPath = new Set(EXPRESS.chapitres.map((c) => c.vers));
+  if (!pages.some((p) => p.key === EXPRESS.page)) errors.push(`parcours express : la page « ${EXPRESS.page} » n'existe pas`);
+  for (const c of EXPRESS.chapitres) {
+    const page = pages.find((p) => p.key === c.vers);
+    if (!page) { errors.push(`parcours express : « ${c.vers} » n'existe pas`); continue; }
+    const expected = (page.data.prerequis ?? []).filter((d) => !inPath.has(d)).sort();
+    const declared = [...c.sautes].sort();
+    if (expected.join("|") !== declared.join("|"))
+      errors.push(`parcours express : le bandeau de « ${c.vers} » doit citer ${expected.length ? expected.join(", ") : "aucun chapitre"} (cite : ${declared.join(", ") || "rien"})`);
+    const used = [...c.texte.matchAll(/\{(\d+)\}/g)].map((m) => Number(m[1])).sort((a, b) => a - b);
+    if (used.join(",") !== c.sautes.map((_, i) => i).join(","))
+      errors.push(`parcours express : le texte du bandeau de « ${c.vers} » doit appeler {0}…{${c.sautes.length - 1}}, chacun une fois`);
+  }
+}
+
 // Les pages d'ouverture ne sont ni des chapitres ni des plans.
 pages.splice(0, pages.length, ...pages.filter((p) => p.data.kind !== "etape"));
 
@@ -155,4 +177,4 @@ if (errors.length) {
 }
 for (const n of notes.slice(0, 10)) console.log(`  ℹ ${n}`);
 const summary = [...count].map(([space, c]) => `${space} : prérequis ${c.declared}/${c.chapters} chapitres, plans ${c.planned}/${c.parts} parties`);
-console.log(`✓ prérequis et plans — ${summary.join(" ; ")} ; ${ETAPES.length} étapes de lecture`);
+console.log(`✓ prérequis et plans — ${summary.join(" ; ")} ; ${ETAPES.length} étapes de lecture ; parcours express de ${EXPRESS.chapitres.length} chapitres`);

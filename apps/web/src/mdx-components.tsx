@@ -7,6 +7,7 @@ import { Promesse } from "#features/docs/ui/Promesse.tsx"
 import { Cf } from "#features/docs/ui/Cf.tsx"
 import { Chapitre } from "#features/docs/ui/Chapitre.tsx"
 import { EtapeSommaire } from "#features/docs/ui/EtapeSommaire.tsx"
+import { ParcoursExpressListe } from "#features/docs/ui/BandeauExpress.tsx"
 import { Terme } from "#features/docs/glossary/Terme.tsx"
 import { Glossaire } from "#features/docs/glossary/Glossaire.tsx"
 import { GlossaireCartes } from "#features/docs/glossary/GlossaireCartes.tsx"
@@ -81,6 +82,8 @@ export const mdxComponents: MDXComponents = {
   Chapitre,
   // Sur la page d'ouverture d'une étape de lecture : ses parties et leurs chapitres.
   EtapeSommaire,
+  // Sur la page du parcours express : ses onze chapitres.
+  ParcoursExpressListe,
   Terme,
   Glossaire,
   GlossaireCartes,

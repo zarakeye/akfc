@@ -1,0 +1,16 @@
+{
+ "page": "dev/parcours-express",
+ "chapitres": [
+  {"vers": "dev/demarrer/avant-de-commencer", "sautes": [], "texte": "Le point de départ : la carte du projet et les mots qu’on retrouvera partout. Rien n’a été sauté."},
+  {"vers": "dev/demarrer/mise-en-route", "sautes": ["dev/demarrer/les-outils"], "texte": "Ce chapitre suppose Node.js, pnpm et Docker installés : c’est l’objet de {0}."},
+  {"vers": "dev/front/frontiere-serveur-client", "sautes": ["dev/front/routage"], "texte": "Ce chapitre suppose qu’un dossier de `app/` devient une route, avec ses groupes et ses layouts : {0}."},
+  {"vers": "dev/donnees/pourquoi-le-modele", "sautes": ["dev/demarrer/organiser-le-depot"], "texte": "Ce chapitre suppose connue la place de chaque paquet du dépôt (`apps/web`, `packages/…`) : {0}."},
+  {"vers": "dev/formulaires/le-modele-hybride-face-au-reel", "sautes": ["dev/formulaires/server-actions"], "texte": "Ce chapitre suppose qu’une server action est une fonction du serveur appelée directement par un formulaire : {0}."},
+  {"vers": "dev/api/le-circuit-complet", "sautes": ["dev/api/valider-l-entree", "dev/api/gerer-les-erreurs", "dev/api/maitriser-la-sortie"], "texte": "Ce chapitre rassemble trois chapitres sautés : la validation de l’entrée par Zod ({0}), les erreurs typées ({1}) et la sortie maîtrisée ({2}). Le circuit se suit sans eux ; leurs raisons sont là."},
+  {"vers": "dev/auth/vue-d-ensemble", "sautes": ["dev/auth/le-mot-de-passe-oublie", "dev/auth/le-navigateur-et-le-proxy", "dev/auth/les-droits-par-les-groupes"], "texte": "Une synthèse de la partie, dont trois chapitres ont été sautés : {0}, {1} et {2}. Le dernier sert encore au chapitre suivant."},
+  {"vers": "dev/stockage/signer-un-envoi", "sautes": ["dev/stockage/un-stockage-objet", "dev/auth/les-droits-par-les-groupes"], "texte": "Ce chapitre suppose deux notions : un stockage objet range des fichiers sous des clés, sans vrais dossiers ({0}) ; les droits viennent des groupes ({1})."},
+  {"vers": "dev/legal/droit-a-l-image", "sautes": ["dev/membres/majorite-statut-et-cours", "dev/legal/documents-legaux-et-donnees"], "texte": "Ce chapitre suppose deux notions : la majorité d’un membre est calculée à partir de sa date de naissance ({0}) ; le site tient un registre de ce qu’il fait des données ({1})."},
+  {"vers": "dev/qualite/l-integration-continue", "sautes": ["dev/qualite/tester-de-bout-en-bout"], "texte": "Ce chapitre suppose les tests de bout en bout : un navigateur piloté qui rejoue un parcours sur une base réservée ({0})."},
+  {"vers": "dev/infrastructure/mettre-en-production", "sautes": ["dev/docker/une-infrastructure-serveur"], "texte": "Ce chapitre suppose le modèle d’infrastructure du serveur : reverse proxy, réseaux Docker, migrateur ({0}). C’est la fin du parcours : la suite logique est de reprendre l’étape 1 dans son entier."}
+ ]
+}

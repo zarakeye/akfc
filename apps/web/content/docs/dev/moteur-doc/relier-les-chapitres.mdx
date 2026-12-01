@@ -154,11 +154,14 @@ En tête de page, l’encadré « Avant ce chapitre » affiche toute la chaîne.
 
 **Les étapes.** Trente et une parties d’affilée, c’est trop pour savoir par où commencer. Les parties sont donc regroupées en neuf **étapes de lecture**, de 2 à 5 heures chacune, autour d’une question (« Qui a le droit ? »). Une étape réunit des parties consécutives : elle se superpose à l’ordre de lecture sans le changer, et les chapitres gardent leurs numéros. La liste vit dans `features/docs/lib/etapes.json`. Chaque étape a une page d’ouverture, `kind: etape`, rangée en tête de sa première partie, avant le plan et sans numéro. Elle dit ce qu’on saura faire à la fin, et `<EtapeSommaire numero={3} />` y liste ses parties et ses chapitres depuis la navigation. Dans la barre latérale, l’étape devient un en-tête qui se replie ; seule celle de la page courante est dépliée au départ. C’est un itinéraire conseillé : rien n’empêche d’en sortir, et les prérequis restent là pour qui lit à la carte.
 
-`check-doc-prerequis.mjs` tient l’ensemble. Il refuse quatre choses :
+**Le parcours express.** Onze chapitres existants, environ 4 heures, de la page blanche à une fonctionnalité en production. Rien n’y est réécrit : la liste vit dans `features/docs/lib/parcoursExpress.json`, et chaque chapitre du parcours reçoit en tête un bandeau, `BandeauExpress`, avec sa place (« Parcours express · 4/11 »), le chapitre précédent et le suivant, et ce que le chapitre suppose que le parcours a sauté. Ce dernier texte est écrit à la main, mais il appelle les chapitres sautés par `{0}`, `{1}`… : leurs numéros et leurs titres sont calculés, et suivent la doc.
+
+`check-doc-prerequis.mjs` tient l’ensemble. Il refuse cinq choses :
 - un prérequis qui n’existe pas ;
 - un prérequis qui vient **après** le chapitre : ce serait une promesse, et l’interdire écarte aussi les cycles ;
 - un plan qui oublie un chapitre de sa partie ;
-- une étape mal formée : une partie dans aucune étape ou dans deux, des parties non consécutives, une page d’ouverture absente.
+- une étape mal formée : une partie dans aucune étape ou dans deux, des parties non consécutives, une page d’ouverture absente ;
+- un bandeau du parcours express qui ne cite pas exactement les prérequis directs sautés par le parcours : un prérequis ajouté plus tard à un chapitre ne peut pas manquer à son bandeau.
 
 Il signale, sans échouer, un prérequis déjà supposé par un autre de la liste. Comme pour le schéma, un manque n’est pas une erreur : la garde affiche la couverture, et la doc s’en dote à son rythme.
 
