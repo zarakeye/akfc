@@ -957,12 +957,16 @@
    "hash",
    "hashs"
   ],
-  "definition": "Le résultat d’un calcul à sens unique sur une donnée (un mot de passe) : on peut vérifier qu’une saisie redonne le même hash, jamais retrouver la donnée.",
+  "definition": "Une courte valeur calculée à partir d’un contenu, à sens unique : le même contenu donne le même hash, le moindre changement en donne un autre. Sert à vérifier qu’un contenu n’a pas changé, à garder un mot de passe sans le stocker, et (avec une clé) à signer.",
   "anglais": {
    "forme": "empreinte",
    "sorte": "francais"
   },
   "definiEn": {
+   "vers": "dev/demarrer/les-outils",
+   "section": "pnpm, par corepack"
+  },
+  "approfondiEn": {
    "vers": "dev/auth/pourquoi-une-chaine",
    "section": "Un hash n’est pas un chiffrement"
   }
@@ -3359,6 +3363,41 @@
   "definiEn": {
    "vers": "dev/donnees/ecrire-et-faire-evoluer",
    "section": "Écrire de façon cohérente : les transactions"
+  }
+ },
+ {
+  "id": "hmac",
+  "terme": "HMAC",
+  "variantes": [
+   "HMAC"
+  ],
+  "definition": "Une signature : un hash calculé avec une clé secrète. Seul qui connaît la clé peut la produire ; ici, le JWT de session (`HS256`) et les URL présignées.",
+  "anglais": {
+   "forme": "Hash-based Message Authentication Code",
+   "sorte": "sigle"
+  },
+  "definiEn": {
+   "vers": "dev/auth/pourquoi-une-chaine",
+   "section": "Un hash n’est pas un chiffrement"
+  }
+ },
+ {
+  "id": "somme-de-controle",
+  "terme": "somme de contrôle",
+  "variantes": [
+   "somme de contrôle",
+   "sommes de contrôle",
+   "checksum",
+   "checksums"
+  ],
+  "definition": "Un hash du contenu d’un fichier, recalculé à l’arrivée pour vérifier que rien n’a été abîmé en route.",
+  "anglais": {
+   "forme": "checksum",
+   "sorte": "traduit"
+  },
+  "definiEn": {
+   "vers": "dev/stockage/un-stockage-objet",
+   "section": "Le client des URL signées"
   }
  }
 ]

@@ -104,6 +104,8 @@ La signature est calculée à partir du contenu et d’un **secret** que seul le
 
 Le mot de passe, lui, n’est jamais stocké. La base garde son **hash** (en français, une *empreinte*) : le résultat d’un calcul **à sens unique**. On peut toujours recalculer le hash d’un mot de passe et le comparer à celui de la base ; on ne peut pas, à partir du hash, retrouver le mot de passe. Un **chiffrement**, au contraire, est réversible par qui possède la clé. Pour un mot de passe, on ne veut **pas** de retour possible : même la base volée, même l’administrateur, ne doivent pas pouvoir le lire. La section « bcrypt », plus bas, détaille comment.
 
+Le même mot sert pour trois usages, qui ne demandent pas le même calcul. Pour l’**intégrité** (« ce fichier a-t-il changé ? »), il faut un hash rapide : c’est le cas du verrou de pnpm, des migrations Prisma, de la somme de contrôle du stockage. Pour un **secret qu’on ne garde pas**, tout dépend de ce qu’un attaquant peut essayer. Un mot de passe humain se devine : il faut un hash **lent et salé**, bcrypt. Un jeton de 32 octets aléatoires ne se devine pas : SHA-256, rapide, suffit (c’est le cas des liens « mot de passe oublié » et de consentement). Enfin, une **signature** est un hash calculé avec une clé secrète, un **HMAC** (*Hash-based Message Authentication Code*) : seul qui connaît la clé peut la produire. Le JWT de session (`HS256`) et les URL présignées en sont.
+
 ### Expirer, révoquer
 
 Deux façons pour une session de finir, à ne pas confondre :

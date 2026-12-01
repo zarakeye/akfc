@@ -173,6 +173,8 @@ Ce lanceur, à chaque appel, lit le champ `packageManager` du `package.json` le 
 
 La première fois, il télécharge cette version exacte de pnpm, vérifie qu'elle correspond au hash qui suit `+sha512.`, puis l'exécute ; les fois suivantes, il la reprend dans son cache. Le champ ne s'écrit pas à la main : `corepack use pnpm@<version>` le remplit, hash compris. C'est ainsi qu'on change de version de pnpm pour tout le monde : un commit qui modifie cette ligne.
 
+Ce suffixe est un **hash** (en français, une *empreinte*) : une courte valeur calculée à partir d'un contenu, ici le programme pnpm téléchargé. Le même contenu donne toujours le même hash, la moindre différence en donne un autre, et on ne peut pas remonter du hash au contenu. Corepack recalcule le hash de ce qu'il a téléchargé et le compare à celui-ci : s'ils diffèrent, le fichier a été abîmé ou remplacé. Le mot reviendra souvent, pour d'autres usages <Cf vers="dev/auth/pourquoi-une-chaine" section="Un hash n’est pas un chiffrement" />.
+
 L'image de production procède de la même façon, au tout début de sa construction :
 
 ```dockerfile
