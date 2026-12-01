@@ -89,6 +89,22 @@ L’application ne la passe jamais, et lit l’heure réelle. Le test, lui, la f
   fullFileTitle="Voir le fichier complet"
 />
 
+## Tester la sécurité : ce qui doit être refusé
+
+Pour une règle de sécurité, la liste des cas refusés compte autant que celle des cas acceptés. Un lien dans le texte riche doit pouvoir mener vers `https://…`, `mailto:` ou une page du site ; il ne doit jamais exécuter du code (`javascript:`), même écrit en casse mélangée, ni sortir du site sans le dire (`//site-pirate.com`). Un oubli dans la liste des refus est une faille, et le test l’écrit noir sur blanc :
+
+<CodeExample
+  language="ts"
+  filepath="packages/contracts/src/page/richText.test.ts"
+  filename="richText.test.ts"
+  snippetStart='describe("isSafeHref : les liens permis", () => {'
+  snippetEnd="(fin du bloc)"
+  snippetTitle="Ce qui passe, et surtout ce qui ne passe pas"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+`it.each` rejoue le même cas pour chaque valeur de la liste : ajouter une attaque à refuser, c’est ajouter une ligne. Les autres tests de sécurité suivent le même principe : un fichier `.jpg` qui annonce un autre type de contenu, un chemin qui contient `..` pour remonter hors du stockage, une rafale de tentatives de connexion. La limite de tentatives, elle, se teste comme l’âge : l’heure est passée en paramètre, et aucun test n’attend quinze minutes pour de vrai.
+
 ## Ce que ces tests ne voient pas
 
 <Callout type="info">
@@ -102,6 +118,7 @@ Les deux familles se complètent. Les tests unitaires couvrent finement des règ
 - Ce qu’est un test unitaire, et pourquoi une fonction pure s’y prête.
 - Pourquoi les règles du projet vivent dans `packages/contracts`, à l’écart de la base.
 - Pourquoi une date passée en paramètre plutôt que `new Date()` dans le code testé.
+- Pourquoi un test de sécurité énumère d’abord ce qui doit être refusé.
 - Ce qu’un test unitaire ne prouve pas, et ce qui le complète.
 
 ## À suivre
