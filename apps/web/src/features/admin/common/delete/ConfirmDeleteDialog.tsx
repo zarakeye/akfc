@@ -83,6 +83,7 @@ export function ConfirmDeleteDialog({
       <div
         role="alertdialog"
         aria-modal="true"
+        data-tour="delete.confirm"
         aria-labelledby={titleId}
         className="w-full max-w-md rounded-xl bg-background p-5 text-foreground shadow-2xl"
       >
@@ -153,6 +154,7 @@ export function ConfirmDeleteDialog({
             type="button"
             onClick={() => void confirm()}
             disabled={!matches || busy}
+            data-tour="delete.confirm.submit"
             className="rounded-md bg-destructive px-3 py-2 text-sm font-medium text-destructive-foreground hover:bg-destructive/90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {busy ? "Suppression…" : "Supprimer définitivement"}

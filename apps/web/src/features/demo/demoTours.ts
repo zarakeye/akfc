@@ -165,6 +165,28 @@ export const DEMO_TOURS: DemoTour[] = [
     ],
   },
   {
+    key: "galerie",
+    start: "admin",
+    family: "fonction",
+    title: "Créer une galerie",
+    pitch: "Une galerie désigne des photos ; le droit à l'image décide de ce qu'elle peut montrer, et à qui.",
+    steps: [
+      { text: "Se connecter en administrateur, par le formulaire", as: "admin", tour: "demo.connexion.admin" },
+      {
+        text: "Créer une galerie de trois photos, et voir le droit à l'image changer selon le public",
+        href: "/dashboard/galleries",
+        tour: "demo.galeries.creer",
+      },
+      { text: "La voir dans « Galeries », en membre connecté", href: "/gallery" },
+      { text: "Supprimer la galerie : les photos restent dans la bibliothèque", href: "/dashboard/galleries", tour: "demo.galeries.supprimer" },
+    ],
+    docs: [
+      { label: "Une galerie, une sélection", href: dev("galeries/une-galerie-une-selection") },
+      { label: "Montrer les galeries", href: dev("galeries/montrer-les-galeries") },
+      { label: "Les tags de personnes", href: dev("legal/tags-de-personnes") },
+    ],
+  },
+  {
     key: "construire-page",
     start: "admin",
     family: "fonction",

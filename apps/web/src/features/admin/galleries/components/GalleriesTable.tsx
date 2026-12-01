@@ -91,6 +91,7 @@ export default function GalleriesTable(): JSX.Element {
   ];
 
   return (
+    <div data-tour="galleries.list.table">
     <Table
       styleClassNames={TABLE_STYLES}
       columns={columns}
@@ -99,5 +100,6 @@ export default function GalleriesTable(): JSX.Element {
         if (row) router.push(`/dashboard/galleries/${row.id}`);
       }}
     />
+    </div>
   );
 }

@@ -231,6 +231,7 @@ export function MediaItemsEditor({
         <button
           type="button"
           onClick={() => setPickerOpen(true)}
+          data-tour="galleries.form.add-media"
           className="inline-flex items-center gap-1 rounded bg-brand px-3 py-1.5 text-sm text-brand-foreground hover:bg-brand/90"
         >
           <Plus className="h-4 w-4" />

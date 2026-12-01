@@ -20,6 +20,7 @@ import {
 import { useRouter } from "next/navigation";
 import { trpc } from "#core/trpc/trpcClient.ts";
 import { MediaItemsEditor } from "#features/admin/galleries/components/MediaItemsEditor.tsx";
+import { VisibilityChoice } from "#features/admin/galleries/components/VisibilityChoice.tsx";
 import { galleryDestinations } from "@akfc/contracts/legal/mediaPeople.ts";
 import { SuccessRedirect } from "#features/admin/common/components/SuccessRedirect.tsx";
 
@@ -255,15 +256,7 @@ export function CreateGalleryForm(): JSX.Element {
             <FormItem data-tour="galleries.form.visibility">
               <FormLabel>Visibilité</FormLabel>
               <FormControl>
-                <select
-                  {...field}
-                  {...form.register("visibility")}
-                  id="visibility"
-                  className="w-full rounded border border-input bg-background px-2 py-1"
-                >
-                  <option value="PUBLIC">Public</option>
-                  <option value="MEMBERS">Membres</option>
-                </select>
+                <VisibilityChoice name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} />
               </FormControl>
               <div className="h-10">
                 <FormMessage />
@@ -341,7 +334,7 @@ export function CreateGalleryForm(): JSX.Element {
           >
             Annuler
           </Button>
-          <Button type="submit" disabled={isPending}>
+          <Button type="submit" disabled={isPending} data-tour="galleries.form.create">
             {isPending ? "Création..." : "Créer"}
           </Button>
         </div>

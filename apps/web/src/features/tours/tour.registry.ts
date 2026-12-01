@@ -53,6 +53,7 @@ import {
   demoDemandesSupport,
   demoDemandesTraiter,
 } from "./definitions/demo.demandes";
+import { demoGaleriesCreer, demoGaleriesSupprimer } from "./definitions/demo.galeries";
 import { demoGroupesCreer, demoGroupesSupprimer } from "./definitions/demo.groupes";
 import {
   demoMediathequeCorbeille,
@@ -117,6 +118,8 @@ export const TOURS: Tour[] = [
   demoMediathequeRanger,
   demoMediathequeVersions,
   demoMediathequeCorbeille,
+  demoGaleriesCreer,
+  demoGaleriesSupprimer,
   demoDroitsTaguer,
   demoDroitsRelancer,
   demoDroitsRefuser,

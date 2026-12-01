@@ -106,6 +106,8 @@ Les personnes visibles sur une photo peuvent être taguées, et chacune a son dr
 
 L’administration des galeries tient en trois pièces : le tableau des galeries (`GalleriesTable`), le formulaire de création et de modification (titre, slug, date, visibilité, rattachements), et l’éditeur des éléments.
 
+La visibilité se choisit par deux boutons radio (`VisibilityChoice`), et non par une liste déroulante : les deux publics restent sous les yeux, avec ce qu’ils veulent dire, et passer de l’un à l’autre ne demande qu’un clic. L’éditeur des éléments recalcule aussitôt le droit à l’image de chaque photo pour le public choisi ; le parcours « Créer une galerie » de la démo le montre sur trois photos préparées, une en règle, une en attente, une autorisée pour les seuls membres.
+
 <CodeExample
   language="tsx"
   filepath="apps/web/src/features/admin/galleries/components/MediaItemsEditor.tsx"

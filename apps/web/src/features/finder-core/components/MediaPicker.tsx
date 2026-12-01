@@ -186,6 +186,7 @@ export function MediaPicker({
           <button
             onClick={() => void handleSubmit()}
             disabled={cartCount === 0 || submitting}
+            data-tour="picker.submit"
             className="px-3 py-1 bg-brand text-brand-foreground rounded disabled:opacity-50"
           >
             {submitLabel ?? (single ? 'Choisir ce média' : 'Ajouter la sélection')}

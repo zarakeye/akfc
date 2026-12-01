@@ -5,7 +5,7 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
-import { seedDroitImageDecor, seedEspaceDecor, seedLibraryDecor, seedMediathequeDecor, seedTicketsDecor } from "./seed.sandbox.decor.mjs";
+import { seedDroitImageDecor, seedGalerieDecor, seedEspaceDecor, seedLibraryDecor, seedMediathequeDecor, seedTicketsDecor } from "./seed.sandbox.decor.mjs";
 import { seedDemoPack, storageClient } from "./seed.sandbox.pack.mjs";
 
 const prisma = new PrismaClient();
@@ -172,6 +172,8 @@ async function main() {
     if (pack) await seedMediathequeDecor({ prisma, storage: storageClient(), appRoot: process.env.NEXT_PUBLIC_APP_SHORT_NAME || "AKFC", adminId, pack });
     // La galerie du parcours « Droits à l'image et tags » : une photo à taguer, une autre à relancer.
     if (pack) await seedDroitImageDecor({ prisma, storage: storageClient(), appRoot: process.env.NEXT_PUBLIC_APP_SHORT_NAME || "AKFC", adminId, hash, domain: DOMAIN, pack });
+    // Le dossier du parcours « Créer une galerie » : trois photos, trois réponses du droit à l'image.
+    if (pack) await seedGalerieDecor({ prisma, storage: storageClient(), appRoot: process.env.NEXT_PUBLIC_APP_SHORT_NAME || "AKFC", adminId, domain: DOMAIN, pack });
   }
 
   console.log("");

@@ -20,6 +20,7 @@ import {
 } from "#components/ui/form.tsx";
 import type { Gallery } from "@prisma/client";
 import { trpc } from "#core/trpc/trpcClient.ts";
+import { VisibilityChoice } from "#features/admin/galleries/components/VisibilityChoice.tsx";
 
 /** Date → valeur input type="date" (YYYY-MM-DD, locale). "" si null. */
 function toDateInputValue(d: Date | null): string {
@@ -288,15 +289,7 @@ export function UpdateGalleryForm({ gallery }: UpdateGalleryFormProps): JSX.Elem
             <FormItem>
               <FormLabel>Visibilité</FormLabel>
               <FormControl>
-                <select
-                  {...field}
-                  {...form.register("visibility")}
-                  id="visibility"
-                  className="w-full rounded border border-input bg-background px-2 py-1"
-                >
-                  <option value="PUBLIC">Public</option>
-                  <option value="MEMBERS">Membres</option>
-                </select>
+                <VisibilityChoice name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} />
               </FormControl>
               <div className="h-10">
                 <FormMessage />

@@ -50,7 +50,7 @@ export default async function GalleryPresentationPage({
       listHref="/dashboard/galleries"
       editHref={`/dashboard/galleries/${gallery.id}/edit`}
     >
-      <dl className="mb-6 grid grid-cols-1 gap-3 border-b border-border pb-6 text-sm sm:grid-cols-3">
+      <dl data-tour="galleries.detail.meta" className="mb-6 grid grid-cols-1 gap-3 border-b border-border pb-6 text-sm sm:grid-cols-3">
         <div>
           <dt className="font-medium text-muted-foreground">Slug</dt>
           <dd className="font-mono text-xs">{gallery.slug}</dd>

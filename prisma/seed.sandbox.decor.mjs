@@ -528,3 +528,59 @@ export async function seedEspaceDecor({ prisma, memberId }) {
   });
   console.log("✅ Espace « Atelier de la démo » prêt (le membre y dépose)");
 }
+
+/**
+ * Le décor du parcours « Créer une galerie » : un dossier « Exercice galerie », trois copies de
+ * photos du paquet, taguées pour montrer les trois réponses du droit à l'image. La première montre
+ * l'instructeur (il a tout accordé) ; la deuxième, Camille, qui n'a jamais répondu (la photo est
+ * signalée, pas bloquée) ; la troisième, une personne qui n'a autorisé que l'espace membres (rouge
+ * pour une galerie publique, verte pour une galerie réservée aux membres). Des copies, et non les
+ * photos des autres parcours : ce qu'on fait ailleurs ne change pas cet exercice.
+ * Créé une seule fois, après le décor du droit à l'image (Camille vient de lui).
+ * @param {{
+ *   prisma: import("@prisma/client").PrismaClient;
+ *   storage: { copy: (from: string, to: string) => Promise<void> };
+ *   appRoot: string;
+ *   adminId: string;
+ *   domain: string;
+ *   pack: { persons: { id: string; instructor: boolean }[]; photos: { id: string; path: string; fullPath: string }[] };
+ * }} ctx
+ */
+export async function seedGalerieDecor({ prisma, storage, appRoot, adminId, domain, pack }) {
+  const library = pack.photos.filter((p) => !/^(personal-space|collaborative-group-spaces|avatars)\//.test(p.path));
+  const instructor = pack.persons.find((p) => p.instructor) ?? null;
+  const partial = pack.persons.find((p) => !p.instructor) ?? null;
+  const camille = await prisma.user.findUnique({ where: { email: `camille@${domain}` }, select: { id: true } });
+  if (library.length < 3 || !instructor || !partial || !camille) {
+    console.log("ℹ Décor de la galerie : il manque des photos ou des personnes, exercice non préparé");
+    return;
+  }
+  const folder = `${appRoot}/demo-galerie`;
+  if (await prisma.folder.findUnique({ where: { appRoot_fullPath: { appRoot, fullPath: folder } }, select: { id: true } })) return;
+  await prisma.folder.create({ data: { appRoot, fullPath: folder, status: "published" } });
+  await prisma.folderLabel.upsert({ where: { path: folder }, update: {}, create: { path: folder, displayName: "Exercice galerie" } });
+  const pick = (/** @type {number} */ k) => library[k % library.length];
+  /** @type {[string, number, string][]} */
+  const files = [
+    ["galerie-1-en-regle.jpg", 9, instructor.id],
+    ["galerie-2-en-attente.jpg", 10, camille.id],
+    ["galerie-3-espace-membres.jpg", 11, partial.id],
+  ];
+  for (const [name, k, userId] of files) {
+    const source = await prisma.mediaAsset.findUniqueOrThrow({
+      where: { id: pick(k).id },
+      select: { fullPath: true, mimeType: true, format: true, bytes: true, width: true, height: true },
+    });
+    const fullPath = `${folder}/${name}`;
+    await storage.copy(source.fullPath, fullPath);
+    const asset = await prisma.mediaAsset.create({
+      data: {
+        fullPath, appRoot, status: "published", mimeType: source.mimeType, format: source.format,
+        bytes: source.bytes, width: source.width, height: source.height, originalFileName: name, uploaderUserId: adminId,
+      },
+      select: { id: true },
+    });
+    await prisma.mediaPerson.create({ data: { mediaAssetId: asset.id, userId, taggedById: adminId } });
+  }
+  console.log("✅ Dossier d'exercice de la galerie prêt (« Exercice galerie »)");
+}
