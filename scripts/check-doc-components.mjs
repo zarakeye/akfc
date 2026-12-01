@@ -15,6 +15,9 @@
  *   s'il en a un), et des variantes que ne revendique aucun autre terme du même glossaire : sinon le
  *   même mot mènerait à deux définitions. Un mot « courant » (souligné une fois par section) n'existe
  *   que dans la doc dev, et chaque expression « sauf » contient bien une variante du terme.
+ * - Chaque terme de la doc dev a son champ « anglais » (null pour un nom propre). Pour un terme traduit
+ *   (ou un terme anglais d'usage, donné avec son français), la garde compte, sans bloquer, les
+ *   définitions qui citent aussi cette autre langue dans le texte, là où le terme est défini.
  *
  * Une promesse se déplace avec la doc : son numéro est calculé à l'affichage, mais sa cible doit
  * exister. C'est ce que cette garde vérifie, à chaque pnpm check.
@@ -96,6 +99,19 @@ const checkTarget = (where, target) => {
     errors.push(`${where} : section « ${target.section} » introuvable dans ${target.vers}`);
   }
 };
+/** Le texte d'une section (du titre au titre suivant), ou l'introduction quand il n'y en a pas. */
+const sectionText = (vers, section) => {
+  const file = path.join(DOCS, `${vers}.mdx`);
+  if (!fs.existsSync(file)) return "";
+  const lines = fs.readFileSync(file, "utf8").replace(/^---[\s\S]*?\n---\n/, "").split("\n");
+  const start = section ? lines.findIndex((l) => /^#{2,3} /.test(l) && l.replace(/^#{2,3} /, "").trim() === section) : 0;
+  if (start < 0) return "";
+  const end = lines.findIndex((l, i) => i > start && /^#{2,3} /.test(l));
+  return lines.slice(start, end < 0 ? undefined : end).join("\n");
+};
+const SORTES = new Set(["traduit", "sigle", "identique", "francais"]);
+let bilingual = 0;
+let bilingualInText = 0;
 let terms = 0;
 for (const space of ["dev", "guide", "admin"]) {
 const GLOSSARY = JSON.parse(fs.readFileSync(path.join(ROOT, `apps/web/src/features/docs/glossary/glossary.${space}.json`), "utf8"));
@@ -111,6 +127,17 @@ for (const entry of GLOSSARY) {
   ids.add(entry.id);
   if (!entry.definition?.trim()) errors.push(`${where} : définition courte vide`);
   if (!entry.variantes?.length) errors.push(`${where} : aucune variante à reconnaître`);
+  if (space === "dev") {
+    const a = entry.anglais;
+    if (a === undefined) errors.push(`${where} : champ « anglais » absent (null pour un nom propre)`);
+    else if (a !== null && (!SORTES.has(a.sorte) || !a.forme?.trim())) errors.push(`${where} : « anglais » attend { forme, sorte : ${[...SORTES].join(" | ")} }`);
+    else if (a && (a.sorte === "traduit" || a.sorte === "francais")) {
+      bilingual += 1;
+      const text = sectionText(entry.definiEn.vers, entry.definiEn.section).toLowerCase();
+      const forms = a.forme.split(/[,;]/).map((f) => f.replace(/\(.*\)/, "").trim().toLowerCase()).filter(Boolean);
+      if (forms.some((f) => text.includes(f))) bilingualInText += 1;
+    }
+  }
   if (entry.courant !== undefined && (entry.courant !== true || space !== "dev")) errors.push(`${where} : « courant » vaut true, et seulement dans la doc dev (le Guide et l'Admin ne soulignent déjà qu'une fois par page)`);
   for (const phrase of entry.sauf ?? []) {
     if (!(entry.variantes ?? []).some((v) => phrase.toLowerCase().includes(v.toLowerCase()))) errors.push(`${where} : l'expression écartée « ${phrase} » ne contient aucune variante du terme`);
@@ -130,4 +157,5 @@ if (errors.length) {
   for (const e of errors.slice(0, 20)) console.error(`  - ${e}`);
   process.exit(1);
 }
+console.log(`ℹ glossaire dev : ${bilingualInText}/${bilingual} définitions citent aussi l'autre langue dans le texte`);
 console.log(`✓ composants de la doc : ${promises} promesse(s), ${refs} renvoi(s), ${links} lien(s), ${callouts} encadré(s), ${terms} terme(s) dans les glossaires, tout existe`);

@@ -11,6 +11,8 @@ export interface CarteTerme {
   id: string
   terme: string
   definition: ReactNode
+  /** « En anglais : *repository, repo* », ou rien pour un nom propre. */
+  anglais: ReactNode
   definedIn: DocTarget
   glossaryHref: string
 }
@@ -142,7 +144,8 @@ export function GlossaireCartesClient({ cartes, glossaryPath }: { cartes: CarteT
       style={{ position: "fixed", top: ouverte.top, left: ouverte.left, width: WIDTH, transform: ouverte.below ? undefined : "translateY(-100%)" }}
       className="z-50 rounded-lg border bg-popover p-4 text-sm text-popover-foreground shadow-lg"
     >
-      <p className="mb-1 font-semibold">{carte.terme}</p>
+      <p className="font-semibold">{carte.terme}</p>
+      {carte.anglais ? <p className="mb-1 text-xs text-muted-foreground">{carte.anglais}</p> : <div className="mb-1" />}
       <p className="leading-relaxed text-muted-foreground">{carte.definition}</p>
       <div className="mt-3 flex flex-col gap-1 text-xs">
         <Link href={carte.definedIn.href} onClick={remember} className="underline underline-offset-2 hover:text-foreground">

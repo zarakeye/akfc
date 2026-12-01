@@ -1,4 +1,4 @@
-import { GLOSSARIES, type GlossarySpace } from "#features/docs/glossary/glossary.ts"
+import { anglaisLabel, GLOSSARIES, type GlossarySpace } from "#features/docs/glossary/glossary.ts"
 import { docTarget } from "#features/docs/glossary/glossaryLinks.ts"
 import { InlineMd } from "#features/docs/glossary/InlineMd.tsx"
 import { GlossaireCartesClient, type CarteTerme } from "#features/docs/glossary/GlossaireCartesClient.tsx"
@@ -14,10 +14,12 @@ export function GlossaireCartes({ ids, space = "dev" }: { ids: string; space?: G
   for (const id of ids.split(",").filter(Boolean)) {
     const entry = glossary.entry(id)
     if (!entry) continue
+    const anglais = anglaisLabel(entry)
     cartes.push({
       id,
       terme: entry.terme,
       definition: <InlineMd text={entry.definition} />,
+      anglais: anglais ? <InlineMd text={anglais} /> : null,
       definedIn: docTarget(entry.definiEn.vers, entry.definiEn.section),
       glossaryHref: glossary.href(id),
     })

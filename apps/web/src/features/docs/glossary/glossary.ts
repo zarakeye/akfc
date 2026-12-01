@@ -16,6 +16,15 @@ export interface GlossaryEntry {
   /** La définition courte, en une ou deux phrases : `code`, **gras** et *italique* permis. */
   definition: string
   /**
+   * Doc développeur : le terme côté anglais, la langue usuelle de l'informatique. `null` pour un nom
+   * propre (Playwright, localStorage), où il n'y a rien à traduire.
+   * - `traduit` : l'équivalent anglais d'un terme français (`dépôt` → *repository, repo*) ;
+   * - `sigle` : la forme développée d'un sigle (`SQL` → *Structured Query Language*) ;
+   * - `identique` : le même mot en anglais (`build`, `table`) ;
+   * - `francais` : un terme anglais d'usage, et son équivalent français (`logs` → *journaux*).
+   */
+  anglais?: { forme: string; sorte: "traduit" | "sigle" | "identique" | "francais" } | null
+  /**
    * Le chapitre et la section où le terme est défini pour la première fois dans le parcours, dans
    * le même espace. Sans section : l'introduction du chapitre, avant son premier titre.
    */
@@ -39,6 +48,16 @@ export interface TermMatch {
   start: number
   end: number
   id: string
+}
+
+/** Ce que la carte et le glossaire disent de l'anglais d'un terme : « En anglais : *repository, repo* ». */
+export function anglaisLabel(entry: GlossaryEntry): string | null {
+  const a = entry.anglais
+  if (!a) return null
+  if (a.sorte === "traduit") return `En anglais : *${a.forme}*`
+  if (a.sorte === "sigle") return `Sigle de *${a.forme}*`
+  if (a.sorte === "francais") return `En français : *${a.forme}*`
+  return a.forme.toLowerCase() === entry.terme.toLowerCase() ? "Même mot en anglais" : `Même mot en anglais : *${a.forme}*`
 }
 
 /** Les espaces de la documentation qui ont un glossaire. */
