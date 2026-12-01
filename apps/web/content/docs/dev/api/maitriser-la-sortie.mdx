@@ -1,6 +1,6 @@
 ---
 title: "Maîtriser la sortie"
-description: "Ce que le backend renvoie vraiment : une empreinte de mot de passe qui partait vers le navigateur, select et omit, le DTO comme contrat partagé, satisfies qui vérifie sans élargir, et où vit le mapping."
+description: "Ce que le backend renvoie vraiment : un hash de mot de passe qui partait vers le navigateur, select et omit, le DTO comme contrat partagé, satisfies qui vérifie sans élargir, et où vit le mapping."
 section: "API"
 order: 9
 prerequis:
@@ -62,7 +62,7 @@ Ce n’est pas un risque théorique. La suppression d’un membre (`user.delete`
   codeJson='"return tx.user.delete({\n  where: { id: input.id },\n});"'
 />
 
-`delete` renvoie la ligne supprimée, et la procédure la renvoyait au navigateur : à chaque suppression, l’empreinte bcrypt du mot de passe du membre partait vers l’écran de l’administrateur, visible dans l’onglet Réseau des outils du navigateur. Aucune page ne l’affichait ; l’API la donnait. L’écran, lui, n’utilisait même pas la réponse.
+`delete` renvoie la ligne supprimée, et la procédure la renvoyait au navigateur : à chaque suppression, le hash bcrypt du mot de passe du membre partait vers l’écran de l’administrateur, visible dans l’onglet Réseau des outils du navigateur. Aucune page ne l’affichait ; l’API la donnait. L’écran, lui, n’utilisait même pas la réponse.
 
 La correction tient en une ligne : ne demander à Prisma que ce qui doit sortir.
 
@@ -73,7 +73,7 @@ La correction tient en une ligne : ne demander à Prisma que ce qui doit sortir.
   codeJson='"return tx.user.delete({\n  where: { id: input.id },\n  select: { id: true },\n});"'
 />
 
-Une empreinte n’est pas un mot de passe, mais elle permet de le chercher hors ligne, sans limite d’essais. Elle n’a rien à faire hors du serveur, même chez un administrateur.
+Un hash n’est pas un mot de passe, mais il permet de le chercher hors ligne, sans limite d’essais. Elle n’a rien à faire hors du serveur, même chez un administrateur.
 
 ---
 
@@ -139,7 +139,7 @@ Le projet utilise aussi l’approche inverse, `omit`, par exemple dans la liste 
   snippetLead="1"
   snippetEnd="// attente du parent."
   snippetHighlight="5-8"
-  snippetTitle="omit : tout, sauf l’empreinte"
+  snippetTitle="omit : tout, sauf le hash"
   fullFileTitle="Voir le fichier complet"
 />
 

@@ -108,7 +108,7 @@ Depuis son profil, un membre télécharge toutes ses données personnelles en un
 
 L’export contient le compte et le profil (dont la majorité et le parent référent pour un mineur), les groupes, les sessions (leurs dates), les demandes et leurs échanges, les documents reçus et leur état de lecture, les publications, commentaires, réactions et votes, les fichiers déposés et les autorisations de droit à l’image.
 
-Il ne contient **jamais** le mot de passe, même sous forme d’empreinte. Il ne contient pas non plus les données d’**autres personnes** :
+Il ne contient **jamais** le mot de passe, même sous forme de hash. Il ne contient pas non plus les données d’**autres personnes** :
 
 <CodeExample
   language="ts"
@@ -124,12 +124,12 @@ Il ne contient **jamais** le mot de passe, même sous forme d’empreinte. Il ne
 Un membre responsable d’une catégorie de demandes a écrit des réponses à d’autres demandeurs ; ces échanges contiennent les données de ces demandeurs. L’export dit combien il en a écrit, pas ce qu’ils contiennent. Les fichiers sont listés par leur nom, sans être joints : le fichier reste lisible et léger.
 
 <Callout type="tip">
-Un export de données personnelles se construit par une **liste blanche** de champs (`select` explicite), jamais par « toute la ligne » : une colonne ajoutée plus tard (un jeton, une empreinte) ne doit pas y entrer par défaut.
+Un export de données personnelles se construit par une **allowlist** de champs (`select` explicite), jamais par « toute la ligne » : une colonne ajoutée plus tard (un jeton, un hash) ne doit pas y entrer par défaut.
 </Callout>
 
 ## Récapitulatif
 
-<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Les durées de conservation sont-elles tenues ?", "Oui : purge au démarrage et chaque nuit à 3 h des demandes closes anciennes, sessions et liens périmés, vignettes orphelines, anciens formulaires détachés, corbeille et anciennes versions de fichiers."], ["D’où viennent les durées ?", "Des Réglages, comme le texte de la politique : la promesse et son application lisent la même valeur."], ["Et les comptes ?", "Jamais supprimés automatiquement : listés aux administrateurs, qui décident."], ["Comment un membre accède-t-il à ses données ?", "Par un export JSON depuis son profil, en pièce jointe, jamais en cache."], ["Que ne contient pas l’export ?", "Le mot de passe (ni son empreinte), et les données d’autres personnes : seul le nombre de réponses écrites pour d’autres."]]' />
+<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Les durées de conservation sont-elles tenues ?", "Oui : purge au démarrage et chaque nuit à 3 h des demandes closes anciennes, sessions et liens périmés, vignettes orphelines, anciens formulaires détachés, corbeille et anciennes versions de fichiers."], ["D’où viennent les durées ?", "Des Réglages, comme le texte de la politique : la promesse et son application lisent la même valeur."], ["Et les comptes ?", "Jamais supprimés automatiquement : listés aux administrateurs, qui décident."], ["Comment un membre accède-t-il à ses données ?", "Par un export JSON depuis son profil, en pièce jointe, jamais en cache."], ["Que ne contient pas l’export ?", "Le mot de passe (ni son hash), et les données d’autres personnes : seul le nombre de réponses écrites pour d’autres."]]' />
 
 ## À suivre
 

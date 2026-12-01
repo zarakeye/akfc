@@ -1,6 +1,6 @@
 ---
 title: "Le texte riche"
-description: "Le texte riche d’un bloc est un document ProseMirror transformé en HTML et injecté tel quel dans la page : ce que generateHTML recopie sans vérifier, la liste blanche qui réécrit chaque document à l’entrée et à la lecture, le rendu unique des blocs, et la stratégie différente des commentaires."
+description: "Le texte riche d’un bloc est un document ProseMirror transformé en HTML et injecté tel quel dans la page : ce que generateHTML recopie sans vérifier, l’allowlist qui réécrit chaque document à l’entrée et à la lecture, le rendu unique des blocs, et la stratégie différente des commentaires."
 section: "Contenu éditorial"
 order: 2
 prerequis:
@@ -11,7 +11,7 @@ stories:
   - title: Un administrateur enregistre une page
     actor: Administrateur
     steps:
-      - label: Le contenu reçu est validé ; le texte riche de chaque bloc est réécrit d’après la liste blanche avant d’être enregistré
+      - label: Le contenu reçu est validé ; le texte riche de chaque bloc est réécrit d’après l’allowlist avant d’être enregistré
         call: sitePage.save
         section: Assainir à l’entrée, et à la lecture
   - title: Un visiteur lit la page
@@ -106,9 +106,9 @@ L’éditeur ne produit aucun de ces documents, et une page n’est écrite que 
 Un contenu rendu en HTML brut est une **entrée utilisateur** jusqu’à preuve du contraire. On ne la valide pas en vérifiant qu’elle « a la bonne forme » (un objet), mais en ne gardant que ce qu’on sait rendre sans danger.
 </Callout>
 
-## Une liste blanche
+## Une allowlist
 
-Deux stratégies existent pour assainir. Une **liste noire** retire ce qu’on sait dangereux (`javascript:`, `position: fixed`…) ; elle échoue au premier cas qu’on n’a pas prévu (`JaVaScRiPt:`, une entité HTML, une autre propriété CSS). Une **liste blanche** ne garde que ce qu’on sait sûr ; un cas imprévu est retiré par défaut. Le projet utilise la seconde, dans `packages/contracts/src/page/richText.ts`.
+Deux stratégies existent pour assainir. Une **liste noire** retire ce qu’on sait dangereux (`javascript:`, `position: fixed`…) ; elle échoue au premier cas qu’on n’a pas prévu (`JaVaScRiPt:`, une entité HTML, une autre propriété CSS). Une **allowlist** (en français, *liste blanche*) ne garde que ce qu’on sait sûr ; un cas imprévu est retiré par défaut. Le projet utilise la seconde, dans `packages/contracts/src/page/richText.ts`.
 
 D’abord, ce qu’est un lien sûr :
 
@@ -247,13 +247,13 @@ Les commentaires des actualités sont aussi des documents ProseMirror, écrits p
 
 Pas de HTML brut du tout : React échappe tout, et un lien n’est posé que si son adresse est sûre. La contrepartie est la pauvreté : paragraphes, gras, italique, liens. C’est suffisant pour un commentaire, pas pour une page.
 
-<DocsTable columnsJson='["", "Pages et présentations", "Commentaires"]' rowsJson='[["Mise en forme", "Riche : titres, listes, alignement, surlignage, images.", "Minimale : gras, italique, liens."], ["Rendu", "generateHTML, puis dangerouslySetInnerHTML.", "Des éléments React, sans HTML brut."], ["Protection", "Liste blanche appliquée au document avant le rendu.", "Liste blanche appliquée par le rendu lui-même."]]' />
+<DocsTable columnsJson='["", "Pages et présentations", "Commentaires"]' rowsJson='[["Mise en forme", "Riche : titres, listes, alignement, surlignage, images.", "Minimale : gras, italique, liens."], ["Rendu", "generateHTML, puis dangerouslySetInnerHTML.", "Des éléments React, sans HTML brut."], ["Protection", "Allowlist appliquée au document avant le rendu.", "Allowlist appliquée par le rendu lui-même."]]' />
 
-Les deux sont des listes blanches ; elles diffèrent par l’endroit où elles s’appliquent. Quand le rendu doit être riche, on assainit la **donnée** ; quand il peut être pauvre, on écrit un **rendu** qui ne sait rien faire de dangereux.
+Les deux sont des allowlists ; elles diffèrent par l’endroit où elles s’appliquent. Quand le rendu doit être riche, on assainit la **donnée** ; quand il peut être pauvre, on écrit un **rendu** qui ne sait rien faire de dangereux.
 
 ## Récapitulatif
 
-<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Qu’est-ce que le texte riche d’un bloc ?", "Un document ProseMirror : des nœuds, des marques, des attributs."], ["Comment devient-il du HTML ?", "Par generateHTML et les renderHTML des extensions, puis dangerouslySetInnerHTML."], ["Qu’est-ce qui était dangereux ?", "Les attributs recopiés sans vérification (style, lien), et un nœud inconnu qui faisait lever le rendu."], ["Comment est-il assaini ?", "Par une liste blanche (richText.ts) qui reconstruit chaque nœud, marque et attribut à partir des seules valeurs valides."], ["Quand ?", "À l’entrée (le transform du schéma) et à la lecture (parsePageContentV1, puis richTextHtml) : un ancien contenu est assaini à l’affichage."], ["Combien de rendus du texte riche ?", "Un seul, richTextHtml, pour les trois blocs et les deux aperçus ; un bloc qui échoue est rendu vide."]]' />
+<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Qu’est-ce que le texte riche d’un bloc ?", "Un document ProseMirror : des nœuds, des marques, des attributs."], ["Comment devient-il du HTML ?", "Par generateHTML et les renderHTML des extensions, puis dangerouslySetInnerHTML."], ["Qu’est-ce qui était dangereux ?", "Les attributs recopiés sans vérification (style, lien), et un nœud inconnu qui faisait lever le rendu."], ["Comment est-il assaini ?", "Par une allowlist (richText.ts) qui reconstruit chaque nœud, marque et attribut à partir des seules valeurs valides."], ["Quand ?", "À l’entrée (le transform du schéma) et à la lecture (parsePageContentV1, puis richTextHtml) : un ancien contenu est assaini à l’affichage."], ["Combien de rendus du texte riche ?", "Un seul, richTextHtml, pour les trois blocs et les deux aperçus ; un bloc qui échoue est rendu vide."]]' />
 
 ## À suivre
 

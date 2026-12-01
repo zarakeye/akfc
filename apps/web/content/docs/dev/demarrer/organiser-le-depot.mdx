@@ -79,7 +79,7 @@ Le `package.json` créé par `pnpm init` devient celui du projet entier :
 
 `private: true` interdit toute publication sur le registre npm. `type: module` fait des fichiers `.js` et `.mjs` de la racine (les scripts de `scripts/`, les tests) des modules ES. Les scripts, eux, deviennent la seule porte d’entrée des commandes courantes : `pnpm dev`, `pnpm check`, `pnpm dev:infra`, `pnpm db:migrate`… Le chapitre « Le package.json et le monorepo » les détaille un par un.
 
-À côté, deux petits fichiers figent l’environnement : `.nvmrc` (une ligne, `22`) pour Node.js, et le champ `packageManager` pour pnpm, rempli par `corepack use pnpm@10.24.0`, empreinte comprise.
+À côté, deux petits fichiers figent l’environnement : `.nvmrc` (une ligne, `22`) pour Node.js, et le champ `packageManager` pour pnpm, rempli par `corepack use pnpm@10.24.0`, hash compris.
 
 ## Des paquets qui se nomment et s’importent
 

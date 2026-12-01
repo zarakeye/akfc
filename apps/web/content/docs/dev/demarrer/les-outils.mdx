@@ -171,7 +171,7 @@ Ce lanceur, à chaque appel, lit le champ `packageManager` du `package.json` le 
 "packageManager": "pnpm@10.24.0+sha512.01ff8ae71b4419903b65c60fb2dc9d34cf8bb6e06d03bde112ef38f7a34d6904c424ba66bea5cdcf12890230bf39f9580473140ed9c946fef328b6e5238a345a"
 ```
 
-La première fois, il télécharge cette version exacte de pnpm, vérifie qu'elle correspond à l'empreinte qui suit `+sha512.`, puis l'exécute ; les fois suivantes, il la reprend dans son cache. Le champ ne s'écrit pas à la main : `corepack use pnpm@<version>` le remplit, empreinte comprise. C'est ainsi qu'on change de version de pnpm pour tout le monde : un commit qui modifie cette ligne.
+La première fois, il télécharge cette version exacte de pnpm, vérifie qu'elle correspond au hash qui suit `+sha512.`, puis l'exécute ; les fois suivantes, il la reprend dans son cache. Le champ ne s'écrit pas à la main : `corepack use pnpm@<version>` le remplit, hash compris. C'est ainsi qu'on change de version de pnpm pour tout le monde : un commit qui modifie cette ligne.
 
 L'image de production procède de la même façon, au tout début de sa construction :
 

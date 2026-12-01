@@ -11,7 +11,7 @@ prerequis:
 import { Callout } from "#features/docs/ui/Callout.tsx"
 import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
-> **Précédemment.** La partie « Contenu éditorial » a suivi le texte riche du côté de la page : un document ProseMirror rangé dans le contenu, assaini par une liste blanche, rendu en HTML sur le serveur. Elle laissait de côté l’endroit où ce document est écrit.
+> **Précédemment.** La partie « Contenu éditorial » a suivi le texte riche du côté de la page : un document ProseMirror rangé dans le contenu, assaini par une allowlist, rendu en HTML sur le serveur. Elle laissait de côté l’endroit où ce document est écrit.
 
 Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune s'ajoute au paquet qui l'importe :
 
@@ -56,7 +56,7 @@ Ses extensions décident de ce qu’on peut écrire :
 
 Le lien se configure à part : `openOnClick: false`, pour qu’un clic dans l’éditeur place le curseur au lieu d’ouvrir la page liée.
 
-Les extensions ne sont pas qu’un choix d’interface : elles définissent le **schéma** du document. Un nœud que l’éditeur sait produire doit être connu du rendu serveur (`richTextHtml`), sinon `generateHTML` lève et le bloc s’affiche vide, et de la liste blanche (`sanitizeRichText`), sinon il est retiré à l’enregistrement. Le chapitre <Chapitre vers="dev/contenu/le-texte-riche" /> décrit ces deux autres listes ; elles sont aujourd’hui alignées sur celle-ci, à la main.
+Les extensions ne sont pas qu’un choix d’interface : elles définissent le **schéma** du document. Un nœud que l’éditeur sait produire doit être connu du rendu serveur (`richTextHtml`), sinon `generateHTML` lève et le bloc s’affiche vide, et de l’allowlist (`sanitizeRichText`), sinon il est retiré à l’enregistrement. Le chapitre <Chapitre vers="dev/contenu/le-texte-riche" /> décrit ces deux autres listes ; elles sont aujourd’hui alignées sur celle-ci, à la main.
 
 ## Créé une fois, nourri au montage
 
@@ -91,7 +91,7 @@ Le modèle espaçait largement ses paragraphes (20 px) et son interligne (1,6), 
 
 ## Récapitulatif
 
-<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["D’où vient l’éditeur ?", "Du modèle Simple Editor de Tiptap, copié dans features/editor-tiptap : du code possédé, pas une dépendance."], ["Tout sert-il ?", "Non : douze fichiers, dont la chaîne d’envoi d’image simulée, ne servent qu’au banc d’essai /simpleEditor."], ["Qui décide de ce qu’on peut écrire ?", "Les extensions de l’éditeur ; le rendu serveur et la liste blanche doivent connaître les mêmes nœuds et marques."], ["Pourquoi le contenu n’est-il lu qu’au montage ?", "Pour ne pas remplacer le document à chaque frappe ; pour en changer, on remonte l’éditeur (key)."], ["Pourquoi une ref pour onChange ?", "Le rappel de l’éditeur est figé à sa création ; la ref lui donne toujours la dernière fonction."]]' />
+<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["D’où vient l’éditeur ?", "Du modèle Simple Editor de Tiptap, copié dans features/editor-tiptap : du code possédé, pas une dépendance."], ["Tout sert-il ?", "Non : douze fichiers, dont la chaîne d’envoi d’image simulée, ne servent qu’au banc d’essai /simpleEditor."], ["Qui décide de ce qu’on peut écrire ?", "Les extensions de l’éditeur ; le rendu serveur et l’allowlist doivent connaître les mêmes nœuds et marques."], ["Pourquoi le contenu n’est-il lu qu’au montage ?", "Pour ne pas remplacer le document à chaque frappe ; pour en changer, on remonte l’éditeur (key)."], ["Pourquoi une ref pour onChange ?", "Le rappel de l’éditeur est figé à sa création ; la ref lui donne toujours la dernière fonction."]]' />
 
 ## À suivre
 

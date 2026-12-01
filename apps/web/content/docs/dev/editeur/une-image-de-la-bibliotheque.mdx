@@ -126,7 +126,7 @@ Un fichier non validé donne `null` à la résolution, et le nœud n’émet qu�
 <DocsTable columnsJson='["", "Dans l’éditeur", "Sur le site"]' rowsJson='[["Nœud", "LibraryImageNode (library-image-node-extension.ts)", "LibraryImageHtml (richTextHtml.ts)"], ["Affichage", "Une vue React, qui résout l’image elle-même", "Un renderHTML, qui lit la table résolue par le serveur"], ["Fichier non validé", "Encadré « Média indisponible »", "Rien de visible"], ["Légende", "Un champ éditable", "Un figcaption"]]' />
 
 <Callout type="warning">
-**Trois listes, un seul schéma.** L’éditeur, le rendu serveur et la liste blanche de l’assainissement déclarent chacun les nœuds et marques du texte riche. Ajouter une extension à l’éditeur sans l’ajouter aux deux autres, c’est écrire du texte qui disparaît à l’enregistrement (liste blanche) ou qui vide le bloc à l’affichage (rendu). Aujourd’hui, elles sont alignées à la main.
+**Trois listes, un seul schéma.** L’éditeur, le rendu serveur et l’allowlist de l’assainissement déclarent chacun les nœuds et marques du texte riche. Ajouter une extension à l’éditeur sans l’ajouter aux deux autres, c’est écrire du texte qui disparaît à l’enregistrement (allowlist) ou qui vide le bloc à l’affichage (rendu). Aujourd’hui, elles sont alignées à la main.
 </Callout>
 
 ## Récapitulatif

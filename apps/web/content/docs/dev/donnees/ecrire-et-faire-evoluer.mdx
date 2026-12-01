@@ -159,7 +159,7 @@ Le renommage des stages en séminaires (`Stage` → `Seminar`) a été écrit à
 
 ### Une migration appliquée ne se modifie plus
 
-Prisma enregistre une empreinte de chaque migration appliquée. Modifier un fichier déjà appliqué fait signaler la différence par `migrate dev`, qui propose de réinitialiser la base. On corrige donc par une **nouvelle** migration. Le dossier en garde un exemple, deux migrations à quelques heures d’intervalle :
+Prisma enregistre un hash de chaque migration appliquée. Modifier un fichier déjà appliqué fait signaler la différence par `migrate dev`, qui propose de réinitialiser la base. On corrige donc par une **nouvelle** migration. Le dossier en garde un exemple, deux migrations à quelques heures d’intervalle :
 
 <CodeExample
   language="sql"

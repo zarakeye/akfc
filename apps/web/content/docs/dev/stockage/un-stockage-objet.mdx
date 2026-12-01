@@ -144,7 +144,7 @@ Un second client sert uniquement à fabriquer des URL destinées au **navigateur
   fullFileTitle="Voir le fichier complet"
 />
 
-Dans la sandbox, le serveur joint le stockage par son nom de service Docker (`storage:8333`), que le navigateur ne connaît pas : les URL qui lui sont destinées doivent viser une autre adresse (`R2_PUBLIC_ENDPOINT`). Le second réglage concerne la **somme de contrôle** : une empreinte du contenu, que le stockage recalcule à la réception pour vérifier que rien n’a été abîmé en route. Par défaut, le SDK la calcule et la scelle dans la requête. Mais une URL présignée est fabriquée **avant** l’envoi, quand le serveur n’a pas le fichier : le SDK calculerait l’empreinte d’un corps vide. Le stockage, R2 comme SeaweedFS, comparerait ensuite cette empreinte à celle du vrai fichier envoyé par le navigateur, et le refuserait. `requestChecksumCalculation: "WHEN_REQUIRED"` réserve donc le calcul aux opérations qui l’exigent.
+Dans la sandbox, le serveur joint le stockage par son nom de service Docker (`storage:8333`), que le navigateur ne connaît pas : les URL qui lui sont destinées doivent viser une autre adresse (`R2_PUBLIC_ENDPOINT`). Le second réglage concerne la **somme de contrôle** : un hash du contenu, que le stockage recalcule à la réception pour vérifier que rien n’a été abîmé en route. Par défaut, le SDK la calcule et la scelle dans la requête. Mais une URL présignée est fabriquée **avant** l’envoi, quand le serveur n’a pas le fichier : le SDK calculerait le hash d’un corps vide. Le stockage, R2 comme SeaweedFS, comparerait ensuite ce hash à celui du vrai fichier envoyé par le navigateur, et le refuserait. `requestChecksumCalculation: "WHEN_REQUIRED"` réserve donc le calcul aux opérations qui l’exigent.
 
 👉 une signature faite avant l’envoi ne peut sceller que ce qu’on sait avant l’envoi
 
@@ -212,7 +212,7 @@ Un secret qui voyage n’est plus un secret. Les clés du stockage restent dans 
 
 Le paradoxe semble insoluble : le navigateur a besoin d’une autorisation, le secret ne peut pas voyager, et le fichier doit partir directement au stockage. La réponse tient en un concept : **l’URL présignée**.
 
-Le serveur prend une opération précise — `PUT` de l’objet `AKFC/courses/tchoy-lee-fut/salut-final.jpg`, de type `image/jpeg`, valable cinq minutes —, et la **signe** avec son secret (protocole AWS Signature V4). La signature est une empreinte : elle est produite par le secret, mais ne le contient pas. Elle est ajoutée à l’URL, avec les paramètres qu’elle couvre.
+Le serveur prend une opération précise — `PUT` de l’objet `AKFC/courses/tchoy-lee-fut/salut-final.jpg`, de type `image/jpeg`, valable cinq minutes —, et la **signe** avec son secret (protocole AWS Signature V4). La signature est un hash : elle est produite par le secret, mais ne le contient pas. Elle est ajoutée à l’URL, avec les paramètres qu’elle couvre.
 
 <CodeSnippet
   language="txt"

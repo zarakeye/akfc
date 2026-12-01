@@ -211,7 +211,7 @@ function readEnv(name: string): string {
   if (!user || !password) return null;
 ```
 
-Sans `TICKET_IMAP_HOST`, la fonction renvoie `null` et la relève reste éteinte, ce que le journal de démarrage signale. Les identifiants retombent sur ceux du SMTP (le protocole d’envoi des e-mails), puisque c'est en général la même boîte. Les tâches planifiées suivent la logique inverse, avec un interrupteur : `TICKET_RECAP_DISABLED=1`, `RETENTION_PURGE_DISABLED=1` ou `MEDIA_TAG_DIGEST_DISABLED=1` les coupent, par exemple sur une copie de la base où l'on ne veut ni envoyer de récapitulatif ni purger de données.
+Sans `TICKET_IMAP_HOST`, la fonction renvoie `null` et la relève reste éteinte, ce que les logs de démarrage signalent. Les identifiants retombent sur ceux du SMTP (le protocole d’envoi des e-mails), puisque c'est en général la même boîte. Les tâches planifiées suivent la logique inverse, avec un interrupteur : `TICKET_RECAP_DISABLED=1`, `RETENTION_PURGE_DISABLED=1` ou `MEDIA_TAG_DIGEST_DISABLED=1` les coupent, par exemple sur une copie de la base où l'on ne veut ni envoyer de récapitulatif ni purger de données.
 
 ## NODE_ENV, la variable qu'on ne règle pas
 

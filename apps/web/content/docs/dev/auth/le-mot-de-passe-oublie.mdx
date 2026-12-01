@@ -1,6 +1,6 @@
 ---
 title: "Le mot de passe oublié"
-description: "Le seul chemin vers un compte sans son mot de passe : le jeton brut et son empreinte SHA-256, une demande qui ne trahit pas les comptes (ni par son message, ni par sa durée), et une réinitialisation en transaction, dont le lien est consommé une seule fois, même en cas d’envois simultanés."
+description: "Le seul chemin vers un compte sans son mot de passe : le jeton brut et son hash SHA-256, une demande qui ne trahit pas les comptes (ni par son message, ni par sa durée), et une réinitialisation en transaction, dont le lien est consommé une seule fois, même en cas d’envois simultanés."
 section: "Authentification et droits"
 order: 7
 prerequis:
@@ -37,7 +37,7 @@ Voyons d’abord le service qui les soutient.
   snippetStart="import crypto from"
   snippetLines="25"
   snippetHighlight="14-25"
-  snippetTitle="Le service de réinitialisation : un jeton et son empreinte"
+  snippetTitle="Le service de réinitialisation : un jeton et son hash"
   fullFileTitle="Voir le fichier complet"
 />
 
@@ -52,21 +52,21 @@ Voyons d’abord le service qui les soutient.
   snippetStart="import crypto from"
   snippetLines="25"
   title="Deux constantes, deux fonctions"
-  stepsJson='[{"title": "Une durée courte — 30 minutes", "body": "Trente minutes laissent largement le temps de suivre le lien de l’e-mail, et réduisent la fenêtre d’attaque si l’e-mail est intercepté.", "scope": "1-25", "focus": "14-14"}, {"title": "Un délai entre deux demandes — 2 minutes", "body": "Entre deux demandes pour le même compte, il faut attendre deux minutes. Personne ne peut remplir la boîte d’un membre de liens de réinitialisation.", "scope": "1-25", "focus": "15-15"}, {"title": "createPasswordResetToken : 256 bits de hasard", "body": "crypto.randomBytes(32) produit 32 octets aléatoires, écrits en hexadécimal : 64 caractères imprévisibles. Les deviner par essais successifs est hors de portée.", "scope": "1-25", "focus": "17-21"}, {"title": "hashResetToken : SHA-256", "body": "Le jeton est réduit à son empreinte avant d’être stocké. Pourquoi pas bcrypt ? bcrypt est fait pour des secrets faibles, choisis par des humains. Ce jeton a déjà 256 bits d’entropie : SHA-256, rapide, suffit.", "scope": "1-25", "focus": "23-25"}]'
+  stepsJson='[{"title": "Une durée courte — 30 minutes", "body": "Trente minutes laissent largement le temps de suivre le lien de l’e-mail, et réduisent la fenêtre d’attaque si l’e-mail est intercepté.", "scope": "1-25", "focus": "14-14"}, {"title": "Un délai entre deux demandes — 2 minutes", "body": "Entre deux demandes pour le même compte, il faut attendre deux minutes. Personne ne peut remplir la boîte d’un membre de liens de réinitialisation.", "scope": "1-25", "focus": "15-15"}, {"title": "createPasswordResetToken : 256 bits de hasard", "body": "crypto.randomBytes(32) produit 32 octets aléatoires, écrits en hexadécimal : 64 caractères imprévisibles. Les deviner par essais successifs est hors de portée.", "scope": "1-25", "focus": "17-21"}, {"title": "hashResetToken : SHA-256", "body": "Le jeton est réduit à son hash avant d’être stocké. Pourquoi pas bcrypt ? bcrypt est fait pour des secrets faibles, choisis par des humains. Ce jeton a déjà 256 bits d’entropie : SHA-256, rapide, suffit.", "scope": "1-25", "focus": "23-25"}]'
 />
 
 ---
 
-## Le motif jeton brut + empreinte
+## Le motif jeton brut + hash
 
 C’est un motif de sécurité classique, souvent mal compris.
 
 Le service génère **un seul jeton**, puis en garde deux représentations :
 
 - **le jeton brut** part dans l’e-mail. C’est lui qui apparaît dans le lien `…?token=…` ;
-- **son empreinte** est enregistrée en base, dans `PasswordResetToken.tokenHash`.
+- **son hash** est enregistré en base, dans `PasswordResetToken.tokenHash`.
 
-Quand le membre suit le lien, le backend reçoit le jeton brut, en calcule l’empreinte à son tour, et cherche cette empreinte en base.
+Quand le membre suit le lien, le backend reçoit le jeton brut, en calcule le hash à son tour, et cherche ce hash en base.
 
 ---
 
@@ -76,9 +76,9 @@ Imaginons que nous enregistrions le jeton brut en base.
 
 Si la base fuitait (une sauvegarde mal rangée, une copie de la base), tous les liens en attente deviendraient aussitôt utilisables : il suffirait de construire l’adresse pour changer le mot de passe d’un membre.
 
-En n’enregistrant **que l’empreinte**, une copie de la base ne donne rien d’utilisable : SHA-256 ne se renverse pas. Pour utiliser un lien, il faudrait la valeur d’origine, qui n’a jamais été enregistrée et n’existe que dans l’e-mail du membre.
+En n’enregistrant **que le hash**, une copie de la base ne donne rien d’utilisable : SHA-256 ne se renverse pas. Pour utiliser un lien, il faudrait la valeur d’origine, qui n’a jamais été enregistrée et n’existe que dans l’e-mail du membre.
 
-C’est le même principe que pour les mots de passe : on garde l’empreinte, jamais la valeur. Avec une différence, déjà notée dans la lecture guidée : le jeton est aléatoire et long, là où un mot de passe est choisi par un humain. SHA-256, rapide, suffit pour le premier ; il faut bcrypt, lent exprès, pour le second.
+C’est le même principe que pour les mots de passe : on garde le hash, jamais la valeur. Avec une différence, déjà notée dans la lecture guidée : le jeton est aléatoire et long, là où un mot de passe est choisi par un humain. SHA-256, rapide, suffit pour le premier ; il faut bcrypt, lent exprès, pour le second.
 
 ---
 
@@ -108,7 +108,7 @@ La demande tient dans une fonction du service, à la suite des deux précédente
   snippetStart="export async function requestPasswordReset("
   snippetEnd="(fin du bloc)"
   title="La demande de lien, sans rien révéler"
-  stepsJson='[{"title": "Une adresse déjà normalisée", "body": "emailSchema a nettoyé l’adresse et l’a mise en minuscules, comme toutes les adresses enregistrées : elle est cherchée telle quelle.", "scope": "1-51", "focus": "6-10"}, {"title": "Pas de compte : la même réponse", "body": "Sans compte, la fonction s’arrête là, sans rien signaler : celui qui l’appelle répond exactement ce qu’il répond quand un lien part.", "scope": "1-51", "focus": "12-14"}, {"title": "Le délai entre deux demandes", "body": "Si un lien a été demandé il y a moins de deux minutes, rien ne repart, et la réponse est toujours la même.", "scope": "1-51", "focus": "16-27"}, {"title": "Le jeton : l’empreinte en base, le brut dans l’e-mail", "body": "createPasswordResetToken fabrique les deux. L’empreinte est enregistrée avec sa date d’expiration, l’adresse IP et le navigateur de la demande, pour la traçabilité.", "scope": "1-51", "focus": "29-40"}, {"title": "L’envoi n’est pas attendu", "body": "void … .catch(…) : l’e-mail part en arrière-plan. La réponse ne dépend plus de la lenteur du serveur de messagerie, et ne trahit donc pas qu’un compte existe. Un échec est journalisé, sans le jeton.", "scope": "1-51", "focus": "42-50"}]'
+  stepsJson='[{"title": "Une adresse déjà normalisée", "body": "emailSchema a nettoyé l’adresse et l’a mise en minuscules, comme toutes les adresses enregistrées : elle est cherchée telle quelle.", "scope": "1-51", "focus": "6-10"}, {"title": "Pas de compte : la même réponse", "body": "Sans compte, la fonction s’arrête là, sans rien signaler : celui qui l’appelle répond exactement ce qu’il répond quand un lien part.", "scope": "1-51", "focus": "12-14"}, {"title": "Le délai entre deux demandes", "body": "Si un lien a été demandé il y a moins de deux minutes, rien ne repart, et la réponse est toujours la même.", "scope": "1-51", "focus": "16-27"}, {"title": "Le jeton : le hash en base, le brut dans l’e-mail", "body": "createPasswordResetToken fabrique les deux. Le hash est enregistré avec sa date d’expiration, l’adresse IP et le navigateur de la demande, pour la traçabilité.", "scope": "1-51", "focus": "29-40"}, {"title": "L’envoi n’est pas attendu", "body": "void … .catch(…) : l’e-mail part en arrière-plan. La réponse ne dépend plus de la lenteur du serveur de messagerie, et ne trahit donc pas qu’un compte existe. Un échec est journalisé, sans le jeton.", "scope": "1-51", "focus": "42-50"}]'
 />
 
 ---
@@ -194,7 +194,7 @@ C’est ici que le motif se révèle dans toute sa rigueur.
   snippetStart="export async function resetPassword("
   snippetEnd="(fin du bloc)"
   title="La réinitialisation, en une transaction"
-  stepsJson='[{"title": "Retrouver le lien par son empreinte", "body": "Le jeton reçu est réduit à son empreinte, qui est cherchée en base. Le jeton brut n’est jamais comparé ni enregistré.", "scope": "1-52", "focus": "2-13"}, {"title": "Trois vérifications, trois messages", "body": "Le lien existe, n’a pas servi, n’a pas expiré. Chaque échec lève ResetLinkError avec son message, qui dit quoi faire ensuite.", "scope": "1-52", "focus": "15-25"}, {"title": "La nouvelle empreinte", "body": "hashPassword, avec le coût commun. Le calcul est fait avant la transaction, pour qu’elle reste courte.", "scope": "1-52", "focus": "27-27"}, {"title": "Dans la transaction : le mot de passe", "body": "Le membre reçoit sa nouvelle empreinte. isFirstLogin n’est pas touché : choisir un mot de passe ne complète pas un profil.", "scope": "1-52", "focus": "29-35"}, {"title": "Consommer le lien, une seule fois", "body": "updateMany ne marque le lien que si usedAt est encore vide. Si une autre requête l’a consommé entre-temps, count vaut 0, la fonction lève ResetLinkError, et toute la transaction est annulée.", "scope": "1-52", "focus": "37-46"}, {"title": "Fermer toutes les sessions", "body": "Si le membre réinitialise parce qu’il soupçonne une intrusion, toute session ouverte par l’intrus disparaît avec cette instruction.", "scope": "1-52", "focus": "48-50"}]'
+  stepsJson='[{"title": "Retrouver le lien par son hash", "body": "Le jeton reçu est réduit à son hash, qui est cherché en base. Le jeton brut n’est jamais comparé ni enregistré.", "scope": "1-52", "focus": "2-13"}, {"title": "Trois vérifications, trois messages", "body": "Le lien existe, n’a pas servi, n’a pas expiré. Chaque échec lève ResetLinkError avec son message, qui dit quoi faire ensuite.", "scope": "1-52", "focus": "15-25"}, {"title": "Le nouveau hash", "body": "hashPassword, avec le coût commun. Le calcul est fait avant la transaction, pour qu’elle reste courte.", "scope": "1-52", "focus": "27-27"}, {"title": "Dans la transaction : le mot de passe", "body": "Le membre reçoit son nouveau hash. isFirstLogin n’est pas touché : choisir un mot de passe ne complète pas un profil.", "scope": "1-52", "focus": "29-35"}, {"title": "Consommer le lien, une seule fois", "body": "updateMany ne marque le lien que si usedAt est encore vide. Si une autre requête l’a consommé entre-temps, count vaut 0, la fonction lève ResetLinkError, et toute la transaction est annulée.", "scope": "1-52", "focus": "37-46"}, {"title": "Fermer toutes les sessions", "body": "Si le membre réinitialise parce qu’il soupçonne une intrusion, toute session ouverte par l’intrus disparaît avec cette instruction.", "scope": "1-52", "focus": "48-50"}]'
 />
 
 ---
@@ -229,7 +229,7 @@ Et quand une ressource ne doit servir qu’une fois, la vérification « déjà 
 
 ## Les règles, une par une
 
-<DocsTable columnsJson='["Règle","Ce qu’elle protège"]' rowsJson='[["Seule l’empreinte SHA-256 du jeton est stockée","Une copie de la base ne donne aucun lien utilisable."],["Lien valable 30 minutes","Un e-mail ancien n’ouvre plus rien."],["Lien consommé une seule fois, par l’écriture elle-même (usedAt)","Un lien déjà utilisé, ou utilisé deux fois en même temps, ne change le mot de passe qu’une fois."],["Une demande toutes les 2 minutes au plus par compte","Personne ne peut bombarder la boîte d’un membre."],["Même réponse, dans le même temps, que l’adresse existe ou non","Le formulaire ne révèle pas qui a un compte, ni par son message, ni par sa lenteur."],["Le jeton n’apparaît jamais dans les journaux","Un accès aux journaux ne suffit pas à prendre un compte."],["La réinitialisation supprime toutes les sessions","Un éventuel intrus est déconnecté partout."]]' />
+<DocsTable columnsJson='["Règle","Ce qu’elle protège"]' rowsJson='[["Seul le hash SHA-256 du jeton est stocké","Une copie de la base ne donne aucun lien utilisable."],["Lien valable 30 minutes","Un e-mail ancien n’ouvre plus rien."],["Lien consommé une seule fois, par l’écriture elle-même (usedAt)","Un lien déjà utilisé, ou utilisé deux fois en même temps, ne change le mot de passe qu’une fois."],["Une demande toutes les 2 minutes au plus par compte","Personne ne peut bombarder la boîte d’un membre."],["Même réponse, dans le même temps, que l’adresse existe ou non","Le formulaire ne révèle pas qui a un compte, ni par son message, ni par sa lenteur."],["Le jeton n’apparaît jamais dans les journaux","Un accès aux journaux ne suffit pas à prendre un compte."],["La réinitialisation supprime toutes les sessions","Un éventuel intrus est déconnecté partout."]]' />
 
 ---
 

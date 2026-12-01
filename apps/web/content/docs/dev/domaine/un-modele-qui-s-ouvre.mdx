@@ -284,7 +284,7 @@ C’est l’application qui les complète au démarrage, avec **exactement** le 
   fullFileTitle="Voir le fichier complet"
 />
 
-Entre la migration et ce premier démarrage, rien ne casse : tant que la colonne est vide, `disciplineSegment` retombe sur le calcul d’origine. Le seul cas qui demande une décision humaine est celui de deux disciplines d’une même catégorie dont les noms donnaient déjà le même slug : elles partageaient déjà un dossier. La seconde garde alors le calcul d’origine, et le journal du démarrage la signale.
+Entre la migration et ce premier démarrage, rien ne casse : tant que la colonne est vide, `disciplineSegment` retombe sur le calcul d’origine. Le seul cas qui demande une décision humaine est celui de deux disciplines d’une même catégorie dont les noms donnaient déjà le même slug : elles partageaient déjà un dossier. La seconde garde alors le calcul d’origine, et les logs du démarrage la signalent.
 
 <Callout type="warning">
 Un nom affiché n’est **jamais** une identité de stockage. Ce qui sert à construire un chemin, une clé ou un lien durable se calcule une fois, se fige, et ne dépend plus du libellé. La même règle a déjà servi aux espaces collaboratifs ; elle sert ici aux catégories et aux disciplines.

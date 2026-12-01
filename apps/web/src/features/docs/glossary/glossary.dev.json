@@ -957,14 +957,14 @@
    "hash",
    "hashs"
   ],
-  "definition": "Le résultat d’un calcul à sens unique sur une donnée (un mot de passe) : on peut vérifier qu’une saisie redonne la même empreinte, jamais retrouver la donnée.",
+  "definition": "Le résultat d’un calcul à sens unique sur une donnée (un mot de passe) : on peut vérifier qu’une saisie redonne le même hash, jamais retrouver la donnée.",
   "anglais": {
    "forme": "empreinte",
    "sorte": "francais"
   },
   "definiEn": {
    "vers": "dev/auth/pourquoi-une-chaine",
-   "section": "Une empreinte n’est pas un chiffrement"
+   "section": "Un hash n’est pas un chiffrement"
   }
  },
  {
@@ -1790,7 +1790,7 @@
   },
   "definiEn": {
    "vers": "dev/contenu/le-texte-riche",
-   "section": "Une liste blanche"
+   "section": "Une allowlist"
   }
  },
  {
@@ -1811,7 +1811,7 @@
   },
   "definiEn": {
    "vers": "dev/contenu/le-texte-riche",
-   "section": "Une liste blanche"
+   "section": "Une allowlist"
   },
   "approfondiEn": {
    "vers": "dev/contenu/le-texte-riche",
@@ -2060,7 +2060,7 @@
   },
   "approfondiEn": {
    "vers": "dev/docker/une-infrastructure-serveur",
-   "section": "Le proxy inverse"
+   "section": "Le reverse proxy"
   }
  },
  {
@@ -2504,7 +2504,7 @@
   "variantes": [
    "bcrypt"
   ],
-  "definition": "L’algorithme qui calcule l’empreinte des mots de passe du projet : volontairement lent, donc coûteux à attaquer par essais.",
+  "definition": "L’algorithme qui calcule le hash des mots de passe du projet : volontairement lent, donc coûteux à attaquer par essais.",
   "anglais": null,
   "definiEn": {
    "vers": "dev/api/le-routeur-metier",
@@ -2512,7 +2512,7 @@
   },
   "approfondiEn": {
    "vers": "dev/auth/pourquoi-une-chaine",
-   "section": "Une empreinte n’est pas un chiffrement"
+   "section": "Un hash n’est pas un chiffrement"
   }
  },
  {
@@ -2652,7 +2652,7 @@
    "ETag",
    "ETags"
   ],
-  "definition": "L’empreinte qu’un stockage ou un serveur donne à un fichier ; elle change quand le contenu change, ce qui permet de reconnaître une version.",
+  "definition": "Le hash qu’un stockage ou un serveur donne à un fichier ; il change quand le contenu change, ce qui permet de reconnaître une version.",
   "anglais": {
    "forme": "entity tag",
    "sorte": "sigle"

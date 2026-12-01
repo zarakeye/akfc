@@ -30,7 +30,7 @@ stories:
   - title: Le membre a oublié son mot de passe
     actor: Visiteur
     steps:
-      - label: Il demande un lien ; seule l'empreinte du jeton est gardée en base
+      - label: Il demande un lien ; seul le hash du jeton est gardé en base
         call: auth.requestPasswordReset
         section: Retrouver un mot de passe oublié
       - label: Il choisit un nouveau mot de passe ; le lien est consommé et ses sessions fermées
@@ -68,7 +68,7 @@ Mettons maintenant toutes les pièces côte à côte, pour voir ce qui se passe,
 Imaginons un administrateur, déjà connecté, qui ouvre `/dashboard/users`. Voici ce que le système traverse :
 
 <ArchitectureDiagram
-  steps="Clic | Navigateur | Cookie __session | proxy.ts (présence, signature) | Layout racine : getSessionFromRequest | Layout du panneau de contrôle : administrateur ? | Page (composant client) | Appel tRPC user.getAll | createTRPCContext : getSessionFromRequest | protectedProcedure | isAdmin | Procédure | Prisma | Réponse sans empreinte | Rendu React"
+  steps="Clic | Navigateur | Cookie __session | proxy.ts (présence, signature) | Layout racine : getSessionFromRequest | Layout du panneau de contrôle : administrateur ? | Page (composant client) | Appel tRPC user.getAll | createTRPCContext : getSessionFromRequest | protectedProcedure | isAdmin | Procédure | Prisma | Réponse sans hash | Rendu React"
 />
 
 ---
@@ -82,7 +82,7 @@ Cette chaîne n’est pas théorique. Chaque étape correspond à un fichier ré
 <DocsTable
   title="Cartographie des responsabilités"
   columnsJson='["Pièce","Rôle","Chapitre"]'
-  rowsJson='[["auth.schema.ts (Zod)","Règles des adresses et des mots de passe, partagées par les formulaires et les procédures","3"],["lib/auth/password.ts","Empreintes bcrypt : calcul, vérification, coût, empreinte factice","1, 3"],["loginService","Limite d’essais, vérification de l’adresse et du mot de passe, en temps constant","3"],["lib/security/throttle.ts","Limiteur de tentatives en mémoire (connexion, formulaire de contact)","3"],["createSessionJWT","Ligne Session + jeton signé + cookie","3"],["Cookie __session","Transport du jeton, httpOnly, secure, sameSite","3"],["getSessionFromRequest","Reconstruction de la session à chaque requête, en une requête SQL","4"],["SessionClient (contrat)","Ce qui sort vers le navigateur, champ par champ","2, 4"],["createTRPCContext","Injection de la session dans ctx","5"],["protectedProcedure","Refus des anonymes, type resserré","5"],["deleteSessionFromCookie","Déconnexion : ligne et cookie","6"],["purgeExpiredData","Purge quotidienne des sessions et liens expirés","6"],["passwordReset.service + resetPassword","Jeton brut, empreinte SHA-256, consommation atomique","7"],["Layout racine + SessionLoader","La session dès le premier affichage","8"],["useSessionStore, useCurrentUser","État de session côté navigateur","8"],["proxy.ts","Pré-filtre des pages protégées : présence et signature du jeton","8"],["isAdmin, resolveGroupAccessForUser, gardes","Autorisation : groupe Administrateurs, accès aux espaces","9"]]'
+  rowsJson='[["auth.schema.ts (Zod)","Règles des adresses et des mots de passe, partagées par les formulaires et les procédures","3"],["lib/auth/password.ts","Hashs bcrypt : calcul, vérification, coût, hash factice","1, 3"],["loginService","Limite d’essais, vérification de l’adresse et du mot de passe, en temps constant","3"],["lib/security/throttle.ts","Limiteur de tentatives en mémoire (connexion, formulaire de contact)","3"],["createSessionJWT","Ligne Session + jeton signé + cookie","3"],["Cookie __session","Transport du jeton, httpOnly, secure, sameSite","3"],["getSessionFromRequest","Reconstruction de la session à chaque requête, en une requête SQL","4"],["SessionClient (contrat)","Ce qui sort vers le navigateur, champ par champ","2, 4"],["createTRPCContext","Injection de la session dans ctx","5"],["protectedProcedure","Refus des anonymes, type resserré","5"],["deleteSessionFromCookie","Déconnexion : ligne et cookie","6"],["purgeExpiredData","Purge quotidienne des sessions et liens expirés","6"],["passwordReset.service + resetPassword","Jeton brut, hash SHA-256, consommation atomique","7"],["Layout racine + SessionLoader","La session dès le premier affichage","8"],["useSessionStore, useCurrentUser","État de session côté navigateur","8"],["proxy.ts","Pré-filtre des pages protégées : présence et signature du jeton","8"],["isAdmin, resolveGroupAccessForUser, gardes","Autorisation : groupe Administrateurs, accès aux espaces","9"]]'
 />
 
 ---
@@ -119,17 +119,17 @@ Quatre cas d’utilisation traversent toute cette partie. Chaque onglet ci-desso
 
 ### Se connecter, puis naviguer
 
-Le formulaire valide l’adresse et le mot de passe avec `loginSchema`, puis appelle `auth.login` <Cf vers="dev/auth/se-connecter" />. Le service vérifie la limite d’essais de l’adresse, compare le mot de passe à l’empreinte — ou à l’empreinte factice —, puis `createSessionJWT` crée la ligne `Session`, signe un jeton qui la désigne, et le pose dans un cookie. Le formulaire relit la session avec `getSession` et remplit le store.
+Le formulaire valide l’adresse et le mot de passe avec `loginSchema`, puis appelle `auth.login` <Cf vers="dev/auth/se-connecter" />. Le service vérifie la limite d’essais de l’adresse, compare le mot de passe au hash — ou au hash factice —, puis `createSessionJWT` crée la ligne `Session`, signe un jeton qui la désigne, et le pose dans un cookie. Le formulaire relit la session avec `getSession` et remplit le store.
 
 À chaque requête suivante, `getSessionFromRequest` vérifie le jeton, relit la session, le membre et son appartenance aux Administrateurs en une requête, supprime la session si elle a expiré <Cf vers="dev/auth/lire-la-session" />. `createTRPCContext` place le résultat dans `ctx.sessionClient` <Cf vers="dev/auth/la-session-dans-le-backend" />, et le layout racine le transmet aux pages dès le HTML <Cf vers="dev/auth/le-navigateur-et-le-proxy" />.
 
 ### Retrouver un mot de passe oublié
 
-`auth.requestPasswordReset` répond toujours de la même façon, dans le même temps ; pour une adresse connue, et hors du délai de deux minutes, il enregistre l’empreinte d’un jeton et envoie le lien sans attendre la fin de l’envoi. `auth.resetPassword` vérifie le lien, puis, dans une transaction, enregistre le nouveau mot de passe, consomme le lien (une seule fois, même en cas d’envois simultanés) et ferme toutes les sessions <Cf vers="dev/auth/le-mot-de-passe-oublie" />.
+`auth.requestPasswordReset` répond toujours de la même façon, dans le même temps ; pour une adresse connue, et hors du délai de deux minutes, il enregistre le hash d’un jeton et envoie le lien sans attendre la fin de l’envoi. `auth.resetPassword` vérifie le lien, puis, dans une transaction, enregistre le nouveau mot de passe, consomme le lien (une seule fois, même en cas d’envois simultanés) et ferme toutes les sessions <Cf vers="dev/auth/le-mot-de-passe-oublie" />.
 
 ### Changer de mot de passe, se déconnecter
 
-`auth.changePassword` vérifie le mot de passe actuel — une saisie fausse est une `BAD_REQUEST`, pas une absence de session —, puis enregistre la nouvelle empreinte et ferme toutes les **autres** sessions, dans une transaction. `auth.logout` supprime la ligne `Session`, puis le cookie <Cf vers="dev/auth/fermer-une-session" />.
+`auth.changePassword` vérifie le mot de passe actuel — une saisie fausse est une `BAD_REQUEST`, pas une absence de session —, puis enregistre le nouveau hash et ferme toutes les **autres** sessions, dans une transaction. `auth.logout` supprime la ligne `Session`, puis le cookie <Cf vers="dev/auth/fermer-une-session" />.
 
 ### Ouvrir le panneau de contrôle en administrateur
 
@@ -153,13 +153,13 @@ Nous avons lu beaucoup de code. Certaines décisions ne se voient pas dans ce qu
 
 ---
 
-## Piège 2 — Laisser sortir l’empreinte d’un mot de passe
+## Piège 2 — Laisser sortir le hash d’un mot de passe
 
-**L’erreur** : renvoyer une ligne `User` entière, ou un `findUnique` sans `select`. L’empreinte bcrypt part alors vers le navigateur.
+**L’erreur** : renvoyer une ligne `User` entière, ou un `findUnique` sans `select`. Le hash bcrypt part alors vers le navigateur.
 
-**Ce que ça casse** : une empreinte n’est pas un mot de passe, mais elle permet de le chercher hors ligne, sans limite d’essais. Les mots de passe faibles finissent toujours par tomber.
+**Ce que ça casse** : un hash n’est pas un mot de passe, mais il permet de le chercher hors ligne, sans limite d’essais. Les mots de passe faibles finissent toujours par tomber.
 
-**Dans le projet** : évité pour la session — `sessionSelect` ne demande que les champs utiles, et le contrat `SessionClient` n’a pas de champ `password` <Cf vers="dev/auth/le-modele-et-le-contrat" /> <Cf vers="dev/auth/lire-la-session" />. Mais pas partout : la suppression d’un membre renvoyait la ligne supprimée entière, empreinte comprise, à l’écran de l’administrateur. Elle ne renvoie plus que l’identifiant <Cf vers="dev/api/maitriser-la-sortie" />.
+**Dans le projet** : évité pour la session — `sessionSelect` ne demande que les champs utiles, et le contrat `SessionClient` n’a pas de champ `password` <Cf vers="dev/auth/le-modele-et-le-contrat" /> <Cf vers="dev/auth/lire-la-session" />. Mais pas partout : la suppression d’un membre renvoyait la ligne supprimée entière, hash compris, à l’écran de l’administrateur. Elle ne renvoie plus que l’identifiant <Cf vers="dev/api/maitriser-la-sortie" />.
 
 ---
 
@@ -169,7 +169,7 @@ Nous avons lu beaucoup de code. Certaines décisions ne se voient pas dans ce qu
 
 **Ce que ça casse** : un attaquant **énumère les comptes** en essayant des adresses, et obtient la liste des membres du club.
 
-**Dans le projet** : évité pour le message (`INVALID_CREDENTIALS` dans les deux cas), mais pas pour le **temps de réponse**, ni à la connexion, ni dans « Mot de passe oublié ». Une adresse inconnue répondait en quelques millisecondes ; une adresse connue, en 250 ms (bcrypt) ou plusieurs secondes (l’envoi de l’e-mail). Corrigé par une comparaison à une empreinte factice, et par un envoi qui n’est plus attendu <Cf vers="dev/auth/se-connecter" /> <Cf vers="dev/auth/le-mot-de-passe-oublie" />.
+**Dans le projet** : évité pour le message (`INVALID_CREDENTIALS` dans les deux cas), mais pas pour le **temps de réponse**, ni à la connexion, ni dans « Mot de passe oublié ». Une adresse inconnue répondait en quelques millisecondes ; une adresse connue, en 250 ms (bcrypt) ou plusieurs secondes (l’envoi de l’e-mail). Corrigé par une comparaison à un hash factice, et par un envoi qui n’est plus attendu <Cf vers="dev/auth/se-connecter" /> <Cf vers="dev/auth/le-mot-de-passe-oublie" />.
 
 ---
 
@@ -179,7 +179,7 @@ Nous avons lu beaucoup de code. Certaines décisions ne se voient pas dans ce qu
 
 **Ce que ça casse** : une copie de la base donne tous les liens en attente, utilisables tels quels.
 
-**Dans le projet** : évité. Seule l’empreinte SHA-256 est enregistrée <Cf vers="dev/auth/le-mot-de-passe-oublie" />.
+**Dans le projet** : évité. Seul le hash SHA-256 est enregistré <Cf vers="dev/auth/le-mot-de-passe-oublie" />.
 
 ---
 
@@ -296,7 +296,7 @@ C’est une infrastructure silencieuse, qui fait son travail en arrière-plan po
 
 ## Récapitulatif
 
-<DocsTable columnsJson='["Question","Réponse du projet"]' rowsJson='[["Que contient le cookie ?","Un jeton signé (HS256) qui ne porte que l’identifiant d’une ligne Session."],["Comment révoquer une session ?","Supprimer la ligne Session ; le jeton devient inutile."],["Que fait la connexion pour une adresse inconnue ?","La même chose, dans le même temps : une comparaison à une empreinte factice, puis INVALID_CREDENTIALS."],["Combien d’essais de mot de passe ?","Dix échecs par quart d’heure et par adresse, quelle que soit l’adresse."],["Sous quelle forme les adresses sont-elles enregistrées ?","En minuscules, par emailSchema, à l’entrée de tous les chemins."],["Qu’est-ce qui part vers le navigateur ?","Un SessionClient aux champs choisis par la sélection, jamais la ligne User."],["Combien de requêtes pour lire une session ?","Une : session, membre et appartenance aux Administrateurs ensemble."],["Qu’est-ce qu’un administrateur ?","Un membre du groupe isAdminGroup."],["Comment se calcule l’accès à un espace de groupe ?","Meilleur niveau entre l’appartenance au groupe et à ses ancêtres."],["Qui supprime les sessions mortes ?","getSessionFromRequest au passage, la déconnexion, et la purge de chaque nuit."],["Qu’est-ce qui garantit qu’un lien de réinitialisation ne sert qu’une fois ?","Son marquage par updateMany conditionnel, dans la transaction."],["Le proxy protège-t-il ?","Il filtre les pages protégées ; la protection qui fait foi vit plus bas."]]' />
+<DocsTable columnsJson='["Question","Réponse du projet"]' rowsJson='[["Que contient le cookie ?","Un jeton signé (HS256) qui ne porte que l’identifiant d’une ligne Session."],["Comment révoquer une session ?","Supprimer la ligne Session ; le jeton devient inutile."],["Que fait la connexion pour une adresse inconnue ?","La même chose, dans le même temps : une comparaison à un hash factice, puis INVALID_CREDENTIALS."],["Combien d’essais de mot de passe ?","Dix échecs par quart d’heure et par adresse, quelle que soit l’adresse."],["Sous quelle forme les adresses sont-elles enregistrées ?","En minuscules, par emailSchema, à l’entrée de tous les chemins."],["Qu’est-ce qui part vers le navigateur ?","Un SessionClient aux champs choisis par la sélection, jamais la ligne User."],["Combien de requêtes pour lire une session ?","Une : session, membre et appartenance aux Administrateurs ensemble."],["Qu’est-ce qu’un administrateur ?","Un membre du groupe isAdminGroup."],["Comment se calcule l’accès à un espace de groupe ?","Meilleur niveau entre l’appartenance au groupe et à ses ancêtres."],["Qui supprime les sessions mortes ?","getSessionFromRequest au passage, la déconnexion, et la purge de chaque nuit."],["Qu’est-ce qui garantit qu’un lien de réinitialisation ne sert qu’une fois ?","Son marquage par updateMany conditionnel, dans la transaction."],["Le proxy protège-t-il ?","Il filtre les pages protégées ; la protection qui fait foi vit plus bas."]]' />
 
 ## À suivre
 

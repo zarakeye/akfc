@@ -161,7 +161,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 
 ### Les versions et le fichier de verrouillage
 
-Dans un `package.json`, `"zod": "^4.1.12"` est une **plage** : toute version 4 à partir de 4.1.12. La version réellement installée est écrite, avec son empreinte, dans `pnpm-lock.yaml`, pour chaque paquet de l'arbre de dépendances. Ce fichier est versionné : tous les développeurs et le serveur installent exactement les mêmes versions.
+Dans un `package.json`, `"zod": "^4.1.12"` est une **plage** : toute version 4 à partir de 4.1.12. La version réellement installée est écrite, avec son hash, dans `pnpm-lock.yaml`, pour chaque paquet de l'arbre de dépendances. Ce fichier est versionné : tous les développeurs et le serveur installent exactement les mêmes versions.
 
 `pnpm install` met le fichier de verrouillage à jour si un `package.json` a changé. `pnpm install --frozen-lockfile`, utilisé par le `Dockerfile`, refuse au contraire de le modifier et échoue si le fichier ne correspond plus aux `package.json` : la production n'installe jamais une version qui n'a pas été vue en développement.
 

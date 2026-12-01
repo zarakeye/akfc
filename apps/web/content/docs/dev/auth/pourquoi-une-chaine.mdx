@@ -1,6 +1,6 @@
 ---
 title: "Qui parle au backend ? Une chaîne, pas une fonction"
-description: "Les mots de l’authentification définis avant d’être employés (requête sans état, cookie, session, jeton signé, empreinte, expiration, révocation), une session AKFC suivie de bout en bout, les questions que pose toute authentification, la différence entre authentification et autorisation, et les trois mécanismes que le projet combine : bcrypt, jeton signé, session en base."
+description: "Les mots de l’authentification définis avant d’être employés (requête sans état, cookie, session, jeton signé, hash, expiration, révocation), une session AKFC suivie de bout en bout, les questions que pose toute authentification, la différence entre authentification et autorisation, et les trois mécanismes que le projet combine : bcrypt, jeton signé, session en base."
 section: "Authentification et droits"
 order: 1
 prerequis:
@@ -43,7 +43,7 @@ Et c'est précisément parce qu'elle répond à plusieurs questions distinctes q
 
 ## Avant de commencer : les mots de cette partie
 
-Cette partie emploie, dès ses premières lignes, une poignée de mots que l’on croit connaître : *requête*, *cookie*, *session*, *jeton*, *signature*, *empreinte*, *expiration*, *révocation*. Mal compris, ils rendent chaque chapitre plus obscur qu’il ne l’est. Nous les fixons donc ici, une fois pour toutes, chacun avec ce qu’il est **dans ce projet**. Les chapitres suivants s’appuieront sur ces définitions sans les répéter.
+Cette partie emploie, dès ses premières lignes, une poignée de mots que l’on croit connaître : *requête*, *cookie*, *session*, *jeton*, *signature*, *hash*, *expiration*, *révocation*. Mal compris, ils rendent chaque chapitre plus obscur qu’il ne l’est. Nous les fixons donc ici, une fois pour toutes, chacun avec ce qu’il est **dans ce projet**. Les chapitres suivants s’appuieront sur ces définitions sans les répéter.
 
 ### Une requête, et un serveur qui oublie
 
@@ -100,9 +100,9 @@ La signature est calculée à partir du contenu et d’un **secret** que seul le
 **Signé ne veut pas dire chiffré.** Le contenu d’un JWT est simplement encodé : n’importe qui peut le décoder et le lire. La signature garantit qu’il n’a pas été **modifié**, pas qu’il est **secret**. C’est pourquoi le projet n’y met que l’identifiant de la session : rien de personnel, rien qui donne un droit.
 </Callout>
 
-### Une empreinte n’est pas un chiffrement
+### Un hash n’est pas un chiffrement
 
-Le mot de passe, lui, n’est jamais stocké. La base garde son **empreinte** (un *hash*) : le résultat d’un calcul **à sens unique**. On peut toujours recalculer l’empreinte d’un mot de passe et la comparer à celle de la base ; on ne peut pas, à partir de l’empreinte, retrouver le mot de passe. Un **chiffrement**, au contraire, est réversible par qui possède la clé. Pour un mot de passe, on ne veut **pas** de retour possible : même la base volée, même l’administrateur, ne doivent pas pouvoir le lire. La section « bcrypt », plus bas, détaille comment.
+Le mot de passe, lui, n’est jamais stocké. La base garde son **hash** (en français, une *empreinte*) : le résultat d’un calcul **à sens unique**. On peut toujours recalculer le hash d’un mot de passe et le comparer à celui de la base ; on ne peut pas, à partir du hash, retrouver le mot de passe. Un **chiffrement**, au contraire, est réversible par qui possède la clé. Pour un mot de passe, on ne veut **pas** de retour possible : même la base volée, même l’administrateur, ne doivent pas pouvoir le lire. La section « bcrypt », plus bas, détaille comment.
 
 ### Expirer, révoquer
 
@@ -117,7 +117,7 @@ C’est précisément pour pouvoir révoquer que la session vit en base, et pas 
 
 Avec ces mots, suivons une session réelle du projet, du clic sur « Se connecter » à la requête suivante. Les valeurs sont des exemples.
 
-1. **La preuve.** Le membre envoie son adresse et son mot de passe. Le serveur retrouve son compte et compare l’empreinte du mot de passe fourni à celle de la base. Elles correspondent.
+1. **La preuve.** Le membre envoie son adresse et son mot de passe. Le serveur retrouve son compte et compare le hash du mot de passe fourni à celui de la base. Ils correspondent.
 2. **Le registre.** Le serveur crée une ligne `Session` : identifiant `cm3x…`, membre `ck9a…`, fin le 18 novembre à 14 h 02, sept jours plus tard.
 3. **Le ticket.** Il fabrique un jeton dont le contenu est `{ "sessionId": "cm3x…", "iat": …, "exp": … }`, le signe avec `JWT_SECRET`, et répond avec `Set-Cookie: __session=eyJhbGciOiJIUzI1NiJ9.eyJzZXNzaW9uSWQiOi….k3Jf…; HttpOnly; Secure; SameSite=Lax; Expires=…; Path=/`.
 4. **La requête suivante.** Le membre ouvre son profil. Son navigateur ajoute de lui-même `Cookie: __session=eyJ…` à la requête.
@@ -258,7 +258,7 @@ Pour résoudre ces deux problèmes, le projet utilise trois mécanismes qui joue
 <DocsTable
   title="Les trois mécanismes de l’auth AKFC"
   columnsJson='["Mécanisme","Rôle","Où il vit"]'
-  rowsJson='[["bcrypt","Transformer le mot de passe en empreinte, pour qu’il ne soit jamais stocké en clair","lib/auth/password.ts"],["JWT (jeton signé)","Signer un jeton transporté dans un cookie, qui prouve l’authenticité de la session","createSessionJWT, verifyJwt"],["Session en base","Garder la session côté serveur pour pouvoir la révoquer","Table Session"]]'
+  rowsJson='[["bcrypt","Transformer le mot de passe en hash, pour qu’il ne soit jamais stocké en clair","lib/auth/password.ts"],["JWT (jeton signé)","Signer un jeton transporté dans un cookie, qui prouve l’authenticité de la session","createSessionJWT, verifyJwt"],["Session en base","Garder la session côté serveur pour pouvoir la révoquer","Table Session"]]'
 />
 
 ---
@@ -294,20 +294,20 @@ C'est le compromis le plus robuste pour un backend qui veut à la fois la solidi
 
 ---
 
-## bcrypt — pourquoi l’empreinte compte
+## bcrypt — pourquoi le hash compte
 
-`bcrypt` sert à transformer le mot de passe en une **empreinte** avant de l’enregistrer.
+`bcrypt` sert à transformer le mot de passe en un **hash** avant de l’enregistrer.
 
-Le principe : nous ne stockons jamais un mot de passe en clair. Nous en stockons une empreinte, conçue pour être impossible à inverser.
+Le principe : nous ne stockons jamais un mot de passe en clair. Nous en stockons un hash, conçu pour être impossible à inverser.
 
-À la connexion, nous recalculons l’empreinte du mot de passe fourni, avec les paramètres de l’empreinte enregistrée, et comparons. Les deux correspondent → mot de passe correct.
+À la connexion, nous recalculons le hash du mot de passe fourni, avec les paramètres du hash enregistré, et comparons. Les deux correspondent → mot de passe correct.
 
 `bcrypt` ajoute deux protections :
 
-- un **sel** aléatoire intégré à chaque empreinte : deux membres qui ont le même mot de passe ont deux empreintes différentes, et une table d’empreintes précalculées ne sert à rien ;
-- un **coût réglable** qui rend volontairement le calcul lent : avec un coût de 12, bcrypt enchaîne 2¹² tours, soit environ 250 ms par essai. Pour un membre, c’est imperceptible ; pour un attaquant qui essaie des millions de mots de passe sur une empreinte volée, c’est rédhibitoire.
+- un **sel** aléatoire intégré à chaque hash : deux membres qui ont le même mot de passe ont deux hashs différents, et une table de hashs précalculés ne sert à rien ;
+- un **coût réglable** qui rend volontairement le calcul lent : avec un coût de 12, bcrypt enchaîne 2¹² tours, soit environ 250 ms par essai. Pour un membre, c’est imperceptible ; pour un attaquant qui essaie des millions de mots de passe sur un hash volé, c’est rédhibitoire.
 
-Dans le projet, tout ce qui touche aux empreintes passe par un seul fichier :
+Dans le projet, tout ce qui touche aux hashs passe par un seul fichier :
 
 <CodeExample
   language="ts"
@@ -316,7 +316,7 @@ Dans le projet, tout ce qui touche aux empreintes passe par un seul fichier :
   snippetStart="import bcrypt from"
   snippetEnd="export const UNKNOWN_ACCOUNT_HASH ="
   snippetHighlight="10-21"
-  snippetTitle="lib/auth/password.ts : une seule source pour les empreintes"
+  snippetTitle="lib/auth/password.ts : une seule source pour les hashs"
   fullFileTitle="Voir le fichier complet"
 />
 
@@ -328,7 +328,7 @@ Ce fichier est récent. Jusqu’ici, le coût `12` était recopié dans quatre f
 
 ## Récapitulatif
 
-<DocsTable columnsJson='["Mot", "Ce qu’il veut dire dans le projet"]' rowsJson='[["Requête sans état", "Chaque échange HTTP est indépendant : sans aide, le serveur ne reconnaît personne d’une requête à l’autre."], ["Cookie", "Une donnée que le serveur confie au navigateur, renvoyée à chaque requête. Le nôtre : __session, HttpOnly, Secure en production, SameSite=Lax, sept jours."], ["Session", "La période où le serveur reconnaît un membre déjà identifié, sans redemander de preuve. Deux moitiés : une ligne Session en base, un cookie qui la désigne."], ["Jeton (JWT)", "Le contenu du cookie : l’identifiant de la session, signé avec JWT_SECRET. Lisible par tous, impossible à modifier sans le secret."], ["Empreinte", "Le résultat à sens unique du mot de passe, calculé par bcrypt. On compare, on ne déchiffre jamais."], ["Expiration", "La fin prévue d’une session, sept jours après la connexion."], ["Révocation", "La fin décidée avant l’heure : la ligne Session est supprimée, le cookie ne désigne plus rien."], ["Authentification", "Savoir qui parle."], ["Autorisation", "Décider ce que cette personne a le droit de faire."]]' />
+<DocsTable columnsJson='["Mot", "Ce qu’il veut dire dans le projet"]' rowsJson='[["Requête sans état", "Chaque échange HTTP est indépendant : sans aide, le serveur ne reconnaît personne d’une requête à l’autre."], ["Cookie", "Une donnée que le serveur confie au navigateur, renvoyée à chaque requête. Le nôtre : __session, HttpOnly, Secure en production, SameSite=Lax, sept jours."], ["Session", "La période où le serveur reconnaît un membre déjà identifié, sans redemander de preuve. Deux moitiés : une ligne Session en base, un cookie qui la désigne."], ["Jeton (JWT)", "Le contenu du cookie : l’identifiant de la session, signé avec JWT_SECRET. Lisible par tous, impossible à modifier sans le secret."], ["Hash", "Le résultat à sens unique du mot de passe, calculé par bcrypt. On compare, on ne déchiffre jamais."], ["Expiration", "La fin prévue d’une session, sept jours après la connexion."], ["Révocation", "La fin décidée avant l’heure : la ligne Session est supprimée, le cookie ne désigne plus rien."], ["Authentification", "Savoir qui parle."], ["Autorisation", "Décider ce que cette personne a le droit de faire."]]' />
 
 ## À suivre
 

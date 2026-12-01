@@ -1,6 +1,6 @@
 ---
 title: "Une infrastructure de serveur"
-description: "Un modèle d’infrastructure pour héberger le site sur un serveur loué, sur le même principe que celui du projet : un dossier d’infrastructure versionné à part, un proxy inverse qui reçoit les visiteurs et s’occupe du HTTPS, le site et son migrateur construits depuis un clone, une base sur un réseau interne, des données dans des dossiers qu’on peut sauvegarder, et ce qui diffère de la machine du développeur."
+description: "Un modèle d’infrastructure pour héberger le site sur un serveur loué, sur le même principe que celui du projet : un dossier d’infrastructure versionné à part, un reverse proxy qui reçoit les visiteurs et s’occupe du HTTPS, le site et son migrateur construits depuis un clone, une base sur un réseau interne, des données dans des dossiers qu’on peut sauvegarder, et ce qui diffère de la machine du développeur."
 section: "Docker : en local et sur le serveur"
 order: 4
 prerequis:
@@ -17,16 +17,16 @@ Ce chapitre décrit **un modèle** d’infrastructure : celui du projet, débarr
 ## Les mots du serveur
 
 - Un **serveur loué** (un *VPS*, serveur privé virtuel) est une machine Linux chez un hébergeur, joignable depuis Internet à une adresse fixe, sur laquelle on se connecte en SSH.
-- Un **proxy inverse** est le serveur web placé devant les sites : il reçoit toutes les requêtes des visiteurs, s’occupe du HTTPS, et transmet chacune au conteneur du bon site selon le nom de domaine demandé. Ici, **Caddy**.
+- Un **reverse proxy** (en français, *proxy inverse*) est le serveur web placé devant les sites : il reçoit toutes les requêtes des visiteurs, s’occupe du HTTPS, et transmet chacune au conteneur du bon site selon le nom de domaine demandé. Ici, **Caddy**.
 - Un **déploiement** (*deployment*) remplace la version du site qui tourne sur le serveur par une nouvelle, sans perdre de données.
 - Le **migrateur** (*migrator*, un mot propre au projet) est un conteneur lancé à chaque déploiement, avant le site : il applique les migrations en attente, puis s’arrête.
-- Les **journaux** (*logs*) sont ce que le site écrit pendant qu’il tourne : démarrages, erreurs, tâches de la nuit. Sur un serveur, c’est le seul moyen de savoir ce qui s’est passé.
+- Les **logs** (en français, les *journaux*) sont ce que le site écrit pendant qu’il tourne : démarrages, erreurs, tâches de la nuit. Sur un serveur, c’est le seul moyen de savoir ce qui s’est passé.
 
 ## Le schéma
 
 <Infra titre="Le serveur" machine="serveur" texte="
 [Réseau web : relié à Internet]
-caddy | Caddy, le proxy inverse : obtient les certificats HTTPS, puis transmet chaque requête au bon conteneur | 80 et 443, les seuls ports ouverts sur Internet | ./caddy/data (certificats)
+caddy | Caddy, le reverse proxy : obtient les certificats HTTPS, puis transmet chaque requête au bon conteneur | 80 et 443, les seuls ports ouverts sur Internet | ./caddy/data (certificats)
 akfc | Le site : l’image de service (runner) du chapitre 3. Aussi sur le réseau internal, pour joindre la base | 3000, joignable par les autres conteneurs seulement | aucune : les fichiers sont chez R2
 pgadmin | L’interface d’administration de la base. Aussi sur le réseau internal | 127.0.0.1:5050, par un tunnel SSH | ./pgadmin/data
 [Réseau internal : sans accès à Internet]
@@ -87,7 +87,7 @@ Ce qui change par rapport au compose de développement :
 **Un port publié contourne le pare-feu.** Sur Linux, Docker écrit ses propres règles réseau, qui passent **avant** celles d’un pare-feu comme `ufw`. Un `ports: "5432:5432"` ouvre la base à Internet même si `ufw` n’autorise que 22, 80 et 443. D’où les deux règles de ce modèle : ne publier que ce qui doit l’être, et préfixer par `127.0.0.1` tout ce qui ne sert qu’à l’administrateur.
 </Callout>
 
-## Le proxy inverse
+## Le reverse proxy
 
 <CodeSnippet
   language="txt"
@@ -130,7 +130,7 @@ Tant que la connexion est ouverte, `http://localhost:5050` sur la machine affich
 
 Avant de passer à la qualité, nous devrions pouvoir expliquer :
 
-- ce qu’est un proxy inverse, et ce que Caddy fait seul pour le HTTPS ;
+- ce qu’est un reverse proxy, et ce que Caddy fait seul pour le HTTPS ;
 - pourquoi deux réseaux, et ce qu’un réseau `internal` interdit ;
 - pourquoi le dossier d’infrastructure est un dépôt privé à part, et pourquoi son `.gitignore` ignore tout par défaut ;
 - pourquoi les données du serveur sont dans des dossiers de la machine, et ce qu’il faut sauvegarder ;
