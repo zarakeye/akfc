@@ -14,9 +14,9 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 ## Deux mondes dans le même dépôt
 
-Dans l'App Router, un composant est **serveur par défaut**. Il s'exécute sur le serveur, peut être `async`, lire la base avec Prisma, lire les cookies, utiliser des secrets d'environnement. Son code n'est jamais envoyé au navigateur : seul son **résultat** l'est.
+Dans l'App Router, un composant est **serveur par défaut** : c'est un *Server Component*. Il s'exécute sur le serveur, peut être `async`, lire la base avec Prisma, lire les cookies, utiliser des secrets d'environnement. Son code n'est jamais envoyé au navigateur : seul son **résultat** l'est.
 
-Un composant **client** est envoyé au navigateur, où il s'exécute aussi. Il peut garder un état (`useState`), réagir aux événements, utiliser les API du navigateur. Il ne peut ni lire la base, ni lire un secret.
+Un composant **client** (*Client Component*) est envoyé au navigateur, où il s'exécute aussi. Il peut garder un état (`useState`), réagir aux événements, utiliser les API du navigateur. Il ne peut ni lire la base, ni lire un secret.
 
 <DocsTable columnsJson='["","Composant serveur","Composant client"]' rowsJson='[["S’exécute","sur le serveur, à chaque requête (ou au build)","sur le serveur pour le premier HTML, puis dans le navigateur"],["Peut être async, lire Prisma, les cookies, les secrets","oui","non"],["Peut utiliser useState, useEffect, des gestionnaires d’événements","non","oui"],["Son code part dans le JavaScript du navigateur","non","oui"],["Dans le projet","les pages publiques, les layouts racine, public et (admin)","le header, les formulaires, le finder, le panneau de contrôle : environ 300 fichiers"]]' />
 
@@ -183,7 +183,7 @@ Un **select** dit à la base quels champs lire ; un **type de projection** décr
 
 ## L'hydratation : le même rendu des deux côtés
 
-Un composant client est rendu deux fois : sur le serveur, pour le premier HTML, puis dans le navigateur, où React reprend ce HTML et y attache les événements. C'est l'**hydratation**. Pour qu'elle réussisse, les deux rendus doivent produire le même résultat. Sinon React signale une erreur et refait le rendu côté client, avec un clignement visible.
+Un composant client est rendu deux fois : sur le serveur, pour le premier HTML, puis dans le navigateur, où React reprend ce HTML et y attache les événements. C'est l'**hydratation** (*hydration*). Le premier rendu, fait sur le serveur, est le **rendu serveur** (*server-side rendering*, *SSR*). Pour qu'elle réussisse, les deux rendus doivent produire le même résultat. Sinon React signale une erreur et refait le rendu côté client, avec un clignement visible.
 
 Trois sources de différence reviennent souvent :
 

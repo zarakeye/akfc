@@ -90,11 +90,11 @@ Le projet abrite trois mondes aux mises en page opposées.
 
 Le **site public** est fait de pages longues dont le document entier défile. Un visiteur arrive souvent par un moteur de recherche : la page doit être complète dès le premier octet reçu.
 
-Le **panneau de contrôle** (`/dashboard`) est une application : il occupe exactement la hauteur de l'écran, avec un header fixe, une barre latérale, et une zone de contenu qui défile seule.
+Le **panneau de contrôle** (*dashboard*, ou *admin panel* ; `/dashboard`) est une application : il occupe exactement la hauteur de l'écran, avec un header fixe, une barre latérale, et une zone de contenu qui défile seule.
 
 La **documentation** a sa propre barre latérale et pas de header du site.
 
-Chacun a donc besoin de son propre layout. Un dossier `public/` les séparerait, mais ajouterait `/public` à chaque adresse. Un **groupe de routes**, dossier entre parenthèses, range des pages et porte son propre layout **sans apparaître dans l'URL** :
+Chacun a donc besoin de son propre layout. Un dossier `public/` les séparerait, mais ajouterait `/public` à chaque adresse. Un **groupe de routes** (*route group*), dossier entre parenthèses, range des pages et porte son propre layout **sans apparaître dans l'URL** :
 
 - `app/(public)/disciplines/[slug]/page.tsx` répond à `/disciplines/tchoy-lee-fut` ;
 - `app/(public)/page.tsx` répond à `/` ;
@@ -368,7 +368,7 @@ Revenons à la session lue par le layout racine.
 
 Côté navigateur, la session vit dans un store Zustand. Ce store est un **module** : sur le serveur, il serait partagé par toutes les requêtes de tous les visiteurs. Il reste donc vide pendant le rendu serveur, et ne peut pas servir à produire le HTML.
 
-Le layout racine lit la session lui-même et la transmet par un **contexte React**, propre à chaque requête :
+Le layout racine lit la session lui-même et la transmet par un **contexte React** (*React Context*), propre à chaque requête :
 
 ```tsx
 // apps/web/src/app/layout.tsx (extrait)

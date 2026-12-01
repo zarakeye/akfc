@@ -137,7 +137,7 @@ Pour s’entraîner sur un modèle plus fourni, prenons celui qui décrit un fic
 `status` est un `String`, pas une énumération : les valeurs autorisées (`pending`, `published`) sont garanties par le code (les schémas Zod des procédures), et le commentaire du champ le dit. Une énumération Prisma est préférée quand l’ensemble des valeurs est stable ; ici, il a évolué plusieurs fois.
 
 <Promesse vers="dev/api/valider-l-entree" section="Où vit la validation ?">
-Un **schéma Zod** décrit la forme qu’une donnée doit avoir (« une chaîne parmi `pending` et `published` »), et la vérifie au moment où elle arrive, avant toute écriture. Une **procédure** est une fonction du serveur que le navigateur appelle par son nom. Il suffit ici de savoir que la règle existe, et qu’elle vit dans le code plutôt que dans la base.
+Un **schéma Zod** (*Zod schema*) décrit la forme qu’une donnée doit avoir (« une chaîne parmi `pending` et `published` »), et la vérifie au moment où elle arrive, avant toute écriture. Une **procédure** est une fonction du serveur que le navigateur appelle par son nom. Il suffit ici de savoir que la règle existe, et qu’elle vit dans le code plutôt que dans la base.
 </Promesse>
 
 ### 2.6 — Les relations : là où tout est déjà en place

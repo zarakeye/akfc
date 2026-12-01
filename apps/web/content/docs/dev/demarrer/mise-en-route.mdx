@@ -46,7 +46,7 @@ pnpm install
 ## La base, le stockage et la boîte mail
 
 <Callout type="concept">
-**Quatre mots de Docker.** Une **image** est un modèle figé : un système minimal avec un programme déjà installé (PostgreSQL, par exemple). Un **conteneur** est une image **en marche**, isolée du reste de la machine, que l'on démarre et arrête à volonté ; plusieurs conteneurs peuvent naître de la même image. Un **volume** est un espace disque que Docker garde à part : les données y survivent quand le conteneur s'arrête ou est recréé. Un **port** est le numéro par lequel on joint un programme sur une machine : la base écoute sur un port, notre application s'y connecte. Le fichier `docker-compose.dev.yml` décrit, en une fois, les conteneurs à lancer, leurs volumes et leurs ports.
+**Quatre mots de Docker.** Une **image** est un modèle figé : un système minimal avec un programme déjà installé (PostgreSQL, par exemple). Un **conteneur** (*container*) est une image **en marche**, isolée du reste de la machine, que l'on démarre et arrête à volonté ; plusieurs conteneurs peuvent naître de la même image. Un **volume** est un espace disque que Docker garde à part : les données y survivent quand le conteneur s'arrête ou est recréé. Un **port** est le numéro par lequel on joint un programme sur une machine : la base écoute sur un port, notre application s'y connecte. Le fichier `docker-compose.dev.yml` décrit, en une fois, les conteneurs à lancer, leurs volumes et leurs ports.
 </Callout>
 
 ```bash

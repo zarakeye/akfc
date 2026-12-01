@@ -195,7 +195,7 @@ Il reste une décision, attachée à chaque relation, que l’on oublie facileme
 
 <DocsTable columnsJson='["Règle","Effet","Exemple du projet"]' rowsJson='[["Cascade (la plus fréquente)","La ligne liée est supprimée avec sa cible.","Supprimer un membre supprime ses sessions et ses adhésions aux groupes ; supprimer un fichier supprime sa présence dans les galeries."],["SetNull","La clé étrangère passe à NULL : la ligne survit, détachée.","Supprimer une discipline détache ses médias, qui restent dans la bibliothèque. Un groupe dont le parent disparaît devient une racine."],["Restrict (la plus rare)","La suppression de la cible est refusée tant qu’une ligne liée existe.","Un média utilisé par une page (PageMediaReference) ne peut pas être supprimé."]]' />
 
-La première règle porte un nom : la **suppression en cascade**. Supprimer une ligne supprime avec elle toutes celles qui en dépendent, et ces suppressions peuvent à leur tour en entraîner d’autres.
+La première règle porte un nom : la **suppression en cascade** (*cascade delete*). Supprimer une ligne supprime avec elle toutes celles qui en dépendent, et ces suppressions peuvent à leur tour en entraîner d’autres.
 
 <CodeExample
   language="prisma"

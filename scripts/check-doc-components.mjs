@@ -135,7 +135,8 @@ for (const entry of GLOSSARY) {
       bilingual += 1;
       const text = sectionText(entry.definiEn.vers, entry.definiEn.section).toLowerCase();
       const forms = a.forme.split(/[,;]/).map((f) => f.replace(/\(.*\)/, "").trim().toLowerCase()).filter(Boolean);
-      if (forms.some((f) => text.includes(f))) bilingualInText += 1;
+      // En italique, comme tout mot d'une autre langue : « le **dépôt** (*repository*) ».
+      if (forms.some((f) => new RegExp(`\\*${f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?\\*`).test(text))) bilingualInText += 1;
     }
   }
   if (entry.courant !== undefined && (entry.courant !== true || space !== "dev")) errors.push(`${where} : « courant » vaut true, et seulement dans la doc dev (le Guide et l'Admin ne soulignent déjà qu'une fois par page)`);
@@ -157,5 +158,5 @@ if (errors.length) {
   for (const e of errors.slice(0, 20)) console.error(`  - ${e}`);
   process.exit(1);
 }
-console.log(`ℹ glossaire dev : ${bilingualInText}/${bilingual} définitions citent aussi l'autre langue dans le texte`);
+console.log(`ℹ glossaire dev : ${bilingualInText}/${bilingual} définitions citent aussi l'autre langue (en italique) dans le texte`);
 console.log(`✓ composants de la doc : ${promises} promesse(s), ${refs} renvoi(s), ${links} lien(s), ${callouts} encadré(s), ${terms} terme(s) dans les glossaires, tout existe`);

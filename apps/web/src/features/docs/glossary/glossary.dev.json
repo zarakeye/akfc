@@ -29,7 +29,7 @@
   "definition": "Un modèle figé : un système minimal avec un programme déjà installé (PostgreSQL, ou le site lui-même). On ne la modifie pas : on en démarre des conteneurs.",
   "anglais": {
    "forme": "Docker image",
-   "sorte": "traduit"
+   "sorte": "identique"
   },
   "definiEn": {
    "vers": "dev/demarrer/mise-en-route",
@@ -135,8 +135,7 @@
    "sorte": "traduit"
   },
   "definiEn": {
-   "vers": "dev/configuration/variables-d-environnement",
-   "section": "En développement : deux fichiers, trois lecteurs"
+   "vers": "dev/configuration/variables-d-environnement"
   }
  },
  {
@@ -238,7 +237,7 @@
   },
   "definiEn": {
    "vers": "dev/front/frontiere-serveur-client",
-   "section": "Ce que déclare « use client »"
+   "section": "Deux mondes dans le même dépôt"
   }
  },
  {
@@ -259,7 +258,7 @@
  },
  {
   "id": "rendu-serveur",
-  "terme": "SSR",
+  "terme": "rendu serveur",
   "variantes": [
    "rendu serveur",
    "rendu côté serveur",
@@ -268,8 +267,8 @@
   ],
   "definition": "La fabrication du HTML d’une page sur le serveur, avant de l’envoyer : le visiteur voit le contenu tout de suite, avant que le JavaScript ne s’exécute.",
   "anglais": {
-   "forme": "rendu serveur",
-   "sorte": "francais"
+   "forme": "server-side rendering, SSR",
+   "sorte": "traduit"
   },
   "definiEn": {
    "vers": "dev/front/frontiere-serveur-client",
@@ -1945,7 +1944,7 @@
   ],
   "definition": "Un Dockerfile qui enchaîne plusieurs images : les premières installent et compilent, la dernière ne recopie que le résultat.",
   "anglais": {
-   "forme": "multi-stage build",
+   "forme": "multi-stage, multi-stage build",
    "sorte": "traduit"
   },
   "definiEn": {
@@ -2073,7 +2072,7 @@
   ],
   "definition": "Un réseau qui relie des conteneurs : chacun y joint les autres par leur nom de service, sans publier de port.",
   "anglais": {
-   "forme": "Docker network",
+   "forme": "network, Docker network",
    "sorte": "traduit"
   },
   "definiEn": {

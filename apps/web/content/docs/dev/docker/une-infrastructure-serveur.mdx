@@ -18,8 +18,8 @@ Ce chapitre décrit **un modèle** d’infrastructure : celui du projet, débarr
 
 - Un **serveur loué** (un *VPS*, serveur privé virtuel) est une machine Linux chez un hébergeur, joignable depuis Internet à une adresse fixe, sur laquelle on se connecte en SSH.
 - Un **proxy inverse** est le serveur web placé devant les sites : il reçoit toutes les requêtes des visiteurs, s’occupe du HTTPS, et transmet chacune au conteneur du bon site selon le nom de domaine demandé. Ici, **Caddy**.
-- Un **déploiement** remplace la version du site qui tourne sur le serveur par une nouvelle, sans perdre de données.
-- Le **migrateur** est un conteneur lancé à chaque déploiement, avant le site : il applique les migrations en attente, puis s’arrête.
+- Un **déploiement** (*deployment*) remplace la version du site qui tourne sur le serveur par une nouvelle, sans perdre de données.
+- Le **migrateur** (*migrator*, un mot propre au projet) est un conteneur lancé à chaque déploiement, avant le site : il applique les migrations en attente, puis s’arrête.
 - Les **journaux** (*logs*) sont ce que le site écrit pendant qu’il tourne : démarrages, erreurs, tâches de la nuit. Sur un serveur, c’est le seul moyen de savoir ce qui s’est passé.
 
 ## Le schéma
@@ -106,7 +106,7 @@ docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
 
 ## Administrer la base
 
-pgAdmin n’est pas exposé sur Internet : son port n’est publié que sur `127.0.0.1` **du serveur**. Pour s’en servir depuis sa machine, on ouvre un **tunnel SSH**, qui fait passer un port local par la connexion SSH :
+pgAdmin n’est pas exposé sur Internet : son port n’est publié que sur `127.0.0.1` **du serveur**. Pour s’en servir depuis sa machine, on ouvre un **tunnel SSH** (*SSH tunnel*), qui fait passer un port local par la connexion SSH :
 
 ```bash
 ssh -L 5050:127.0.0.1:5050 utilisateur@serveur
