@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Event, Audience } from "@prisma/client";
 import { AUDIENCE_VALUES } from "@akfc/contracts/shared/audience.ts";
 import { AUDIENCE_LABELS, optionsOf } from "#lib/format/index.ts";
+import { fromDatetimeLocalValue, toDatetimeLocalValue } from "#lib/time/datetimeLocal.ts";
 
 import { PageBuilder } from "#features/page-builder/index.ts";
 import {
@@ -66,19 +67,6 @@ export interface EventFormProps {
 /* ─────────────────────────────────────────────────────────────────────── */
 
 const AUDIENCES = optionsOf(AUDIENCE_VALUES, AUDIENCE_LABELS);
-
-/**
- * Convertit une Date en valeur pour un `<input type="datetime-local">`
- * (format `YYYY-MM-DDTHH:mm`, en heure locale). Retourne "" si null.
- */
-function toDatetimeLocalValue(date: Date | null): string {
-  if (!date) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return (
-    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
-    `T${pad(date.getHours())}:${pad(date.getMinutes())}`
-  );
-}
 
 /* ─────────────────────────────────────────────────────────────────────── */
 /*  Composant                                                              */
@@ -227,7 +215,7 @@ export function EventForm({
     }
 
     const publicationDate =
-      publicationDateValue === "" ? null : new Date(publicationDateValue);
+      fromDatetimeLocalValue(publicationDateValue);
 
     if (summaryOverLimit) {
       setSubmitError(

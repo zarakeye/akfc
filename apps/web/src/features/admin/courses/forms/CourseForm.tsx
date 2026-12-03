@@ -104,6 +104,9 @@ export function CourseForm({
   onSubmit,
   submitLabel = "Enregistrer",
 }: CourseFormProps) {
+  // Hors du React Compiler : ce composant lit `form.formState` (erreurs, envoi en cours), un objet
+  // espion que le compilateur ne sait pas suivre ; mémorisé, le rendu ne suivrait plus les erreurs.
+  "use no memo";
   const form = useForm({
     resolver: zodResolver(courseFormSchema),
     defaultValues: defaultValuesFor(initial),

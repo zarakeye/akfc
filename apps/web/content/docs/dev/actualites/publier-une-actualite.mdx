@@ -27,13 +27,13 @@ Ce qui manque, c’est ce qui fait d’elle le seul objet **social** du site : l
 
 Toutes les écritures du routeur (`create`, `update`, `delete`) passent par `isAdmin`. Ce sont les administrateurs qui publient au nom du club ; les membres, eux, commenteront.
 
-L’entrée de `create` ne contient pas d’auteur : il n’y a que le titre, le contenu et la date de publication.
+L’entrée de `create` ne contient pas d’auteur : il n’y a que le titre, le contenu et la date de publication. Elle est décrite dans un schéma partagé, que le formulaire du panneau de contrôle applique aussi avant d’envoyer <Cf vers="dev/formulaires/choisir-son-modele" section="8.6 — Les deux techniques du projet" /> :
 
 <CodeExample
   language="ts"
-  filepath="packages/backend/src/modules/posts/router.ts"
-  filename="router.ts"
-  snippetStart="const createInput = z.object({"
+  filepath="packages/contracts/src/posts/post.schema.ts"
+  filename="post.schema.ts"
+  snippetStart="/** Entrée de `post.create`. Date de publication : `null` = brouillon, future = programmée. */"
   snippetEnd="});"
   snippetTitle="L’entrée de create"
   fullFileTitle="Voir le fichier complet"

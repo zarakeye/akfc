@@ -6,7 +6,7 @@ import { router, protectedProcedure, publicProcedure } from "#trpc/core.ts";
 import { isAdmin } from "#trpc/middleware.ts";
 import { syncPageMediaReferences } from "#modules/media/services/syncPageMediaReferences.service.ts";
 
-import { pageContentSchemaV1 } from "@akfc/contracts/page/index.ts";
+import { createPostSchema, postFields } from "@akfc/contracts/posts/post.schema.ts";
 import { assertOwnAvatars } from "#modules/media/services/assertOwnAvatars.service.ts";
 import { assertPublicContentRights } from "#modules/mediaPeople/publicContentRights.service.ts";
 
@@ -36,17 +36,15 @@ import { assertPublicContentRights } from "#modules/mediaPeople/publicContentRig
 /*                                  SCHEMAS                                   */
 /* -------------------------------------------------------------------------- */
 
-const createInput = z.object({
-  title: z.string().trim().min(1).max(255),
-  content: pageContentSchemaV1,
-  publicationDate: z.coerce.date().nullable().optional(),
-});
+// Les règles d'une actualité vivent dans `@akfc/contracts/posts/post.schema.ts` : le formulaire
+// du panneau de contrôle les applique avant d'envoyer, le serveur ici à la réception.
+const createInput = createPostSchema;
 
 const updateInput = z.object({
   id: z.number().int().positive(),
-  title: z.string().trim().min(1).max(255).optional(),
-  content: pageContentSchemaV1.optional(),
-  publicationDate: z.coerce.date().nullable().optional(),
+  title: postFields.title.optional(),
+  content: postFields.content.optional(),
+  publicationDate: createPostSchema.shape.publicationDate,
 });
 
 /* -------------------------------------------------------------------------- */

@@ -18,26 +18,13 @@ import {
   type SaveBreakingNewsField,
   type SaveBreakingNewsFormState,
 } from "#features/admin/breaking-news/actions/saveBreakingNewsForm.types.ts";
+import { toDatetimeLocalValue } from "#lib/time/datetimeLocal.ts";
 
 /**
  * Formulaire de flash info (création + édition via `initial?`), sur le modèle hybride :
  * React Hook Form et le schéma partagé dans le navigateur, server action
  * saveBreakingNewsFormAction pour l'enregistrement. Réussite → retour à la liste.
- *
- * NOTE : `toDatetimeLocalValue` est dupliqué de PostForm/EventForm — le
- * chantier « PublicationDateField partagé » (pending du handoff) absorbera
- * les trois occurrences.
  */
-
-/** Date → valeur `datetime-local` (YYYY-MM-DDTHH:mm, heure locale). "" si null. */
-function toDatetimeLocalValue(date: Date | null): string {
-  if (!date) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return (
-    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
-    `T${pad(date.getHours())}:${pad(date.getMinutes())}`
-  );
-}
 
 /** Valeur `datetime-local` → date ISO, lue à l'heure du navigateur. "" si vide. */
 function toIso(value: FormDataEntryValue | null): string {
