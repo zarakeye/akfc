@@ -96,12 +96,18 @@ export function CourseForm({
   const [instructorId, setInstructorId] = useState<string | null>(
     initial?.instructorId ?? null,
   );
+
+  // Texte multi-lignes pour les prérequis, transformé en tableau de strings
+  // à la soumission. On ne stocke pas le tableau dans l'état pour éviter
+  // de perdre les retours à la ligne et les espaces en début/fin de ligne.
   const [requisitesText, setRequisitesText] = useState<string>(
     (initial?.requisites ?? []).join("\n"),
   );
   const [content, setContent] = useState<PageContentV1>(
     initial ? parsePageContentV1(initial.content) : emptyPageContentV1(),
   );
+
+  // État de soumission et d'erreur
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 

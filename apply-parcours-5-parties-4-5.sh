@@ -1,0 +1,151 @@
+#!/usr/bin/env bash
+# Doc — plans, prérequis et renvois des parties 4 et 5
+set -euo pipefail
+cd "$(dirname "$0")"
+[ -f pnpm-workspace.yaml ] || { echo "À lancer à la racine du repo."; exit 1; }
+
+if git show HEAD:"apps/web/content/docs/dev/qualite/plan-verifier.mdx" 2>/dev/null | grep -qF "Ce qu’un outil peut trouver"; then echo "Déjà appliqué (commité)."; exit 0; fi
+grep -qF "Ce que le code ne dit pas" "apps/web/content/docs/dev/configuration/plan.mdx" 2>/dev/null || { echo "lancez d'abord apply-parcours-4-parties-2-3.sh"; exit 1; }
+MODIFIED=("apps/web/content/docs/dev/qualite/la-chaine-pnpm-check.mdx" "apps/web/content/docs/dev/qualite/typecheck-et-lint.mdx" "apps/web/content/docs/dev/front/routage.mdx" "apps/web/content/docs/dev/front/frontiere-serveur-client.mdx" "apps/web/content/docs/dev/front/styles.mdx")
+CREATED=("apps/web/content/docs/dev/qualite/plan-verifier.mdx" "apps/web/content/docs/dev/front/plan.mdx")
+restore(){ git checkout -q -- "${MODIFIED[@]}" 2>/dev/null || true; rm -f "${CREATED[@]}"; rmdir -p "apps/web/content/docs/dev/actualites" 2>/dev/null || true; echo "  ↩ fichiers restaurés"; }
+if grep -qF "Ce qu’un outil peut trouver" "apps/web/content/docs/dev/qualite/plan-verifier.mdx" 2>/dev/null; then echo "  restes d'un essai précédent non commité → nettoyage"; restore; fi
+if [ ${#MODIFIED[@]} -gt 0 ] && ! git diff --quiet HEAD -- "${MODIFIED[@]}" 2>/dev/null; then echo "❌ modifications non commitées dans des fichiers que ce script modifie (rien n'a été touché) :"; git diff --name-only HEAD -- "${MODIFIED[@]}" | head -5; exit 1; fi
+trap 'restore' ERR
+
+mkdir -p "apps/web/content/docs/dev/qualite"
+base64 -d > "apps/web/content/docs/dev/qualite/plan-verifier.mdx" <<'B64'
+LS0tCnRpdGxlOiAiQ2UgcXXigJl1biBvdXRpbCBwZXV0IHRyb3V2ZXIiCmRlc2NyaXB0aW9uOiAi
+UG91cnF1b2kgdsOpcmlmaWVyIGF2YW50IGTigJnDqWNyaXJlIGxlIG1vaW5kcmUgw6ljcmFuLCBl
+dCBwb3VycXVvaSBlbiBkZXV4IGNoYXBpdHJlcyA6IGxhIGNoYcOubmUgZW50acOocmUgZOKAmWFi
+b3JkLCBwdWlzIHNlcyBkZXV4IG1haWxsb25zIGxlcyBwbHVzIGJhdmFyZHMuIgpzZWN0aW9uOiAi
+UXVhbGl0w6kgKDEpIDogdsOpcmlmaWVyIGF2YW50IGTigJllbnJlZ2lzdHJlciIKa2luZDogcGxh
+bgpvcmRlcjogMApwcmVyZXF1aXM6CiAgLSBkZXYvZGVtYXJyZXIvZmFjb24tZGUtdHJhdmFpbGxl
+cgotLS0KClVuZSBlcnJldXIgcXXigJl1biBvdXRpbCBwZXV0IHRyb3V2ZXIgbmUgZGV2cmFpdCBq
+YW1haXMgYXR0ZW5kcmUgcXXigJl1biBodW1haW4gbGEgY3JvaXNlLiBD4oCZZXN0IGxlIHByaW5j
+aXBlIGRlIGNldHRlIHBhcnRpZS4gRWxsZSBhcnJpdmUgw6AgdW4gbW9tZW50IHByw6ljaXMgOiBs
+YSBjb25maWd1cmF0aW9uIGVzdCBwb3PDqWUsIERvY2tlciB0b3VybmUsIGV0IG5vdXMgbuKAmWF2
+b25zIHBhcyBlbmNvcmUgw6ljcml0IHVuZSBsaWduZSBkZSBs4oCZYXBwbGljYXRpb24uIEPigJll
+c3QgbGUgYm9uIG1vbWVudCBwb3VyIGluc3RhbGxlciBsZSBmaWxldCwgYXZhbnQgZOKAmWVuIGF2
+b2lyIGJlc29pbi4KCkxlIHN1amV0IGF1cmFpdCBwdSB0ZW5pciBlbiB1biBjaGFwaXRyZSwgdW5l
+IGxpc3RlIGRlIHbDqXJpZmljYXRpb25zLiBNYWlzIGRldXggcXVlc3Rpb25zIHNlIHBvc2VudCwg
+ZXQgZWxsZXMgbmUgc2UgcG9zZW50IHBhcyBhdSBtw6ptZSBuaXZlYXUuCgpMYSBwcmVtacOocmUg
+cG9ydGUgc3VyIGzigJllbnNlbWJsZSA6IHF1ZSBsYW5jZS10LW9uLCBkYW5zIHF1ZWwgb3JkcmUs
+IGV0IHF14oCZZXN0LWNlIHF1aSByZXN0ZSBpbnZpc2libGUgPyA8Q2hhcGl0cmUgdmVycz0iZGV2
+L3F1YWxpdGUvbGEtY2hhaW5lLXBucG0tY2hlY2siIC8+IHByw6lzZW50ZSBsYSBjb21tYW5kZSB1
+bmlxdWUgcXXigJlvbiBsYW5jZSBhdmFudCBjaGFxdWUgY29tbWl0LiBJbCBsYSBzdWl0IG1haWxs
+b24gcGFyIG1haWxsb24gZXQgZmluaXQgcGFyIGNlIHF14oCZZWxsZSBuZSB2b2l0IHBhcywgcGFy
+Y2UgcXXigJl1biBmaWxldCBkb250IG9uIGlnbm9yZSBsZXMgdHJvdXMgZG9ubmUgdW5lIGNvbmZp
+YW5jZSBmYXVzc2UuCgpMYSBzZWNvbmRlIHBvcnRlIHN1ciBsZXMgZGV1eCBtYWlsbG9ucyBxdWkg
+cGFybGVudCBsZSBwbHVzLCBsZXMgdHlwZXMgZXQgbGUgbGludC4gPENoYXBpdHJlIHZlcnM9ImRl
+di9xdWFsaXRlL3R5cGVjaGVjay1ldC1saW50IiAvPiBsZXMgZGlzdGluZ3VlIDogbOKAmXVuIGRl
+bWFuZGUgc2kgbGVzIHR5cGVzIHNvbnQgY29ow6lyZW50cywgbOKAmWF1dHJlIHNpIGxlIGNvZGUg
+cmVzcGVjdGUgbGVzIHLDqGdsZXMgZGUgUmVhY3QuIENlIGNoYXBpdHJlIG5lIHNlIGNvbnRlbnRl
+IHBhcyBkZSBjb25maWd1cmVyIDogaWwgdGlyZSBkZSBjaGFxdWUgZXJyZXVyIHVuZSByw6hnbGUg
+ZOKAmcOpY3JpdHVyZSwgdmFsYWJsZSBwb3VyIHRvdXMgbGVzIGNvbXBvc2FudHMgcXVlIG5vdXMg
+w6ljcmlyb25zIGVuc3VpdGUuCgpDZXR0ZSBwYXJ0aWUgYSBkZXV4IHN1aXRlcywgY2hhY3VuZSBx
+dWFuZCBsZSBiZXNvaW4gc+KAmWVuIGZhaXQgc2VudGlyLiBMZXMgZ2FyZGVzIG1haXNvbiBldCBs
+ZXMgdGVzdHMgZGUgYm91dCBlbiBib3V0IHZpZW5kcm9udCBxdWFuZCBsYSByZWxlY3R1cmUgbmUg
+c3VmZmlyYSBwbHVzIDxDZiB2ZXJzPSJkZXYvcXVhbGl0ZS9sZXMtZ2FyZGVzLW1haXNvbiIgLz4u
+IEzigJlpbnTDqWdyYXRpb24gY29udGludWUgdmllbmRyYSBhdSBtb21lbnQgZGUgbWV0dHJlIGVu
+IGxpZ25lIDxDZiB2ZXJzPSJkZXYvcXVhbGl0ZS9sLWludGVncmF0aW9uLWNvbnRpbnVlIiAvPi4g
+UG91ciBs4oCZaGV1cmUsIGxlIGZpbGV0IGVzdCB0ZW5kdSA6IG5vdXMgcG91dm9ucyBjb25zdHJ1
+aXJlIGxlIHByZW1pZXIgw6ljcmFuLgo=
+B64
+mkdir -p "apps/web/content/docs/dev/front"
+base64 -d > "apps/web/content/docs/dev/front/plan.mdx" <<'B64'
+LS0tCnRpdGxlOiAiVHJvaXMgcXVlc3Rpb25zIGF2YW50IGxlIHByZW1pZXIgw6ljcmFuIgpkZXNj
+cmlwdGlvbjogIlBvdXJxdW9pIGxlcyBmb25kYXRpb25zIGR1IGZyb250IHRpZW5uZW50IGVuIHRy
+b2lzIGNoYXBpdHJlcyA6IG/DuSB2aXQgdW5lIHBhZ2UgZXQgcXVpIGxhIHZvaXQsIG/DuSBz4oCZ
+ZXjDqWN1dGUgc29uIGNvZGUsIGV0IMOgIHF1b2kgZWxsZSByZXNzZW1ibGUuIgpzZWN0aW9uOiAi
+Rm9uZGF0aW9ucyBmcm9udCIKa2luZDogcGxhbgpvcmRlcjogMApwcmVyZXF1aXM6CiAgLSBkZXYv
+ZGVtYXJyZXIvbWlzZS1lbi1yb3V0ZQotLS0KCkF2YW50IGTigJlhZmZpY2hlciBsYSBtb2luZHJl
+IGRvbm7DqWUgZHUgY2x1YiwgdW4gw6ljcmFuIHBvc2UgdHJvaXMgcXVlc3Rpb25zLiBMZSBwcm9q
+ZXQgeSByw6lwb25kIHVuZSBmb2lzIHBvdXIgdG91dGVzLCBldCBjaGFxdWUgw6ljcmFuIGVuc3Vp
+dGUgZW4gaMOpcml0ZS4KCkxhIHByZW1pw6hyZSA6IG/DuSB2aXQgdW5lIHBhZ2UsIGV0IHF1aSBh
+IGxlIGRyb2l0IGRlIGxhIHZvaXIgPyA8Q2hhcGl0cmUgdmVycz0iZGV2L2Zyb250L3JvdXRhZ2Ui
+IC8+IG1vbnRyZSBjb21tZW50IHVuIGRvc3NpZXIgZGV2aWVudCB1bmUgYWRyZXNzZS4gTGUgc2l0
+ZSBwdWJsaWMsIGxlIHRhYmxlYXUgZGUgYm9yZCBldCBsYSBkb2N1bWVudGF0aW9uIG9udCBjaGFj
+dW4gbGV1ciBlbnZlbG9wcGUuIEzigJlhY2PDqHMgYXUgdGFibGVhdSBkZSBib3JkIHNlIGNvbnRy
+w7RsZSDDoCB0cm9pcyBuaXZlYXV4LiBMZSBjaGFwaXRyZSBlZmZsZXVyZSBs4oCZYXV0aGVudGlm
+aWNhdGlvbiBzYW5zIHPigJl5IGFycsOqdGVyIDogaWwgZW4gZGl0IGp1c3RlIGFzc2V6IHBvdXIg
+c3VpdnJlLgoKTGEgZGV1eGnDqG1lIDogb8O5IHPigJlleMOpY3V0ZSBsZSBjb2RlIGRlIGNldHRl
+IHBhZ2UgPyBEYW5zIHVuZSBhcHBsaWNhdGlvbiBOZXh0LmpzLCB1bmUgbcOqbWUgcGFnZSBtw6ps
+ZSBkdSBjb2RlIHF1aSB0b3VybmUgc3VyIGxlIHNlcnZldXIgZXQgZHUgY29kZSBxdWkgdG91cm5l
+IGRhbnMgbGUgbmF2aWdhdGV1ci4gPENoYXBpdHJlIHZlcnM9ImRldi9mcm9udC9mcm9udGllcmUt
+c2VydmV1ci1jbGllbnQiIC8+IHRyYWNlIGxhIGZyb250acOocmUgZW50cmUgbGVzIGRldXggOiBj
+ZSBxdWUgwqsgdXNlIGNsaWVudCDCuyBjaGFuZ2UgdnJhaW1lbnQsIGNlIHF1aSBwZXV0IGxhIHRy
+YXZlcnNlciwgZXQgY29tbWVudCBsZSBwcm9qZXQgc+KAmWFzc3VyZSBxdeKAmWF1Y3VuZSBkb25u
+w6llIHNlbnNpYmxlIG5lIHBhc3NlLiBJbCB2aWVudCBhcHLDqHMgbGUgcm91dGFnZSwgcGFyY2Ug
+cXVlIGxlcyBsYXlvdXRzIGR1IGNoYXBpdHJlIHByw6ljw6lkZW50IHNvbnQgc2VzIHByZW1pZXJz
+IGV4ZW1wbGVzLgoKTGEgdHJvaXNpw6htZSA6IMOgIHF1b2kgcmVzc2VtYmxlIGxhIHBhZ2UgPyA8
+Q2hhcGl0cmUgdmVycz0iZGV2L2Zyb250L3N0eWxlcyIgLz4gdmllbnQgZW4gZGVybmllciwgZXQg
+cGFzIHNldWxlbWVudCBwYXJjZSBxdWUgbOKAmWFwcGFyZW5jZSBzZSByw6hnbGUgw6AgbGEgZmlu
+LiBMZSB0aMOobWUgZHUgdmlzaXRldXIgZXN0IHVuIGNvb2tpZSBsdSBwYXIgbGUgc2VydmV1ciwg
+cHVpcyB0cmFuc21pcyBhdSBjbGllbnQgOiBpbCBmYXV0IGNvbm5hw650cmUgbGEgZnJvbnRpw6hy
+ZSBwb3VyIGxlIGNvbXByZW5kcmUuIExlIHN0eWxlIHF1ZSBsZXMgYWRtaW5pc3RyYXRldXJzIHLD
+qGdsZW50IGV1eC1tw6ptZXMgYW5ub25jZSBhdXNzaSBsYSBzdWl0ZSwgcHVpc3F14oCZaWwgdml0
+IGRhbnMgbGEgYmFzZS4KCk5vdXMgc2F2b25zIG1haW50ZW5hbnQgb8O5IHZpdCB1bmUgcGFnZSwg
+b8O5IHPigJlleMOpY3V0ZSBzb24gY29kZSBldCBjb21tZW50IGVsbGUgc+KAmWhhYmlsbGUuIEls
+IGx1aSBtYW5xdWUgY2UgcXXigJllbGxlIGRvaXQgbW9udHJlci4gTGEgcGFydGllIHN1aXZhbnRl
+IGNvbW1lbmNlIHBhciBsw6Agb8O5IHRvdXQgY29tbWVuY2UgOiBsZSBtb2TDqGxlIGRlcyBkb25u
+w6llcy4K
+B64
+
+python3 - <<'PY'
+import base64
+spec_skip_done = False
+def sub(path, old, new):
+    old, new = base64.b64decode(old).decode(), base64.b64decode(new).decode()
+    s = open(path, encoding="utf-8").read()
+    if s.count(old) == 0 and s.count(new) == 1 and spec_skip_done: return  # déjà fait par un script précédent
+    assert s.count(old) == 1, (path, old[:80], s.count(old))
+    open(path, "w", encoding="utf-8").write(s.replace(old, new))
+sub('apps/web/content/docs/dev/qualite/la-chaine-pnpm-check.mdx', 'c2VjdGlvbjogIlF1YWxpdMOpICgxKSA6IHbDqXJpZmllciBhdmFudCBk4oCZZW5yZWdpc3RyZXIiCm9yZGVyOiAxCi0tLQoK',
+    'c2VjdGlvbjogIlF1YWxpdMOpICgxKSA6IHbDqXJpZmllciBhdmFudCBk4oCZZW5yZWdpc3RyZXIiCm9yZGVyOiAxCnByZXJlcXVpczoKICAtIGRldi9kZW1hcnJlci9mYWNvbi1kZS10cmF2YWlsbGVyCiAgLSBkZXYvY29uZmlndXJhdGlvbi90eXBlc2NyaXB0LWV0LXRzY29uZmlnCi0tLQoK')
+sub('apps/web/content/docs/dev/qualite/la-chaine-pnpm-check.mdx', 'IyMgVHJvaXMgcHJvamV0cyBUeXBlU2NyaXB0CgpMZSBkw6lww7R0IG7igJllc3QgcGFzICoqdW4qKiBwcm9qZXQgVHlwZVNjcmlwdCBtYWlzIHBsdXNpZXVycywgY2hhY3VuIGF2ZWMgc29uIGB0c2NvbmZpZy5qc29uYCAocGFydGllIMKrIENvbmZpZ3VyYXRpb24gwrspLiBgcG5wbSB0eXBlY2hlY2tgIGxlcyB2w6lyaWZpZSBs4oCZdW4gYXByw6hzIGzigJlhdXRyZSA6Cgo8RG9jc1RhYmxlIGNvbHVtbnNKc29uPSdbIlByb2pldCIsICJDb21tYW5kZSIsICJDZSBxdeKAmWlsIHbDqXJpZmllIl0nIHJvd3NKc29uPSdbWyJhcHBzL3dlYiIsICJwbnBtIC0tZmlsdGVyIHdlYiB0eXBlY2hlY2siLCAiTOKAmWFwcGxpY2F0aW9uLCBldCBhdmVjIHNlcyBwcm9wcmVzIHLDqGdsZXMgdG91dCBjZSBxdeKAmWVsbGUgaW5jbHV0IDogbGVzIGNvbnRyYXRzLCBsZSBtb3RldXIgZHUgRmluZGVyLCBsYSBjb25maWd1cmF0aW9uIHBhcnRhZ8OpZS4iXSwgWyJwYWNrYWdlcy9iYWNrZW5kIiwgInBucG0gLS1maWx0ZXIgYmFja2VuZCB0eXBlY2hlY2siLCAiTGUgYmFja2VuZCBldCBsZXMgY29udHJhdHMsIGF2ZWMgbGVzIHLDqGdsZXMgZHUgYmFja2VuZC4iXSwgWyJMYSByYWNpbmUiLCAidHNjIC1wIHRzY29uZmlnLmpzb24iLCAicHJpc21hLmNvbmZpZy50cywgbGVzIHNjcmlwdHMgVHlwZVNjcmlwdCBkZSBwcmlzbWEvLCBldCBsZXMgdGVzdHMgZGUgYm91dCBlbiBib3V0IChwbGF5d3JpZ2h0LmNvbmZpZy50cywgZTJlLywgY2hhcGl0cmUgNCkuIl1dJyAvPgo=',
+    'IyMgVHJvaXMgcHJvamV0cyBUeXBlU2NyaXB0CgpMZSBkw6lww7R0IG7igJllc3QgcGFzICoqdW4qKiBwcm9qZXQgVHlwZVNjcmlwdCBtYWlzIHBsdXNpZXVycywgY2hhY3VuIGF2ZWMgc29uIGB0c2NvbmZpZy5qc29uYCA8Q2YgdmVycz0iZGV2L2NvbmZpZ3VyYXRpb24vdHlwZXNjcmlwdC1ldC10c2NvbmZpZyIgLz4uIGBwbnBtIHR5cGVjaGVja2AgbGVzIHbDqXJpZmllIGzigJl1biBhcHLDqHMgbOKAmWF1dHJlIDoKCjxEb2NzVGFibGUgY29sdW1uc0pzb249J1siUHJvamV0IiwgIkNvbW1hbmRlIiwgIkNlIHF14oCZaWwgdsOpcmlmaWUiXScgcm93c0pzb249J1tbImFwcHMvd2ViIiwgInBucG0gLS1maWx0ZXIgd2ViIHR5cGVjaGVjayIsICJM4oCZYXBwbGljYXRpb24sIGV0IGF2ZWMgc2VzIHByb3ByZXMgcsOoZ2xlcyB0b3V0IGNlIHF14oCZZWxsZSBpbmNsdXQgOiBsZXMgY29udHJhdHMsIGxlIG1vdGV1ciBkdSBGaW5kZXIsIGxhIGNvbmZpZ3VyYXRpb24gcGFydGFnw6llLiJdLCBbInBhY2thZ2VzL2JhY2tlbmQiLCAicG5wbSAtLWZpbHRlciBiYWNrZW5kIHR5cGVjaGVjayIsICJMZSBiYWNrZW5kIGV0IGxlcyBjb250cmF0cywgYXZlYyBsZXMgcsOoZ2xlcyBkdSBiYWNrZW5kLiJdLCBbIkxhIHJhY2luZSIsICJ0c2MgLXAgdHNjb25maWcuanNvbiIsICJwcmlzbWEuY29uZmlnLnRzLCBsZXMgc2NyaXB0cyBUeXBlU2NyaXB0IGRlIHByaXNtYS8sIGV0IGxlcyB0ZXN0cyBkZSBib3V0IGVuIGJvdXQgKHBsYXl3cmlnaHQuY29uZmlnLnRzLCBlMmUvLCBjaGFwaXRyZSA0KS4iXV0nIC8+Cg==')
+sub('apps/web/content/docs/dev/qualite/typecheck-et-lint.mdx', 'c2VjdGlvbjogIlF1YWxpdMOpICgxKSA6IHbDqXJpZmllciBhdmFudCBk4oCZZW5yZWdpc3RyZXIiCm9yZGVyOiAyCi0tLQoK',
+    'c2VjdGlvbjogIlF1YWxpdMOpICgxKSA6IHbDqXJpZmllciBhdmFudCBk4oCZZW5yZWdpc3RyZXIiCm9yZGVyOiAyCnByZXJlcXVpczoKICAtIGRldi9xdWFsaXRlL2xhLWNoYWluZS1wbnBtLWNoZWNrCi0tLQoK')
+sub('apps/web/content/docs/dev/qualite/typecheck-et-lint.mdx', 'IyMgTGUgbGludCBkYW5zIHBucG0gY2hlY2sKCkxlIGxpbnQgcydleMOpY3V0ZSDDoCBsYSBmaW4gZGUgYHBucG0gY2hlY2tgLCBzdXIgYGFwcHMvd2ViYCBwdWlzIHN1ciBsZXMgcGFxdWV0cyAoY2hhcGl0cmUgcHLDqWPDqWRlbnQpLCBldCBuJ2FjY2VwdGUgKiphdWN1bioqIGF2ZXJ0aXNzZW1lbnQgOgoKPENvZGVFeGFtcGxlCg==',
+    'IyMgTGUgbGludCBkYW5zIHBucG0gY2hlY2sKCkxlIGxpbnQgcydleMOpY3V0ZSDDoCBsYSBmaW4gZGUgYHBucG0gY2hlY2tgLCBzdXIgYGFwcHMvd2ViYCBwdWlzIHN1ciBsZXMgcGFxdWV0cyA8Q2YgdmVycz0iZGV2L3F1YWxpdGUvbGEtY2hhaW5lLXBucG0tY2hlY2siIHNlY3Rpb249IkxlIGxpbnQsIGRlIHRvdXQgbGUgY29kZSDDqWNyaXQgw6AgbGEgbWFpbiIgLz4sIGV0IG4nYWNjZXB0ZSAqKmF1Y3VuKiogYXZlcnRpc3NlbWVudCA6Cgo8Q29kZUV4YW1wbGUK')
+sub('apps/web/content/docs/dev/front/routage.mdx', 'c2VjdGlvbjogIkZvbmRhdGlvbnMgZnJvbnQiCm9yZGVyOiAxCi0tLQoK',
+    'c2VjdGlvbjogIkZvbmRhdGlvbnMgZnJvbnQiCm9yZGVyOiAxCnByZXJlcXVpczoKICAtIGRldi9kZW1hcnJlci9vcmdhbmlzZXItbGUtZGVwb3QKICAtIGRldi9kZW1hcnJlci9taXNlLWVuLXJvdXRlCi0tLQoK')
+sub('apps/web/content/docs/dev/front/frontiere-serveur-client.mdx', 'c2VjdGlvbjogIkZvbmRhdGlvbnMgZnJvbnQiCm9yZGVyOiAyCi0tLQoK',
+    'c2VjdGlvbjogIkZvbmRhdGlvbnMgZnJvbnQiCm9yZGVyOiAyCnByZXJlcXVpczoKICAtIGRldi9mcm9udC9yb3V0YWdlCi0tLQoK')
+sub('apps/web/content/docs/dev/front/styles.mdx', 'c2VjdGlvbjogIkZvbmRhdGlvbnMgZnJvbnQiCm9yZGVyOiAzCi0tLQoK',
+    'c2VjdGlvbjogIkZvbmRhdGlvbnMgZnJvbnQiCm9yZGVyOiAzCnByZXJlcXVpczoKICAtIGRldi9mcm9udC9mcm9udGllcmUtc2VydmV1ci1jbGllbnQKLS0tCgo=')
+sub('apps/web/content/docs/dev/front/styles.mdx', 'CjxQcm9tZXNzZSB2ZXJzPSJkZXYvYXBpL3Byb3RlZ2VyLXVuZS1wcm9jZWR1cmUiPgpVbmUgKipwcm9jw6lkdXJlKiogZXN0IHVuZSBmb25jdGlvbiBkdSBzZXJ2ZXVyIHF1ZSBsZSBuYXZpZ2F0ZXVyIGFwcGVsbGUgcGFyIHNvbiBub20gOyB1bmUgcHJvY8OpZHVyZSAqKnLDqXNlcnbDqWUgYXV4IGFkbWluaXN0cmF0ZXVycyoqIHJlZnVzZSB0b3V0IGFwcGVsIHF1aSBuZSB2aWVudCBwYXMgZOKAmXVuIGFkbWluaXN0cmF0ZXVyLCBtw6ptZSBz4oCZaWwgY29udG91cm5lIGzigJlpbnRlcmZhY2UuIExhIHBhcnRpZSDCqyBBUEkgwrsgbW9udHJlIGNvbW1lbnQgY2V0dGUgcHJvdGVjdGlvbiBlc3QgY29uc3RydWl0ZS4KPC9Qcm9tZXNzZT4KCg==',
+    'CjxQcm9tZXNzZSB2ZXJzPSJkZXYvYXBpL3Byb3RlZ2VyLXVuZS1wcm9jZWR1cmUiPgpVbmUgKipwcm9jw6lkdXJlKiogZXN0IHVuZSBmb25jdGlvbiBkdSBzZXJ2ZXVyIHF1ZSBsZSBuYXZpZ2F0ZXVyIGFwcGVsbGUgcGFyIHNvbiBub20gOyB1bmUgcHJvY8OpZHVyZSAqKnLDqXNlcnbDqWUgYXV4IGFkbWluaXN0cmF0ZXVycyoqIHJlZnVzZSB0b3V0IGFwcGVsIHF1aSBuZSB2aWVudCBwYXMgZOKAmXVuIGFkbWluaXN0cmF0ZXVyLCBtw6ptZSBz4oCZaWwgY29udG91cm5lIGzigJlpbnRlcmZhY2UuIExhIHBhcnRpZSDCqyBBUEkgwrsgbW9udHJlIGNvbW1lbnQgY2V0dGUgcHJvdGVjdGlvbiBlc3QgY29uc3RydWl0ZSA8Q2YgdmVycz0iZGV2L2FwaS9wcm90ZWdlci11bmUtcHJvY2VkdXJlIiAvPi4KPC9Qcm9tZXNzZT4KCg==')
+sub('apps/web/content/docs/dev/front/styles.mdx', 'CjxQcm9tZXNzZSB2ZXJzPSJkZXYvZG9ubmVlcy9lY3JpcmUtZXQtZmFpcmUtZXZvbHVlciIgc2VjdGlvbj0iVW4gZXhlbXBsZSA6IGxhIGxpZ25lIGRlcyBzdHlsZXMiPgpgU2l0ZVN0eWxlYCBlc3QgdW4gbW9kw6hsZSBQcmlzbWEsIGPigJllc3Qtw6AtZGlyZSB1bmUgdGFibGUgZGUgbGEgYmFzZS4gTm91cyBsZSBjcsOpZXJvbnMgZGFucyBsYSBwYXJ0aWUgwqsgRG9ubsOpZXMgKDIpIMK7LCBjb21tZSBwcmVtaWVyIGV4ZW1wbGUgZOKAmXVuZSBtaWdyYXRpb24gcXVpIGFqb3V0ZSB1biBtb2TDqGxlIGVudGllci4KPC9Qcm9tZXNzZT4KCg==',
+    'CjxQcm9tZXNzZSB2ZXJzPSJkZXYvZG9ubmVlcy9lY3JpcmUtZXQtZmFpcmUtZXZvbHVlciIgc2VjdGlvbj0iVW4gZXhlbXBsZSA6IGxhIGxpZ25lIGRlcyBzdHlsZXMiPgpgU2l0ZVN0eWxlYCBlc3QgdW4gbW9kw6hsZSBQcmlzbWEsIGPigJllc3Qtw6AtZGlyZSB1bmUgdGFibGUgZGUgbGEgYmFzZS4gTm91cyBsZSBjcsOpZXJvbnMgZGFucyBsYSBwYXJ0aWUgwqsgRG9ubsOpZXMgKDIpIMK7IDxDZiB2ZXJzPSJkZXYvZG9ubmVlcy9lY3JpcmUtZXQtZmFpcmUtZXZvbHVlciIgc2VjdGlvbj0iRmFpcmUgw6l2b2x1ZXIgbGEgYmFzZSA6IGxlcyBtaWdyYXRpb25zIiAvPiwgY29tbWUgcHJlbWllciBleGVtcGxlIGTigJl1bmUgbWlncmF0aW9uIHF1aSBham91dGUgdW4gbW9kw6hsZSBlbnRpZXIuCjwvUHJvbWVzc2U+Cgo=')
+sub('apps/web/content/docs/dev/front/styles.mdx', 'Lz4KCkxlIHRhYmxlYXUgZGUgYm9yZCBuZSBzJ2FmZmljaGUgcXUnYXV4IGFkbWluaXN0cmF0ZXVycywgbWFpcyB1bmUgcHJvY8OpZHVyZSB0UlBDIHBldXQgw6p0cmUgYXBwZWzDqWUgZGlyZWN0ZW1lbnQsIHNhbnMgcGFzc2VyIHBhciBhdWN1bmUgcGFnZS4gTGUgY29udHLDtGxlIGRvaXQgZG9uYyBzZSB0cm91dmVyIGRhbnMgbGEgcHJvY8OpZHVyZSBlbGxlLW3Dqm1lLiBVbmUgc2VydmVyIGFjdGlvbiBvYsOpaXQgw6AgbGEgbcOqbWUgcsOoZ2xlIDogcG9pbnQgZCdhY2PDqHMgcHVibGljLCBlbGxlIGxpdCBlbGxlLW3Dqm1lIGxhIHNlc3Npb24gKGNoYXBpdHJlIMKrIExlIGNvbXB0ZSBldCBsZSBwcm9maWwgwrspLgoKIyMjIEwnaW5qZWN0aW9uIDogdW5lIGZldWlsbGUgY2FsY3Vsw6llIGF1IHJlbmR1IHNlcnZldXIK',
+    'Lz4KCkxlIHRhYmxlYXUgZGUgYm9yZCBuZSBzJ2FmZmljaGUgcXUnYXV4IGFkbWluaXN0cmF0ZXVycywgbWFpcyB1bmUgcHJvY8OpZHVyZSB0UlBDIHBldXQgw6p0cmUgYXBwZWzDqWUgZGlyZWN0ZW1lbnQsIHNhbnMgcGFzc2VyIHBhciBhdWN1bmUgcGFnZS4gTGUgY29udHLDtGxlIGRvaXQgZG9uYyBzZSB0cm91dmVyIGRhbnMgbGEgcHJvY8OpZHVyZSBlbGxlLW3Dqm1lLiBVbmUgc2VydmVyIGFjdGlvbiBvYsOpaXQgw6AgbGEgbcOqbWUgcsOoZ2xlIDogcG9pbnQgZCdhY2PDqHMgcHVibGljLCBlbGxlIGxpdCBlbGxlLW3Dqm1lIGxhIHNlc3Npb24gPENmIHZlcnM9ImRldi9tZW1icmVzL3Byb2ZpbC1ldC1wcmVtaWVyZS1jb25uZXhpb24iIC8+LgoKIyMjIEwnaW5qZWN0aW9uIDogdW5lIGZldWlsbGUgY2FsY3Vsw6llIGF1IHJlbmR1IHNlcnZldXIK')
+print("  édits ok (10 substitutions, 2 fichiers créés, 0 remplacés)")
+PY
+trap - ERR
+
+[ "${AKFC_APPLY_ONLY:-0}" = "1" ] && { echo "Appliqué (sans vérification ni commit)."; exit 0; }
+node scripts/build-procedure-map.mjs --write >/dev/null 2>&1 || { echo "❌ carte des procédures : échec"; restore; exit 1; }
+echo "== pnpm check =="
+if pgrep -f "next dev" >/dev/null 2>&1; then
+  echo "  (pnpm dev tourne : vérification sans effacer .next)"
+  CHECK="node scripts/check-next-conventions.mjs && node scripts/check-tour-targets.mjs && node scripts/check-doc-entities.mjs && node scripts/check-doc-snippets.mjs && node scripts/check-doc-components.mjs && node scripts/check-doc-installs.mjs && pnpm typecheck && pnpm lint"
+else
+  CHECK="pnpm check"
+fi
+if ! bash -c "$CHECK" > /tmp/akfc_tc.log 2>&1; then
+  echo "❌ check ÉCHOUÉ :"
+  grep -nE "error TS|✗ |ERR_|Error:|EACCES|Permission denied" /tmp/akfc_tc.log | head -12
+  echo "  … fin du journal :"; grep -v '^[[:space:]]*$' /tmp/akfc_tc.log | tail -15
+  restore; exit 1
+fi
+echo "  ✅ check OK"
+git add -- "${MODIFIED[@]}" "${CREATED[@]}" apps/web/src/features/docs/entities/procedureMap.generated.json
+git commit -F - >/tmp/c.log 2>&1 <<'MSG' && echo "✅ commit $(git rev-parse --short HEAD)" || { echo "commit KO"; tail -3 /tmp/c.log; }
+Doc : plans « Ce qu’un outil peut trouver » (Qualité 1) et « Trois questions avant le premier écran » (Fondations front), prérequis directs des cinq chapitres, renvois <Cf>
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014AwAatLqGUpv9M26hMLAVF
+MSG
+echo "Ensuite : git push."

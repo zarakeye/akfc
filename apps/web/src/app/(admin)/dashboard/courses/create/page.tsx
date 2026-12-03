@@ -21,9 +21,13 @@ export default function CreateCoursePage(): JSX.Element {
   const createMutation = trpc.course.create.useMutation();
   const [createdId, setCreatedId] = useState<number | null>(null);
 
+  /**
+   * Soumission du formulaire de création d'un cours.
+   * @param input - Les données du formulaire.
+   */
   const handleSubmit = async (input: CourseFormInput): Promise<void> => {
-    const created = await createMutation.mutateAsync(input);
-    await utils.course.getAll.invalidate();
+    const created = await createMutation.mutateAsync(input); // Création du cours via TRPC
+    await utils.course.getAll.invalidate(); // Invalidation du cache pour forcer le rechargement de la liste des cours
     setCreatedId(created.id);
   };
 

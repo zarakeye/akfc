@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+# Démo 2a : le paquet de photos
+set -euo pipefail
+cd "$(dirname "$0")"
+[ -f pnpm-workspace.yaml ] || { echo "À lancer à la racine du repo."; exit 1; }
+
+if git show HEAD:"scripts/demo/export-demo-pack.mjs" 2>/dev/null | grep -qF "Paquet de photos de la démo : extrait les photos"; then echo "Déjà appliqué (commité)."; exit 0; fi
+grep -qF "Images Docker de la démo : construites ici, publiées sur GHCR" ".github/workflows/images.yml" 2>/dev/null || { echo "lancez d'abord apply-demo-1b-images.sh"; exit 1; }
+MODIFIED=("package.json" ".gitignore")
+CREATED=("scripts/demo/export-demo-pack.mjs")
+restore(){ git checkout -q -- "${MODIFIED[@]}" 2>/dev/null || true; rm -f "${CREATED[@]}"; echo "  ↩ fichiers restaurés"; }
+if grep -qF "Paquet de photos de la démo : extrait les photos" "scripts/demo/export-demo-pack.mjs" 2>/dev/null; then echo "  restes d'un essai précédent non commité → nettoyage"; restore; fi
+if ! git diff --quiet HEAD -- "${MODIFIED[@]}" 2>/dev/null; then echo "❌ modifications non commitées dans des fichiers que ce script modifie (rien n'a été touché) :"; git diff --name-only HEAD -- "${MODIFIED[@]}" | head -5; exit 1; fi
+trap 'restore' ERR
+
+mkdir -p "scripts/demo"
+base64 -d > "scripts/demo/export-demo-pack.mjs" <<'B64'
+IyEvdXNyL2Jpbi9lbnYgbm9kZQovLyBAdHMtY2hlY2sKLyoqCiAqIFBhcXVldCBkZSBwaG90b3Mg
+ZGUgbGEgZMOpbW8gOiBleHRyYWl0IGxlcyBwaG90b3MgZGUgbGEgYmlibGlvdGjDqHF1ZSBMT0NB
+TEUgKGF1eCB2aXNhZ2VzCiAqIG1vZGlmacOpcyksIHNhbnMgcmllbiBkJ2F1dHJlLCBwb3VyIGxh
+IGTDqW1vIGVuIGxpZ25lLgogKgogKiAgIG5vZGUgLS1lbnYtZmlsZT0uZW52IHNjcmlwdHMvZGVt
+by9leHBvcnQtZGVtby1wYWNrLm1qcwogKgogKiBDZSBxdWkgc29ydCA6IGRlbW8tcGFjay50YXIu
+Z3osIMOgIGxhIHJhY2luZSBkdSBkw6lww7R0IChpZ25vcsOpIHBhciBnaXQpLCBxdWkgY29udGll
+bnQKICogICAtIGxlcyBwaG90b3MsIHLDqWVuY29kw6llcyBlbiBKUEVHIDogb3JpZW50YXRpb24g
+YXBwbGlxdcOpZSwgMjA0OCBweCBhdSBwbHVzIGRlIGPDtHTDqSwgZXQgQVVDVU5FCiAqICAgICBt
+w6l0YWRvbm7DqWUgKG5pIHBvc2l0aW9uIEdQUywgbmkgYXBwYXJlaWwsIG5pIGRhdGUgZGUgcHJp
+c2UgZGUgdnVlIDogc2hhcnAgbmUgbGVzIHJlY29waWUKICogICAgIHBhcyBzYW5zIHF1J29uIGxl
+IGx1aSBkZW1hbmRlKSA7CiAqICAgLSBtYW5pZmVzdC5qc29uIDogcG91ciBjaGFxdWUgcGhvdG8s
+IHNvbiBkb3NzaWVyIGRhbnMgbGEgYmlibGlvdGjDqHF1ZSwgc2VzIGRpbWVuc2lvbnMsIGV0IHVu
+CiAqICAgICBub20gbmV1dHJlIChwaG90by0wMDAxLmpwZykgOiB1biBub20gZGUgZmljaGllciBk
+J29yaWdpbmUgcGV1dCBjb250ZW5pciBsZSBub20gZGUgcXVlbHF1J3VuLgogKgogKiBDZSBxdWkg
+bmUgc29ydCBwYXMgOiBsYSBiYXNlLiBOaSBub21zLCBuaSBjb21wdGVzLCBuaSBkZXNjcmlwdGlv
+bnMsIG5pIHRpdHJlcyA6IGxlIHNlZWQgZGUgbGEKICogZMOpbW8gZmFicmlxdWUgc29uIGNvbnRl
+bnUsIGF2ZWMgZGVzIHBlcnNvbm5lcyBmaWN0aXZlcy4gTmkgbCdlc3BhY2UgcGVyc29ubmVsIGRl
+cyBpbnN0cnVjdGV1cnMsCiAqIG5pIGxhIGNvcmJlaWxsZS4KICoKICogSWwgbmUgbGl0IHF1ZSBs
+YSBiYXNlIGV0IGxlIHN0b2NrYWdlIExPQ0FVWCA6IGxhIGdhcmRlIGRlIHByaXNtYS9kYi10YXJn
+ZXQubWpzIHJlZnVzZSB0b3V0ZQogKiBhZHJlc3NlIGRpc3RhbnRlLCBsYSBwcm9kdWN0aW9uIGNv
+bXByaXNlLiBJbCBuJ8OpY3JpdCByaWVuLCBudWxsZSBwYXJ0LCBzYXVmIGxlIHBhcXVldC4KICov
+CmltcG9ydCB7IGV4ZWNGaWxlU3luYyB9IGZyb20gIm5vZGU6Y2hpbGRfcHJvY2VzcyI7CmltcG9y
+dCB7IG1rZGlyU3luYywgcm1TeW5jLCB3cml0ZUZpbGVTeW5jIH0gZnJvbSAibm9kZTpmcyI7Cmlt
+cG9ydCB7IGNyZWF0ZVJlcXVpcmUgfSBmcm9tICJub2RlOm1vZHVsZSI7CmltcG9ydCBwYXRoIGZy
+b20gIm5vZGU6cGF0aCI7CmltcG9ydCB7IEdldE9iamVjdENvbW1hbmQsIFMzQ2xpZW50IH0gZnJv
+bSAiQGF3cy1zZGsvY2xpZW50LXMzIjsKaW1wb3J0IHsgUHJpc21hQ2xpZW50IH0gZnJvbSAiQHBy
+aXNtYS9jbGllbnQiOwppbXBvcnQgeyBhc3NlcnRMb2NhbFRhcmdldCB9IGZyb20gIi4uLy4uL3By
+aXNtYS9kYi10YXJnZXQubWpzIjsKCi8vIHNoYXJwIGVzdCB1bmUgZMOpcGVuZGFuY2UgZHUgYmFj
+a2VuZCwgcGFzIGRlIGxhIHJhY2luZSA6IG9uIGxlIHByZW5kIGzDoCBvw7kgcG5wbSBsJ2EgaW5z
+dGFsbMOpLgovKiogQHR5cGUge3R5cGVvZiBpbXBvcnQoInNoYXJwIil9ICovCmNvbnN0IHNoYXJw
+ID0gY3JlYXRlUmVxdWlyZShuZXcgVVJMKCIuLi8uLi9wYWNrYWdlcy9iYWNrZW5kL3BhY2thZ2Uu
+anNvbiIsIGltcG9ydC5tZXRhLnVybCkpKCJzaGFycCIpOwoKY29uc3QgT1VUX0RJUiA9ICJkZW1v
+LXBhY2siOwpjb25zdCBPVVRfRklMRSA9ICJkZW1vLXBhY2sudGFyLmd6IjsKY29uc3QgTUFYX1NJ
+REUgPSAyMDQ4OwovKiogQ2UgcXVlIHNoYXJwIHNhaXQgZMOpY29kZXIgOyBsZSByZXN0ZSAoU1ZH
+LCBIRUlDLCB2aWTDqW9z4oCmKSBuJ2VudHJlIHBhcyBkYW5zIGxlIHBhcXVldC4gKi8KY29uc3Qg
+UkFTVEVSID0gbmV3IFNldChbImltYWdlL2pwZWciLCAiaW1hZ2UvcG5nIiwgImltYWdlL3dlYnAi
+LCAiaW1hZ2UvYXZpZiIsICJpbWFnZS9naWYiLCAiaW1hZ2UvdGlmZiJdKTsKCmNvbnN0IGVudiA9
+IHByb2Nlc3MuZW52Owpmb3IgKGNvbnN0IG5hbWUgb2YgWyJEQVRBQkFTRV9VUkwiLCAiUjJfRU5E
+UE9JTlQiLCAiUjJfQUNDRVNTX0tFWV9JRCIsICJSMl9TRUNSRVRfQUNDRVNTX0tFWSIsICJSMl9C
+VUNLRVQiXSkgewogIGlmICghZW52W25hbWVdKSB0aHJvdyBuZXcgRXJyb3IoYCR7bmFtZX0gbWFu
+cXVhbnRlIDogbGFuY2VyIGF2ZWMgbm9kZSAtLWVudi1maWxlPS5lbnYg4oCmYCk7Cn0KLy8gQXZh
+bnQgdG91dGUgY29ubmV4aW9uIDogamFtYWlzIGxhIHByb2R1Y3Rpb24sIG5pIGF1Y3VuZSBhdXRy
+ZSBtYWNoaW5lLgphc3NlcnRMb2NhbFRhcmdldChlbnYuREFUQUJBU0VfVVJMLCAibGEgYmFzZSIp
+Owphc3NlcnRMb2NhbFRhcmdldChlbnYuUjJfRU5EUE9JTlQsICJsZSBzdG9ja2FnZSIpOwoKY29u
+c3QgcHJpc21hID0gbmV3IFByaXNtYUNsaWVudCgpOwpjb25zdCBzMyA9IG5ldyBTM0NsaWVudCh7
+CiAgcmVnaW9uOiAiYXV0byIsCiAgZW5kcG9pbnQ6IGVudi5SMl9FTkRQT0lOVCwKICBmb3JjZVBh
+dGhTdHlsZTogZW52LlIyX0ZPUkNFX1BBVEhfU1RZTEUgPT09ICJ0cnVlIiwKICBjcmVkZW50aWFs
+czogeyBhY2Nlc3NLZXlJZDogU3RyaW5nKGVudi5SMl9BQ0NFU1NfS0VZX0lEKSwgc2VjcmV0QWNj
+ZXNzS2V5OiBTdHJpbmcoZW52LlIyX1NFQ1JFVF9BQ0NFU1NfS0VZKSB9LAp9KTsKCi8qKiBAcGFy
+YW0ge3N0cmluZ30ga2V5ICovCmFzeW5jIGZ1bmN0aW9uIHJlYWRPYmplY3Qoa2V5KSB7CiAgY29u
+c3QgcmVzID0gYXdhaXQgczMuc2VuZChuZXcgR2V0T2JqZWN0Q29tbWFuZCh7IEJ1Y2tldDogZW52
+LlIyX0JVQ0tFVCwgS2V5OiBrZXkgfSkpOwogIGlmICghcmVzLkJvZHkpIHRocm93IG5ldyBFcnJv
+cigib2JqZXQgdmlkZSIpOwogIHJldHVybiBCdWZmZXIuZnJvbShhd2FpdCByZXMuQm9keS50cmFu
+c2Zvcm1Ub0J5dGVBcnJheSgpKTsKfQoKYXN5bmMgZnVuY3Rpb24gbWFpbigpIHsKICBjb25zdCBh
+c3NldHMgPSBhd2FpdCBwcmlzbWEubWVkaWFBc3NldC5maW5kTWFueSh7CiAgICB3aGVyZTogeyBz
+dGF0dXM6IHsgbm90OiAiYmluIiB9LCBtaW1lVHlwZTogeyBzdGFydHNXaXRoOiAiaW1hZ2UvIiB9
+IH0sCiAgICBzZWxlY3Q6IHsgZnVsbFBhdGg6IHRydWUsIG1pbWVUeXBlOiB0cnVlLCBhcHBSb290
+OiB0cnVlIH0sCiAgICBvcmRlckJ5OiB7IGZ1bGxQYXRoOiAiYXNjIiB9LAogIH0pOwogIC8vIEwn
+ZXNwYWNlIHBlcnNvbm5lbCAobGVzIHBob3RvcyBkZXMgaW5zdHJ1Y3RldXJzKSByZXN0ZSBvw7kg
+aWwgZXN0LgogIGNvbnN0IGtlcHQgPSBhc3NldHMuZmlsdGVyKAogICAgKGEpID0+IFJBU1RFUi5o
+YXMoYS5taW1lVHlwZSkgJiYgIWEuZnVsbFBhdGguc3RhcnRzV2l0aChgJHthLmFwcFJvb3R9L3Bl
+cnNvbmFsLXNwYWNlL2ApLAogICk7CgogIHJtU3luYyhPVVRfRElSLCB7IHJlY3Vyc2l2ZTogdHJ1
+ZSwgZm9yY2U6IHRydWUgfSk7CiAgbWtkaXJTeW5jKHBhdGguam9pbihPVVRfRElSLCAicGhvdG9z
+IiksIHsgcmVjdXJzaXZlOiB0cnVlIH0pOwoKICAvKiogQHR5cGUge3sgZmlsZTogc3RyaW5nOyBm
+b2xkZXI6IHN0cmluZzsgd2lkdGg6IG51bWJlcjsgaGVpZ2h0OiBudW1iZXIgfVtdfSAqLwogIGNv
+bnN0IHBob3RvcyA9IFtdOwogIGxldCBmYWlsZWQgPSAwOwogIGZvciAoY29uc3QgYXNzZXQgb2Yg
+a2VwdCkgewogICAgY29uc3QgbmFtZSA9IGBwaG90by0ke1N0cmluZyhwaG90b3MubGVuZ3RoICsg
+MSkucGFkU3RhcnQoNCwgIjAiKX0uanBnYDsKICAgIHRyeSB7CiAgICAgIGNvbnN0IHsgZGF0YSwg
+aW5mbyB9ID0gYXdhaXQgc2hhcnAoYXdhaXQgcmVhZE9iamVjdChhc3NldC5mdWxsUGF0aCkpCiAg
+ICAgICAgLnJvdGF0ZSgpCiAgICAgICAgLnJlc2l6ZSh7IHdpZHRoOiBNQVhfU0lERSwgaGVpZ2h0
+OiBNQVhfU0lERSwgZml0OiAiaW5zaWRlIiwgd2l0aG91dEVubGFyZ2VtZW50OiB0cnVlIH0pCiAg
+ICAgICAgLmpwZWcoeyBxdWFsaXR5OiA4MiwgbW96anBlZzogdHJ1ZSB9KQogICAgICAgIC50b0J1
+ZmZlcih7IHJlc29sdmVXaXRoT2JqZWN0OiB0cnVlIH0pOwogICAgICB3cml0ZUZpbGVTeW5jKHBh
+dGguam9pbihPVVRfRElSLCAicGhvdG9zIiwgbmFtZSksIGRhdGEpOwogICAgICAvLyBMZSBkb3Nz
+aWVyLCByZWxhdGlmIMOgIGxhIHJhY2luZSBkdSBzdG9ja2FnZSA6IGxlIHNlZWQgcmVjcsOpZSBs
+YSBtw6ptZSBiaWJsaW90aMOocXVlLgogICAgICBjb25zdCByZWxhdGl2ZSA9IGFzc2V0LmZ1bGxQ
+YXRoLnNsaWNlKGFzc2V0LmFwcFJvb3QubGVuZ3RoICsgMSk7CiAgICAgIHBob3Rvcy5wdXNoKHsg
+ZmlsZTogbmFtZSwgZm9sZGVyOiBwYXRoLnBvc2l4LmRpcm5hbWUocmVsYXRpdmUpLCB3aWR0aDog
+aW5mby53aWR0aCwgaGVpZ2h0OiBpbmZvLmhlaWdodCB9KTsKICAgIH0gY2F0Y2ggewogICAgICBm
+YWlsZWQgKz0gMTsKICAgIH0KICB9CgogIHdyaXRlRmlsZVN5bmMoCiAgICBwYXRoLmpvaW4oT1VU
+X0RJUiwgIm1hbmlmZXN0Lmpzb24iKSwKICAgIGAke0pTT04uc3RyaW5naWZ5KHsgdmVyc2lvbjog
+MSwgY3JlYXRlZEF0OiBuZXcgRGF0ZSgpLnRvSVNPU3RyaW5nKCksIHBob3RvcyB9LCBudWxsLCAy
+KX1cbmAsCiAgKTsKICBleGVjRmlsZVN5bmMoInRhciIsIFsiLWN6ZiIsIE9VVF9GSUxFLCAiLUMi
+LCBPVVRfRElSLCAiLiJdKTsKICBybVN5bmMoT1VUX0RJUiwgeyByZWN1cnNpdmU6IHRydWUsIGZv
+cmNlOiB0cnVlIH0pOwoKICBjb25zdCBmb2xkZXJzID0gbmV3IFNldChwaG90b3MubWFwKChwKSA9
+PiBwLmZvbGRlcikpLnNpemU7CiAgY29uc3Qgc2tpcHBlZCA9IGFzc2V0cy5sZW5ndGggLSBrZXB0
+Lmxlbmd0aDsKICBjb25zb2xlLmxvZyhg4pyFICR7T1VUX0ZJTEV9IDogJHtwaG90b3MubGVuZ3Ro
+fSBwaG90b3MgZGFucyAke2ZvbGRlcnN9IGRvc3NpZXJzYCk7CiAgaWYgKHNraXBwZWQpIGNvbnNv
+bGUubG9nKGAgICAke3NraXBwZWR9IMOpY2FydMOpZXMgKGVzcGFjZSBwZXJzb25uZWwsIG91IGZv
+cm1hdCBub24gcGhvdG8gOiBTVkcsIEhFSUPigKYpYCk7CiAgaWYgKGZhaWxlZCkgY29uc29sZS5s
+b2coYCAgICR7ZmFpbGVkfSBpbGxpc2libGVzIChvYmpldCBhYnNlbnQgZHUgc3RvY2thZ2UsIG91
+IGZpY2hpZXIgYWLDrm3DqSlgKTsKICBjb25zb2xlLmxvZyhgICAgQXZhbnQgZGUgbGUgcHVibGll
+ciA6IG91dnJlei1sZSBldCByZWdhcmRlei1sZSAodGFyIC14emYgJHtPVVRfRklMRX0gLUMgL3Rt
+cC9kZW1vLXBhY2spLmApOwp9CgptYWluKCkKICAuY2F0Y2goKGVycm9yKSA9PiB7CiAgICBjb25z
+b2xlLmVycm9yKGDinYwgJHtlcnJvciBpbnN0YW5jZW9mIEVycm9yID8gZXJyb3IubWVzc2FnZSA6
+IGVycm9yfWApOwogICAgcHJvY2Vzcy5leGl0Q29kZSA9IDE7CiAgfSkKICAuZmluYWxseSgoKSA9
+PiBwcmlzbWEuJGRpc2Nvbm5lY3QoKSk7Cg==
+B64
+
+python3 - <<'PY'
+import base64
+spec_skip_done = False
+def sub(path, old, new):
+    old, new = base64.b64decode(old).decode(), base64.b64decode(new).decode()
+    s = open(path, encoding="utf-8").read()
+    if s.count(old) == 0 and s.count(new) == 1 and spec_skip_done: return  # déjà fait par un script précédent
+    assert s.count(old) == 1, (path, old[:80], s.count(old))
+    open(path, "w", encoding="utf-8").write(s.replace(old, new))
+sub('package.json', 'ICAgICJkZXY6aW5mcmEiOiAiZG9ja2VyIGNvbXBvc2UgLWYgZG9ja2VyLWNvbXBvc2UuZGV2LnltbCB1cCAtZCAtLXdhaXQgLS1yZW1vdmUtb3JwaGFucyIsCiAgICAiZGV2OmluZnJhOnN0b3AiOiAiZG9ja2VyIGNvbXBvc2UgLWYgZG9ja2VyLWNvbXBvc2UuZGV2LnltbCBzdG9wIiwKICAgICJkYjptaWdyYXRlIjogInByaXNtYSBtaWdyYXRlIGRlcGxveSIsCiAgICAiZGI6c2VlZDpkZXYiOiAibm9kZSAtLWVudi1maWxlPS5lbnYgcHJpc21hL2RiLXRhcmdldC5tanMgJiYgbm9kZSAtLWVudi1maWxlPS5lbnYgcHJpc21hL3NlZWQuc2FuZGJveC5tanMiLAo=',
+    'ICAgICJkZXY6aW5mcmEiOiAiZG9ja2VyIGNvbXBvc2UgLWYgZG9ja2VyLWNvbXBvc2UuZGV2LnltbCB1cCAtZCAtLXdhaXQgLS1yZW1vdmUtb3JwaGFucyIsCiAgICAiZGV2OmluZnJhOnN0b3AiOiAiZG9ja2VyIGNvbXBvc2UgLWYgZG9ja2VyLWNvbXBvc2UuZGV2LnltbCBzdG9wIiwKICAgICJkZW1vOnBhY2siOiAibm9kZSAtLWVudi1maWxlPS5lbnYgc2NyaXB0cy9kZW1vL2V4cG9ydC1kZW1vLXBhY2subWpzIiwKICAgICJkYjptaWdyYXRlIjogInByaXNtYSBtaWdyYXRlIGRlcGxveSIsCiAgICAiZGI6c2VlZDpkZXYiOiAibm9kZSAtLWVudi1maWxlPS5lbnYgcHJpc21hL2RiLXRhcmdldC5tanMgJiYgbm9kZSAtLWVudi1maWxlPS5lbnYgcHJpc21hL3NlZWQuc2FuZGJveC5tanMiLAo=')
+sub('.gitignore', 'IyBEw6lwZW5kYW5jZXMsIMOgIHRvdXMgbGVzIG5pdmVhdXggZHUgbW9ub3JlcG8Kbm9kZV9tb2R1bGVzLwo=',
+    'IyBEw6lwZW5kYW5jZXMsIMOgIHRvdXMgbGVzIG5pdmVhdXggZHUgbW9ub3JlcG8Kbm9kZV9tb2R1bGVzLwoKIyBQYXF1ZXQgZGUgcGhvdG9zIGRlIGxhIGTDqW1vIChwbnBtIGRlbW86cGFjaykgOiBwdWJsacOpIGVuIHJlbGVhc2UgR2l0SHViLCBqYW1haXMgZGFucyBsZSBkw6lww7R0CmRlbW8tcGFjay8KZGVtby1wYWNrLnRhci5nego=')
+print("  édits ok (2 substitutions, 1 fichiers créés, 0 remplacés)")
+PY
+trap - ERR
+
+[ "${AKFC_APPLY_ONLY:-0}" = "1" ] && { echo "Appliqué (sans vérification ni commit)."; exit 0; }
+node scripts/build-procedure-map.mjs --write >/dev/null 2>&1 || { echo "❌ carte des procédures : échec"; restore; exit 1; }
+echo "== pnpm check =="
+if pgrep -f "next dev" >/dev/null 2>&1; then
+  echo "  (pnpm dev tourne : vérification sans effacer .next)"
+  CHECK="node scripts/check-next-conventions.mjs && node scripts/check-tour-targets.mjs && node scripts/check-doc-entities.mjs && node scripts/check-doc-snippets.mjs && node scripts/check-doc-components.mjs && node scripts/check-doc-installs.mjs && pnpm typecheck && pnpm lint"
+else
+  CHECK="pnpm check"
+fi
+if ! bash -c "$CHECK" > /tmp/akfc_tc.log 2>&1; then
+  echo "❌ check ÉCHOUÉ :"
+  grep -nE "error TS|✗ |ERR_|Error:|EACCES|Permission denied" /tmp/akfc_tc.log | head -12
+  echo "  … fin du journal :"; grep -v '^[[:space:]]*$' /tmp/akfc_tc.log | tail -15
+  restore; exit 1
+fi
+echo "  ✅ check OK"
+git add -- "${MODIFIED[@]}" "${CREATED[@]}" apps/web/src/features/docs/entities/procedureMap.generated.json
+git commit -F - >/tmp/c.log 2>&1 <<'MSG' && echo "✅ commit $(git rev-parse --short HEAD)" || { echo "commit KO"; tail -3 /tmp/c.log; }
+Démo : pnpm demo:pack exporte les photos de la bibliothèque locale (réencodées, sans métadonnées, noms neutres) en demo-pack.tar.gz, ignoré par git ; garde : base et stockage locaux seulement
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014AwAatLqGUpv9M26hMLAVF
+MSG
+echo "Ensuite : git push."
