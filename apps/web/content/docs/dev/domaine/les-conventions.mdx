@@ -1,6 +1,6 @@
 ---
 title: "Les conventions du domaine"
-description: "Ce qui relie les entités entre elles : les heures au format HHMM et la règle « fin après début », la date pure d’une séance, le composite de contenu et ses références de médias, le statut d’un fichier, les deux instructeurs d’un créneau, et la date de publication — avec tout ce qui en dépend."
+description: "Ce qui relie les entités entre elles : les listes fermées écrites une seule fois, les heures au format HHMM et la règle « fin après début », la date pure d’une séance, le composite de contenu et ses références de médias, le statut d’un fichier, les deux instructeurs d’un créneau, et la date de publication — avec tout ce qui en dépend."
 section: "Le domaine du club (1) : ce que le site montre"
 order: 2
 prerequis:
@@ -363,9 +363,51 @@ Le pied de page appliquait déjà la règle pour sa colonne « Horaires » (`whe
 Une règle de visibilité porte sur **tout ce qui révèle l’entité** : ses enfants (créneaux, séances), ses liens (disciplines d’un événement), et jusqu’à son nom affiché ailleurs. Pour chaque lecture publique, la question est : « si le parent est un brouillon, cette réponse en dit-elle quelque chose ? »
 </Callout>
 
+## Les listes fermées : une valeur, un libellé, un seul endroit
+
+Plusieurs champs du domaine prennent leurs valeurs dans une liste fermée : le public d’une activité (enfants, ados, adultes, tous publics), le jour d’un créneau, le type d’une discipline, la visibilité d’une galerie. Prisma les déclare comme des enums ; le site les affiche en français.
+
+Ces libellés ont longtemps été recopiés : « Tous publics » s’écrivait dans une dizaine de fichiers (formulaires, tableaux, fiches du panneau de contrôle), et les routeurs réécrivaient chacun leur liste de valeurs. Les copies étaient en plus typées `Record<string, string>` : TypeScript acceptait n’importe quelle clé, et ne voyait pas une valeur sans libellé.
+
+Chaque liste a désormais **un seul fichier**, dans `packages/contracts/src/shared` : ses valeurs, leur type, le schéma Zod qui les valide, et leurs libellés.
+
+<CodeExample
+  language="ts"
+  filepath="packages/contracts/src/shared/audience.ts"
+  filename="audience.ts"
+  snippetStart="export const AUDIENCE_VALUES"
+  snippetEnd="};"
+  snippetTitle="Le public d’une activité, écrit une fois"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+- **`as const`** fige le tableau : son type n’est pas `string[]`, mais la liste exacte des quatre valeurs.
+- **`(typeof AUDIENCE_VALUES)[number]`** en tire le type de l’une d’elles : `"KIDS" | "TEENAGERS" | "ADULTS" | "ALL_AGES"`.
+- **`Record<AudienceValue, string>`** exige un libellé pour chaque valeur, et refuse une clé inconnue. Ajouter une valeur sans libellé ne compile pas.
+
+Les routeurs valident avec `audienceSchema`, les pages affichent `AUDIENCE_LABELS[audience]`, et les listes déroulantes des formulaires assemblent leurs options à partir des deux :
+
+<CodeExample
+  language="ts"
+  filepath="apps/web/src/lib/format/index.ts"
+  filename="index.ts"
+  snippetStart="export function optionsOf<V extends string>("
+  snippetEnd="}"
+  snippetTitle="Des valeurs et des libellés aux options d’une liste"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+`optionsOf` est une fonction **générique** : `V` est le type des valeurs qu’on lui passe. Avec les jours, `V` vaut `"MONDAY" | … | "SUNDAY"` ; TypeScript vérifie que les libellés couvrent ces valeurs, et chaque option garde ce type précis.
+
+Le typage strict a aussitôt révélé deux endroits qui décrivaient un jour ou un public comme une simple chaîne : la liste des créneaux proposés à l’inscription (`EnrollableCourse`) et les horaires du pied de page. Ils utilisent maintenant les mêmes types, et la liste des jours du pied de page, qui recopiait l’ordre de la semaine, lit `DAY_VALUES`.
+
+<Callout type="info">
+Le type importé de Prisma (`import type { Day } from "@prisma/client"`) et ces listes ne se remplacent pas : le premier n’est qu’un type, effacé à la compilation, sans liste à parcourir ni libellé. Importer les valeurs de `@prisma/client` dans un composant client y ferait entrer le client Prisma. Les listes partagées restent dans `contracts`, sans dépendance à Prisma.
+</Callout>
+
 ## Récapitulatif
 
-<DocsTable columnsJson='["Convention", "La règle", "Où elle est garantie"]' rowsJson='[["Heures HHMM", "Un entier, minutes < 60, fin après début sur le résultat final", "hhmmSchema (contracts) ; relecture dans les routeurs à la modification"], ["Date d’une séance", "Midi UTC du jour, lue en getUTC* ; « à venir » se compte en jours", "sessionDateSchema ; startOfClubDay"], ["Contenu riche", "PageContentV1, médias par mediaId", "pageContentSchemaV1 ; syncPageMediaReferences dans la transaction"], ["Statut d’un fichier", "Seul un fichier publié est référençable ; un fichier référencé reste publié", "syncPageMediaReferences ; garde de changement de statut ; onDelete Restrict"], ["Instructeurs", "null sur le créneau = celui de la discipline", "Pages du cours (publique et admin) ; libellé du sélecteur"], ["Publication", "null brouillon, futur programmé, passé en ligne ; les dépendants suivent leur parent", "visibleTo dans chaque routeur ; filtres des pages publiques"]]' />
+<DocsTable columnsJson='["Convention", "La règle", "Où elle est garantie"]' rowsJson='[["Listes fermées (public, jour, type, visibilité)", "Valeurs, schéma et libellés écrits une fois, libellés typés par les valeurs", "packages/contracts/src/shared ; optionsOf pour les listes déroulantes"], ["Heures HHMM", "Un entier, minutes < 60, fin après début sur le résultat final", "hhmmSchema (contracts) ; relecture dans les routeurs à la modification"], ["Date d’une séance", "Midi UTC du jour, lue en getUTC* ; « à venir » se compte en jours", "sessionDateSchema ; startOfClubDay"], ["Contenu riche", "PageContentV1, médias par mediaId", "pageContentSchemaV1 ; syncPageMediaReferences dans la transaction"], ["Statut d’un fichier", "Seul un fichier publié est référençable ; un fichier référencé reste publié", "syncPageMediaReferences ; garde de changement de statut ; onDelete Restrict"], ["Instructeurs", "null sur le créneau = celui de la discipline", "Pages du cours (publique et admin) ; libellé du sélecteur"], ["Publication", "null brouillon, futur programmé, passé en ligne ; les dépendants suivent leur parent", "visibleTo dans chaque routeur ; filtres des pages publiques"]]' />
 
 ## À suivre
 

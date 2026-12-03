@@ -6,13 +6,7 @@ import { Plus } from "lucide-react";
 
 import { trpc } from "#core/trpc/trpcClient.ts";
 import { DeleteRowButton } from "#features/admin/common/delete/index.ts";
-
-const AUDIENCE_LABELS: Record<string, string> = {
-  KIDS: "Enfants",
-  TEENAGERS: "Ados",
-  ADULTS: "Adultes",
-  ALL_AGES: "Tous publics",
-};
+import { AUDIENCE_LABELS } from "#lib/format/index.ts";
 
 /**
  * Statut de publication :
@@ -104,7 +98,7 @@ export default function EventsListPage(): JSX.Element {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">
-                      {AUDIENCE_LABELS[e.audience] ?? e.audience}
+                      {AUDIENCE_LABELS[e.audience]}
                     </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">
                       {e.publicationDate

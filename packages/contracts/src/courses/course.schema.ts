@@ -2,6 +2,8 @@ import { z } from "zod";
 
 import { pageContentSchemaV1 } from "#page/index.ts";
 import { END_AFTER_BEGIN_MESSAGE, hhmmSchema } from "#time/hhmm.schema.ts";
+import { audienceSchema } from "#shared/audience.ts";
+import { daySchema } from "#shared/weekday.ts";
 
 /**
  * Les règles d'un cours (un créneau hebdomadaire), écrites UNE fois et lues des deux côtés :
@@ -15,27 +17,13 @@ import { END_AFTER_BEGIN_MESSAGE, hhmmSchema } from "#time/hhmm.schema.ts";
  * `requisitesFromText` fait le passage de l'un à l'autre.
  */
 
-export const COURSE_DAY_VALUES = [
-  "MONDAY",
-  "TUESDAY",
-  "WEDNESDAY",
-  "THURSDAY",
-  "FRIDAY",
-  "SATURDAY",
-  "SUNDAY",
-] as const;
-
-export const COURSE_AUDIENCE_VALUES = ["KIDS", "TEENAGERS", "ADULTS", "ALL_AGES"] as const;
-
-export const courseDaySchema = z.enum(COURSE_DAY_VALUES);
-export const courseAudienceSchema = z.enum(COURSE_AUDIENCE_VALUES);
-
 /** Les champs communs au formulaire et à l'entrée du serveur. */
 const courseFields = {
   // 0 = « rien de sélectionné » dans `DisciplineSelect` : `positive()` le refuse.
   disciplineId: z.number().int().positive({ error: "Veuillez sélectionner une discipline." }),
-  audience: courseAudienceSchema,
-  day: courseDaySchema,
+  // Les jours et les publics sont partagés avec les stages et les événements (`#shared/…`).
+  audience: audienceSchema,
+  day: daySchema,
   beginTime: hhmmSchema,
   endTime: hhmmSchema,
   // null = l'instructeur de la discipline.

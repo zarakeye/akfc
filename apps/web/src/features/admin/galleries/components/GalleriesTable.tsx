@@ -8,6 +8,7 @@ import { TABLE_STYLES } from '#components/ui/tableStyles.ts';
 import { deleteColumn } from "#features/admin/common/delete/index.ts";
 // Slug réservé du carrousel : celui des contrats (il valait ici « accueil », que rien n'utilise).
 import { CAROUSEL_SLUG } from '@akfc/contracts/legal/mediaPeople.ts';
+import { VISIBILITY_LABELS } from "#lib/format/index.ts";
 
 /**
  * Liste des galeries via `trpc.gallery.getAll.useQuery()`. Clic sur une ligne
@@ -15,11 +16,6 @@ import { CAROUSEL_SLUG } from '@akfc/contracts/legal/mediaPeople.ts';
  * nombre d'images (`_count.items`), la date et les RATTACHEMENTS CUMULÉS
  * (discipline, catégorie, stage, event, origine — joints par virgule).
  */
-
-const VISIBILITY_LABELS: Record<string, string> = {
-  PUBLIC: 'Public',
-  MEMBERS: 'Membres',
-};
 
 type GalleryRow = {
   id: number;
@@ -63,7 +59,7 @@ export default function GalleriesTable(): JSX.Element {
             ? "Carousel d'accueil"
             : '—',
       images: g._count.items,
-      visibilite: VISIBILITY_LABELS[g.visibility] ?? g.visibility,
+      visibilite: VISIBILITY_LABELS[g.visibility],
       ordre: g.sortOrder,
       supprimer: g.id,
     };

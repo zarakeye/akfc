@@ -5,11 +5,7 @@ import { prisma } from "@akfc/backend/prisma.ts";
 import { PageRenderer } from "#features/page-builder/PageRenderer.tsx";
 import { parsePageContentV1 } from "@akfc/contracts/page/index.ts";
 import { PresentationShell } from "#features/admin/common/components/PresentationShell.tsx";
-
-const TYPE_LABELS: Record<string, string> = {
-  MARTIAL_ART: "Art martial",
-  CALLIGRAPHY: "Calligraphie",
-};
+import { DISCIPLINE_TYPE_LABELS } from "#lib/format/index.ts";
 
 function formatInstructorName(
   instructor: {
@@ -66,7 +62,7 @@ export default async function DisciplinePresentationPage({
       editHref={`/dashboard/disciplines/${discipline.id}/edit`}
     >
       <p className="mb-4 text-sm text-muted-foreground">
-        {TYPE_LABELS[discipline.type] ?? discipline.type} •{" "}
+        {DISCIPLINE_TYPE_LABELS[discipline.type]} •{" "}
         {discipline.category.type}
       </p>
 

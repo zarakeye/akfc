@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
+import { disciplineTypeSchema } from "@akfc/contracts/shared/disciplineType.ts";
 
 import { router, protectedProcedure, publicProcedure } from "#trpc/core.ts";
 import { isAdmin } from "#trpc/middleware.ts";
@@ -83,7 +84,7 @@ import { assertPublicContentRights, assertPublicMediaRights } from "#modules/med
 /*                           SHARED VALIDATION SCHEMAS                        */
 /* -------------------------------------------------------------------------- */
 
-const disciplineTypeEnum = z.enum(["MARTIAL_ART", "CALLIGRAPHY"]);
+const disciplineTypeEnum = disciplineTypeSchema;
 
 const createInput = z.object({
   name: z.string().trim().min(1).max(120),

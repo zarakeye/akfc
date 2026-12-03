@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import type { Seminar, Audience } from "@prisma/client";
+import { AUDIENCE_VALUES } from "@akfc/contracts/shared/audience.ts";
+import { AUDIENCE_LABELS, optionsOf } from "#lib/format/index.ts";
 
 import { PageBuilder } from "#features/page-builder/index.ts";
 import {
@@ -60,12 +62,7 @@ export interface SeminarFormProps {
 /*  Constantes                                                             */
 /* ─────────────────────────────────────────────────────────────────────── */
 
-const AUDIENCES: { value: Audience; label: string }[] = [
-  { value: "KIDS", label: "Enfants" },
-  { value: "TEENAGERS", label: "Ados" },
-  { value: "ADULTS", label: "Adultes" },
-  { value: "ALL_AGES", label: "Tous publics" },
-];
+const AUDIENCES = optionsOf(AUDIENCE_VALUES, AUDIENCE_LABELS);
 
 /* ─────────────────────────────────────────────────────────────────────── */
 /*  Helpers                                                              */

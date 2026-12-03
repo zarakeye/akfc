@@ -6,6 +6,7 @@ import { trpc } from '#core/trpc/trpcClient.ts';
 import { Table, type Column } from 'react-ts-tab-lib';
 import { TABLE_STYLES } from '#components/ui/tableStyles.ts';
 import { deleteColumn } from "#features/admin/common/delete/index.ts";
+import { DISCIPLINE_TYPE_LABELS } from "#lib/format/index.ts";
 
 /**
  * DisciplinesTable
@@ -15,11 +16,6 @@ import { deleteColumn } from "#features/admin/common/delete/index.ts";
  * construit des lignes dérivées : catégorie et famille résolues par leur nom,
  * type en libellé FR. Clic sur une ligne → `/(admin)/dashboard/disciplines/[id]`.
  */
-
-const TYPE_LABELS: Record<string, string> = {
-  MARTIAL_ART: 'Art martial',
-  CALLIGRAPHY: 'Calligraphie',
-};
 
 type DisciplineRow = {
   id: number;
@@ -58,7 +54,7 @@ export default function DisciplinesTable(): JSX.Element {
     id: d.id,
     name: d.name,
     slug: d.slug ?? '—',
-    type: TYPE_LABELS[d.type] ?? d.type,
+    type: DISCIPLINE_TYPE_LABELS[d.type],
     categorie: categoryById.get(d.categoryId) ?? `#${d.categoryId}`,
     famille:
       d.familyId != null

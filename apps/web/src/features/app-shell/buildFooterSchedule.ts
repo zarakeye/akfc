@@ -1,5 +1,7 @@
 import { formatHHMMCompact } from "#lib/time/formatHHMM.ts";
 import { AUDIENCE_LABELS, DAY_LABELS } from "#lib/format/index.ts";
+import type { AudienceValue } from "@akfc/contracts/shared/audience.ts";
+import { DAY_VALUES, type DayValue } from "@akfc/contracts/shared/weekday.ts";
 
 /**
  * Met en forme les créneaux de cours pour la colonne « Horaires » du footer.
@@ -11,10 +13,10 @@ import { AUDIENCE_LABELS, DAY_LABELS } from "#lib/format/index.ts";
  *   différents (sinon des lignes identiques seraient indiscernables).
  */
 export type FooterScheduleRow = {
-  day: string;
+  day: DayValue;
   beginTime: number;
   endTime: number;
-  audience: string;
+  audience: AudienceValue;
   discipline: { id: number; name: string; slug: string | null };
 };
 
@@ -22,10 +24,8 @@ export type FooterScheduleGroup = {
   id: number;
   name: string;
   slug: string | null;
-  days: { day: string; label: string; slots: string }[];
+  days: { day: DayValue; label: string; slots: string }[];
 };
-
-const DAY_ORDER = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
 
 export function buildFooterSchedule(rows: FooterScheduleRow[]): FooterScheduleGroup[] {
   const byDiscipline = new Map<number, FooterScheduleRow[]>();
@@ -41,16 +41,16 @@ export function buildFooterSchedule(rows: FooterScheduleRow[]): FooterScheduleGr
     const showAudience = new Set(list.map((r) => r.audience)).size > 1;
     const sorted = [...list].sort(
       (a, b) =>
-        DAY_ORDER.indexOf(a.day) - DAY_ORDER.indexOf(b.day) || a.beginTime - b.beginTime,
+        DAY_VALUES.indexOf(a.day) - DAY_VALUES.indexOf(b.day) || a.beginTime - b.beginTime,
     );
     const days: FooterScheduleGroup["days"] = [];
     for (const r of sorted) {
       const slot =
         `${formatHHMMCompact(r.beginTime)} – ${formatHHMMCompact(r.endTime)}` +
-        (showAudience ? ` (${AUDIENCE_LABELS[r.audience] ?? r.audience})` : "");
+        (showAudience ? ` (${AUDIENCE_LABELS[r.audience]})` : "");
       const last = days[days.length - 1];
       if (last && last.day === r.day) last.slots += `, ${slot}`;
-      else days.push({ day: r.day, label: (DAY_LABELS[r.day] ?? r.day).toLowerCase(), slots: slot });
+      else days.push({ day: r.day, label: DAY_LABELS[r.day].toLowerCase(), slots: slot });
     }
     groups.push({ id, name, slug, days });
   }

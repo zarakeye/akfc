@@ -5,13 +5,7 @@ import { prisma } from "@akfc/backend/prisma.ts";
 import { PageRenderer } from "#features/page-builder/PageRenderer.tsx";
 import { parsePageContentV1 } from "@akfc/contracts/page/index.ts";
 import { PresentationShell } from "#features/admin/common/components/PresentationShell.tsx";
-
-const AUDIENCE_LABELS: Record<string, string> = {
-  KIDS: "Enfants",
-  TEENAGERS: "Ados",
-  ADULTS: "Adultes",
-  ALL_AGES: "Tous publics",
-};
+import { AUDIENCE_LABELS } from "#lib/format/index.ts";
 
 function animatorName(a: {
   firstName: string | null;
@@ -65,7 +59,7 @@ export default async function StagePresentationPage({
         </div>
         <div>
           <dt className="font-medium text-muted-foreground">Public</dt>
-          <dd>{AUDIENCE_LABELS[stage.audience] ?? stage.audience}</dd>
+          <dd>{AUDIENCE_LABELS[stage.audience]}</dd>
         </div>
         {stage.slug && (
           <div>

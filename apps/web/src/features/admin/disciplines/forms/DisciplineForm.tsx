@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import type { Discipline, DisciplineType } from "@prisma/client";
+import { DISCIPLINE_TYPE_VALUES } from "@akfc/contracts/shared/disciplineType.ts";
+import { DISCIPLINE_TYPE_LABELS, optionsOf } from "#lib/format/index.ts";
 
 import { PageBuilder } from "#features/page-builder/index.ts";
 import { trpc } from "#core/trpc/trpcClient.ts";
@@ -121,10 +123,7 @@ export interface DisciplineFormProps {
 /*  Constantes                                                             */
 /* ─────────────────────────────────────────────────────────────────────── */
 
-const DISCIPLINE_TYPES: { value: DisciplineType; label: string }[] = [
-  { value: "MARTIAL_ART", label: "Art martial" },
-  { value: "CALLIGRAPHY", label: "Calligraphie" },
-];
+const DISCIPLINE_TYPES = optionsOf(DISCIPLINE_TYPE_VALUES, DISCIPLINE_TYPE_LABELS);
 
 /* ─────────────────────────────────────────────────────────────────────── */
 /*  Composant                                                              */

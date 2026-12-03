@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { audienceSchema } from "@akfc/contracts/shared/audience.ts";
 
 import { router, protectedProcedure, publicProcedure } from "#trpc/core.ts";
 import { isAdmin } from "#trpc/middleware.ts";
@@ -73,7 +74,7 @@ import { assertPublicContentRights, assertPublicMediaRights } from "#modules/med
 /*                           SHARED VALIDATION SCHEMAS                        */
 /* -------------------------------------------------------------------------- */
 
-const audienceEnum = z.enum(["KIDS", "TEENAGERS", "ADULTS", "ALL_AGES"]);
+const audienceEnum = audienceSchema;
 
 const userIdSchema = z.string().trim().min(1);
 

@@ -8,7 +8,7 @@ import { isMinorAudience, type EnrollableCourse } from "@akfc/contracts/courses/
 
 /** « Tchoy Lee Fut — Jeudi 18h00–19h30 · Ados ». */
 export function courseLabel(c: EnrollableCourse): string {
-  return `${c.disciplineName} — ${DAY_LABELS[c.day] ?? c.day} ${formatTime(c.beginTime)}–${formatTime(c.endTime)} · ${AUDIENCE_LABELS[c.audience] ?? c.audience}`;
+  return `${c.disciplineName} — ${DAY_LABELS[c.day]} ${formatTime(c.beginTime)}–${formatTime(c.endTime)} · ${AUDIENCE_LABELS[c.audience]}`;
 }
 
 /**

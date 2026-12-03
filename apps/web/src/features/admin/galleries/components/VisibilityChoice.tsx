@@ -1,12 +1,22 @@
 import type { JSX } from "react";
 
-/** Les deux publics d'une galerie, et ce que chacun veut dire. */
-const OPTIONS = [
-  { value: "PUBLIC", label: "Public", hint: "tout le monde" },
-  { value: "MEMBERS", label: "Membres", hint: "les membres connectés" },
-] as const;
+import { VISIBILITY_VALUES, type VisibilityValue } from "@akfc/contracts/shared/visibility.ts";
+import { VISIBILITY_LABELS } from "#lib/format/index.ts";
 
-export type GalleryVisibility = (typeof OPTIONS)[number]["value"];
+/** Ce que chaque public veut dire : une précision propre à ce choix, à côté du libellé partagé. */
+const HINTS: Record<VisibilityValue, string> = {
+  PUBLIC: "tout le monde",
+  MEMBERS: "les membres connectés",
+};
+
+/** Les deux publics d'une galerie : valeurs et libellés partagés, plus leur précision. */
+const OPTIONS = VISIBILITY_VALUES.map((value) => ({
+  value,
+  label: VISIBILITY_LABELS[value],
+  hint: HINTS[value],
+}));
+
+export type GalleryVisibility = VisibilityValue;
 
 /**
  * Le choix du public d'une galerie : deux boutons radio plutôt qu'une liste déroulante. Les deux

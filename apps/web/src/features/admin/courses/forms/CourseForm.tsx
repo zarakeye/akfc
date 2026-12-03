@@ -2,7 +2,7 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { Audience, Course, Day } from "@prisma/client";
+import type { Course } from "@prisma/client";
 
 import { PageBuilder } from "#features/page-builder/index.ts";
 import { finderStorageAdapter } from "#features/finder-adapters/storage/finderStorage.adapter.ts";
@@ -19,6 +19,7 @@ import {
   FormLabel,
   FormMessage,
 } from "#components/ui/form.tsx";
+import { AUDIENCE_LABELS, DAY_LABELS, optionsOf } from "#lib/format/index.ts";
 
 import {
   emptyPageContentV1,
@@ -31,6 +32,8 @@ import {
   type CourseFormValues,
   type CreateCourseInput,
 } from "@akfc/contracts/courses/course.schema.ts";
+import { AUDIENCE_VALUES, type AudienceValue } from "@akfc/contracts/shared/audience.ts";
+import { DAY_VALUES, type DayValue } from "@akfc/contracts/shared/weekday.ts";
 
 /* ─────────────────────────────────────────────────────────────────────── */
 /*  Types                                                                  */
@@ -52,22 +55,9 @@ export interface CourseFormProps {
 /*  Constantes — listes pour les selects                                   */
 /* ─────────────────────────────────────────────────────────────────────── */
 
-const AUDIENCES: { value: Audience; label: string }[] = [
-  { value: "KIDS", label: "Enfants" },
-  { value: "TEENAGERS", label: "Ados" },
-  { value: "ADULTS", label: "Adultes" },
-  { value: "ALL_AGES", label: "Tous publics" },
-];
-
-const DAYS: { value: Day; label: string }[] = [
-  { value: "MONDAY", label: "Lundi" },
-  { value: "TUESDAY", label: "Mardi" },
-  { value: "WEDNESDAY", label: "Mercredi" },
-  { value: "THURSDAY", label: "Jeudi" },
-  { value: "FRIDAY", label: "Vendredi" },
-  { value: "SATURDAY", label: "Samedi" },
-  { value: "SUNDAY", label: "Dimanche" },
-];
+// Valeurs et libellés écrits une seule fois (packages/contracts/src/shared), assemblés en options.
+const AUDIENCES = optionsOf(AUDIENCE_VALUES, AUDIENCE_LABELS);
+const DAYS = optionsOf(DAY_VALUES, DAY_LABELS);
 
 /** Les valeurs de départ : celles du cours en édition, sinon des valeurs par défaut. */
 function defaultValuesFor(initial?: Course): CourseFormValues {
@@ -165,7 +155,7 @@ export function CourseForm({
                 <FormControl>
                   <select
                     value={field.value}
-                    onChange={(e) => field.onChange(e.target.value as Audience)}
+                    onChange={(e) => field.onChange(e.target.value as AudienceValue)}
                     onBlur={field.onBlur}
                     className="rounded border border-input bg-background px-2 py-1 text-sm"
                   >
@@ -190,7 +180,7 @@ export function CourseForm({
                 <FormControl>
                   <select
                     value={field.value}
-                    onChange={(e) => field.onChange(e.target.value as Day)}
+                    onChange={(e) => field.onChange(e.target.value as DayValue)}
                     onBlur={field.onBlur}
                     className="rounded border border-input bg-background px-2 py-1 text-sm"
                   >

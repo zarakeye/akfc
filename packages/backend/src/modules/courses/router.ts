@@ -8,9 +8,9 @@ import { syncPageMediaReferences } from "#modules/media/services/syncPageMediaRe
 
 import { pageContentSchemaV1 } from "@akfc/contracts/page/index.ts";
 import { hhmmSchema, END_AFTER_BEGIN_MESSAGE } from "@akfc/contracts/time/hhmm.schema.ts";
+import { audienceSchema } from "@akfc/contracts/shared/audience.ts";
+import { daySchema } from "@akfc/contracts/shared/weekday.ts";
 import {
-  courseAudienceSchema,
-  courseDaySchema,
   createCourseSchema,
   END_AFTER_BEGIN_ISSUE,
   endAfterBegin,
@@ -64,8 +64,8 @@ import { assertPublicContentRights } from "#modules/mediaPeople/publicContentRig
 
 // Les règles d'un cours vivent dans `@akfc/contracts/courses/course.schema.ts` : le formulaire
 // du panneau de contrôle les applique avant d'envoyer, le serveur ici à la réception.
-const dayEnum = courseDaySchema;
-const audienceEnum = courseAudienceSchema;
+const dayEnum = daySchema;
+const audienceEnum = audienceSchema;
 const beginTimeSchema = hhmmSchema;
 const endTimeSchema = hhmmSchema;
 

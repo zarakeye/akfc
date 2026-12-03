@@ -7,11 +7,7 @@ import { PresentationShell } from "#features/admin/common/components/Presentatio
 import { deriveMediaKind } from "@akfc/backend/modules/media/helpers/deriveMediaKind.ts";
 
 import { CAROUSEL_SLUG } from "@akfc/contracts/legal/mediaPeople.ts";
-
-const VISIBILITY_LABELS: Record<string, string> = {
-  PUBLIC: "Public",
-  MEMBERS: "Membres",
-};
+import { VISIBILITY_LABELS } from "#lib/format/index.ts";
 
 /**
  * Présentation admin d'une galerie — `/(admin)/dashboard/galleries/[id]`.
@@ -61,7 +57,7 @@ export default async function GalleryPresentationPage({
         </div>
         <div>
           <dt className="font-medium text-muted-foreground">Visibilité</dt>
-          <dd>{VISIBILITY_LABELS[gallery.visibility] ?? gallery.visibility}</dd>
+          <dd>{VISIBILITY_LABELS[gallery.visibility]}</dd>
         </div>
       </dl>
 

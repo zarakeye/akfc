@@ -6,18 +6,12 @@ import { trpc } from '#core/trpc/trpcClient.ts';
 import { Table, type Column } from 'react-ts-tab-lib';
 import { TABLE_STYLES } from '#components/ui/tableStyles.ts';
 import { deleteColumn } from "#features/admin/common/delete/index.ts";
+import { AUDIENCE_LABELS } from "#lib/format/index.ts";
 
 /**
  * SeminarsTable — `trpc.seminar.getAll`. Rattachement résolu : discipline du club,
  * sinon label externe, sinon origine culturelle. Clic → `/(admin)/dashboard/seminars/[id]`.
  */
-
-const AUDIENCE_LABELS: Record<string, string> = {
-  KIDS: 'Enfants',
-  TEENAGERS: 'Ados',
-  ADULTS: 'Adultes',
-  ALL_AGES: 'Tous publics',
-};
 
 type StageRow = {
   id: number;
@@ -55,7 +49,7 @@ export default function SeminarsTable(): JSX.Element {
     id: s.id,
     label: s.label,
     slug: s.slug ?? '—',
-    public: AUDIENCE_LABELS[s.audience] ?? s.audience,
+    public: AUDIENCE_LABELS[s.audience],
     rattachement:
       (s.disciplineId != null ? disciplineById.get(s.disciplineId) : undefined) ??
       s.externalDisciplineLabel ??

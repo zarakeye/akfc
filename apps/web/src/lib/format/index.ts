@@ -10,24 +10,27 @@
 /*  Labels de domaine (enums Prisma → libellés FR)                         */
 /* ─────────────────────────────────────────────────────────────────────── */
 
-/** `Audience` → libellé affichable. */
-export const AUDIENCE_LABELS: Record<string, string> = {
-  KIDS: "Enfants",
-  TEENAGERS: "Ados",
-  ADULTS: "Adultes",
-  ALL_AGES: "Tous publics",
-};
+// Les valeurs et les libellés vivent dans `packages/contracts/src/shared` : écrits une seule fois,
+// typés `Record<Valeur, string>` (une valeur sans libellé ne compile pas), partagés par le
+// serveur, les formulaires et les pages. Ce module les ré-exporte pour l'affichage.
+export { AUDIENCE_LABELS } from "@akfc/contracts/shared/audience.ts";
+export { DAY_LABELS } from "@akfc/contracts/shared/weekday.ts";
+export { DISCIPLINE_TYPE_LABELS } from "@akfc/contracts/shared/disciplineType.ts";
+export { VISIBILITY_LABELS } from "@akfc/contracts/shared/visibility.ts";
 
-/** `Day` → libellé affichable (majuscule initiale). */
-export const DAY_LABELS: Record<string, string> = {
-  MONDAY: "Lundi",
-  TUESDAY: "Mardi",
-  WEDNESDAY: "Mercredi",
-  THURSDAY: "Jeudi",
-  FRIDAY: "Vendredi",
-  SATURDAY: "Samedi",
-  SUNDAY: "Dimanche",
-};
+/**
+ * Les options d'une liste de choix, construites à partir des valeurs (dans leur ordre) et de
+ * leurs libellés : `optionsOf(DAY_VALUES, DAY_LABELS)` → `[{ value: "MONDAY", label: "Lundi" }, …]`.
+ *
+ * `V` est le type des valeurs (par exemple `"MONDAY" | … | "SUNDAY"`) : TypeScript vérifie que
+ * les libellés couvrent exactement ces valeurs, et `value` garde ce type précis.
+ */
+export function optionsOf<V extends string>(
+  values: readonly V[],
+  labels: Record<V, string>,
+): { value: V; label: string }[] {
+  return values.map((value) => ({ value, label: labels[value] }));
+}
 
 /* ─────────────────────────────────────────────────────────────────────── */
 /*  Utilisateurs                                                           */
