@@ -12,8 +12,8 @@ export function courseLabel(c: EnrollableCourse): string {
 }
 
 /**
- * Les créneaux suivis par un membre, une case par créneau. Les créneaux pour enfants ou adolescents
- * portent une pastille « mineurs » : à la création d'un compte, en cocher un pré-coche « Mineur ».
+ * Les créneaux suivis par un membre, une case par créneau. Les créneaux pour adolescents
+ * (12-16 ans) portent une pastille « mineurs » : à la création d'un compte, en cocher un pré-coche « Mineur ».
  *
  * `exclusiveMinor` (un simple membre) : un créneau pour mineurs coché, les autres se grisent, sauf
  * ceux « Tous publics ». Un adolescent ne suit pas un cours d'adultes.

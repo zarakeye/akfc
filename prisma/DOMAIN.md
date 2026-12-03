@@ -156,7 +156,7 @@ revient chaque semaine.
 **Champs principaux** :
 
 * `disciplineId` — la discipline enseignée (NOT NULL)
-* `audience` — le public (`KIDS | TEENAGERS | ADULTS | ALL_AGES`)
+* `audience` — le public (`TEENAGERS | ADULTS | ALL_AGES` : ados de 12 à 16 ans, adultes à partir de 17 ans — des mineurs peuvent y être inscrits —, tous publics)
 * `day` — le jour de la semaine (`MONDAY` à `SUNDAY`)
 * `beginTime`, `endTime` — heures au format **HHMM** (cf. conventions
   transverses)

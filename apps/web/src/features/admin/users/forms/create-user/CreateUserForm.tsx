@@ -89,7 +89,7 @@ export function CreateUserForm(): JSX.Element {
   const taught = instructor ? taughtCourseIds : [];
   const followed = courseIds.filter((id) => !taught.includes(id));
   const legalAge = adultByStatus ? "ADULT" : creationLegalAge(legal);
-  // Créneaux pour enfants ou adolescents cochés : un indice de minorité, affiché sous les cours.
+  // Créneaux pour adolescents (12-16 ans) cochés : un indice de minorité, affiché sous les cours.
   // Une aide à la saisie, pas une valeur envoyée : un état local suffit.
   const [minorCourses, setMinorCourses] = useState<string[]>([]);
 

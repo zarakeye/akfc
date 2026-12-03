@@ -365,7 +365,7 @@ Une règle de visibilité porte sur **tout ce qui révèle l’entité** : ses e
 
 ## Les listes fermées : une valeur, un libellé, un seul endroit
 
-Plusieurs champs du domaine prennent leurs valeurs dans une liste fermée : le public d’une activité (enfants, ados, adultes, tous publics), le jour d’un créneau, le type d’une discipline, la visibilité d’une galerie. Prisma les déclare comme des enums ; le site les affiche en français.
+Plusieurs champs du domaine prennent leurs valeurs dans une liste fermée : le public d’une activité (ados, adultes, tous publics), le jour d’un créneau, le type d’une discipline, la visibilité d’une galerie. Prisma les déclare comme des enums ; le site les affiche en français.
 
 Ces libellés ont longtemps été recopiés : « Tous publics » s’écrivait dans une dizaine de fichiers (formulaires, tableaux, fiches du panneau de contrôle), et les routeurs réécrivaient chacun leur liste de valeurs. Les copies étaient en plus typées `Record<string, string>` : TypeScript acceptait n’importe quelle clé, et ne voyait pas une valeur sans libellé.
 
@@ -381,8 +381,8 @@ Chaque liste a désormais **un seul fichier**, dans `packages/contracts/src/shar
   fullFileTitle="Voir le fichier complet"
 />
 
-- **`as const`** fige le tableau : son type n’est pas `string[]`, mais la liste exacte des quatre valeurs.
-- **`(typeof AUDIENCE_VALUES)[number]`** en tire le type de l’une d’elles : `"KIDS" | "TEENAGERS" | "ADULTS" | "ALL_AGES"`.
+- **`as const`** fige le tableau : son type n’est pas `string[]`, mais la liste exacte des trois valeurs.
+- **`(typeof AUDIENCE_VALUES)[number]`** en tire le type de l’une d’elles : `"TEENAGERS" | "ADULTS" | "ALL_AGES"`.
 - **`Record<AudienceValue, string>`** exige un libellé pour chaque valeur, et refuse une clé inconnue. Ajouter une valeur sans libellé ne compile pas.
 
 Les routeurs valident avec `audienceSchema`, les pages affichent `AUDIENCE_LABELS[audience]`, et les listes déroulantes des formulaires assemblent leurs options à partir des deux :
@@ -400,6 +400,8 @@ Les routeurs valident avec `audienceSchema`, les pages affichent `AUDIENCE_LABEL
 `optionsOf` est une fonction **générique** : `V` est le type des valeurs qu’on lui passe. Avec les jours, `V` vaut `"MONDAY" | … | "SUNDAY"` ; TypeScript vérifie que les libellés couvrent ces valeurs, et chaque option garde ce type précis.
 
 Le typage strict a aussitôt révélé deux endroits qui décrivaient un jour ou un public comme une simple chaîne : la liste des créneaux proposés à l’inscription (`EnrollableCourse`) et les horaires du pied de page. Ils utilisent maintenant les mêmes types, et la liste des jours du pied de page, qui recopiait l’ordre de la semaine, lit `DAY_VALUES`.
+
+Le public dit aussi une règle du club, que le code respecte en n’en déduisant que le strict nécessaire : les ados ont de 12 à 16 ans, tous mineurs, et cocher leur créneau à la création d’un compte pré-coche « Mineur » ; le cours adultes commence à 17 ans et peut accueillir des membres encore mineurs, il n’indique donc rien sur la majorité. Il n’y a pas de public « enfants » : le club n’en accueille pas, et la valeur a été retirée de la base plutôt que d’attendre qu’on la choisisse par erreur.
 
 <Callout type="info">
 Le type importé de Prisma (`import type { Day } from "@prisma/client"`) et ces listes ne se remplacent pas : le premier n’est qu’un type, effacé à la compilation, sans liste à parcourir ni libellé. Importer les valeurs de `@prisma/client` dans un composant client y ferait entrer le client Prisma. Les listes partagées restent dans `contracts`, sans dépendance à Prisma.

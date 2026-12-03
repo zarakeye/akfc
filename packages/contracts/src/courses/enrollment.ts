@@ -4,11 +4,12 @@ import type { DayValue } from "#shared/weekday.ts";
 /**
  * Inscription d'un membre à un créneau : ce que le front et le backend partagent.
  *
- * Un créneau pour enfants ou adolescents est un INDICE de minorité : à la création d'un compte,
- * il pré-coche « Mineur » (l'administrateur garde le dernier mot).
+ * Un créneau pour adolescents (12-16 ans) est un INDICE de minorité : à la création d'un compte,
+ * il pré-coche « Mineur » (l'administrateur garde le dernier mot). Un créneau adultes, lui,
+ * n'indique rien : des mineurs peuvent y être inscrits.
  */
 // `satisfies` : TypeScript vérifie que ce sont bien des publics existants, sans élargir le type.
-export const MINOR_AUDIENCES = ["KIDS", "TEENAGERS"] as const satisfies readonly AudienceValue[];
+export const MINOR_AUDIENCES = ["TEENAGERS"] as const satisfies readonly AudienceValue[];
 
 export function isMinorAudience(audience: string): boolean {
   return (MINOR_AUDIENCES as readonly string[]).includes(audience);

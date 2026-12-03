@@ -426,12 +426,13 @@ enum DisciplineType {
 /// Public visé par un cours, un séminaire ou un évènement.
 /// Règle du club, NON appliquée par le code : pas de passage de grade pour
 /// les adolescents.
+/// Pas de public « enfants » : le club n'en accueille pas (valeur KIDS retirée en déc. 2026).
 enum Audience {
-  /// Enfants (typiquement moins de 12 ans).
-  KIDS
-  /// Adolescents (environ 12 à 17 ans).
+  /// Adolescents de 12 à 16 ans (le Tchoy Lee Fut du jeudi). Tous mineurs : cocher un tel
+  /// créneau à la création d'un compte pré-coche « Mineur ».
   TEENAGERS
-  /// Adultes (18 ans et plus).
+  /// Adultes : à partir de 17 ans. Des membres encore mineurs peuvent y être inscrits ; le
+  /// code n'en déduit donc RIEN sur la majorité (c'est l'administrateur qui la renseigne).
   ADULTS
   /// Tous publics.
   ALL_AGES
