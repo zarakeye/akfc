@@ -215,7 +215,7 @@ Ce critère n'est pas théorique : le projet l'applique, et le résultat se voit
 
 (Le formulaire de connexion ne tenait pas la première : nous avons vu au chapitre <Chapitre vers="dev/formulaires/le-modele-hybride-face-au-reel" /> comment elle a été rétablie.)
 
-<DocsTable columnsJson='["Technique","Envoi","Utilisée pour","Exemples"]' rowsJson='[["React Hook Form + server action (useActionState)","handleSubmit valide, puis le formulaire HTML est envoyé à une fonction serveur.","Tout formulaire où la saisie domine, y compris quand une procédure tRPC existe aussi pour l’application mobile.","Connexion, mot de passe (oublié, nouveau, changé), contact, réponse à une demande, catégorie, origine, famille, galerie, profil, groupe, compte, flash info, droit à l’image"],["État contrôlé + mutation tRPC","Le composant assemble l’objet et appelle une procédure.","Formulaires riches : constructeur de pages, éditeurs, plusieurs boutons d’envoi ; dépôt de fichiers.","Discipline, cours, stage, événement, actualité ; dépôt de fichiers ; commentaires"]]' />
+<DocsTable columnsJson='["Technique","Envoi","Utilisée pour","Exemples"]' rowsJson='[["React Hook Form + server action (useActionState)","handleSubmit valide, puis le formulaire HTML est envoyé à une fonction serveur.","Tout formulaire où la saisie domine, y compris quand une procédure tRPC existe aussi pour l’application mobile.","Connexion, mot de passe (oublié, nouveau, changé), contact, réponse à une demande, catégorie, origine, famille, galerie, profil, groupe, compte, flash info, droit à l’image"],["React Hook Form + mutation tRPC","handleSubmit valide avec le schéma partagé, puis le composant transmet l’objet à une procédure.","Formulaires riches : constructeur de pages, éditeurs, plusieurs boutons d’envoi ; dépôt de fichiers.","Cours ; dépôt de fichiers"],["État contrôlé + mutation tRPC (en cours de migration)","Le composant assemble l’objet et appelle une procédure.","Les mêmes formulaires riches, avant leur passage à React Hook Form.","Discipline, stage, événement, actualité ; commentaires"]]' />
 
 La première technique est celle que cette série a construite, de `useActionState` aux pièges du modèle hybride <Cf vers="dev/formulaires/use-action-state" />. La seconde fait appel à **tRPC**, que la partie suivante détaille <Cf vers="dev/api/pourquoi-trpc" /> : une procédure tRPC est une fonction du serveur, typée, que le navigateur appelle comme une fonction locale. Une « mutation » tRPC est une procédure qui modifie des données, au sens de la section 8.1.
 
@@ -225,11 +225,63 @@ Beaucoup de formulaires de la première technique ont aussi une procédure tRPC 
 
 Une procédure existante n’est donc pas une raison de garder un formulaire en tRPC : elle devient simplement la seconde porte du même service.
 
-#### Technique 2 : état contrôlé et mutation tRPC
+#### Technique 2 : React Hook Form et mutation tRPC
 
-Le formulaire d'une discipline contient deux éditeurs du constructeur de pages, des sélecteurs de famille, d'origine et d'instructeur, un sélecteur d'image, et **deux** boutons d'envoi. React Hook Form n'apporte plus grand-chose ici : les valeurs sont des objets (des contenus de blocs), pas des champs texte, et un `<form>` HTML ne saurait pas les transmettre.
+Le formulaire d'un cours contient un constructeur de pages, des sélecteurs de discipline et d'instructeur, deux heures et une liste de prérequis. Ses valeurs ne sont pas toutes des champs texte : le contenu est un document de blocs, un objet qu'un `FormData` ne sait pas transporter. La server action est donc exclue. React Hook Form, lui, ne l'est pas : il tient les valeurs, valide avec le schéma partagé, et laisse le composant envoyer l'objet à une procédure tRPC.
 
-Le composant garde donc chaque valeur dans un état React, vérifie à l'envoi ce qui doit l'être, et transmet un objet complet :
+**Les règles, écrites une fois.** Le schéma vit dans `packages/contracts`, lu par le navigateur et par le serveur. Le formulaire et l'entrée de la procédure partagent les mêmes champs et la même règle « la fin suit le début » ; ils ne diffèrent que par les prérequis, saisis en texte (une ligne par prérequis) et reçus en tableau.
+
+<CodeExample
+  language="ts"
+  filepath="packages/contracts/src/courses/course.schema.ts"
+  filename="course.schema.ts"
+  snippetStart="/** Entrée de `course.create`. */"
+  snippetEnd="export type CourseFormValues = z.infer<typeof courseFormSchema>;"
+  snippetTitle="Deux schémas, les mêmes règles"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Le router du serveur importe `createCourseSchema` au lieu d'écrire le sien : la promesse 1 est tenue par construction.
+
+**Le formulaire.** `useForm` reçoit le schéma par `zodResolver`, et les valeurs de départ :
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/admin/courses/forms/CourseForm.tsx"
+  filename="CourseForm.tsx"
+  snippetStart="  const form = useForm({"
+  snippetEnd="  };"
+  snippetTitle="Les valeurs et les règles confiées à React Hook Form"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+`submitValid` n'est appelée que si le schéma est respecté. Une erreur venue du serveur (un créneau en double, un droit manquant) est rangée dans `errors.root.server` par `setError`, et affichée sous le formulaire ; les erreurs du schéma, elles, s'affichent sous leur champ.
+
+**Les champs maison.** Presque tous les champs sont des composants contrôlés du projet (`DisciplineSelect`, `TimeInput`, `InstructorSelect`, le constructeur de pages) : ils reçoivent `value` et `onChange`, ils n'exposent pas d'élément HTML que React Hook Form pourrait lire seul. `FormField` (le `Controller` de React Hook Form, habillé par les composants de formulaire du projet) fait le lien : il leur passe la valeur et la fonction qui la change.
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/admin/courses/forms/CourseForm.tsx"
+  filename="CourseForm.tsx"
+  snippetStart='            name="beginTime"'
+  snippetEnd="          />"
+  snippetLead="2"
+  snippetTitle="Un composant maison branché par FormField"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+`name` n'est pas une chaîne quelconque : c'est l'une des clés du type des valeurs, et TypeScript refuse un nom de champ qui n'existe pas. `field.value` a le type de ce champ précis (un nombre au format HHMM pour une heure).
+
+**Deux détails qui comptent.**
+
+- **Pas de balise `<form>`.** Le constructeur de pages contient ses propres boutons (ajouter un bloc, choisir une image). Dans un `<form>`, un bouton sans `type="button"` envoie le formulaire. Le bouton d'enregistrement appelle donc directement `form.handleSubmit(submitValid)`.
+- **Le type d'entrée et le type de sortie.** Un schéma Zod a deux types : ce qu'il accepte (*input*) et ce qu'il rend (*output*). Le schéma du contenu donne des valeurs par défaut à certains champs : facultatifs en entrée, toujours présents en sortie. React Hook Form tient les valeurs « en entrée » ; le constructeur de pages attend un contenu complet, d'où une conversion de type, commentée dans le code.
+
+#### L'ancienne technique 2 : un état par champ
+
+Les formulaires de discipline, de stage, d'événement et d'actualité suivent encore l'ancienne façon de faire, en attendant leur passage à React Hook Form. Elle repose sur un raisonnement à moitié juste : « React Hook Form n'apporte plus grand-chose ici : les valeurs sont des objets, et un `<form>` HTML ne saurait pas les transmettre ». La seconde moitié est vraie, elle exclut la server action ; la première ne l'est pas, comme le formulaire du cours vient de le montrer.
+
+Le formulaire d'une discipline contient deux éditeurs du constructeur de pages, des sélecteurs de famille, d'origine et d'instructeur, un sélecteur d'image, et **deux** boutons d'envoi. Le composant garde chaque valeur dans un état React, vérifie à l'envoi ce qui doit l'être, et transmet un objet complet :
 
 ```tsx
 // apps/web/src/features/admin/disciplines/forms/DisciplineForm.tsx (extrait)
@@ -290,7 +342,7 @@ Le composant garde donc chaque valeur dans un état React, vérifie à l'envoi c
   };
 ```
 
-Les vérifications du composant sont du confort, au sens du chapitre <Chapitre vers="dev/formulaires/les-pieges-du-modele-hybride" /> : elles évitent un aller-retour pour une erreur évidente. La procédure, elle, revalide tout avec son schéma, et c'est elle qui refuse un slug déjà utilisé, dont le message s'affiche par le `catch`.
+Les vérifications du composant sont du confort, au sens du chapitre <Chapitre vers="dev/formulaires/les-pieges-du-modele-hybride" /> : elles évitent un aller-retour pour une erreur évidente. La procédure, elle, revalide tout avec son schéma, et c'est elle qui refuse un slug déjà utilisé, dont le message s'affiche par le `catch`. Le défaut est visible : les règles sont écrites deux fois, à la main ici et dans le schéma du serveur, et les erreurs s'affichent en bloc sous le formulaire plutôt que sous leur champ.
 
 Le choix entre brouillon et publication se fait **au bouton** :
 
@@ -363,7 +415,7 @@ Tous les formulaires du projet ne sont pas passés au modèle hybride, et ce n�
 
 #### Choisir sa technique
 
-<DocsTable columnsJson='["Le formulaire…","Choix"]' rowsJson='[["se remplit avec des champs : texte, cases, listes, dates","React Hook Form + server action, avec vérification des droits en tête de l’action et envoi confié à handleSubmit. Si une autre entrée existe (application mobile), la logique va dans un service partagé."],["contient des éditeurs, des objets imbriqués ou plusieurs boutons d’envoi","État contrôlé + mutation, avec un composant de formulaire qui reçoit onSubmit."],["envoie des fichiers, avec préparation et suivi fichier par fichier","Envoi direct au stockage, autorisé par une mutation."],["n’a rien à saisir : un bouton, une bascule","Une mutation, sans formulaire."]]' />
+<DocsTable columnsJson='["Le formulaire…","Choix"]' rowsJson='[["se remplit avec des champs : texte, cases, listes, dates","React Hook Form + server action, avec vérification des droits en tête de l’action et envoi confié à handleSubmit. Si une autre entrée existe (application mobile), la logique va dans un service partagé."],["contient des éditeurs, des objets imbriqués ou plusieurs boutons d’envoi","React Hook Form + mutation, avec le schéma partagé dans packages/contracts et un composant de formulaire qui reçoit onSubmit."],["envoie des fichiers, avec préparation et suivi fichier par fichier","Envoi direct au stockage, autorisé par une mutation."],["n’a rien à saisir : un bouton, une bascule","Une mutation, sans formulaire."]]' />
 
 Dans tous les cas, le schéma Zod partagé reste la référence, et le serveur revalide tout. Le critère de la section 8.5 tient : là où la saisie domine, le formulaire garde le premier rôle ; là où l'objet à enregistrer devient trop riche pour un `<form>`, c'est l'échange de données, et donc tRPC, qui prend le relais.
 

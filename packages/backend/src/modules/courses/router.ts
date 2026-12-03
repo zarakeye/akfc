@@ -8,6 +8,13 @@ import { syncPageMediaReferences } from "#modules/media/services/syncPageMediaRe
 
 import { pageContentSchemaV1 } from "@akfc/contracts/page/index.ts";
 import { hhmmSchema, END_AFTER_BEGIN_MESSAGE } from "@akfc/contracts/time/hhmm.schema.ts";
+import {
+  courseAudienceSchema,
+  courseDaySchema,
+  createCourseSchema,
+  END_AFTER_BEGIN_ISSUE,
+  endAfterBegin,
+} from "@akfc/contracts/courses/course.schema.ts";
 import type { EnrollableCourse } from "@akfc/contracts/courses/enrollment.ts";
 import { assertOwnAvatars } from "#modules/media/services/assertOwnAvatars.service.ts";
 import { assertPublicContentRights } from "#modules/mediaPeople/publicContentRights.service.ts";
@@ -55,42 +62,14 @@ import { assertPublicContentRights } from "#modules/mediaPeople/publicContentRig
 /*                           SHARED VALIDATION SCHEMAS                        */
 /* -------------------------------------------------------------------------- */
 
-const dayEnum = z.enum([
-  "MONDAY",
-  "TUESDAY",
-  "WEDNESDAY",
-  "THURSDAY",
-  "FRIDAY",
-  "SATURDAY",
-  "SUNDAY",
-]);
-
-const audienceEnum = z.enum([
-  "KIDS",
-  "TEENAGERS",
-  "ADULTS",
-  "ALL_AGES",
-]);
-
-// Format HHMM (1830 = 18h30) : schéma partagé avec les séances, dans packages/contracts.
+// Les règles d'un cours vivent dans `@akfc/contracts/courses/course.schema.ts` : le formulaire
+// du panneau de contrôle les applique avant d'envoyer, le serveur ici à la réception.
+const dayEnum = courseDaySchema;
+const audienceEnum = courseAudienceSchema;
 const beginTimeSchema = hhmmSchema;
 const endTimeSchema = hhmmSchema;
 
-const createInput = z
-  .object({
-    disciplineId: z.number().int().positive(),
-    audience: audienceEnum,
-    day: dayEnum,
-    beginTime: beginTimeSchema,
-    endTime: endTimeSchema,
-    instructorId: z.string().trim().min(1).nullable().optional(),
-    requisites: z.array(z.string().trim().min(1)).default([]),
-    content: pageContentSchemaV1,
-  })
-  .refine((data) => data.endTime > data.beginTime, {
-    message: END_AFTER_BEGIN_MESSAGE,
-    path: ["endTime"],
-  });
+const createInput = createCourseSchema;
 
 const updateInput = z
   .object({
@@ -106,16 +85,7 @@ const updateInput = z
     // Changer de discipline reviendrait à recréer un cours (et à invalider
     // l'éventuelle unicité composée déjà établie).
   })
-  .refine(
-    (data) =>
-      data.beginTime === undefined ||
-      data.endTime === undefined ||
-      data.endTime > data.beginTime,
-    {
-      message: END_AFTER_BEGIN_MESSAGE,
-      path: ["endTime"],
-    }
-  );
+  .refine(endAfterBegin, END_AFTER_BEGIN_ISSUE);
 
 /**
  * Créneaux visibles par l'appelant : tous pour un administrateur ; sinon ceux dont la discipline

@@ -11305,7 +11305,7 @@
    "kind": "query",
    "access": "public",
    "file": "packages/backend/src/modules/courses/router.ts",
-   "line": 144,
+   "line": 114,
    "effects": [
     {
      "model": "Course",
@@ -11315,7 +11315,7 @@
       [
        [
         "ctx.prisma.course.findMany",
-        "packages/backend/src/modules/courses/router.ts:145"
+        "packages/backend/src/modules/courses/router.ts:115"
        ]
       ]
      ]
@@ -11327,7 +11327,7 @@
    "kind": "query",
    "access": "admin",
    "file": "packages/backend/src/modules/courses/router.ts",
-   "line": 159,
+   "line": 129,
    "effects": [
     {
      "model": "Course",
@@ -11337,7 +11337,7 @@
       [
        [
         "ctx.prisma.course.findMany",
-        "packages/backend/src/modules/courses/router.ts:160"
+        "packages/backend/src/modules/courses/router.ts:130"
        ]
       ]
      ]
@@ -11350,7 +11350,7 @@
       [
        [
         "ctx.prisma.course.findMany",
-        "packages/backend/src/modules/courses/router.ts:160"
+        "packages/backend/src/modules/courses/router.ts:130"
        ]
       ]
      ]
@@ -11363,7 +11363,7 @@
       [
        [
         "ctx.prisma.course.findMany",
-        "packages/backend/src/modules/courses/router.ts:160"
+        "packages/backend/src/modules/courses/router.ts:130"
        ]
       ]
      ]
@@ -11375,7 +11375,7 @@
    "kind": "query",
    "access": "public",
    "file": "packages/backend/src/modules/courses/router.ts",
-   "line": 184,
+   "line": 154,
    "effects": [
     {
      "model": "Course",
@@ -11385,7 +11385,7 @@
       [
        [
         "ctx.prisma.course.findFirst",
-        "packages/backend/src/modules/courses/router.ts:187"
+        "packages/backend/src/modules/courses/router.ts:157"
        ]
       ]
      ]
@@ -11397,7 +11397,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/courses/router.ts",
-   "line": 201,
+   "line": 171,
    "effects": [
     {
      "model": "Category",
@@ -11407,7 +11407,7 @@
       [
        [
         "ctx.prisma.discipline.findUnique",
-        "packages/backend/src/modules/courses/router.ts:213"
+        "packages/backend/src/modules/courses/router.ts:183"
        ]
       ]
      ]
@@ -11429,7 +11429,7 @@
       [
        [
         "tx.course.create",
-        "packages/backend/src/modules/courses/router.ts:252"
+        "packages/backend/src/modules/courses/router.ts:222"
        ]
       ]
      ]
@@ -11442,7 +11442,7 @@
       [
        [
         "ctx.prisma.discipline.findUnique",
-        "packages/backend/src/modules/courses/router.ts:213"
+        "packages/backend/src/modules/courses/router.ts:183"
        ]
       ]
      ]
@@ -11657,7 +11657,7 @@
       [
        [
         "ctx.prisma.user.findUnique",
-        "packages/backend/src/modules/courses/router.ts:235"
+        "packages/backend/src/modules/courses/router.ts:205"
        ]
       ]
      ]
@@ -11669,7 +11669,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/courses/router.ts",
-   "line": 288,
+   "line": 258,
    "effects": [
     {
      "model": "Course",
@@ -11679,7 +11679,7 @@
       [
        [
         "ctx.prisma.course.findUnique",
-        "packages/backend/src/modules/courses/router.ts:301"
+        "packages/backend/src/modules/courses/router.ts:271"
        ]
       ]
      ]
@@ -11700,7 +11700,7 @@
       [
        [
         "tx.course.update",
-        "packages/backend/src/modules/courses/router.ts:348"
+        "packages/backend/src/modules/courses/router.ts:318"
        ]
       ]
      ]
@@ -11915,7 +11915,7 @@
       [
        [
         "ctx.prisma.user.findUnique",
-        "packages/backend/src/modules/courses/router.ts:318"
+        "packages/backend/src/modules/courses/router.ts:288"
        ]
       ]
      ]
@@ -11927,7 +11927,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/courses/router.ts",
-   "line": 386,
+   "line": 356,
    "effects": [
     {
      "model": "Course",
@@ -11937,7 +11937,7 @@
       [
        [
         "tx.course.delete",
-        "packages/backend/src/modules/courses/router.ts:402"
+        "packages/backend/src/modules/courses/router.ts:372"
        ]
       ]
      ]
@@ -11951,7 +11951,7 @@
       [
        [
         "tx.course.delete",
-        "packages/backend/src/modules/courses/router.ts:402"
+        "packages/backend/src/modules/courses/router.ts:372"
        ],
        [
         "onDelete: Cascade (CourseEnrollment → Course)",
