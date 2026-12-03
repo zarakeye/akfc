@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { disciplineTypeSchema } from "@akfc/contracts/shared/disciplineType.ts";
+import { createDisciplineSchema, disciplineFields } from "@akfc/contracts/disciplines/discipline.schema.ts";
 
 import { router, protectedProcedure, publicProcedure } from "#trpc/core.ts";
 import { isAdmin } from "#trpc/middleware.ts";
@@ -14,8 +15,7 @@ import {
   setFolderLabel,
 } from "#modules/storage/storageSegments.ts";
 
-import { pageContentSchemaV1, parsePageContentV1 } from "@akfc/contracts/page/index.ts";
-import { slugSchema } from "@akfc/contracts/slug/slug.schema.ts";
+import { parsePageContentV1 } from "@akfc/contracts/page/index.ts";
 import { assertOwnAvatars } from "#modules/media/services/assertOwnAvatars.service.ts";
 import { assertPublicContentRights, assertPublicMediaRights } from "#modules/mediaPeople/publicContentRights.service.ts";
 
@@ -86,73 +86,30 @@ import { assertPublicContentRights, assertPublicMediaRights } from "#modules/med
 
 const disciplineTypeEnum = disciplineTypeSchema;
 
-const createInput = z.object({
-  name: z.string().trim().min(1).max(120),
-  slug: slugSchema,
-  type: disciplineTypeEnum,
-
-  // ID de la famille de disciplines (relation vers le modèle
-  // DisciplineFamily). Nullable : une discipline peut ne pas être
-  // rattachée à une famille (création progressive).
-  familyId: z.number().int().positive().nullable().optional(),
-
-  school: z.string().trim().min(1).max(120).nullable().optional(),
-  classification: z.string().trim().min(1).max(120).nullable().optional(),
-
-  // ID de l'origine culturelle (relation vers le modèle Origin).
-  // Nullable : une discipline peut ne pas avoir d'origine renseignée
-  // (création progressive — on lie l'origine plus tard).
-  originId: z.number().int().positive().nullable().optional(),
-
-  // Composite Json du PageBuilder pour la page de présentation de la
-  // discipline. Requis au create — le frontend envoie au minimum
-  // `emptyPageContentV1()` si l'admin n'a rien rédigé.
-  description: pageContentSchemaV1,
-
-  // Présentation synthétique pour l'accueil. Optionnelle : la colonne a un
-  // composite vide par défaut, et un formulaire qui ne la renseigne pas doit
-  // continuer de fonctionner.
-  summary: pageContentSchemaV1.optional(),
-
-  // Image de la carte d'accueil. Nullable : une discipline peut ne pas en
-  // avoir, et la carte se rend alors sans illustration.
-  summaryMediaId: z.string().min(1).nullable().optional(),
-
-  categoryId: z.number().int().positive(),
-  instructorId: z.string().trim().min(1),
-  publicationDate: z.coerce.date().nullable().optional(),
-});
+// Les règles d'une discipline vivent dans `@akfc/contracts/disciplines/discipline.schema.ts` : le
+// formulaire du panneau de contrôle les applique avant d'envoyer, le serveur ici à la réception.
+const createInput = createDisciplineSchema;
 
 const updateInput = z.object({
   id: z.number().int().positive(),
-  name: z.string().trim().min(1).max(120).optional(),
-  slug: slugSchema.optional(),
+  name: disciplineFields.name.optional(),
+  slug: disciplineFields.slug.optional(),
   type: disciplineTypeEnum.optional(),
 
-  // familyId nullable + optional : permet d'attacher, détacher, ou
-  // ne pas toucher selon `undefined` vs `null` vs un id.
-  familyId: z.number().int().positive().nullable().optional(),
+  // nullable + optional : permet d'attacher, détacher, ou ne pas toucher selon `undefined` vs
+  // `null` vs un id.
+  familyId: createDisciplineSchema.shape.familyId,
+  school: createDisciplineSchema.shape.school,
+  classification: createDisciplineSchema.shape.classification,
+  originId: createDisciplineSchema.shape.originId,
 
-  school: z.string().trim().min(1).max(120).nullable().optional(),
-  classification: z.string().trim().min(1).max(120).nullable().optional(),
+  // Non fournis = inchangés. Fournis, la synchronisation des médias s'applique.
+  description: disciplineFields.description.optional(),
+  summary: disciplineFields.summary.optional(),
+  summaryMediaId: createDisciplineSchema.shape.summaryMediaId,
 
-  // originId nullable + optional : permet d'attacher, détacher, ou
-  // ne pas toucher selon `undefined` vs `null` vs un id.
-  originId: z.number().int().positive().nullable().optional(),
-
-  // description optional : si non fourni, le composite reste tel qu'il
-  // est en DB. Si fourni, la sync transactionnelle s'applique.
-  description: pageContentSchemaV1.optional(),
-
-  // summary optional, même logique que description : non fourni = inchangé.
-  summary: pageContentSchemaV1.optional(),
-
-  // nullable + optional : permet d'attacher, de détacher, ou de ne pas
-  // toucher, selon `undefined` vs `null` vs un identifiant.
-  summaryMediaId: z.string().min(1).nullable().optional(),
-
-  instructorId: z.string().trim().min(1).optional(),
-  publicationDate: z.coerce.date().nullable().optional(),
+  instructorId: disciplineFields.instructorId.optional(),
+  publicationDate: createDisciplineSchema.shape.publicationDate,
   // Note : `categoryId` volontairement absent — non modifiable.
 });
 

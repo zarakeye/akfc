@@ -254,16 +254,14 @@ Le **finder** est l’explorateur de fichiers du panneau de contrôle : des doss
 
 Les deux exemples précédents sont courts. Une écriture réelle accumule plus d’étapes ; `discipline.create`, qu’un administrateur appelle depuis le panneau de contrôle, les montre toutes.
 
-**1. L’entrée est validée par Zod.** Le schéma décrit chaque champ, et tRPC refuse la requête avant même d’exécuter la procédure si l’entrée ne le respecte pas. Le type TypeScript de l’entrée est déduit du schéma : une seule déclaration sert de validation et de type.
+**1. L’entrée est validée par Zod.** Le schéma décrit chaque champ, et tRPC refuse la requête avant même d’exécuter la procédure si l’entrée ne le respecte pas. Le type TypeScript de l’entrée est déduit du schéma : une seule déclaration sert de validation et de type. Le schéma vit dans `packages/contracts`, parce que le formulaire du panneau de contrôle l’applique aussi avant d’envoyer <Cf vers="dev/formulaires/choisir-son-modele" section="8.6 — Les deux techniques du projet" /> :
 
 <CodeExample
   language="ts"
-  filepath="packages/backend/src/modules/disciplines/router.ts"
-  filename="router.ts"
-  snippetStart="/*                           SHARED VALIDATION SCHEMAS                        */"
-  snippetLead="1"
-  snippetEnd="// avoir, et la carte se rend alors sans illustration."
-  snippetHighlight="1-4"
+  filepath="packages/contracts/src/disciplines/discipline.schema.ts"
+  filename="discipline.schema.ts"
+  snippetStart="/** Entrée de `discipline.create`. */"
+  snippetEnd="});"
   snippetTitle="Le schéma d’entrée de discipline.create"
   fullFileTitle="Voir le fichier complet"
 />
