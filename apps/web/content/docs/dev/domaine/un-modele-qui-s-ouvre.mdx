@@ -116,16 +116,16 @@ D’où la règle « **au moins un des trois** » : `disciplineId`, `externalDis
   codeJson='"// Stage d’armes de Tchoy Lee Fut : une discipline du club\n{ disciplineId: 5, externalDisciplineLabel: null, originId: null }\n\n// Calligraphie chinoise, par un calligraphe invité\n{ disciplineId: null, externalDisciplineLabel: \"Calligraphie chinoise\", originId: 3 }\n\n// Journée culturelle sur le Fujian\n{ disciplineId: null, externalDisciplineLabel: null, originId: 7 }"'
 />
 
-La règle se vérifie à **deux endroits**, et la différence entre les deux est une leçon en soi. À la création, toutes les valeurs sont dans la requête : un `refine` du schéma Zod peut décider seul.
+La règle se vérifie à **deux endroits**, et la différence entre les deux est une leçon en soi. À la création, toutes les valeurs sont dans la requête : un `refine` du schéma Zod peut décider seul. La règle est une fonction du schéma partagé, que le formulaire du stage applique aussi avant d’envoyer :
 
 <CodeExample
   language="ts"
-  filepath="packages/backend/src/modules/seminars/router.ts"
-  filename="router.ts"
-  snippetStart="(data.disciplineId !== null && data.disciplineId !== undefined) ||"
+  filepath="packages/contracts/src/seminars/seminar.schema.ts"
+  filename="seminar.schema.ts"
+  snippetStart="    (data.disciplineId !== null && data.disciplineId !== undefined) ||"
   snippetLead="2"
-  snippetEnd=");"
-  snippetTitle="seminar.create : la règle, dans le schéma"
+  snippetEnd="  );"
+  snippetTitle="hasSeminarAttachment : la règle, dans le schéma partagé"
   fullFileTitle="Voir le fichier complet"
 />
 

@@ -2,13 +2,20 @@ import { Prisma, type PrismaClient } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { audienceSchema } from "@akfc/contracts/shared/audience.ts";
+import {
+  createSeminarSchema,
+  DUPLICATE_CO_ANIMATOR_ISSUE,
+  noDuplicateCoAnimator,
+  PRIMARY_IS_CO_ANIMATOR_ISSUE,
+  primaryIsNotCoAnimator,
+  seminarFields,
+} from "@akfc/contracts/seminars/seminar.schema.ts";
 
 import { router, protectedProcedure, publicProcedure } from "#trpc/core.ts";
 import { isAdmin } from "#trpc/middleware.ts";
 import { syncPageMediaReferences } from "#modules/media/services/syncPageMediaReferences.service.ts";
 
-import { pageContentSchemaV1, parsePageContentV1 } from "@akfc/contracts/page/index.ts";
-import { slugSchema } from "@akfc/contracts/slug/slug.schema.ts";
+import { parsePageContentV1 } from "@akfc/contracts/page/index.ts";
 import { assertOwnAvatars } from "#modules/media/services/assertOwnAvatars.service.ts";
 import { assertPublicContentRights, assertPublicMediaRights } from "#modules/mediaPeople/publicContentRights.service.ts";
 
@@ -76,77 +83,9 @@ import { assertPublicContentRights, assertPublicMediaRights } from "#modules/med
 
 const audienceEnum = audienceSchema;
 
-const userIdSchema = z.string().trim().min(1);
-
-/**
- * `coAnimatorIds` doit :
- *   - ne pas contenir de doublons
- *   - ne pas contenir le `primaryAnimatorId` (déjà principal, pas co)
- * Ces deux règles sont appliquées au niveau de l'objet parent via `.refine`.
- */
-const coAnimatorIdsSchema = z.array(userIdSchema).default([]);
-
-const createInput = z
-  .object({
-    // Trois champs de rattachement, tous optionnels en Zod —
-    // au moins un requis via `.refine` en bas du schema.
-    disciplineId: z.number().int().positive().nullable().optional(),
-    externalDisciplineLabel: z
-      .string()
-      .trim()
-      .min(1)
-      .max(120)
-      .nullable()
-      .optional(),
-    originId: z.number().int().positive().nullable().optional(),
-
-    label: z.string().trim().min(1).max(255),
-    slug: slugSchema,
-    audience: audienceEnum,
-
-    // Composites Json typés au PageBuilder. Requis au create — le
-    // frontend envoie `emptyPageContentV1()` au minimum.
-    description: pageContentSchemaV1,
-    program: pageContentSchemaV1,
-    // Résumé pour la carte d'agenda. Optionnel : la colonne a un composite
-    // vide par défaut, et un formulaire qui ne le renseigne pas doit
-    // continuer de fonctionner.
-    summary: pageContentSchemaV1.optional(),
-    summaryMediaId: z.string().min(1).nullable().optional(),
-
-    preRegistered: z.array(userIdSchema).default([]),
-    primaryAnimatorId: userIdSchema,
-    coAnimatorIds: coAnimatorIdsSchema,
-    // Date de publication éditoriale. null/absent = brouillon (non visible
-    // publiquement). Une date = publié/programmé. Cohérent avec Post/Event.
-    publicationDate: z.coerce.date().nullable().optional(),
-  })
-  .refine(
-    (data) => !data.coAnimatorIds.includes(data.primaryAnimatorId),
-    {
-      message: "L’animateur principal ne peut pas être aussi co-animateur.",
-      path: ["coAnimatorIds"],
-    },
-  )
-  .refine(
-    (data) => new Set(data.coAnimatorIds).size === data.coAnimatorIds.length,
-    {
-      message: "Un co-animateur est sélectionné deux fois.",
-      path: ["coAnimatorIds"],
-    },
-  )
-  .refine(
-    (data) =>
-      (data.disciplineId !== null && data.disciplineId !== undefined) ||
-      (data.externalDisciplineLabel !== null &&
-        data.externalDisciplineLabel !== undefined) ||
-      (data.originId !== null && data.originId !== undefined),
-    {
-      message:
-        "Indiquez une discipline (du club ou extérieure) ou une origine.",
-      path: ["disciplineId"],
-    },
-  );
+// Les règles d'un stage vivent dans `@akfc/contracts/seminars/seminar.schema.ts` : le formulaire
+// du panneau de contrôle les applique avant d'envoyer, le serveur ici à la réception.
+const createInput = createSeminarSchema;
 
 const updateInput = z
   .object({
@@ -155,55 +94,27 @@ const updateInput = z
     // Les trois champs de rattachement deviennent modifiables (cf. v2).
     // Validation « au moins un des trois » faite en router après merge
     // avec l'état actuel en DB, parce que Zod ne peut pas le savoir seul.
-    disciplineId: z.number().int().positive().nullable().optional(),
-    externalDisciplineLabel: z
-      .string()
-      .trim()
-      .min(1)
-      .max(120)
-      .nullable()
-      .optional(),
-    originId: z.number().int().positive().nullable().optional(),
+    disciplineId: seminarFields.disciplineId.optional(),
+    externalDisciplineLabel: createSeminarSchema.shape.externalDisciplineLabel,
+    originId: seminarFields.originId.optional(),
 
-    label: z.string().trim().min(1).max(255).optional(),
-    slug: slugSchema.optional(),
+    label: seminarFields.label.optional(),
+    slug: seminarFields.slug.optional(),
     audience: audienceEnum.optional(),
 
-    description: pageContentSchemaV1.optional(),
-    program: pageContentSchemaV1.optional(),
-    summary: pageContentSchemaV1.optional(),
-    summaryMediaId: z.string().min(1).nullable().optional(),
+    description: seminarFields.description.optional(),
+    program: seminarFields.program.optional(),
+    summary: seminarFields.summary.optional(),
+    summaryMediaId: seminarFields.summaryMediaId.optional(),
 
-    preRegistered: z.array(userIdSchema).optional(),
-    primaryAnimatorId: userIdSchema.optional(),
-    coAnimatorIds: z.array(userIdSchema).optional(),
-    publicationDate: z.coerce.date().nullable().optional(),
+    preRegistered: z.array(z.string().trim().min(1)).optional(),
+    primaryAnimatorId: seminarFields.primaryAnimatorId.optional(),
+    coAnimatorIds: seminarFields.coAnimatorIds.optional(),
+    publicationDate: createSeminarSchema.shape.publicationDate,
   })
-  .refine(
-    (data) => {
-      // Si les deux champs sont fournis, on revalide la cohérence.
-      if (
-        data.primaryAnimatorId !== undefined &&
-        data.coAnimatorIds !== undefined
-      ) {
-        return !data.coAnimatorIds.includes(data.primaryAnimatorId);
-      }
-      return true;
-    },
-    {
-      message: "L’animateur principal ne peut pas être aussi co-animateur.",
-      path: ["coAnimatorIds"],
-    },
-  )
-  .refine(
-    (data) =>
-      data.coAnimatorIds === undefined ||
-      new Set(data.coAnimatorIds).size === data.coAnimatorIds.length,
-    {
-      message: "Un co-animateur est sélectionné deux fois.",
-      path: ["coAnimatorIds"],
-    },
-  );
+  // Les règles sur les animateurs ne se déclenchent que si la requête fournit les champs concernés.
+  .refine(primaryIsNotCoAnimator, PRIMARY_IS_CO_ANIMATOR_ISSUE)
+  .refine(noDuplicateCoAnimator, DUPLICATE_CO_ANIMATOR_ISSUE);
 
 /* -------------------------------------------------------------------------- */
 /*                             INTERNAL HELPERS                               */

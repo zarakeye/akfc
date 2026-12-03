@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Event } from "@prisma/client";
 
@@ -10,10 +10,7 @@ import { AUDIENCE_LABELS, optionsOf } from "#lib/format/index.ts";
 import { fromDatetimeLocalValue, toDatetimeLocalValue } from "#lib/time/datetimeLocal.ts";
 
 import { PageBuilder } from "#features/page-builder/index.ts";
-import {
-  SummaryFieldset,
-  useSummaryLimits,
-} from "#features/admin/common/SummaryFieldset.tsx";
+import { SummaryFormFields, useSummaryLimitCheck } from "#features/admin/common/SummaryFormFields.tsx";
 import { useAutoSlug } from "#features/admin/common/hooks/useAutoSlug.ts";
 import { finderStorageAdapter } from "#features/finder-adapters/storage/finderStorage.adapter.ts";
 import { APP_ROOT } from "@akfc/config/app.ts";
@@ -33,7 +30,6 @@ import { InstructorSelect } from "#features/admin/common/components/InstructorSe
 import {
   emptyPageContentV1,
   parsePageContentV1,
-  plainTextFromPageContentV1,
   type PageContentV1,
 } from "@akfc/contracts/page/index.ts";
 import {
@@ -149,18 +145,14 @@ export function EventForm({
     setLabelDraft("");
   };
 
-  // Le résumé et son image, lus en direct : pour la présentation synthétique et sa limite.
-  const summary = useWatch({ control: form.control, name: "summary" }) as PageContentV1;
-  const summaryMediaId = useWatch({ control: form.control, name: "summaryMediaId" });
-  const { maxChars: summaryMaxChars } = useSummaryLimits();
+  const summaryTooLong = useSummaryLimitCheck("le contenu complet");
 
   // N'est appelée que si le schéma est respecté.
   const submitValid = async (values: EventFormValues) => {
     // La limite du résumé est un réglage du site, lu au chargement : pas une règle du schéma.
-    if (plainTextFromPageContentV1(values.summary as PageContentV1).length > summaryMaxChars) {
-      form.setError("summary", {
-        message: `La présentation synthétique dépasse la limite de ${summaryMaxChars} caractères. Raccourcissez-la — le détail a sa place dans le contenu complet.`,
-      });
+    const tooLong = summaryTooLong(values.summary as PageContentV1);
+    if (tooLong) {
+      form.setError("summary", { message: tooLong });
       return;
     }
     try {
@@ -458,7 +450,7 @@ export function EventForm({
           )}
         </fieldset>
 
-        <SummaryFieldset
+        <SummaryFormFields
           legend="Présentation synthétique (page Agenda)"
           help={
             <>
@@ -467,14 +459,7 @@ export function EventForm({
               événement ne figure pas à l&apos;agenda.
             </>
           }
-          summary={summary}
-          onSummaryChange={(next) => form.setValue("summary", next, { shouldDirty: true })}
-          mediaId={summaryMediaId}
-          onMediaIdChange={(next) => form.setValue("summaryMediaId", next, { shouldDirty: true })}
         />
-        {errors.summary?.message && (
-          <p className="-mt-4 text-sm text-destructive">{errors.summary.message}</p>
-        )}
 
         {/* ── Action ──────────────────────────────────────────────────── */}
         {errors.root?.server && (

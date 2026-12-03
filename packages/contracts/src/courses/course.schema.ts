@@ -14,7 +14,7 @@ import { daySchema } from "#shared/weekday.ts";
  * Les deux schémas partagent les mêmes champs (`courseFields`) et la même règle « la fin suit
  * le début ». Ils ne diffèrent que par les prérequis : le formulaire les saisit en texte, une
  * ligne par prérequis (`requisitesText`), le serveur les reçoit en tableau (`requisites`).
- * `requisitesFromText` fait le passage de l'un à l'autre.
+ * `linesFromText` (`#shared/lines.ts`) fait le passage de l'un à l'autre.
  */
 
 /** Les champs communs au formulaire et à l'entrée du serveur. */
@@ -58,11 +58,3 @@ export const courseFormSchema = z
   .refine(endAfterBegin, END_AFTER_BEGIN_ISSUE);
 
 export type CourseFormValues = z.infer<typeof courseFormSchema>;
-
-/** Le texte saisi (une ligne par prérequis) devient un tableau, sans lignes vides. */
-export function requisitesFromText(text: string): string[] {
-  return text
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
-}

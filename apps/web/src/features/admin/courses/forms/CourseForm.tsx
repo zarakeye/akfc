@@ -28,10 +28,10 @@ import {
 } from "@akfc/contracts/page/index.ts";
 import {
   courseFormSchema,
-  requisitesFromText,
   type CourseFormValues,
   type CreateCourseInput,
 } from "@akfc/contracts/courses/course.schema.ts";
+import { linesFromText, textFromLines } from "@akfc/contracts/shared/lines.ts";
 import { AUDIENCE_VALUES, type AudienceValue } from "@akfc/contracts/shared/audience.ts";
 import { DAY_VALUES, type DayValue } from "@akfc/contracts/shared/weekday.ts";
 
@@ -68,7 +68,7 @@ function defaultValuesFor(initial?: Course): CourseFormValues {
     beginTime: initial?.beginTime ?? 1800,
     endTime: initial?.endTime ?? 1930,
     instructorId: initial?.instructorId ?? null,
-    requisitesText: (initial?.requisites ?? []).join("\n"),
+    requisitesText: textFromLines(initial?.requisites ?? []),
     // Un contenu invalide ou ancien en base devient un contenu vide plutôt que de casser le formulaire.
     content: initial ? parsePageContentV1(initial.content) : emptyPageContentV1(),
   };
@@ -76,7 +76,7 @@ function defaultValuesFor(initial?: Course): CourseFormValues {
 
 /** Les valeurs du formulaire deviennent l'entrée du serveur : les prérequis passent du texte au tableau. */
 function toCourseInput({ requisitesText, ...rest }: CourseFormValues): CourseFormInput {
-  return { ...rest, requisites: requisitesFromText(requisitesText) };
+  return { ...rest, requisites: linesFromText(requisitesText) };
 }
 
 /* ─────────────────────────────────────────────────────────────────────── */
