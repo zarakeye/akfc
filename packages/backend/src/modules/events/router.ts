@@ -2,13 +2,13 @@ import { Prisma, type PrismaClient } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { audienceSchema } from "@akfc/contracts/shared/audience.ts";
+import { createEventSchema, eventFields } from "@akfc/contracts/events/event.schema.ts";
 
 import { router, protectedProcedure, publicProcedure } from "#trpc/core.ts";
 import { isAdmin } from "#trpc/middleware.ts";
 import { syncPageMediaReferences } from "#modules/media/services/syncPageMediaReferences.service.ts";
 
-import { pageContentSchemaV1, parsePageContentV1 } from "@akfc/contracts/page/index.ts";
-import { slugSchema } from "@akfc/contracts/slug/slug.schema.ts";
+import { parsePageContentV1 } from "@akfc/contracts/page/index.ts";
 import { assertOwnAvatars } from "#modules/media/services/assertOwnAvatars.service.ts";
 import { assertPublicContentRights, assertPublicMediaRights } from "#modules/mediaPeople/publicContentRights.service.ts";
 
@@ -69,64 +69,27 @@ import { assertPublicContentRights, assertPublicMediaRights } from "#modules/med
 
 const audienceEnum = audienceSchema;
 
-const userIdSchema = z.string().trim().min(1);
-
-const createInput = z
-  .object({
-    label: z.string().trim().min(1).max(255),
-    slug: slugSchema,
-    content: pageContentSchemaV1,
-    // Résumé pour la carte d'agenda, même logique que pour les stages.
-    summary: pageContentSchemaV1.optional(),
-    summaryMediaId: z.string().min(1).nullable().optional(),
-    audience: audienceEnum,
-
-    // Rattachements, tous optionnels en Zod — au moins un requis via
-    // `.refine` en bas.
-    //
-    // Un événement présente 0..N disciplines ENSEIGNÉES (forum des
-    // associations, démonstration multi-disciplines) et 0..N disciplines non
-    // enseignées (« Calligraphie chinoise »).
-    disciplineIds: z.array(z.number().int().positive()).optional(),
-    externalDisciplineLabels: z
-      .array(z.string().trim().min(1).max(120))
-      .optional(),
-    originId: z.number().int().positive().nullable().optional(),
-
-    organizerId: userIdSchema,
-    publicationDate: z.coerce.date().nullable().optional(),
-  })
-  .refine(
-    (data) =>
-      (data.disciplineIds ?? []).length > 0 ||
-      (data.externalDisciplineLabels ?? []).length > 0 ||
-      (data.originId !== null && data.originId !== undefined),
-    {
-      message:
-        "Indiquez au moins une discipline (du club ou extérieure) ou une origine.",
-      path: ["disciplineIds"],
-    },
-  );
+// Les règles d'un événement vivent dans `@akfc/contracts/events/event.schema.ts` : le formulaire
+// du panneau de contrôle les applique avant d'envoyer, le serveur ici à la réception.
+const createInput = createEventSchema;
 
 const updateInput = z.object({
   id: z.number().int().positive(),
-  label: z.string().trim().min(1).max(255).optional(),
-  slug: slugSchema.optional(),
-  content: pageContentSchemaV1.optional(),
-  summary: pageContentSchemaV1.optional(),
-  summaryMediaId: z.string().min(1).nullable().optional(),
+  label: eventFields.label.optional(),
+  slug: eventFields.slug.optional(),
+  content: eventFields.content.optional(),
+  summary: eventFields.summary.optional(),
+  summaryMediaId: eventFields.summaryMediaId.optional(),
   audience: audienceEnum.optional(),
 
   // Validation « au moins un des trois » faite en router après merge
   // avec l'état actuel en DB (Zod ne connaît pas l'état actuel).
-  disciplineIds: z.array(z.number().int().positive()).optional(),
-  externalDisciplineLabels: z
-    .array(z.string().trim().min(1).max(120))
-    .optional(),
-  originId: z.number().int().positive().nullable().optional(),
+  disciplineIds: eventFields.disciplineIds.optional(),
+  externalDisciplineLabels: eventFields.externalDisciplineLabels.optional(),
+  originId: eventFields.originId.optional(),
 
-  organizerId: userIdSchema.optional(),
-  publicationDate: z.coerce.date().nullable().optional(),
+  organizerId: eventFields.organizerId.optional(),
+  publicationDate: createEventSchema.shape.publicationDate,
 });
 
 /* -------------------------------------------------------------------------- */
