@@ -6,7 +6,7 @@ import "./globals.css";
 import "#styles/tiptap-variables.css";
 import "#styles/dark.css";
 import { cookies } from "next/headers";
-import { THEME_COOKIE } from "#features/theme/theme.ts";
+import { THEME_COOKIE, resolveTheme } from "#features/theme/theme.ts";
 import { prisma } from "@akfc/backend/prisma.ts"
 import { AppProviders } from "#app/providers.tsx"
 import { SessionLoader } from "#features/auth/SessionLoader.tsx"
@@ -116,11 +116,18 @@ export default async function RootLayout({
   //
   // `updatedAt` fait une clé naturelle : la colonne existe déjà et change
   // exactement quand il le faut.
-  const isDark = (await cookies()).get(THEME_COOKIE)?.value === "dark";
-
   // Session lue ici, côté serveur : le header s'affiche d'emblée connecté ou non (voir
   // SessionLoader / useCurrentUser). Base indisponible → visiteur anonyme, pas d'erreur.
   const initialSession = await getSessionFromRequest().catch(() => null);
+
+  // Le thème : celui du compte pour un membre connecté, sinon celui du cookie, sinon sombre.
+  const memberId = initialSession?.user?.id;
+  const memberDarkMode = memberId
+    ? ((await prisma.preferences
+        .findUnique({ where: { userId: memberId }, select: { darkMode: true } })
+        .catch(() => null))?.darkMode ?? null)
+    : null;
+  const isDark = resolveTheme(memberDarkMode, (await cookies()).get(THEME_COOKIE)?.value) === "dark";
 
   // La démo (DEMO_MODE=1) : son panneau sur toutes les pages. Hors démo, rien.
   const demoInfo = getDemoInfo();
@@ -130,7 +137,8 @@ export default async function RootLayout({
     : "akfc-site-style";
 
   return (
-    // Thème lu dans le cookie du visiteur : la classe `dark` est posée dès le HTML serveur.
+    // Thème décidé sur le serveur (compte, sinon cookie, sinon sombre) : la classe `dark` est
+    // posée dès le HTML envoyé.
     // suppressHydrationWarning : l'interrupteur change ensuite la classe côté client, sans
     // nouveau rendu serveur ; React ne doit pas s'en plaindre.
     <html lang="fr" className={isDark ? "dark" : undefined} suppressHydrationWarning>

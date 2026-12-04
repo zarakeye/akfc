@@ -5437,11 +5437,52 @@
    ],
    "emails": []
   },
+  "user.setMyTheme": {
+   "kind": "mutation",
+   "access": "membre",
+   "file": "packages/backend/src/modules/users/router.ts",
+   "line": 325,
+   "effects": [
+    {
+     "model": "Preferences",
+     "op": "create",
+     "fields": [
+      "darkMode",
+      "userId"
+     ],
+     "trails": [
+      [
+       [
+        "ctx.prisma.preferences.upsert",
+        "packages/backend/src/modules/users/router.ts:329"
+       ]
+      ]
+     ]
+    },
+    {
+     "model": "Preferences",
+     "op": "update",
+     "fields": [
+      "darkMode",
+      "userId"
+     ],
+     "trails": [
+      [
+       [
+        "ctx.prisma.preferences.upsert",
+        "packages/backend/src/modules/users/router.ts:329"
+       ]
+      ]
+     ]
+    }
+   ],
+   "emails": []
+  },
   "user.getCurrentUserProfile": {
    "kind": "query",
    "access": "membre",
    "file": "packages/backend/src/modules/users/router.ts",
-   "line": 321,
+   "line": 337,
    "effects": [
     {
      "model": "User",
@@ -5451,7 +5492,7 @@
       [
        [
         "ctx.prisma.user.findUnique",
-        "packages/backend/src/modules/users/router.ts:324"
+        "packages/backend/src/modules/users/router.ts:340"
        ]
       ]
      ]
@@ -5463,7 +5504,7 @@
    "kind": "query",
    "access": "admin",
    "file": "packages/backend/src/modules/users/router.ts",
-   "line": 339,
+   "line": 355,
    "effects": [
     {
      "model": "User",
@@ -5473,7 +5514,7 @@
       [
        [
         "ctx.prisma.user.findUnique",
-        "packages/backend/src/modules/users/router.ts:343"
+        "packages/backend/src/modules/users/router.ts:359"
        ]
       ]
      ]
@@ -5485,7 +5526,7 @@
    "kind": "query",
    "access": "membre",
    "file": "packages/backend/src/modules/users/router.ts",
-   "line": 365,
+   "line": 381,
    "effects": [
     {
      "model": "Folder",
@@ -5529,7 +5570,7 @@
       [
        [
         "ctx.prisma.user.findUnique",
-        "packages/backend/src/modules/users/router.ts:368"
+        "packages/backend/src/modules/users/router.ts:384"
        ]
       ],
       [
@@ -5561,7 +5602,7 @@
    "kind": "mutation",
    "access": "membre",
    "file": "packages/backend/src/modules/users/router.ts",
-   "line": 397,
+   "line": 413,
    "effects": [
     {
      "model": "ImageConsentForm",
@@ -5797,7 +5838,7 @@
       [
        [
         "tx.user.update",
-        "packages/backend/src/modules/users/router.ts:424"
+        "packages/backend/src/modules/users/router.ts:440"
        ]
       ]
      ]
@@ -5809,7 +5850,7 @@
    "kind": "query",
    "access": "admin",
    "file": "packages/backend/src/modules/users/router.ts",
-   "line": 449,
+   "line": 465,
    "effects": [
     {
      "model": "Event",
@@ -5819,7 +5860,7 @@
       [
        [
         "ctx.prisma.user.findMany",
-        "packages/backend/src/modules/users/router.ts:450"
+        "packages/backend/src/modules/users/router.ts:466"
        ]
       ]
      ]
@@ -5832,7 +5873,7 @@
       [
        [
         "ctx.prisma.user.findMany",
-        "packages/backend/src/modules/users/router.ts:450"
+        "packages/backend/src/modules/users/router.ts:466"
        ]
       ]
      ]
@@ -5845,7 +5886,7 @@
       [
        [
         "ctx.prisma.user.findMany",
-        "packages/backend/src/modules/users/router.ts:450"
+        "packages/backend/src/modules/users/router.ts:466"
        ]
       ]
      ]
@@ -5858,7 +5899,7 @@
       [
        [
         "ctx.prisma.user.findMany",
-        "packages/backend/src/modules/users/router.ts:450"
+        "packages/backend/src/modules/users/router.ts:466"
        ]
       ]
      ]
@@ -5870,7 +5911,7 @@
    "kind": "query",
    "access": "admin",
    "file": "packages/backend/src/modules/users/router.ts",
-   "line": 491,
+   "line": 507,
    "effects": [
     {
      "model": "Course",
@@ -5880,7 +5921,7 @@
       [
        [
         "ctx.prisma.user.findMany",
-        "packages/backend/src/modules/users/router.ts:492"
+        "packages/backend/src/modules/users/router.ts:508"
        ]
       ]
      ]
@@ -5893,7 +5934,7 @@
       [
        [
         "ctx.prisma.user.findMany",
-        "packages/backend/src/modules/users/router.ts:492"
+        "packages/backend/src/modules/users/router.ts:508"
        ]
       ]
      ]
@@ -5906,7 +5947,7 @@
       [
        [
         "ctx.prisma.user.findMany",
-        "packages/backend/src/modules/users/router.ts:492"
+        "packages/backend/src/modules/users/router.ts:508"
        ]
       ]
      ]
@@ -5919,7 +5960,7 @@
       [
        [
         "ctx.prisma.user.findMany",
-        "packages/backend/src/modules/users/router.ts:492"
+        "packages/backend/src/modules/users/router.ts:508"
        ]
       ]
      ]
@@ -5931,7 +5972,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/users/router.ts",
-   "line": 517,
+   "line": 533,
    "effects": [
     {
      "model": "SiteSettings",
@@ -5941,7 +5982,7 @@
       [
        [
         "ctx.prisma.siteSettings.findUnique",
-        "packages/backend/src/modules/users/router.ts:526"
+        "packages/backend/src/modules/users/router.ts:542"
        ]
       ]
      ]
@@ -5956,7 +5997,7 @@
       [
        [
         "ctx.prisma.user.update",
-        "packages/backend/src/modules/users/router.ts:532"
+        "packages/backend/src/modules/users/router.ts:548"
        ]
       ]
      ]
@@ -5968,7 +6009,7 @@
    "kind": "query",
    "access": "membre",
    "file": "packages/backend/src/modules/users/router.ts",
-   "line": 545,
+   "line": 561,
    "effects": [
     {
      "model": "User",
@@ -5978,7 +6019,7 @@
       [
        [
         "ctx.prisma.user.findMany",
-        "packages/backend/src/modules/users/router.ts:547"
+        "packages/backend/src/modules/users/router.ts:563"
        ]
       ]
      ]
@@ -47502,6 +47543,19 @@
    "file": "apps/web/src/app/layout.tsx",
    "line": 93,
    "effects": [
+    {
+     "model": "Preferences",
+     "op": "read",
+     "fields": [],
+     "trails": [
+      [
+       [
+        "prisma.preferences .findUnique",
+        "apps/web/src/app/layout.tsx:126"
+       ]
+      ]
+     ]
+    },
     {
      "model": "Session",
      "op": "create",

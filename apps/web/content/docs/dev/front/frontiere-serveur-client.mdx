@@ -187,17 +187,17 @@ Un composant client est rendu deux fois : sur le serveur, pour le premier HTML, 
 
 Trois sources de différence reviennent souvent :
 
-<DocsTable columnsJson='["Source","Exemple","Réponse du projet"]' rowsJson='[["Un état connu seulement du navigateur","La session dans un store vide sur le serveur.","La valeur du serveur est passée par un contexte (useCurrentUser, chapitre sur le routage)."],["Une valeur qui change d’un rendu à l’autre","Date.now(), un nombre aléatoire, une date formatée selon le fuseau du navigateur.","Calculer la valeur côté serveur et la passer en propriété, ou l’afficher après le montage."],["Un réglage du navigateur","Le thème clair ou sombre.","Lu dans un cookie par le layout racine : la classe est posée dès le HTML serveur."]]' />
+<DocsTable columnsJson='["Source","Exemple","Réponse du projet"]' rowsJson='[["Un état connu seulement du navigateur","La session dans un store vide sur le serveur.","La valeur du serveur est passée par un contexte (useCurrentUser, chapitre sur le routage)."],["Une valeur qui change d’un rendu à l’autre","Date.now(), un nombre aléatoire, une date formatée selon le fuseau du navigateur.","Calculer la valeur côté serveur et la passer en propriété, ou l’afficher après le montage."],["Un réglage de l’utilisateur","Le thème clair ou sombre.","Décidé par le layout racine (compte du membre, sinon cookie, sinon sombre) : la classe est posée dès le HTML serveur."]]' />
 
-Le thème illustre le dernier cas. Le layout racine lit le cookie et pose la classe `dark` dès le HTML ; l'interrupteur change ensuite cette classe directement dans le navigateur, sans nouveau rendu serveur :
+Le thème illustre le dernier cas. Le layout racine lit la préférence du membre ou le cookie, et pose la classe `dark` dès le HTML ; l'interrupteur change ensuite cette classe directement dans le navigateur, sans nouveau rendu serveur :
 
 <CodeExample
   language="tsx"
   filepath="apps/web/src/app/layout.tsx"
   filename="layout.tsx"
-  snippetStart="// Thème lu dans le cookie du visiteur"
-  snippetLines="4"
-  snippetHighlight="4"
+  snippetStart="// Thème décidé sur le serveur (compte, sinon cookie, sinon sombre) : la classe `dark` est"
+  snippetLines="5"
+  snippetHighlight="5"
   snippetTitle="Le thème, posé dès le HTML serveur"
   fullFileTitle="Voir le fichier complet"
 />

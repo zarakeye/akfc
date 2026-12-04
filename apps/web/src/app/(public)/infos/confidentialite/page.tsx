@@ -87,9 +87,10 @@ export default async function ConfidentialitePage(): Promise<JSX.Element> {
 
         <LegalSection title="Cookies">
           <p>
-            Le site dépose un seul cookie, <code>__session</code>, quand vous vous connectez. Il sert uniquement à vous
-            garder connecté et dure 7 jours au plus. Quelques préférences d&apos;affichage sont aussi gardées dans votre
-            navigateur.
+            Le site dépose deux cookies. <code>__session</code>, quand vous vous connectez, sert uniquement à vous garder
+            connecté et dure 7 jours au plus. <code>akfc-theme</code> retient le thème clair ou sombre choisi, pendant un
+            an ; si vous êtes membre, ce choix est aussi enregistré sur votre compte, pour le retrouver sur vos autres
+            appareils. Quelques autres préférences d&apos;affichage sont gardées dans votre navigateur.
           </p>
           <p>
             Si vous cochez « Se souvenir de mon adresse » en vous connectant, votre adresse e-mail est gardée dans votre

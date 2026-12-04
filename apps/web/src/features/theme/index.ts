@@ -1,3 +1,3 @@
 export { ThemeToggle } from "./ThemeToggle";
-export { THEME_COOKIE, applyTheme, readTheme } from "./theme";
+export { DEFAULT_THEME, THEME_COOKIE, applyTheme, readTheme, resolveTheme } from "./theme";
 export type { Theme } from "./theme";

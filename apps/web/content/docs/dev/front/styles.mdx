@@ -1,6 +1,6 @@
 ---
 title: "Les styles"
-description: "Tailwind CSS 4 configuré dans la feuille de style, des couleurs de thème portées par des variables, le thème clair ou sombre choisi par le visiteur, les anciennes couleurs codées en dur, et le style des pages que les administrateurs règlent eux-mêmes."
+description: "Tailwind CSS 4 configuré dans la feuille de style, des couleurs de thème portées par des variables, le thème sombre par défaut et le choix retenu par le compte ou par un cookie, les anciennes couleurs codées en dur, et le style des pages que les administrateurs règlent eux-mêmes."
 section: "Fondations front"
 order: 3
 prerequis:
@@ -89,26 +89,40 @@ Chaque `--color-xxx` déclaré dans `@theme` crée les classes `bg-xxx`, `text-x
 Une seule classe, `bg-card`, sert les deux thèmes. Basculer en mode sombre ne demande aucune classe `dark:` dans les composants qui utilisent les rôles du thème : c'est la valeur de la variable qui change.
 </Callout>
 
-## Le thème du visiteur : un cookie lu par le serveur
+## Le thème : sombre par défaut, retenu par le compte ou par un cookie
 
-Le site s'affiche en clair par défaut. Le visiteur peut passer en sombre avec l'interrupteur du header, et son choix doit lui être servi dès la page suivante.
+Le site s'affiche en sombre par défaut. Chacun peut passer en clair avec l'interrupteur du header, et son choix doit lui être servi dès la page suivante. Où le garder dépend de qui choisit :
 
-Le choix est gardé dans un **cookie**, que le layout racine lit pendant le rendu serveur :
+- un **membre connecté** l'enregistre sur son compte (`Preferences.darkMode`) : il le retrouve sur son téléphone comme sur son ordinateur ;
+- un **visiteur anonyme** n'a pas de compte : son choix est gardé dans un **cookie** de son navigateur.
+
+Le serveur décide du thème avant d'envoyer la page, dans cet ordre : le compte, puis le cookie, puis le thème par défaut. La règle est une fonction pure, testée à part :
+
+<CodeExample
+  language="ts"
+  filepath="apps/web/src/features/theme/theme.ts"
+  filename="theme.ts"
+  snippetStart="export function resolveTheme("
+  snippetEnd="(fin du bloc)"
+  snippetTitle="resolveTheme : compte, cookie, puis sombre"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Le layout racine l'appelle pendant le rendu serveur, avec la préférence du membre (s'il est connecté) et le cookie :
 
 <CodeExample
   language="tsx"
   filepath="apps/web/src/app/layout.tsx"
   filename="layout.tsx"
-  snippetStart="const isDark = (await cookies())"
+  snippetStart="// Le thème : celui du compte pour un membre connecté, sinon celui du cookie, sinon sombre."
   snippetEnd='<html lang="fr"'
-  snippetHighlight="1,15"
-  snippetTitle="Le layout racine lit le cookie et pose la classe"
+  snippetTitle="Le layout racine décide du thème et pose la classe"
   fullFileTitle="Voir le fichier complet"
 />
 
-La page arrive donc déjà dans le bon thème. Un `localStorage` ne serait lisible qu'une fois le JavaScript chargé : la page s'afficherait d'abord en clair, puis basculerait (le « flash » bien connu), ou il faudrait un script bloquant avant le rendu. Le cookie évite les deux.
+La page arrive donc déjà dans le bon thème. Pour le visiteur anonyme, un `localStorage` ne serait lisible qu'une fois le JavaScript chargé : la page s'afficherait d'abord dans le thème par défaut, puis basculerait (le « flash » bien connu), ou il faudrait un script bloquant avant le rendu. Le cookie évite les deux.
 
-L'interrupteur change la classe de `<html>` et réécrit le cookie :
+L'interrupteur change la classe de `<html>` et réécrit le cookie ; pour un membre connecté, il enregistre en plus le choix sur son compte (`user.setMyTheme`), sans attendre la réponse pour changer l'affichage :
 
 <CodeExample
   language="ts"
@@ -134,7 +148,7 @@ Le composant `ThemeToggle` ne garde pas l'état du thème dans un `useState`. Il
   fullFileTitle="Voir le fichier complet"
 />
 
-`<html>` reste ainsi la seule source de vérité. Le header et la documentation affichent chacun un interrupteur, et les deux restent d'accord sans état partagé à synchroniser. Le troisième argument est la valeur utilisée pendant l'hydratation : React rend d'abord l'icône du thème clair, puis relit `<html>` et corrige l'icône au premier rendu client, sans erreur d'hydratation.
+`<html>` reste ainsi la seule source de vérité. Le header et la documentation affichent chacun un interrupteur, et les deux restent d'accord sans état partagé à synchroniser. Le troisième argument est la valeur utilisée pendant l'hydratation : React rend d'abord l'icône du thème par défaut (sombre), puis relit `<html>` et corrige l'icône au premier rendu client, sans erreur d'hydratation.
 
 ## Les couleurs d'état et de marque
 

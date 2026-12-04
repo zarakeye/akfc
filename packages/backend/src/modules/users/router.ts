@@ -318,6 +318,22 @@ export const userRouter = router({
       return deleted;
     }),
 
+  /**
+   * Le thème clair / sombre du membre connecté, enregistré sur son compte : il le retrouve sur
+   * tous ses appareils. La ligne de préférences est créée si elle n'existe pas encore.
+   */
+  setMyTheme: protectedProcedure
+    .input(z.object({ dark: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.sessionClient.user.id;
+      await ctx.prisma.preferences.upsert({
+        where: { userId },
+        update: { darkMode: input.dark },
+        create: { userId, darkMode: input.dark },
+      });
+      return { dark: input.dark };
+    }),
+
   getCurrentUserProfile: protectedProcedure.query(async ({ ctx }) => {
     const userId = ctx.sessionClient.user.id;
 
