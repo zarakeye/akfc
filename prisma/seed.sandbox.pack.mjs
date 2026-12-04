@@ -25,7 +25,7 @@ const EMAIL_DOMAIN = "sandbox.local";
 
 // Des noms inventés : la personne N reçoit toujours le même.
 const FIRST_NAMES = [
-  "Lucie", "Antoine", "Maëlle", "Bastien", "Inès", "Romain", "Clémence", "Théo", "Margaux", "Julien",
+  "Lucas", "Antoine", "Maëlle", "Bastien", "Inès", "Romain", "Clémence", "Théo", "Margaux", "Julien",
   "Salomé", "Adrien", "Elsa", "Quentin", "Noémie", "Florian", "Jeanne", "Maxime", "Anaïs", "Victor",
 ];
 const LAST_NAMES = [
