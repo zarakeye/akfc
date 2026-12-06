@@ -18,6 +18,9 @@ import { Label } from "#components/ui/Label.tsx"
 
 const Form = FormProvider
 
+/**
+ * FormFieldContextValue is the type for the value provided by the FormFieldContext.
+ */
 type FormFieldContextValue<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
@@ -25,10 +28,18 @@ type FormFieldContextValue<
   name: TName
 }
 
+/**
+ * FormFieldContext is a React context that provides the name of the form field.
+ * It is used to pass down the field name to child components.
+ */
 const FormFieldContext = React.createContext<FormFieldContextValue>(
   {} as FormFieldContextValue
 )
 
+/**
+ * FormField is a wrapper around RHF's Controller.
+ * It passes the field name down through context.
+ */
 const FormField = <
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
@@ -42,6 +53,10 @@ const FormField = <
   )
 }
 
+/**
+ * useFormField is a custom hook that provides access to the form field context.
+ * It retrieves the field name, form item ID, description ID, message ID, and error state.
+ */
 const useFormField = () => {
   const fieldContext = React.useContext(FormFieldContext)
   const itemContext = React.useContext(FormItemContext)
@@ -73,6 +88,10 @@ const FormItemContext = React.createContext<FormItemContextValue>(
   {} as FormItemContextValue
 )
 
+/**
+ * FormItem is a wrapper component that provides context for form fields.
+ * It generates a unique ID for each form item and passes it down through context.
+ */
 function FormItem({ className, ...props }: React.ComponentProps<"div">) {
   const id = React.useId()
 
@@ -87,6 +106,10 @@ function FormItem({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
+/**
+ * FormLabel is a wrapper around the Label component that connects it to the form field.
+ * It uses the useFormField hook to get the necessary IDs and error state.
+ */
 function FormLabel({
   className,
   ...props
@@ -104,6 +127,10 @@ function FormLabel({
   )
 }
 
+/**
+ * FormControl is a wrapper around the Slot component that connects it to the form field.
+ * It uses the useFormField hook to get the necessary IDs and error state.
+ */
 function FormControl({ ...props }: React.ComponentProps<typeof Slot>) {
   const { error, formItemId, formDescriptionId, formMessageId } = useFormField()
 
@@ -122,6 +149,10 @@ function FormControl({ ...props }: React.ComponentProps<typeof Slot>) {
   )
 }
 
+/**
+ * FormDescription is a wrapper around the description text for the form field.
+ * It uses the useFormField hook to get the necessary ID.
+ */
 function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
   const { formDescriptionId } = useFormField()
 
@@ -135,6 +166,10 @@ function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
   )
 }
 
+/**
+ * FormMessage is a wrapper around the error message for the form field.
+ * It uses the useFormField hook to get the necessary ID and error state.
+ */
 function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
   const { error, formMessageId } = useFormField()
   const body = error ? String(error?.message ?? "") : props.children

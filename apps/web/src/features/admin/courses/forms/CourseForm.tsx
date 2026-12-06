@@ -18,7 +18,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "#components/ui/form.tsx";
+} from "#components/ui/Form.tsx";
 import { AUDIENCE_LABELS, DAY_LABELS, optionsOf } from "#lib/format/index.ts";
 
 import {

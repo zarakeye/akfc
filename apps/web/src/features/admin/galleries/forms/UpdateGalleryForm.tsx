@@ -17,7 +17,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "#components/ui/form.tsx";
+} from "#components/ui/Form.tsx";
 import type { Gallery } from "@prisma/client";
 import { trpc } from "#core/trpc/trpcClient.ts";
 import { VisibilityChoice } from "#features/admin/galleries/components/VisibilityChoice.tsx";

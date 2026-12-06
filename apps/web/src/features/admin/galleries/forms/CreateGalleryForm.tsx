@@ -16,7 +16,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "#components/ui/form.tsx";
+} from "#components/ui/Form.tsx";
 import { useRouter } from "next/navigation";
 import { trpc } from "#core/trpc/trpcClient.ts";
 import { MediaItemsEditor } from "#features/admin/galleries/components/MediaItemsEditor.tsx";

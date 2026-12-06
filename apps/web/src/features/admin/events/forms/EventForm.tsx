@@ -21,7 +21,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "#components/ui/form.tsx";
+} from "#components/ui/Form.tsx";
 
 import { trpc } from "#core/trpc/trpcClient.ts";
 import { OriginSelect } from "#features/admin/common/components/OriginSelect.tsx";

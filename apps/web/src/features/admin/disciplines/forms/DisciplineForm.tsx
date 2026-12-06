@@ -22,7 +22,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "#components/ui/form.tsx";
+} from "#components/ui/Form.tsx";
 
 import { CategorySelect } from "#features/admin/common/components/CategorySelect.tsx";
 import { OriginSelect } from "#features/admin/common/components/OriginSelect.tsx";
