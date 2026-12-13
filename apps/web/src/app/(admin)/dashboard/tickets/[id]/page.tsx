@@ -78,6 +78,7 @@ export default function TicketPage({ params }: { params: Promise<{ id: string }>
         <div className="mt-4 flex flex-wrap gap-2" data-tour="tickets.actions">
           {!closed && t.assignee?.id !== me && (
             <button
+              type="button"
               data-tour="tickets.take"
               onClick={() => take.mutate({ id })}
               disabled={take.isPending}
@@ -89,6 +90,7 @@ export default function TicketPage({ params }: { params: Promise<{ id: string }>
           {!closed && <TransferTicketButton ticketId={id} onDone={refresh} />}
           {closed ? (
             <button
+              type="button"
               onClick={() => reopen.mutate({ id })}
               disabled={reopen.isPending}
               className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted disabled:opacity-50"
@@ -97,6 +99,7 @@ export default function TicketPage({ params }: { params: Promise<{ id: string }>
             </button>
           ) : (
             <button
+              type="button"
               onClick={() => close.mutate({ id })}
               disabled={close.isPending}
               className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted disabled:opacity-50"

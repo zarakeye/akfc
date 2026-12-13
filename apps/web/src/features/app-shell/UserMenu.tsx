@@ -47,6 +47,7 @@ export default function UserMenu({ variant = "bar" }: { variant?: "bar" | "panel
       className="relative inline-block xl:pb-4 xl:pr-10 cursor-pointer"
     >
       <button
+        type="button"
         {...menu.buttonProps}
         data-tour="header.user-menu"
         className="flex items-center gap-2 cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -131,6 +132,7 @@ export default function UserMenu({ variant = "bar" }: { variant?: "bar" | "panel
             Où j&apos;apparais
           </Link>
           <button
+            type="button"
             data-tour="header.logout"
             className="block w-full px-4 py-2 text-left text-sm text-destructive hover:bg-muted"
             onClick={handleLogout}

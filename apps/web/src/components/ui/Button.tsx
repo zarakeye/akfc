@@ -41,6 +41,9 @@ function Button({
   variant,
   size,
   asChild = false,
+  // Par défaut, un bouton ne fait qu'une action : dans un <form>, il ne l'envoie pas. Le bouton
+  // d'envoi le déclare (type="submit"). Avec asChild, l'élément rendu (un lien…) n'a pas de type.
+  type = "button",
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
@@ -52,6 +55,7 @@ function Button({
     <Comp
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
+      type={asChild ? undefined : type}
       {...props}
     />
   )

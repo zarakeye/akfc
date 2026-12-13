@@ -161,7 +161,7 @@ export function SeminarForm({
 
   return (
     <Form {...form}>
-      <div className="flex flex-col gap-6">
+      <form onSubmit={form.handleSubmit(submitValid)} noValidate className="flex flex-col gap-6">
         {/* ── Identité ─────────────────────────────────────────────────── */}
         <fieldset className="grid grid-cols-1 gap-4 rounded-lg border border-border p-4 sm:grid-cols-3" data-tour="seminars.form.identity">
           <legend className="px-2 text-sm font-medium">Identité</legend>
@@ -496,15 +496,14 @@ export function SeminarForm({
 
         <div className="flex justify-end" data-tour="seminars.form.submit">
           <button
-            type="button"
-            onClick={form.handleSubmit(submitValid)}
+            type="submit"
             disabled={isSubmitting}
             className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
           >
             {isSubmitting ? "Enregistrement…" : submitLabel}
           </button>
         </div>
-      </div>
+      </form>
     </Form>
   );
 }

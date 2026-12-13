@@ -49,6 +49,7 @@ export default function TicketsPage(): JSX.Element {
       <div className="mb-4 flex flex-wrap gap-2" role="tablist" data-tour="tickets.tabs">
         {TABS.map((tab) => (
           <button
+            type="button"
             key={tab.key}
             role="tab"
             aria-selected={scope === tab.key}

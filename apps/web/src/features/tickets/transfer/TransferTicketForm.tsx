@@ -20,7 +20,7 @@ export function TransferTicketButton({ ticketId, onDone }: { ticketId: string; o
   const [open, setOpen] = useState(false);
   if (!open) {
     return (
-      <button onClick={() => setOpen(true)} className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted">
+      <button type="button" onClick={() => setOpen(true)} className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted">
         Transférer…
       </button>
     );

@@ -275,7 +275,7 @@ Le router du serveur importe `courseInputSchema` au lieu d'écrire le sien : la 
 **Trois détails qui comptent.**
 
 - **`"use no memo"`.** Le composant lit `form.formState` (les erreurs, l'envoi en cours), un objet espion que le React Compiler ne sait pas suivre : mémorisé, le rendu ne suivrait plus les erreurs. La directive, en tête du composant, le laisse hors du Compiler (partie « Configuration », chapitre sur `next.config`).
-- **Pas de balise `<form>`.** Le constructeur de pages contient ses propres boutons (ajouter un bloc, choisir une image). Dans un `<form>`, un bouton sans `type="button"` envoie le formulaire. Le bouton d'enregistrement appelle donc directement `form.handleSubmit(submitValid)`.
+- **Un vrai `<form>`, des boutons qui disent leur rôle.** `<form onSubmit={form.handleSubmit(submitValid)} noValidate>` : chaque outil garde son rôle. Le navigateur s'occupe de l'envoi, par le bouton `type="submit"` ou par la touche Entrée dans un champ, et annonce un formulaire aux lecteurs d'écran ; React Hook Form valide et transmet les valeurs. `noValidate` coupe les bulles du navigateur : la validation est celle du schéma, affichée sous chaque champ. Le constructeur de pages contient ses propres boutons (ajouter un bloc, choisir une image) ; dans un `<form>`, un bouton sans type est un bouton d'envoi. Chacun déclare donc `type="button"`, et une règle du lint le vérifie partout <Cf vers="dev/qualite/typecheck-et-lint" section="Un bouton dit son rôle" />.
 - **Le type d'entrée et le type de sortie.** Un schéma Zod a deux types : ce qu'il accepte (*input*) et ce qu'il rend (*output*). Le schéma du contenu donne des valeurs par défaut à certains champs : facultatifs en entrée, toujours présents en sortie. React Hook Form tient les valeurs « en entrée » ; le constructeur de pages attend un contenu complet, d'où une conversion de type, commentée dans le code.
 
 **Un comportement partagé : le slug qui suit le titre.** Dans les formulaires d'événement, de stage et de discipline, taper le titre remplit le slug, jusqu'à ce que l'administrateur le modifie lui-même ; il devient alors indépendant, ce qui garde l'adresse stable au renommage. Ce comportement était recopié dans chaque formulaire. Il est devenu un hook du projet, générique sur les valeurs du formulaire :
@@ -363,17 +363,31 @@ Les vérifications du composant sont du confort, au sens du chapitre <Chapitre v
 
 #### Deux boutons, un formulaire
 
-Le formulaire d'une discipline a **deux** boutons d'envoi pour une même saisie : « Enregistrer en brouillon » et « Publier ». Avec React Hook Form, chacun appelle `handleSubmit` avec sa propre fonction ; la validation est la même, seule la décision sur la date de publication change :
+Le formulaire d'une discipline a **deux** boutons d'envoi pour une même saisie : « Enregistrer en brouillon » et « Publier ». Tous deux sont `type="submit"` ; seul « Publier » porte une valeur :
 
 <CodeExample
   language="tsx"
   filepath="apps/web/src/features/admin/disciplines/forms/DisciplineForm.tsx"
   filename="DisciplineForm.tsx"
-  snippetStart="            onClick={form.handleSubmit((values) => submitValid(values, false))}"
-  snippetEnd='            {isSubmitting ? "Enregistrement…" : "Publier"}'
-  snippetTitle="Deux boutons, une validation"
+  snippetStart='        <div className="flex justify-end gap-2" data-tour="disciplines.form.submit">'
+  snippetEnd="        </div>"
+  snippetTitle="Deux boutons d'envoi"
   fullFileTitle="Voir le fichier complet"
 />
+
+Le formulaire n'a qu'un gestionnaire d'envoi. Le navigateur lui dit quel bouton a servi : c'est le `submitter` de l'événement d'envoi, que React Hook Form transmet à la fonction appelée après validation. La validation est la même ; seule la décision sur la date de publication change :
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/admin/disciplines/forms/DisciplineForm.tsx"
+  filename="DisciplineForm.tsx"
+  snippetStart="  // Le bouton qui a envoyé le formulaire décide de la publication."
+  snippetEnd="  });"
+  snippetTitle="Un envoi, le bouton qui décide"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+La touche Entrée dans un champ envoie le formulaire par son **premier** bouton d'envoi, ici le brouillon : on ne publie jamais par mégarde.
 
 « Publier » pose la date de publication (ou garde celle qui existait), « Enregistrer en brouillon » la retire. C'est cette date que filtrent ensuite toutes les lectures publiques de l'API.
 

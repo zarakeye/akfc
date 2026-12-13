@@ -89,9 +89,11 @@ function toCourseInput({ requisitesText, ...rest }: CourseFormValues): CourseInp
  * - **L'envoi** passe par la page, qui appelle la mutation tRPC (`onSubmit`). Pas de server
  *   action ici : le contenu du constructeur de pages est un objet, qu'un `FormData` ne sait pas
  *   transporter.
- * - Pas de balise `<form>` : le constructeur de pages contient ses propres boutons, qu'un
- *   `<form>` englobant transformerait en boutons d'envoi. Le bouton appelle directement
- *   `form.handleSubmit(...)`.
+ * - **Un vrai `<form>`.** Il s'envoie par son bouton `type="submit"` ou par la touche Entrée dans un
+ *   champ, et les lecteurs d'écran le reconnaissent comme formulaire. Les boutons du constructeur de
+ *   pages déclarent `type="button"` : ils ne l'envoient pas (règle ESLint `react/button-has-type`).
+ *   `noValidate` : la validation est celle du schéma, affichée sous chaque champ ; le navigateur
+ *   n'y ajoute pas ses propres bulles.
  */
 export function CourseForm({
   initial,
@@ -129,7 +131,7 @@ export function CourseForm({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <form onSubmit={form.handleSubmit(submitValid)} noValidate className="flex flex-col gap-6">
       {/* ── Métier ───────────────────────────────────────────────────── */}
       <fieldset className="grid grid-cols-1 gap-4 rounded-lg border border-border p-4 sm:grid-cols-2 lg:grid-cols-3" data-tour="courses.form.slot">
         <legend className="px-2 text-sm font-medium">Métier</legend>
@@ -266,14 +268,13 @@ export function CourseForm({
 
       <div className="flex justify-end" data-tour="courses.form.submit">
         <button
-          type="button"
-          onClick={form.handleSubmit(submitValid)}
+          type="submit"
           disabled={isSubmitting}
           className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
         >
           {isSubmitting ? "Enregistrement…" : submitLabel}
         </button>
       </div>
-    </div>
+    </form>
   );
 }

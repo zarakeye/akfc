@@ -10,6 +10,7 @@ export default function TestPickerPage() {
   return (
     <div className="p-6">
       <button
+        type="button"
         onClick={() => setOpen(true)}
         className="px-4 py-2 bg-primary text-primary-foreground rounded"
       >

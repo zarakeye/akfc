@@ -167,8 +167,11 @@ const inputClass = "rounded border border-input bg-background px-2 py-1 text-sm"
  * Le slug suit le nom tant que l'administrateur n'y a pas touché (`useAutoSlug`). La catégorie ne
  * se modifie plus après la création : en édition, elle est affichée, pas proposée.
  *
- * **Deux boutons, un formulaire** : chacun appelle `handleSubmit` avec sa propre décision sur la
- * date de publication. La validation est la même ; seul ce qui part au serveur change.
+ * **Deux boutons d'envoi, un formulaire** : « Enregistrer en brouillon » et « Publier » sont tous
+ * deux `type="submit"`. Le navigateur dit lequel a servi (`submitter`) ; « Publier » porte
+ * `value="publish"`. La validation est la même ; seule la décision sur la date de publication
+ * change. Entrée dans un champ envoie par le premier bouton d'envoi, le brouillon : sans risque de
+ * publier par mégarde.
  */
 export function DisciplineForm({
   initial,
@@ -207,9 +210,15 @@ export function DisciplineForm({
     }
   };
 
+  // Le bouton qui a envoyé le formulaire décide de la publication.
+  const submit = form.handleSubmit((values, event) => {
+    const submitter = (event?.nativeEvent as SubmitEvent | undefined)?.submitter;
+    return submitValid(values, submitter instanceof HTMLButtonElement && submitter.value === "publish");
+  });
+
   return (
     <Form {...form}>
-      <div className="flex flex-col gap-6">
+      <form onSubmit={submit} noValidate className="flex flex-col gap-6">
         {/* ── Identité ─────────────────────────────────────────────────── */}
         <fieldset className="grid grid-cols-1 gap-4 rounded-lg border border-border p-4 sm:grid-cols-2" data-tour="disciplines.form.identity">
           <legend className="px-2 text-sm font-medium">Identité</legend>
@@ -457,23 +466,22 @@ export function DisciplineForm({
 
         <div className="flex justify-end gap-2" data-tour="disciplines.form.submit">
           <button
-            type="button"
-            onClick={form.handleSubmit((values) => submitValid(values, false))}
+            type="submit"
             disabled={isSubmitting}
             className="rounded-md bg-secondary px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary/80 disabled:opacity-50"
           >
             {isSubmitting ? "Enregistrement…" : "Enregistrer en brouillon"}
           </button>
           <button
-            type="button"
-            onClick={form.handleSubmit((values) => submitValid(values, true))}
+            type="submit"
+            value="publish"
             disabled={isSubmitting}
             className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
           >
             {isSubmitting ? "Enregistrement…" : "Publier"}
           </button>
         </div>
-      </div>
+      </form>
     </Form>
   );
 }

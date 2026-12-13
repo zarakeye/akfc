@@ -322,6 +322,7 @@ function BarMenu({
   return (
     <div {...rootProps} className={`relative flex items-center whitespace-nowrap 2xl:text-[20px] ${NAV_GLOW}`}>
       <button
+        type="button"
         {...buttonProps}
         data-tour-row=""
         className="flex items-center rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"

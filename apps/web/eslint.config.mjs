@@ -17,6 +17,12 @@ const eslintConfig = [
     ],
   },
   {
+    // Dans un <form>, un <button> sans type est un bouton d'envoi : cliquer « ajouter un bloc » dans le
+    // constructeur de pages enverrait le formulaire entier. Chaque bouton déclare donc son rôle :
+    // type="button" pour une action, type="submit" pour l'envoi.
+    rules: { "react/button-has-type": "error" },
+  },
+  {
     // Les boîtes natives du navigateur (confirm, alert, prompt) bloquent la page, n'ont ni titre ni bouton nommé et ignorent
     // le thème : le site a sa propre fenêtre de confirmation (useConfirm, ConfirmDialog).
     rules: {

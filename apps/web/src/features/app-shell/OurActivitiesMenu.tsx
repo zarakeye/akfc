@@ -134,6 +134,7 @@ export default function OurActivitiesMenu({
       className="relative flex text-white items-center transition duration-700 hover:[text-shadow:0_0_15px_#34d399,0_0_30px_#10b981,0_0_60px_#059669]"
     >
       <button
+        type="button"
         {...bar.buttonProps}
         data-tour-row=""
         className="flex items-center rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"

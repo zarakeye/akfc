@@ -70,8 +70,9 @@ function toPostInput({ publicationDateValue, ...rest }: PostFormValues): PostInp
  * Les règles viennent du schéma partagé `postFormSchema` (packages/contracts), le même que le
  * serveur applique. L'auteur n'apparaît pas : le serveur le fixe à l'utilisateur courant.
  *
- * Pas de balise `<form>` : le constructeur de pages a ses propres boutons. Le bouton appelle
- * `form.handleSubmit(...)`.
+ * Un vrai `<form>`, envoyé par son bouton `type="submit"` ou par Entrée ; les boutons du
+ * constructeur de pages déclarent `type="button"` et ne l'envoient pas. `noValidate` : la
+ * validation est celle du schéma, affichée sous chaque champ.
  */
 export function PostForm({
   initial,
@@ -104,7 +105,7 @@ export function PostForm({
 
   return (
     <Form {...form}>
-      <div className="flex flex-col gap-6">
+      <form onSubmit={form.handleSubmit(submitValid)} noValidate className="flex flex-col gap-6">
         {/* ── Titre et publication ────────────────────────────────────── */}
         <fieldset className="grid grid-cols-1 gap-4 rounded-lg border border-border p-4">
           <legend className="px-2 text-sm font-medium">
@@ -191,8 +192,7 @@ export function PostForm({
 
         <div className="flex justify-end">
           <button
-            type="button"
-            onClick={form.handleSubmit(submitValid)}
+            type="submit"
             disabled={isSubmitting}
             data-tour="posts.form.submit"
             className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
@@ -200,7 +200,7 @@ export function PostForm({
             {isSubmitting ? "Enregistrement…" : submitLabel}
           </button>
         </div>
-      </div>
+      </form>
     </Form>
   );
 }

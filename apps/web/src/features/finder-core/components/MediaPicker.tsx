@@ -179,11 +179,12 @@ export function MediaPicker({
         </span>
 
         <div className="flex gap-2">
-          <button onClick={handleClose} className="px-3 py-1 border rounded">
+          <button type="button" onClick={handleClose} className="px-3 py-1 border rounded">
             Annuler
           </button>
 
           <button
+            type="button"
             onClick={() => void handleSubmit()}
             disabled={cartCount === 0 || submitting}
             data-tour="picker.submit"

@@ -66,10 +66,9 @@ export function useDisclosure({ hover = true }: { hover?: boolean } = {}) {
         if (!rootRef.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
       },
     },
-    /** À poser sur le `<button>` titre du menu. */
+    /** À poser sur le `<button type="button">` titre du menu (le type s'écrit dans le JSX, où le lint le voit). */
     buttonProps: {
       ref: buttonRef,
-      type: "button" as const,
       "aria-expanded": open,
       "aria-controls": menuId,
       onClick: (e: MouseEvent): void => {

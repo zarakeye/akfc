@@ -59,6 +59,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     if (!tooltip || !showTooltip) {
       return (
         <button
+          type="button"
           className={cn("tiptap-button", className)}
           ref={ref}
           aria-label={ariaLabel}
@@ -86,6 +87,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           <TooltipTrigger asChild>
             <span className="inline-flex" tabIndex={0}>
               <button
+                type="button"
                 className={cn("tiptap-button", className)}
                 ref={ref}
                 aria-label={ariaLabel}

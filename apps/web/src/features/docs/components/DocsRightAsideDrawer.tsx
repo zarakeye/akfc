@@ -42,6 +42,7 @@ export function DocsRightAsideDrawer({ items }: { items: TocItem[] }) {
           une pastille ronde. */}
       <DocsAction>
         <button
+          type="button"
           onClick={() => setOpen(true)}
           className={`order-2 ${PILL}`}
         >
@@ -61,6 +62,7 @@ export function DocsRightAsideDrawer({ items }: { items: TocItem[] }) {
             <div className="text-sm font-semibold">Sur cette page</div>
 
             <button
+              type="button"
               onClick={() => setOpen(false)}
               className="text-muted-foreground hover:text-foreground"
             >

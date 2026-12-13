@@ -163,6 +163,7 @@ export default function ControlPanelSidebar(): JSX.Element {
           return (
             <div key={section.title}>
               <button
+                type="button"
                 onClick={() => toggle(section.title)}
                 className="mb-1 flex w-full items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-gray-400 hover:text-gray-200"
               >
@@ -196,6 +197,7 @@ export default function ControlPanelSidebar(): JSX.Element {
                           }`}
                         >
                           <button
+                            type="button"
                             className={`w-full py-1 pl-2 text-left cursor-pointer ${GLOW}`}
                             onClick={() => router.push(item.href)}
                           >
@@ -208,6 +210,7 @@ export default function ControlPanelSidebar(): JSX.Element {
                           </button>
                           {item.createHref ? (
                             <button
+                              type="button"
                               className={`flex w-9 shrink-0 cursor-pointer items-center justify-center ${GLOW}`}
                               onClick={() => {
                                 if (item.createHref) router.push(item.createHref);
@@ -233,6 +236,7 @@ export default function ControlPanelSidebar(): JSX.Element {
         })}
 
         <button
+          type="button"
           className="w-full text-center mt-2 cursor-pointer"
           onClick={() => router.push("/profil")}
         >

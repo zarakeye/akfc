@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Event } from "@prisma/client";
@@ -162,16 +162,16 @@ export function EventForm({
     }
   };
 
-  const submit = () => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     // Un libellé encore dans le champ de saisie (pas « Ajouté ») compte quand même : ne pas perdre
     // silencieusement ce qui est tapé. Il rejoint la liste AVANT la validation.
     addDraftLabel();
-    void form.handleSubmit(submitValid)();
+    void form.handleSubmit(submitValid)(event);
   };
 
   return (
     <Form {...form}>
-      <div className="flex flex-col gap-6">
+      <form onSubmit={submit} noValidate className="flex flex-col gap-6">
         {/* ── Identité et publication ─────────────────────────────────── */}
         <fieldset className="grid grid-cols-1 gap-4 rounded-lg border border-border p-4 sm:grid-cols-2" data-tour="events.form.identity">
           <legend className="px-2 text-sm font-medium">
@@ -467,15 +467,14 @@ export function EventForm({
 
         <div className="flex justify-end" data-tour="events.form.submit">
           <button
-            type="button"
-            onClick={submit}
+            type="submit"
             disabled={isSubmitting}
             className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
           >
             {isSubmitting ? "Enregistrement…" : submitLabel}
           </button>
         </div>
-      </div>
+      </form>
     </Form>
   );
 }
