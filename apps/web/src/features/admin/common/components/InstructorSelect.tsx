@@ -1,12 +1,13 @@
 "use client";
 
 import { trpc } from "#core/trpc/trpcClient.ts";
+import type { A11yProps } from "#components/ui/FormRow.tsx";
 
 /* ─────────────────────────────────────────────────────────────────────── */
 /*  Props                                                                  */
 /* ─────────────────────────────────────────────────────────────────────── */
 
-export interface InstructorSelectProps {
+export interface InstructorSelectProps extends Partial<A11yProps> {
   /** ID de l'instructeur sélectionné, ou `null` pour aucun. */
   value: string | null;
   /** Notifié au changement avec le nouvel ID ou `null`. */
@@ -47,12 +48,14 @@ export function InstructorSelect({
   id,
   className,
   emptyLabel = "— Choisir —",
+  ...aria
 }: InstructorSelectProps) {
   const { data: instructors, isLoading } = trpc.user.getAssignableInstructors.useQuery();
 
   return (
     <select
       id={id}
+      {...aria}
       value={value ?? ""}
       onChange={(e) => onChange(e.target.value === "" ? null : e.target.value)}
       className={

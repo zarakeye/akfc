@@ -257,20 +257,20 @@ Le router du serveur importe `createCourseSchema` au lieu d'écrire le sien : la
 
 `submitValid` n'est appelée que si le schéma est respecté. Une erreur venue du serveur (un créneau en double, un droit manquant) est rangée dans `errors.root.server` par `setError`, et affichée sous le formulaire ; les erreurs du schéma, elles, s'affichent sous leur champ.
 
-**Les champs maison.** Presque tous les champs sont des composants contrôlés du projet (`DisciplineSelect`, `TimeInput`, `InstructorSelect`, le constructeur de pages) : ils reçoivent `value` et `onChange`, ils n'exposent pas d'élément HTML que React Hook Form pourrait lire seul. `FormField` (le `Controller` de React Hook Form, habillé par les composants de formulaire du projet) fait le lien : il leur passe la valeur et la fonction qui la change.
+**Les champs maison.** Presque tous les champs sont des composants contrôlés du projet (`DisciplineSelect`, `TimeInput`, `InstructorSelect`, le constructeur de pages) : ils reçoivent `value` et `onChange`, ils n'exposent pas d'élément HTML que React Hook Form pourrait lire seul. `FormRow`, un composant du projet, fait le lien. C'est un `Controller` de React Hook Form : il leur passe la valeur et la fonction qui la change. Il ajoute ce que chaque champ demandait d'écrire à la main : le libellé relié au champ par un `id`, le message d'erreur, et les attributs `aria-invalid` et `aria-describedby` que le lecteur d'écran annonce. Il remet ces attributs au champ dans un second argument, `a11y`, à étaler sur son élément de saisie.
 
 <CodeExample
   language="tsx"
   filepath="apps/web/src/features/admin/courses/forms/CourseForm.tsx"
   filename="CourseForm.tsx"
-  snippetStart='            name="beginTime"'
-  snippetEnd="          />"
+  snippetStart='          name="beginTime"'
+  snippetEnd="        />"
   snippetLead="2"
-  snippetTitle="Un composant maison branché par FormField"
+  snippetTitle="Un composant maison branché par FormRow"
   fullFileTitle="Voir le fichier complet"
 />
 
-`name` n'est pas une chaîne quelconque : c'est l'une des clés du type des valeurs, et TypeScript refuse un nom de champ qui n'existe pas. `field.value` a le type de ce champ précis (un nombre au format HHMM pour une heure).
+`name` n'est pas une chaîne quelconque : c'est l'une des clés du type des valeurs, et TypeScript refuse un nom de champ qui n'existe pas. `field.value` a le type de ce champ précis (un nombre au format HHMM pour une heure). TypeScript déduit ces types de `control` et de `name` : aucun générique n'est écrit à l'usage. Les composants de saisie du projet (`TimeInput`, `DisciplineSelect`, `InstructorSelect`) acceptent les attributs de `a11y` et les posent sur leur élément.
 
 **Trois détails qui comptent.**
 

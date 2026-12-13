@@ -1,12 +1,13 @@
 "use client";
 
 import { trpc } from "#core/trpc/trpcClient.ts";
+import type { A11yProps } from "#components/ui/FormRow.tsx";
 
 /* ─────────────────────────────────────────────────────────────────────── */
 /*  Props                                                                  */
 /* ─────────────────────────────────────────────────────────────────────── */
 
-export interface DisciplineSelectProps {
+export interface DisciplineSelectProps extends Partial<A11yProps> {
   /** ID de la discipline sélectionnée. `0` = placeholder (rien de choisi). */
   value: number;
   /** Notifié au changement avec le nouvel ID. */
@@ -39,12 +40,14 @@ export function DisciplineSelect({
   onChange,
   id,
   className,
+  ...aria
 }: DisciplineSelectProps) {
   const { data: disciplines, isLoading } = trpc.discipline.getAll.useQuery();
 
   return (
     <select
       id={id}
+      {...aria}
       value={String(value)}
       onChange={(e) => onChange(Number(e.target.value))}
       className={

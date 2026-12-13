@@ -1,10 +1,12 @@
 // "use client";
 
+import type { A11yProps } from "#components/ui/FormRow.tsx";
+
 /* ─────────────────────────────────────────────────────────────────────── */
 /*  Props                                                                  */
 /* ─────────────────────────────────────────────────────────────────────── */
 
-export interface TimeInputProps {
+export interface TimeInputProps extends Partial<A11yProps> {
   /**
    * Heure stockée au **format HHMM** (entier compact), aligné sur
    * `Course.beginTime`, `SeminarSession.beginTime`, `EventSession.beginTime`
@@ -47,7 +49,7 @@ export interface TimeInputProps {
  * Les minutes sont affichées sur 2 digits (`String(m).padStart(2, "0")`)
  * pour que `1805` apparaisse comme `18h05` plutôt que `18h5`.
  */
-export function TimeInput({ value, onChange, id }: TimeInputProps) {
+export function TimeInput({ value, onChange, id, ...aria }: TimeInputProps) {
   const hours = Math.floor(value / 100);
   const minutes = value % 100;
 
@@ -72,6 +74,7 @@ export function TimeInput({ value, onChange, id }: TimeInputProps) {
         onChange={(e) => handleHoursChange(Number(e.target.value))}
         className="w-16 rounded border border-input bg-background px-2 py-1 text-sm"
         aria-label="Heures"
+        {...aria}
       />
       <span className="text-sm text-muted-foreground">h</span>
       <input
@@ -82,6 +85,7 @@ export function TimeInput({ value, onChange, id }: TimeInputProps) {
         onChange={(e) => handleMinutesChange(Number(e.target.value))}
         className="w-16 rounded border border-input bg-background px-2 py-1 text-sm"
         aria-label="Minutes"
+        {...aria}
       />
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Course } from "@prisma/client";
 
@@ -11,14 +11,7 @@ import { APP_ROOT } from "@akfc/config/app.ts";
 import { DisciplineSelect } from "#features/admin/common/components/DisciplineSelect.tsx";
 import { InstructorSelect } from "#features/admin/common/components/InstructorSelect.tsx";
 import { TimeInput } from "#features/admin/common/components/TimeInput.tsx";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "#components/ui/Form.tsx";
+import { FormRow } from "#components/ui/FormRow.tsx";
 import { AUDIENCE_LABELS, DAY_LABELS, optionsOf } from "#lib/format/index.ts";
 
 import {
@@ -89,9 +82,10 @@ function toCourseInput({ requisitesText, ...rest }: CourseFormValues): CourseFor
  * - **Les valeurs** sont tenues par React Hook Form (`useForm`), pas par un `useState` par champ.
  * - **Les règles** viennent du schéma partagé `courseFormSchema` (packages/contracts) : les mêmes
  *   que le serveur applique à l'entrée de `course.create`. `zodResolver` les branche sur le
- *   formulaire ; chaque erreur s'affiche sous son champ (`FormMessage`).
+ *   formulaire ; chaque erreur s'affiche sous son champ (`FormRow`).
  * - **Les champs** sont presque tous des composants maison contrôlés (`value` + `onChange`) :
- *   `FormField` (un `Controller` de React Hook Form) fait le lien.
+ *   `FormRow` (un `Controller` de React Hook Form, avec son libellé, son erreur et ses attributs
+ *   d'accessibilité) fait le lien. Chaque champ étale `a11y` sur son élément de saisie.
  * - **L'envoi** passe par la page, qui appelle la mutation tRPC (`onSubmit`). Pas de server
  *   action ici : le contenu du constructeur de pages est un objet, qu'un `FormData` ne sait pas
  *   transporter.
@@ -129,182 +123,150 @@ export function CourseForm({
   };
 
   return (
-    <Form {...form}>
-      <div className="flex flex-col gap-6">
-        {/* ── Métier ───────────────────────────────────────────────────── */}
-        <fieldset className="grid grid-cols-1 gap-4 rounded-lg border border-border p-4 sm:grid-cols-2 lg:grid-cols-3" data-tour="courses.form.slot">
-          <legend className="px-2 text-sm font-medium">Métier</legend>
+    <div className="flex flex-col gap-6">
+      {/* ── Métier ───────────────────────────────────────────────────── */}
+      <fieldset className="grid grid-cols-1 gap-4 rounded-lg border border-border p-4 sm:grid-cols-2 lg:grid-cols-3" data-tour="courses.form.slot">
+        <legend className="px-2 text-sm font-medium">Métier</legend>
 
-          <FormField
-            control={form.control}
-            name="disciplineId"
-            render={({ field }) => (
-              <FormItem className="gap-1">
-                <FormLabel>Discipline</FormLabel>
-                <FormControl>
-                  <DisciplineSelect value={field.value} onChange={field.onChange} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="audience"
-            render={({ field }) => (
-              <FormItem className="gap-1">
-                <FormLabel>Public</FormLabel>
-                <FormControl>
-                  <select
-                    value={field.value}
-                    onChange={(e) => field.onChange(e.target.value as AudienceValue)}
-                    onBlur={field.onBlur}
-                    className="rounded border border-input bg-background px-2 py-1 text-sm"
-                  >
-                    {AUDIENCES.map((a) => (
-                      <option key={a.value} value={a.value}>
-                        {a.label}
-                      </option>
-                    ))}
-                  </select>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="day"
-            render={({ field }) => (
-              <FormItem className="gap-1">
-                <FormLabel>Jour</FormLabel>
-                <FormControl>
-                  <select
-                    value={field.value}
-                    onChange={(e) => field.onChange(e.target.value as DayValue)}
-                    onBlur={field.onBlur}
-                    className="rounded border border-input bg-background px-2 py-1 text-sm"
-                  >
-                    {DAYS.map((d) => (
-                      <option key={d.value} value={d.value}>
-                        {d.label}
-                      </option>
-                    ))}
-                  </select>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="beginTime"
-            render={({ field }) => (
-              <FormItem className="gap-1">
-                <FormLabel>Début</FormLabel>
-                <FormControl>
-                  <TimeInput value={field.value} onChange={field.onChange} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="endTime"
-            render={({ field }) => (
-              <FormItem className="gap-1">
-                <FormLabel>Fin</FormLabel>
-                <FormControl>
-                  <TimeInput value={field.value} onChange={field.onChange} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="instructorId"
-            render={({ field }) => (
-              <FormItem className="gap-1">
-                <FormLabel>Instructeur</FormLabel>
-                <FormControl>
-                  <InstructorSelect
-                    value={field.value ?? null}
-                    onChange={field.onChange}
-                    emptyLabel="— Celui de la discipline —"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="requisitesText"
-            render={({ field }) => (
-              <FormItem className="col-span-full gap-1">
-                <FormLabel>Prérequis (un par ligne)</FormLabel>
-                <FormControl>
-                  <textarea
-                    rows={3}
-                    {...field}
-                    className="rounded border border-input bg-background px-2 py-1 font-mono text-xs"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </fieldset>
-
-        {/* ── Contenu (PageBuilder) ────────────────────────────────────── */}
-        <fieldset className="rounded-lg border border-border p-4" data-tour="courses.form.content">
-          <legend className="px-2 text-sm font-medium">Contenu de la page</legend>
-          <FormField
-            control={form.control}
-            name="content"
-            render={({ field }) => (
-              <PageBuilder
-                // Le schéma décrit le contenu « en entrée » (des champs à valeur par défaut encore
-                // facultatifs) ; ici la valeur vient toujours du constructeur, donc complète.
-                value={field.value as PageContentV1}
-                onChange={field.onChange}
-                adapter={finderStorageAdapter}
-                appRoot={APP_ROOT}
-              />
-            )}
-          />
-          {/* Les erreurs du contenu portent sur un bloc précis (content.blocks.2…), pas sur le champ entier. */}
-          {errors.content && (
-            <p className="mt-2 text-sm text-destructive">Le contenu de la page contient un bloc invalide.</p>
+        <FormRow
+          control={form.control}
+          name="disciplineId"
+          label="Discipline"
+          render={(field, a11y) => (
+            <DisciplineSelect {...a11y} value={field.value} onChange={field.onChange} />
           )}
-        </fieldset>
+        />
 
-        {/* ── Action ────────────────────────────────────────────────────── */}
-        {errors.root?.server && (
-          <pre className="whitespace-pre-wrap rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
-            {errors.root.server.message}
-          </pre>
+        <FormRow
+          control={form.control}
+          name="audience"
+          label="Public"
+          render={(field, a11y) => (
+            <select
+              {...a11y}
+              value={field.value}
+              onChange={(e) => field.onChange(e.target.value as AudienceValue)}
+              onBlur={field.onBlur}
+              className="rounded border border-input bg-background px-2 py-1 text-sm"
+            >
+              {AUDIENCES.map((a) => (
+                <option key={a.value} value={a.value}>
+                  {a.label}
+                </option>
+              ))}
+            </select>
+          )}
+        />
+
+        <FormRow
+          control={form.control}
+          name="day"
+          label="Jour"
+          render={(field, a11y) => (
+            <select
+              {...a11y}
+              value={field.value}
+              onChange={(e) => field.onChange(e.target.value as DayValue)}
+              onBlur={field.onBlur}
+              className="rounded border border-input bg-background px-2 py-1 text-sm"
+            >
+              {DAYS.map((d) => (
+                <option key={d.value} value={d.value}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+          )}
+        />
+
+        <FormRow
+          control={form.control}
+          name="beginTime"
+          label="Début"
+          render={(field, a11y) => (
+            <TimeInput {...a11y} value={field.value} onChange={field.onChange} />
+          )}
+        />
+
+        <FormRow
+          control={form.control}
+          name="endTime"
+          label="Fin"
+          render={(field, a11y) => (
+            <TimeInput {...a11y} value={field.value} onChange={field.onChange} />
+          )}
+        />
+
+        <FormRow
+          control={form.control}
+          name="instructorId"
+          label="Instructeur"
+          render={(field, a11y) => (
+            <InstructorSelect
+              {...a11y}
+              value={field.value ?? null}
+              onChange={field.onChange}
+              emptyLabel="— Celui de la discipline —"
+            />
+          )}
+        />
+
+        <FormRow
+          control={form.control}
+          name="requisitesText"
+          label="Prérequis (un par ligne)"
+          className="col-span-full"
+          render={(field, a11y) => (
+            <textarea
+              {...a11y}
+              rows={3}
+              {...field}
+              className="rounded border border-input bg-background px-2 py-1 font-mono text-xs"
+            />
+          )}
+        />
+      </fieldset>
+
+      {/* ── Contenu (PageBuilder) ────────────────────────────────────── */}
+      <fieldset className="rounded-lg border border-border p-4" data-tour="courses.form.content">
+        <legend className="px-2 text-sm font-medium">Contenu de la page</legend>
+        <Controller
+          control={form.control}
+          name="content"
+          render={({ field }) => (
+            <PageBuilder
+              // Le schéma décrit le contenu « en entrée » (des champs à valeur par défaut encore
+              // facultatifs) ; ici la valeur vient toujours du constructeur, donc complète.
+              value={field.value as PageContentV1}
+              onChange={field.onChange}
+              adapter={finderStorageAdapter}
+              appRoot={APP_ROOT}
+            />
+          )}
+        />
+        {/* Les erreurs du contenu portent sur un bloc précis (content.blocks.2…), pas sur le champ entier. */}
+        {errors.content && (
+          <p className="mt-2 text-sm text-destructive">Le contenu de la page contient un bloc invalide.</p>
         )}
+      </fieldset>
 
-        <div className="flex justify-end" data-tour="courses.form.submit">
-          <button
-            type="button"
-            onClick={form.handleSubmit(submitValid)}
-            disabled={isSubmitting}
-            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
-          >
-            {isSubmitting ? "Enregistrement…" : submitLabel}
-          </button>
-        </div>
+      {/* ── Action ────────────────────────────────────────────────────── */}
+      {errors.root?.server && (
+        <pre className="whitespace-pre-wrap rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+          {errors.root.server.message}
+        </pre>
+      )}
+
+      <div className="flex justify-end" data-tour="courses.form.submit">
+        <button
+          type="button"
+          onClick={form.handleSubmit(submitValid)}
+          disabled={isSubmitting}
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+        >
+          {isSubmitting ? "Enregistrement…" : submitLabel}
+        </button>
       </div>
-    </Form>
+    </div>
   );
 }
