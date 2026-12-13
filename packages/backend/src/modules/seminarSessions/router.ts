@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { router, protectedProcedure, publicProcedure } from "#trpc/core.ts";
 import { isAdmin } from "#trpc/middleware.ts";
-import { hhmmSchema, END_AFTER_BEGIN_MESSAGE } from "@akfc/contracts/time/hhmm.schema.ts";
+import { ENDS_BEFORE_MIDNIGHT_ISSUE, endsBeforeMidnight, timeSlotFields } from "@akfc/contracts/time/timeSlot.ts";
 import { sessionDateSchema } from "@akfc/contracts/time/sessionDate.schema.ts";
 
 /**
@@ -32,46 +32,33 @@ import { sessionDateSchema } from "@akfc/contracts/time/sessionDate.schema.ts";
 /*                           SHARED VALIDATION SCHEMAS                        */
 /* -------------------------------------------------------------------------- */
 
-// Format HHMM (1830 = 18h30) : schéma partagé avec les créneaux, dans packages/contracts.
-const beginTimeSchema = hhmmSchema;
-const endTimeSchema = hhmmSchema;
+// Le créneau d'une séance (un début au format HHMM et une durée en minutes) suit les mêmes règles
+// que celui d'un cours : `timeSlot.ts`, dans packages/contracts. Il est toujours envoyé entier,
+// à la création comme à la modification, si bien que la règle « finit avant minuit » se vérifie
+// sans relire la base.
 
 const createInput = z
   .object({
     seminarId: z.number().int().positive(),
     date: sessionDateSchema, // jour pur, ramené à midi UTC
-    beginTime: beginTimeSchema,
-    endTime: endTimeSchema,
+    ...timeSlotFields,
     location: z.string().trim().min(1).max(255).nullable().optional(),
     notes: z.string().trim().min(1).max(2000).nullable().optional(),
   })
-  .refine((data) => data.endTime > data.beginTime, {
-    message: END_AFTER_BEGIN_MESSAGE,
-    path: ["endTime"],
-  });
+  .refine(endsBeforeMidnight, ENDS_BEFORE_MIDNIGHT_ISSUE);
 
 const updateInput = z
   .object({
     id: z.number().int().positive(),
     date: sessionDateSchema.optional(),
-    beginTime: beginTimeSchema.optional(),
-    endTime: endTimeSchema.optional(),
+    ...timeSlotFields,
     location: z.string().trim().min(1).max(255).nullable().optional(),
     notes: z.string().trim().min(1).max(2000).nullable().optional(),
     // Note : `seminarId` volontairement absent — non modifiable.
     // Une session orpheline n'a pas de sens ; pour changer de seminar, on
     // supprime et on recrée.
   })
-  .refine(
-    (data) =>
-      data.beginTime === undefined ||
-      data.endTime === undefined ||
-      data.endTime > data.beginTime,
-    {
-      message: END_AFTER_BEGIN_MESSAGE,
-      path: ["endTime"],
-    }
-  );
+  .refine(endsBeforeMidnight, ENDS_BEFORE_MIDNIGHT_ISSUE);
 
 /* -------------------------------------------------------------------------- */
 /*                                  ROUTER                                    */
@@ -122,7 +109,7 @@ export const seminarSessionRouter = router({
             seminarId: input.seminarId,
             date: input.date,
             beginTime: input.beginTime,
-            endTime: input.endTime,
+            durationMinutes: input.durationMinutes,
             location: input.location ?? null,
             notes: input.notes ?? null,
           },
@@ -147,21 +134,6 @@ export const seminarSessionRouter = router({
     .input(updateInput)
     .mutation(async ({ ctx, input }) => {
       const { id, ...rest } = input;
-
-      // « Fin après début » porte sur le résultat : si une seule des deux heures change, l'autre est
-      // en base, et c'est la combinaison enregistrée qu'il faut vérifier.
-      if ((rest.beginTime === undefined) !== (rest.endTime === undefined)) {
-        const current = await ctx.prisma.seminarSession.findUnique({
-          where: { id },
-          select: { beginTime: true, endTime: true },
-        });
-        if (!current) {
-          throw new TRPCError({ code: "NOT_FOUND", message: "Séance introuvable." });
-        }
-        if ((rest.endTime ?? current.endTime) <= (rest.beginTime ?? current.beginTime)) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: END_AFTER_BEGIN_MESSAGE });
-        }
-      }
 
       try {
         return await ctx.prisma.seminarSession.update({

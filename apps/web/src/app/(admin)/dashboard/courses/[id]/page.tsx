@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import { prisma } from "@akfc/backend/prisma.ts";
 import { PageRenderer } from "#features/page-builder/PageRenderer.tsx";
 import { parsePageContentV1 } from "@akfc/contracts/page/index.ts";
+import { endTimeOf } from "@akfc/contracts/time/timeSlot.ts";
 import { PresentationShell } from "#features/admin/common/components/PresentationShell.tsx";
 import { AUDIENCE_LABELS, DAY_LABELS, formatTime, formatUserName } from "#lib/format/index.ts";
 
@@ -45,7 +46,7 @@ export default async function CoursePresentationPage({
     >
       <p className="mb-4 text-sm text-muted-foreground">
         {DAY_LABELS[course.day] ?? course.day} • {formatTime(course.beginTime)}–
-        {formatTime(course.endTime)} •{" "}
+        {formatTime(endTimeOf(course))} •{" "}
         {AUDIENCE_LABELS[course.audience] ?? course.audience}
         {instructorName && <> • Animé par {instructorName}</>}
       </p>

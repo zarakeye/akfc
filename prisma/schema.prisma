@@ -727,9 +727,10 @@ model Course {
   /// du club.
   beginTime Int
 
-  /// Heure de fin au format HHMM, strictement après `beginTime` (vérifié par
-  /// le routeur et le formulaire).
-  endTime Int
+  /// Durée en minutes (90 = 1h30). L'heure de fin n'est pas stockée : elle se
+  /// déduit du début et de la durée (`endTimeOf`, packages/contracts). Le
+  /// créneau se termine le jour même (vérifié par le routeur et le formulaire).
+  durationMinutes Int
 
   /// Instructeur attitré du créneau. null → l'instructeur principal de la
   /// discipline s'applique.
@@ -905,9 +906,10 @@ model SeminarSession {
   /// Heure de début au format HHMM.
   beginTime Int
 
-  /// Heure de fin au format HHMM, strictement après `beginTime` (vérifié par
-  /// le routeur et le formulaire).
-  endTime Int
+  /// Durée en minutes (90 = 1h30). L'heure de fin n'est pas stockée : elle se
+  /// déduit du début et de la durée (`endTimeOf`, packages/contracts). Le
+  /// créneau se termine le jour même (vérifié par le routeur et le formulaire).
+  durationMinutes Int
 
   /// Lieu, en texte libre (ex. « Dojo principal »).
   location String?
@@ -1034,9 +1036,10 @@ model EventSession {
   /// Heure de début au format HHMM.
   beginTime Int
 
-  /// Heure de fin au format HHMM, strictement après `beginTime` (vérifié par
-  /// le routeur et le formulaire).
-  endTime Int
+  /// Durée en minutes (90 = 1h30). L'heure de fin n'est pas stockée : elle se
+  /// déduit du début et de la durée (`endTimeOf`, packages/contracts). Le
+  /// créneau se termine le jour même (vérifié par le routeur et le formulaire).
+  durationMinutes Int
 
   /// Lieu, en texte libre.
   location String?

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { pageContentSchemaV1 } from "#page/index.ts";
-import { END_AFTER_BEGIN_MESSAGE, hhmmSchema } from "#time/hhmm.schema.ts";
+import { ENDS_BEFORE_MIDNIGHT_ISSUE, endsBeforeMidnight, timeSlotFields } from "#time/timeSlot.ts";
 import { audienceSchema } from "#shared/audience.ts";
 import { daySchema } from "#shared/weekday.ts";
 
@@ -11,9 +11,10 @@ import { daySchema } from "#shared/weekday.ts";
  *   - le formulaire du panneau de contrôle valide `courseFormSchema` avant d'envoyer, pour
  *     afficher chaque erreur sous son champ.
  *
- * Les deux schémas partagent les mêmes champs (`courseFields`) et la même règle « la fin suit
- * le début ». Ils ne diffèrent que par les prérequis : le formulaire les saisit en texte, une
- * ligne par prérequis (`requisitesText`), le serveur les reçoit en tableau (`requisites`).
+ * Les deux schémas partagent les mêmes champs (`courseFields`) et la même règle : le créneau
+ * (un début et une durée) se termine avant minuit. Ils ne diffèrent que par les prérequis : le
+ * formulaire les saisit en texte, une ligne par prérequis (`requisitesText`), le serveur les reçoit
+ * en tableau (`requisites`).
  * `linesFromText` (`#shared/lines.ts`) fait le passage de l'un à l'autre.
  */
 
@@ -24,28 +25,12 @@ const courseFields = {
   // Les jours et les publics sont partagés avec les stages et les événements (`#shared/…`).
   audience: audienceSchema,
   day: daySchema,
-  beginTime: hhmmSchema,
-  endTime: hhmmSchema,
+  // Un début et une durée : la fin se déduit (`endTimeOf`), elle suit toujours le début.
+  ...timeSlotFields,
   // null = l'instructeur de la discipline.
   instructorId: z.string().trim().min(1).nullable().optional(),
   content: pageContentSchemaV1,
 };
-
-/**
- * Règle « la fin suit le début ».
- *
- * - À la création, les deux heures sont toujours présentes : la fonction les compare.
- * - À la modification, on n'envoie que ce qui change. Si une seule heure est fournie, l'autre est
- *   en base : le schéma ne peut pas comparer. Il renvoie alors `true`, qui veut dire « pas
- *   d'objection », non pas « règle respectée ». La procédure `course.update` prend le relais et relit l'heure manquante
- *   en base et vérifie la combinaison qui sera réellement enregistrée.
- */
-export function endAfterBegin(data: { beginTime?: number; endTime?: number }): boolean {
-  return data.beginTime === undefined || data.endTime === undefined || data.endTime > data.beginTime;
-}
-
-/** L'erreur est rattachée au champ de fin : c'est sous lui que le formulaire l'affiche. */
-export const END_AFTER_BEGIN_ISSUE = { message: END_AFTER_BEGIN_MESSAGE, path: ["endTime"] };
 
 /** Un cours complet, tel que saisi : l'entrée de `course.create`, et ce que la page d'édition envoie à `course.update`. */
 export const courseInputSchema = z
@@ -53,7 +38,7 @@ export const courseInputSchema = z
     ...courseFields,
     requisites: z.array(z.string().trim().min(1)).default([]),
   })
-  .refine(endAfterBegin, END_AFTER_BEGIN_ISSUE);
+  .refine(endsBeforeMidnight, ENDS_BEFORE_MIDNIGHT_ISSUE);
 
 export type CourseInput = z.infer<typeof courseInputSchema>;
 
@@ -63,6 +48,6 @@ export const courseFormSchema = z
     ...courseFields,
     requisitesText: z.string(),
   })
-  .refine(endAfterBegin, END_AFTER_BEGIN_ISSUE);
+  .refine(endsBeforeMidnight, ENDS_BEFORE_MIDNIGHT_ISSUE);
 
 export type CourseFormValues = z.infer<typeof courseFormSchema>;

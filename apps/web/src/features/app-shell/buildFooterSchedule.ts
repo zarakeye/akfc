@@ -2,6 +2,7 @@ import { formatHHMMCompact } from "#lib/time/formatHHMM.ts";
 import { AUDIENCE_LABELS, DAY_LABELS } from "#lib/format/index.ts";
 import type { AudienceValue } from "@akfc/contracts/shared/audience.ts";
 import { DAY_VALUES, type DayValue } from "@akfc/contracts/shared/weekday.ts";
+import { endTimeOf, type TimeSlot } from "@akfc/contracts/time/timeSlot.ts";
 
 /**
  * Met en forme les créneaux de cours pour la colonne « Horaires » du footer.
@@ -12,10 +13,8 @@ import { DAY_VALUES, type DayValue } from "@akfc/contracts/shared/weekday.ts";
  * - public visé ajouté SEULEMENT si la discipline a des créneaux pour des publics
  *   différents (sinon des lignes identiques seraient indiscernables).
  */
-export type FooterScheduleRow = {
+export type FooterScheduleRow = TimeSlot & {
   day: DayValue;
-  beginTime: number;
-  endTime: number;
   audience: AudienceValue;
   discipline: { id: number; name: string; slug: string | null };
 };
@@ -46,7 +45,7 @@ export function buildFooterSchedule(rows: FooterScheduleRow[]): FooterScheduleGr
     const days: FooterScheduleGroup["days"] = [];
     for (const r of sorted) {
       const slot =
-        `${formatHHMMCompact(r.beginTime)} – ${formatHHMMCompact(r.endTime)}` +
+        `${formatHHMMCompact(r.beginTime)} – ${formatHHMMCompact(endTimeOf(r))}` +
         (showAudience ? ` (${AUDIENCE_LABELS[r.audience]})` : "");
       const last = days[days.length - 1];
       if (last && last.day === r.day) last.slots += `, ${slot}`;

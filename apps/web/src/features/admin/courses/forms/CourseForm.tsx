@@ -1,6 +1,6 @@
 "use client";
 
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Course } from "@prisma/client";
 
@@ -11,8 +11,10 @@ import { APP_ROOT } from "@akfc/config/app.ts";
 import { DisciplineSelect } from "#features/admin/common/components/DisciplineSelect.tsx";
 import { InstructorSelect } from "#features/admin/common/components/InstructorSelect.tsx";
 import { TimeInput } from "#features/admin/common/components/TimeInput.tsx";
+import { DurationInput } from "#features/admin/common/components/DurationInput.tsx";
 import { FormRow } from "#components/ui/FormRow.tsx";
 import { AUDIENCE_LABELS, DAY_LABELS, optionsOf } from "#lib/format/index.ts";
+import { formatHHMM } from "#lib/time/formatHHMM.ts";
 
 import {
   emptyPageContentV1,
@@ -27,6 +29,7 @@ import {
 import { linesFromText, textFromLines } from "@akfc/contracts/shared/lines.ts";
 import { AUDIENCE_VALUES, type AudienceValue } from "@akfc/contracts/shared/audience.ts";
 import { DAY_VALUES, type DayValue } from "@akfc/contracts/shared/weekday.ts";
+import { endTimeOf, endsBeforeMidnight } from "@akfc/contracts/time/timeSlot.ts";
 
 /* ─────────────────────────────────────────────────────────────────────── */
 /*  Types                                                                  */
@@ -56,7 +59,7 @@ function defaultValuesFor(initial?: Course): CourseFormValues {
     audience: initial?.audience ?? "ADULTS",
     day: initial?.day ?? "MONDAY",
     beginTime: initial?.beginTime ?? 1800,
-    endTime: initial?.endTime ?? 1930,
+    durationMinutes: initial?.durationMinutes ?? 90,
     instructorId: initial?.instructorId ?? null,
     requisitesText: textFromLines(initial?.requisites ?? []),
     // Un contenu invalide ou ancien en base devient un contenu vide plutôt que de casser le formulaire.
@@ -106,6 +109,12 @@ export function CourseForm({
     reValidateMode: "onChange",
   });
   const { errors, isSubmitting } = form.formState;
+
+  // La fin se déduit du créneau : elle s'affiche sous la durée, tant que le créneau finit avant minuit
+  // (sinon, c'est l'erreur de la durée qui s'affiche).
+  const [beginTime, durationMinutes] = useWatch({ control: form.control, name: ["beginTime", "durationMinutes"] });
+  const slot = { beginTime, durationMinutes };
+  const endHint = endsBeforeMidnight(slot) ? `Fin à ${formatHHMM(endTimeOf(slot))}` : undefined;
 
   // N'est appelée que si le schéma est respecté. Une erreur du serveur (doublon, droits…)
   // est rangée dans `errors.root.server` et affichée sous le formulaire.
@@ -187,10 +196,11 @@ export function CourseForm({
 
         <FormRow
           control={form.control}
-          name="endTime"
-          label="Fin"
+          name="durationMinutes"
+          label="Durée"
+          description={endHint}
           render={(field, a11y) => (
-            <TimeInput {...a11y} value={field.value} onChange={field.onChange} />
+            <DurationInput {...a11y} value={field.value} onChange={field.onChange} />
           )}
         />
 

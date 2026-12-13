@@ -5,10 +5,11 @@ import type { JSX } from "react";
 import { trpc } from "#core/trpc/trpcClient.ts";
 import { AUDIENCE_LABELS, DAY_LABELS, formatTime } from "#lib/format/index.ts";
 import { isMinorAudience, type EnrollableCourse } from "@akfc/contracts/courses/enrollment.ts";
+import { endTimeOf } from "@akfc/contracts/time/timeSlot.ts";
 
 /** « Tchoy Lee Fut — Jeudi 18h00–19h30 · Ados ». */
 export function courseLabel(c: EnrollableCourse): string {
-  return `${c.disciplineName} — ${DAY_LABELS[c.day]} ${formatTime(c.beginTime)}–${formatTime(c.endTime)} · ${AUDIENCE_LABELS[c.audience]}`;
+  return `${c.disciplineName} — ${DAY_LABELS[c.day]} ${formatTime(c.beginTime)}–${formatTime(endTimeOf(c))} · ${AUDIENCE_LABELS[c.audience]}`;
 }
 
 /**

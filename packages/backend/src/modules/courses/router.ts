@@ -7,14 +7,10 @@ import { isAdmin } from "#trpc/middleware.ts";
 import { syncPageMediaReferences } from "#modules/media/services/syncPageMediaReferences.service.ts";
 
 import { pageContentSchemaV1 } from "@akfc/contracts/page/index.ts";
-import { hhmmSchema, END_AFTER_BEGIN_MESSAGE } from "@akfc/contracts/time/hhmm.schema.ts";
+import { ENDS_BEFORE_MIDNIGHT_ISSUE, endsBeforeMidnight, timeSlotFields } from "@akfc/contracts/time/timeSlot.ts";
 import { audienceSchema } from "@akfc/contracts/shared/audience.ts";
 import { daySchema } from "@akfc/contracts/shared/weekday.ts";
-import {
-  courseInputSchema,
-  END_AFTER_BEGIN_ISSUE,
-  endAfterBegin,
-} from "@akfc/contracts/courses/course.schema.ts";
+import { courseInputSchema } from "@akfc/contracts/courses/course.schema.ts";
 import type { EnrollableCourse } from "@akfc/contracts/courses/enrollment.ts";
 import { assertOwnAvatars } from "#modules/media/services/assertOwnAvatars.service.ts";
 import { assertPublicContentRights } from "#modules/mediaPeople/publicContentRights.service.ts";
@@ -66,8 +62,6 @@ import { assertPublicContentRights } from "#modules/mediaPeople/publicContentRig
 // du panneau de contrôle les applique avant d'envoyer, le serveur ici à la réception.
 const dayEnum = daySchema;
 const audienceEnum = audienceSchema;
-const beginTimeSchema = hhmmSchema;
-const endTimeSchema = hhmmSchema;
 
 
 const updateInput = z
@@ -75,8 +69,9 @@ const updateInput = z
     id: z.number().int().positive(),
     audience: audienceEnum.optional(),
     day: dayEnum.optional(),
-    beginTime: beginTimeSchema.optional(),
-    endTime: endTimeSchema.optional(),
+    // Le créneau est envoyé entier (début et durée) : la règle « finit avant minuit » se vérifie
+    // ici, sans relire la base.
+    ...timeSlotFields,
     instructorId: z.string().trim().min(1).nullable().optional(),
     requisites: z.array(z.string().trim().min(1)).optional(),
     content: pageContentSchemaV1.optional(),
@@ -84,7 +79,7 @@ const updateInput = z
     // Changer de discipline reviendrait à recréer un cours (et à invalider
     // l'éventuelle unicité composée déjà établie).
   })
-  .refine(endAfterBegin, END_AFTER_BEGIN_ISSUE);
+  .refine(endsBeforeMidnight, ENDS_BEFORE_MIDNIGHT_ISSUE);
 
 /**
  * Créneaux visibles par l'appelant : tous pour un administrateur ; sinon ceux dont la discipline
@@ -131,7 +126,7 @@ export const courseRouter = router({
         id: true,
         day: true,
         beginTime: true,
-        endTime: true,
+        durationMinutes: true,
         audience: true,
         instructor: { select: INSTRUCTOR_NAME_SELECT },
         discipline: { select: { name: true, instructor: { select: INSTRUCTOR_NAME_SELECT } } },
@@ -224,7 +219,7 @@ export const courseRouter = router({
               audience: input.audience,
               day: input.day,
               beginTime: input.beginTime,
-              endTime: input.endTime,
+              durationMinutes: input.durationMinutes,
               instructorId: input.instructorId ?? null,
               requisites: input.requisites,
               content: input.content as Prisma.InputJsonValue,
@@ -262,25 +257,6 @@ export const courseRouter = router({
       await assertPublicContentRights(ctx.prisma, input.content);
       const { id, ...rest } = input;
 
-      // ─── Horaires : la règle « fin après début » porte sur le résultat ──
-      //
-      // Le schéma ne la vérifie que si les deux heures sont fournies. Si une seule change, l'autre
-      // est en base : on relit, et l'on vérifie la combinaison qui sera réellement enregistrée.
-      if ((rest.beginTime === undefined) !== (rest.endTime === undefined)) {
-        const current = await ctx.prisma.course.findUnique({
-          where: { id },
-          select: { beginTime: true, endTime: true },
-        });
-        if (!current) {
-          throw new TRPCError({ code: "NOT_FOUND", message: "Créneau introuvable." });
-        }
-        const begin = rest.beginTime ?? current.beginTime;
-        const end = rest.endTime ?? current.endTime;
-        if (end <= begin) {
-          throw new TRPCError({ code: "BAD_REQUEST", message: END_AFTER_BEGIN_MESSAGE });
-        }
-      }
-
       // ─── Validation pré-transaction (instructeur) ──────────────────────
 
       if (rest.instructorId !== undefined && rest.instructorId !== null) {
@@ -305,7 +281,7 @@ export const courseRouter = router({
             audience: rest.audience,
             day: rest.day,
             beginTime: rest.beginTime,
-            endTime: rest.endTime,
+            durationMinutes: rest.durationMinutes,
             instructorId: rest.instructorId,
             requisites: rest.requisites,
             content:

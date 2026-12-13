@@ -1,14 +1,14 @@
 ---
 title: "Les conventions du domaine"
-description: "Ce qui relie les entités entre elles : les listes fermées écrites une seule fois, les heures au format HHMM et la règle « fin après début », la date pure d’une séance, le composite de contenu et ses références de médias, le statut d’un fichier, les deux instructeurs d’un créneau, et la date de publication — avec tout ce qui en dépend."
+description: "Ce qui relie les entités entre elles : les listes fermées écrites une seule fois, les heures au format HHMM et le créneau « début + durée », la date pure d’une séance, le composite de contenu et ses références de médias, le statut d’un fichier, les deux instructeurs d’un créneau, et la date de publication — avec tout ce qui en dépend."
 section: "Le domaine du club (1) : ce que le site montre"
 order: 2
 prerequis:
   - dev/domaine/comprendre-le-domaine
 entities:
-  Course: [beginTime, endTime, instructorId, disciplineId]
-  SeminarSession: [date, beginTime, endTime]
-  EventSession: [date, beginTime, endTime]
+  Course: [beginTime, durationMinutes, instructorId, disciplineId]
+  SeminarSession: [date, beginTime, durationMinutes]
+  EventSession: [date, beginTime, durationMinutes]
   Discipline: [description, summary, summaryMediaId, instructorId, publicationDate]
   Seminar: [description, program, summary, summaryMediaId, publicationDate]
   Event: [content, summary, summaryMediaId, publicationDate]
@@ -52,19 +52,19 @@ Le format HHMM range l’heure dans un entier qui se **lit directement** : les d
   codeJson='"SELECT id, \"beginTime\" FROM \"Course\";\n-- id | beginTime\n-- 1  | 1830      ← 18h30\n-- 2  | 1900      ← 19h00\n-- 3  | 905       ← 9h05"'
 />
 
-L’entier se compare et se trie directement (`905 < 1830`), sans conversion, et c’est ce qui rend la règle « la fin après le début » triviale : une comparaison. Il n’a pas de fuseau : c’est l’heure locale du club, et le chapitre <Chapitre vers="dev/domaine/ce-que-voit-le-visiteur" /> montre comment l’agenda personnel des visiteurs la reçoit quand même dans le bon fuseau.
+L’entier se compare et se trie directement (`905 < 1830`), sans conversion. Il n’a pas de fuseau : c’est l’heure locale du club, et le chapitre <Chapitre vers="dev/domaine/ce-que-voit-le-visiteur" /> montre comment l’agenda personnel des visiteurs la reçoit quand même dans le bon fuseau.
 
 ### Un seul schéma, trois modèles
 
-La validation ne peut pas se contenter de `min(0).max(2359)` : la valeur `1860` (« 18h60 ») passerait. Un `refine` vérifie donc les minutes. Ce schéma était recopié dans trois routeurs (créneaux, séances de stage, séances d’événement) ; il vit désormais une seule fois, dans `packages/contracts`, avec le message de la règle « fin après début » :
+La validation ne peut pas se contenter de `min(0).max(2359)` : la valeur `1860` (« 18h60 ») passerait. Un `refine` vérifie donc les minutes. Ce schéma était recopié dans trois routeurs (créneaux, séances de stage, séances d’événement) ; il vit désormais une seule fois, dans `packages/contracts` :
 
 <CodeExample
   language="ts"
   filepath="packages/contracts/src/time/hhmm.schema.ts"
   filename="hhmm.schema.ts"
   snippetStart="import { z } from"
-  snippetEnd="export const END_AFTER_BEGIN_MESSAGE ="
-  snippetHighlight="17,22"
+  snippetEnd="  });"
+  snippetHighlight="18"
   snippetTitle="Le schéma HHMM, partagé"
   fullFileTitle="Voir le fichier complet"
 />
@@ -84,30 +84,32 @@ Côté formulaire, le composant `TimeInput` présente deux champs, heures et min
 
 La projection inverse, pour l’affichage, est `formatHHMM` (`1830` → « 18h30 »). Elle aussi existait en plusieurs exemplaires — une fonction locale dans la page publique d’un cours, une autre dans sa page d’administration, une troisième dans la table des cours, une quatrième dans `lib/format` — avec les libellés des jours et des publics recopiés à côté (et « Tous âges » dans un fichier, « Tous publics » dans les autres). Tout passe désormais par `lib/time/formatHHMM.ts` et `lib/format`, que `formatTime` réexporte.
 
-### « La fin après le début » porte sur le résultat
+### Un créneau : un début et une durée
 
-À la création, toutes les valeurs sont dans la requête : un `refine` sur l’objet suffit. À la modification, c’est plus subtil. Une requête qui ne change **que** l’heure de début n’envoie pas l’heure de fin : le schéma, qui ne voit que la requête, ne peut pas savoir que la fin enregistrée est à 18h et que le nouveau début est à 19h. Le `refine` de la modification ne vérifiait la règle que si les deux heures étaient fournies, et laissait donc passer un créneau de 19h à 18h.
+Un cours ou une séance n’enregistre pas son heure de fin. Il enregistre son heure de début, au format HHMM, et sa **durée**, en minutes (`durationMinutes` : 90 pour 1h30). La fin se déduit des deux, par une seule fonction, `endTimeOf`, qu’appellent toutes les pages, le pied de page et l’export vers les agendas.
 
-La règle porte sur ce qui sera **enregistré**. Quand une seule des deux heures change, le routeur relit l’autre, et vérifie la combinaison :
+Ce choix a fait disparaître une règle. Tant que l’heure de fin était stockée, il fallait vérifier « la fin après le début », et la vérifier sur le résultat : une modification qui ne changeait que le début devait relire la fin en base. Avec une durée, une fin qui précède le début n’existe plus. Il reste une seule règle, qui porte sur un créneau toujours envoyé en entier : il se termine avant minuit, pour que sa fin reste une heure HHMM valide.
+
+Deux unités cohabitent, chacune à sa place : l’heure de la journée en HHMM, parce qu’elle se lit telle quelle en base ; la durée en minutes, parce qu’on l’additionne. `hhmmToMinutes` et `minutesToHhmm` passent de l’une à l’autre :
 
 <CodeExample
   language="ts"
-  filepath="packages/backend/src/modules/courses/router.ts"
-  filename="router.ts"
-  snippetStart="// ─── Horaires : la règle « fin après début » porte sur le résultat ──"
-  snippetEnd="(fin du bloc)"
-  snippetTitle="course.update : la règle vérifiée sur la combinaison finale"
+  filepath="packages/contracts/src/time/timeSlot.ts"
+  filename="timeSlot.ts"
+  snippetStart="/** Minutes dans une journée. */"
+  snippetEnd="export const ENDS_BEFORE_MIDNIGHT_ISSUE = {"
+  snippetTitle="Un créneau : un début, une durée, une fin calculée"
   fullFileTitle="Voir le fichier complet"
 />
 
-Les routeurs des séances font la même chose. Une règle qui porte sur plusieurs champs se vérifie sur l’état fusionné, pas sur la seule requête.
+Les trois schémas (cours, séances de stage, séances d’événement) étalent les mêmes champs, `timeSlotFields`, et appliquent la même règle, `endsBeforeMidnight`. Côté formulaire, `DurationInput` réutilise `TimeInput` : une durée se saisit comme une heure, en heures et en minutes, et le composant la convertit en minutes. Le formulaire d’un cours affiche sous la durée l’heure de fin qui en résulte.
 
 <Promesse vers="dev/domaine/un-modele-qui-s-ouvre" section="« Au moins un des trois »">
-La règle « au moins un rattachement » des stages suit exactement le même raisonnement, avec trois champs au lieu de deux.
+Une règle qui porte sur plusieurs champs se vérifie sur l’état qui sera enregistré, pas sur la seule requête. La règle « au moins un rattachement » des stages en est l’exemple, avec trois champs.
 </Promesse>
 
 <Callout type="info">
-Le format HHMM est la **convention unique** pour toutes les heures de la journée : `Course.beginTime`, `SeminarSession.beginTime`, `EventSession.beginTime` et leurs `endTime`. Compact, lisible en base sans calcul, triable, validé strictement par un seul schéma. Pas de fuseau : heure locale du club.
+Le format HHMM est la **convention unique** pour toutes les heures de la journée : `Course.beginTime`, `SeminarSession.beginTime`, `EventSession.beginTime`, et les heures de fin que `endTimeOf` calcule. Compact, lisible en base sans calcul, triable, validé strictement par un seul schéma. Pas de fuseau : heure locale du club. Les durées, elles, sont en minutes.
 </Callout>
 
 ## Les jours : une date pure, à midi UTC
@@ -409,7 +411,7 @@ Le type importé de Prisma (`import type { Day } from "@prisma/client"`) et ces 
 
 ## Récapitulatif
 
-<DocsTable columnsJson='["Convention", "La règle", "Où elle est garantie"]' rowsJson='[["Listes fermées (public, jour, type, visibilité)", "Valeurs, schéma et libellés écrits une fois, libellés typés par les valeurs", "packages/contracts/src/shared ; optionsOf pour les listes déroulantes"], ["Heures HHMM", "Un entier, minutes < 60, fin après début sur le résultat final", "hhmmSchema (contracts) ; relecture dans les routeurs à la modification"], ["Date d’une séance", "Midi UTC du jour, lue en getUTC* ; « à venir » se compte en jours", "sessionDateSchema ; startOfClubDay"], ["Contenu riche", "PageContentV1, médias par mediaId", "pageContentSchemaV1 ; syncPageMediaReferences dans la transaction"], ["Statut d’un fichier", "Seul un fichier publié est référençable ; un fichier référencé reste publié", "syncPageMediaReferences ; garde de changement de statut ; onDelete Restrict"], ["Instructeurs", "null sur le créneau = celui de la discipline", "Pages du cours (publique et admin) ; libellé du sélecteur"], ["Publication", "null brouillon, futur programmé, passé en ligne ; les dépendants suivent leur parent", "visibleTo dans chaque routeur ; filtres des pages publiques"]]' />
+<DocsTable columnsJson='["Convention", "La règle", "Où elle est garantie"]' rowsJson='[["Listes fermées (public, jour, type, visibilité)", "Valeurs, schéma et libellés écrits une fois, libellés typés par les valeurs", "packages/contracts/src/shared ; optionsOf pour les listes déroulantes"], ["Heures HHMM et créneaux", "Un entier, minutes < 60 ; un créneau = un début et une durée, la fin calculée, avant minuit", "hhmmSchema et timeSlot.ts (contracts) ; endTimeOf partout où la fin s’affiche"], ["Date d’une séance", "Midi UTC du jour, lue en getUTC* ; « à venir » se compte en jours", "sessionDateSchema ; startOfClubDay"], ["Contenu riche", "PageContentV1, médias par mediaId", "pageContentSchemaV1 ; syncPageMediaReferences dans la transaction"], ["Statut d’un fichier", "Seul un fichier publié est référençable ; un fichier référencé reste publié", "syncPageMediaReferences ; garde de changement de statut ; onDelete Restrict"], ["Instructeurs", "null sur le créneau = celui de la discipline", "Pages du cours (publique et admin) ; libellé du sélecteur"], ["Publication", "null brouillon, futur programmé, passé en ligne ; les dépendants suivent leur parent", "visibleTo dans chaque routeur ; filtres des pages publiques"]]' />
 
 ## À suivre
 

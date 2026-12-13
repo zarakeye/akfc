@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import {
   ENDS_BEFORE_MIDNIGHT_ISSUE,
+  ENDS_BEFORE_MIDNIGHT_MESSAGE,
   endTimeOf,
   endsBeforeMidnight,
   hhmmToMinutes,
@@ -58,8 +59,10 @@ describe("timeSlotFields : les champs d'un créneau dans un schéma", () => {
     expect(paths({ beginTime: 1830, durationMinutes: 0 })).toEqual(["durationMinutes"]);
   });
 
-  it("refuse un créneau qui passe minuit, sous la durée", () => {
+  it("refuse un créneau qui passe minuit, sous la durée, avec son message", () => {
     expect(paths({ beginTime: 2300, durationMinutes: 90 })).toEqual(["durationMinutes"]);
+    const r = schema.safeParse({ beginTime: 2300, durationMinutes: 90 });
+    expect(r.error!.issues[0].message).toBe(ENDS_BEFORE_MIDNIGHT_MESSAGE);
   });
 
   it("refuse une heure de début impossible (18h60)", () => {

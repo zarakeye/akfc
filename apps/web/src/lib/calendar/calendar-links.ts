@@ -1,3 +1,5 @@
+import { endTimeOf, type TimeSlot } from "@akfc/contracts/time/timeSlot.ts";
+
 import { formatLocalICalStamp } from "#lib/calendar/ical.ts";
 
 /**
@@ -24,14 +26,11 @@ import { formatLocalICalStamp } from "#lib/calendar/ical.ts";
 
 const CLUB_TZID = "Europe/Paris";
 
-export interface CalendarEventDetail {
+/** Une séance : son jour, son créneau (`TimeSlot` : début HHMM et durée), sa fiche. */
+export interface CalendarEventDetail extends TimeSlot {
   title: string;
   /** Jour de la session (stocké à midi UTC). */
   date: Date;
-  /** Heure de début au format HHMM. */
-  beginTime: number;
-  /** Heure de fin au format HHMM. */
-  endTime: number;
   location?: string | null;
   description?: string | null;
 }
@@ -43,7 +42,7 @@ export interface CalendarEventDetail {
  */
 export function googleCalendarUrl(event: CalendarEventDetail): string {
   const start = formatLocalICalStamp(event.date, event.beginTime);
-  const end = formatLocalICalStamp(event.date, event.endTime);
+  const end = formatLocalICalStamp(event.date, endTimeOf(event));
 
   const params = new URLSearchParams({
     action: "TEMPLATE",
@@ -68,7 +67,7 @@ export function googleCalendarUrl(event: CalendarEventDetail): string {
  */
 export function outlookCalendarUrl(event: CalendarEventDetail): string {
   const startUtc = parisWallTimeToUTC(event.date, event.beginTime).toISOString();
-  const endUtc = parisWallTimeToUTC(event.date, event.endTime).toISOString();
+  const endUtc = parisWallTimeToUTC(event.date, endTimeOf(event)).toISOString();
 
   const params = new URLSearchParams({
     path: "/calendar/action/compose",

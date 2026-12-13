@@ -4817,7 +4817,7 @@
        ],
        [
         "onDelete: Cascade (BirthDateRequest → User)",
-        "prisma/schema.prisma:2484"
+        "prisma/schema.prisma:2487"
        ]
       ]
      ]
@@ -4837,7 +4837,7 @@
        ],
        [
         "onDelete: SetNull (Comment → User)",
-        "prisma/schema.prisma:1443"
+        "prisma/schema.prisma:1446"
        ]
       ]
      ]
@@ -4855,7 +4855,7 @@
        ],
        [
         "onDelete: Cascade (CourseEnrollment → User)",
-        "prisma/schema.prisma:784"
+        "prisma/schema.prisma:785"
        ]
       ]
      ]
@@ -4890,7 +4890,7 @@
        ],
        [
         "onDelete: Cascade (DocumentReceipt → User)",
-        "prisma/schema.prisma:1900"
+        "prisma/schema.prisma:1903"
        ]
       ]
      ]
@@ -4927,7 +4927,7 @@
        ],
        [
         "onDelete: SetNull (FileVersion → User)",
-        "prisma/schema.prisma:1287"
+        "prisma/schema.prisma:1290"
        ]
       ]
      ]
@@ -4954,7 +4954,7 @@
        ],
        [
         "onDelete: SetNull (ImageConsentForm → User)",
-        "prisma/schema.prisma:2397"
+        "prisma/schema.prisma:2400"
        ]
       ],
       [
@@ -4964,7 +4964,7 @@
        ],
        [
         "onDelete: SetNull (ImageConsentForm → User)",
-        "prisma/schema.prisma:2437"
+        "prisma/schema.prisma:2440"
        ]
       ]
      ]
@@ -4982,7 +4982,7 @@
        ],
        [
         "onDelete: Cascade (ImageConsentRequest → User)",
-        "prisma/schema.prisma:2455"
+        "prisma/schema.prisma:2458"
        ]
       ]
      ]
@@ -5019,7 +5019,7 @@
        ],
        [
         "onDelete: SetNull (MediaAsset → User)",
-        "prisma/schema.prisma:1157"
+        "prisma/schema.prisma:1160"
        ]
       ]
      ]
@@ -5037,7 +5037,7 @@
        ],
        [
         "onDelete: Cascade (MediaPerson → User)",
-        "prisma/schema.prisma:1201"
+        "prisma/schema.prisma:1204"
        ]
       ]
      ]
@@ -5057,7 +5057,7 @@
        ],
        [
         "onDelete: SetNull (MediaPerson → User)",
-        "prisma/schema.prisma:1204"
+        "prisma/schema.prisma:1207"
        ]
       ]
      ]
@@ -5077,7 +5077,7 @@
        ],
        [
         "onDelete: SetNull (MemberDocument → User)",
-        "prisma/schema.prisma:1855"
+        "prisma/schema.prisma:1858"
        ]
       ]
      ]
@@ -5095,7 +5095,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocumentRecipient → User)",
-        "prisma/schema.prisma:1880"
+        "prisma/schema.prisma:1883"
        ]
       ]
      ]
@@ -5113,7 +5113,7 @@
        ],
        [
         "onDelete: Cascade (MemberGroupMembership → User)",
-        "prisma/schema.prisma:2003"
+        "prisma/schema.prisma:2006"
        ]
       ]
      ]
@@ -5210,7 +5210,7 @@
        ],
        [
         "onDelete: Cascade (PollVote → User)",
-        "prisma/schema.prisma:1550"
+        "prisma/schema.prisma:1553"
        ]
       ]
      ]
@@ -5230,7 +5230,7 @@
        ],
        [
         "onDelete: SetNull (Post → User)",
-        "prisma/schema.prisma:1408"
+        "prisma/schema.prisma:1411"
        ]
       ]
      ]
@@ -5266,7 +5266,7 @@
        ],
        [
         "onDelete: Cascade (Reaction → User)",
-        "prisma/schema.prisma:1483"
+        "prisma/schema.prisma:1486"
        ]
       ]
      ]
@@ -5322,7 +5322,7 @@
        ],
        [
         "onDelete: SetNull (Ticket → User)",
-        "prisma/schema.prisma:2246"
+        "prisma/schema.prisma:2249"
        ]
       ],
       [
@@ -5332,7 +5332,7 @@
        ],
        [
         "onDelete: SetNull (Ticket → User)",
-        "prisma/schema.prisma:2255"
+        "prisma/schema.prisma:2258"
        ]
       ]
      ]
@@ -5353,7 +5353,7 @@
        ],
        [
         "onDelete: SetNull (TicketEvent → User)",
-        "prisma/schema.prisma:2321"
+        "prisma/schema.prisma:2324"
        ]
       ],
       [
@@ -5363,7 +5363,7 @@
        ],
        [
         "onDelete: SetNull (TicketEvent → User)",
-        "prisma/schema.prisma:2325"
+        "prisma/schema.prisma:2328"
        ]
       ]
      ]
@@ -5383,7 +5383,7 @@
        ],
        [
         "onDelete: SetNull (TicketMessage → User)",
-        "prisma/schema.prisma:2291"
+        "prisma/schema.prisma:2294"
        ]
       ]
      ]
@@ -5403,7 +5403,7 @@
        ],
        [
         "onDelete: SetNull (TrashEntry → User)",
-        "prisma/schema.prisma:1330"
+        "prisma/schema.prisma:1333"
        ]
       ]
      ]
@@ -9721,11 +9721,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (DocumentReceipt → MemberDocument)",
-        "prisma/schema.prisma:1896"
+        "prisma/schema.prisma:1899"
        ]
       ],
       [
@@ -9743,11 +9743,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (DocumentReceipt → MemberDocument)",
-        "prisma/schema.prisma:1896"
+        "prisma/schema.prisma:1899"
        ]
       ]
      ]
@@ -9773,7 +9773,7 @@
        ],
        [
         "onDelete: Cascade (FileVersion → MediaAsset)",
-        "prisma/schema.prisma:1269"
+        "prisma/schema.prisma:1272"
        ]
       ],
       [
@@ -9791,7 +9791,7 @@
        ],
        [
         "onDelete: Cascade (FileVersion → MediaAsset)",
-        "prisma/schema.prisma:1269"
+        "prisma/schema.prisma:1272"
        ]
       ]
      ]
@@ -9817,7 +9817,7 @@
        ],
        [
         "onDelete: Cascade (GalleryItem → MediaAsset)",
-        "prisma/schema.prisma:1707"
+        "prisma/schema.prisma:1710"
        ]
       ],
       [
@@ -9835,7 +9835,7 @@
        ],
        [
         "onDelete: Cascade (GalleryItem → MediaAsset)",
-        "prisma/schema.prisma:1707"
+        "prisma/schema.prisma:1710"
        ]
       ]
      ]
@@ -9917,7 +9917,7 @@
        ],
        [
         "onDelete: Cascade (MediaPerson → MediaAsset)",
-        "prisma/schema.prisma:1199"
+        "prisma/schema.prisma:1202"
        ]
       ],
       [
@@ -9935,7 +9935,7 @@
        ],
        [
         "onDelete: Cascade (MediaPerson → MediaAsset)",
-        "prisma/schema.prisma:1199"
+        "prisma/schema.prisma:1202"
        ]
       ]
      ]
@@ -9961,7 +9961,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ]
       ],
       [
@@ -9979,7 +9979,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ]
       ]
      ]
@@ -10005,11 +10005,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberDocument)",
-        "prisma/schema.prisma:2022"
+        "prisma/schema.prisma:2025"
        ]
       ],
       [
@@ -10027,11 +10027,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberDocument)",
-        "prisma/schema.prisma:2022"
+        "prisma/schema.prisma:2025"
        ]
       ]
      ]
@@ -10057,11 +10057,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentRecipient → MemberDocument)",
-        "prisma/schema.prisma:1876"
+        "prisma/schema.prisma:1879"
        ]
       ],
       [
@@ -10079,11 +10079,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentRecipient → MemberDocument)",
-        "prisma/schema.prisma:1876"
+        "prisma/schema.prisma:1879"
        ]
       ]
      ]
@@ -10155,11 +10155,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (DocumentReceipt → MemberDocument)",
-        "prisma/schema.prisma:1896"
+        "prisma/schema.prisma:1899"
        ]
       ],
       [
@@ -10177,11 +10177,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (DocumentReceipt → MemberDocument)",
-        "prisma/schema.prisma:1896"
+        "prisma/schema.prisma:1899"
        ]
       ]
      ]
@@ -10207,7 +10207,7 @@
        ],
        [
         "onDelete: Cascade (FileVersion → MediaAsset)",
-        "prisma/schema.prisma:1269"
+        "prisma/schema.prisma:1272"
        ]
       ],
       [
@@ -10225,7 +10225,7 @@
        ],
        [
         "onDelete: Cascade (FileVersion → MediaAsset)",
-        "prisma/schema.prisma:1269"
+        "prisma/schema.prisma:1272"
        ]
       ]
      ]
@@ -10272,7 +10272,7 @@
        ],
        [
         "onDelete: Cascade (GalleryItem → MediaAsset)",
-        "prisma/schema.prisma:1707"
+        "prisma/schema.prisma:1710"
        ]
       ],
       [
@@ -10290,7 +10290,7 @@
        ],
        [
         "onDelete: Cascade (GalleryItem → MediaAsset)",
-        "prisma/schema.prisma:1707"
+        "prisma/schema.prisma:1710"
        ]
       ]
      ]
@@ -10372,7 +10372,7 @@
        ],
        [
         "onDelete: Cascade (MediaPerson → MediaAsset)",
-        "prisma/schema.prisma:1199"
+        "prisma/schema.prisma:1202"
        ]
       ],
       [
@@ -10390,7 +10390,7 @@
        ],
        [
         "onDelete: Cascade (MediaPerson → MediaAsset)",
-        "prisma/schema.prisma:1199"
+        "prisma/schema.prisma:1202"
        ]
       ]
      ]
@@ -10416,7 +10416,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ]
       ],
       [
@@ -10434,7 +10434,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ]
       ]
      ]
@@ -10460,11 +10460,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberDocument)",
-        "prisma/schema.prisma:2022"
+        "prisma/schema.prisma:2025"
        ]
       ],
       [
@@ -10482,11 +10482,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberDocument)",
-        "prisma/schema.prisma:2022"
+        "prisma/schema.prisma:2025"
        ]
       ]
      ]
@@ -10512,11 +10512,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentRecipient → MemberDocument)",
-        "prisma/schema.prisma:1876"
+        "prisma/schema.prisma:1879"
        ]
       ],
       [
@@ -10534,11 +10534,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentRecipient → MemberDocument)",
-        "prisma/schema.prisma:1876"
+        "prisma/schema.prisma:1879"
        ]
       ]
      ]
@@ -11346,7 +11346,7 @@
    "kind": "query",
    "access": "public",
    "file": "packages/backend/src/modules/courses/router.ts",
-   "line": 113,
+   "line": 108,
    "effects": [
     {
      "model": "Course",
@@ -11356,7 +11356,7 @@
       [
        [
         "ctx.prisma.course.findMany",
-        "packages/backend/src/modules/courses/router.ts:114"
+        "packages/backend/src/modules/courses/router.ts:109"
        ]
       ]
      ]
@@ -11368,7 +11368,7 @@
    "kind": "query",
    "access": "admin",
    "file": "packages/backend/src/modules/courses/router.ts",
-   "line": 128,
+   "line": 123,
    "effects": [
     {
      "model": "Course",
@@ -11378,7 +11378,7 @@
       [
        [
         "ctx.prisma.course.findMany",
-        "packages/backend/src/modules/courses/router.ts:129"
+        "packages/backend/src/modules/courses/router.ts:124"
        ]
       ]
      ]
@@ -11391,7 +11391,7 @@
       [
        [
         "ctx.prisma.course.findMany",
-        "packages/backend/src/modules/courses/router.ts:129"
+        "packages/backend/src/modules/courses/router.ts:124"
        ]
       ]
      ]
@@ -11404,7 +11404,7 @@
       [
        [
         "ctx.prisma.course.findMany",
-        "packages/backend/src/modules/courses/router.ts:129"
+        "packages/backend/src/modules/courses/router.ts:124"
        ]
       ]
      ]
@@ -11416,7 +11416,7 @@
    "kind": "query",
    "access": "public",
    "file": "packages/backend/src/modules/courses/router.ts",
-   "line": 153,
+   "line": 148,
    "effects": [
     {
      "model": "Course",
@@ -11426,7 +11426,7 @@
       [
        [
         "ctx.prisma.course.findFirst",
-        "packages/backend/src/modules/courses/router.ts:156"
+        "packages/backend/src/modules/courses/router.ts:151"
        ]
       ]
      ]
@@ -11438,7 +11438,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/courses/router.ts",
-   "line": 170,
+   "line": 165,
    "effects": [
     {
      "model": "Category",
@@ -11448,7 +11448,7 @@
       [
        [
         "ctx.prisma.discipline.findUnique",
-        "packages/backend/src/modules/courses/router.ts:182"
+        "packages/backend/src/modules/courses/router.ts:177"
        ]
       ]
      ]
@@ -11462,7 +11462,7 @@
       "content",
       "day",
       "disciplineId",
-      "endTime",
+      "durationMinutes",
       "instructorId",
       "requisites"
      ],
@@ -11470,7 +11470,7 @@
       [
        [
         "tx.course.create",
-        "packages/backend/src/modules/courses/router.ts:221"
+        "packages/backend/src/modules/courses/router.ts:216"
        ]
       ]
      ]
@@ -11483,7 +11483,7 @@
       [
        [
         "ctx.prisma.discipline.findUnique",
-        "packages/backend/src/modules/courses/router.ts:182"
+        "packages/backend/src/modules/courses/router.ts:177"
        ]
       ]
      ]
@@ -11698,7 +11698,7 @@
       [
        [
         "ctx.prisma.user.findUnique",
-        "packages/backend/src/modules/courses/router.ts:204"
+        "packages/backend/src/modules/courses/router.ts:199"
        ]
       ]
      ]
@@ -11710,21 +11710,8 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/courses/router.ts",
-   "line": 257,
+   "line": 252,
    "effects": [
-    {
-     "model": "Course",
-     "op": "read",
-     "fields": [],
-     "trails": [
-      [
-       [
-        "ctx.prisma.course.findUnique",
-        "packages/backend/src/modules/courses/router.ts:270"
-       ]
-      ]
-     ]
-    },
     {
      "model": "Course",
      "op": "update",
@@ -11733,7 +11720,7 @@
       "beginTime",
       "content",
       "day",
-      "endTime",
+      "durationMinutes",
       "instructorId",
       "requisites"
      ],
@@ -11741,7 +11728,7 @@
       [
        [
         "tx.course.update",
-        "packages/backend/src/modules/courses/router.ts:317"
+        "packages/backend/src/modules/courses/router.ts:293"
        ]
       ]
      ]
@@ -11956,7 +11943,7 @@
       [
        [
         "ctx.prisma.user.findUnique",
-        "packages/backend/src/modules/courses/router.ts:287"
+        "packages/backend/src/modules/courses/router.ts:263"
        ]
       ]
      ]
@@ -11968,7 +11955,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/courses/router.ts",
-   "line": 355,
+   "line": 331,
    "effects": [
     {
      "model": "Course",
@@ -11978,7 +11965,7 @@
       [
        [
         "tx.course.delete",
-        "packages/backend/src/modules/courses/router.ts:371"
+        "packages/backend/src/modules/courses/router.ts:347"
        ]
       ]
      ]
@@ -11992,11 +11979,11 @@
       [
        [
         "tx.course.delete",
-        "packages/backend/src/modules/courses/router.ts:371"
+        "packages/backend/src/modules/courses/router.ts:347"
        ],
        [
         "onDelete: Cascade (CourseEnrollment → Course)",
-        "prisma/schema.prisma:787"
+        "prisma/schema.prisma:788"
        ]
       ]
      ]
@@ -12953,7 +12940,7 @@
        ],
        [
         "onDelete: Cascade (EventDiscipline → Discipline)",
-        "prisma/schema.prisma:1764"
+        "prisma/schema.prisma:1767"
        ]
       ]
      ]
@@ -14063,7 +14050,7 @@
        ],
        [
         "onDelete: Cascade (SeminarSession → Seminar)",
-        "prisma/schema.prisma:925"
+        "prisma/schema.prisma:927"
        ]
       ]
      ]
@@ -14075,7 +14062,7 @@
    "kind": "query",
    "access": "public",
    "file": "packages/backend/src/modules/seminarSessions/router.ts",
-   "line": 94,
+   "line": 81,
    "effects": [
     {
      "model": "SeminarSession",
@@ -14085,7 +14072,7 @@
       [
        [
         "ctx.prisma.seminarSession.findMany",
-        "packages/backend/src/modules/seminarSessions/router.ts:97"
+        "packages/backend/src/modules/seminarSessions/router.ts:84"
        ]
       ]
      ]
@@ -14097,7 +14084,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/seminarSessions/router.ts",
-   "line": 103,
+   "line": 90,
    "effects": [
     {
      "model": "Seminar",
@@ -14107,7 +14094,7 @@
       [
        [
         "ctx.prisma.seminar.findUnique",
-        "packages/backend/src/modules/seminarSessions/router.ts:108"
+        "packages/backend/src/modules/seminarSessions/router.ts:95"
        ]
       ]
      ]
@@ -14118,7 +14105,7 @@
      "fields": [
       "beginTime",
       "date",
-      "endTime",
+      "durationMinutes",
       "location",
       "notes",
       "seminarId"
@@ -14127,7 +14114,7 @@
       [
        [
         "ctx.prisma.seminarSession.create",
-        "packages/backend/src/modules/seminarSessions/router.ts:120"
+        "packages/backend/src/modules/seminarSessions/router.ts:107"
        ]
       ]
      ]
@@ -14139,21 +14126,8 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/seminarSessions/router.ts",
-   "line": 145,
+   "line": 132,
    "effects": [
-    {
-     "model": "SeminarSession",
-     "op": "read",
-     "fields": [],
-     "trails": [
-      [
-       [
-        "ctx.prisma.seminarSession.findUnique",
-        "packages/backend/src/modules/seminarSessions/router.ts:154"
-       ]
-      ]
-     ]
-    },
     {
      "model": "SeminarSession",
      "op": "update",
@@ -14162,7 +14136,7 @@
       [
        [
         "ctx.prisma.seminarSession.update",
-        "packages/backend/src/modules/seminarSessions/router.ts:167"
+        "packages/backend/src/modules/seminarSessions/router.ts:139"
        ]
       ]
      ]
@@ -14174,7 +14148,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/seminarSessions/router.ts",
-   "line": 191,
+   "line": 163,
    "effects": [
     {
      "model": "SeminarSession",
@@ -14184,7 +14158,7 @@
       [
        [
         "ctx.prisma.seminarSession.delete",
-        "packages/backend/src/modules/seminarSessions/router.ts:196"
+        "packages/backend/src/modules/seminarSessions/router.ts:168"
        ]
       ]
      ]
@@ -15021,7 +14995,7 @@
        ],
        [
         "onDelete: Cascade (EventDiscipline → Event)",
-        "prisma/schema.prisma:1762"
+        "prisma/schema.prisma:1765"
        ]
       ]
      ]
@@ -15039,7 +15013,7 @@
        ],
        [
         "onDelete: Cascade (EventSession → Event)",
-        "prisma/schema.prisma:1053"
+        "prisma/schema.prisma:1056"
        ]
       ]
      ]
@@ -15129,7 +15103,7 @@
    "kind": "query",
    "access": "public",
    "file": "packages/backend/src/modules/eventSessions/router.ts",
-   "line": 93,
+   "line": 80,
    "effects": [
     {
      "model": "EventSession",
@@ -15139,7 +15113,7 @@
       [
        [
         "ctx.prisma.eventSession.findMany",
-        "packages/backend/src/modules/eventSessions/router.ts:96"
+        "packages/backend/src/modules/eventSessions/router.ts:83"
        ]
       ]
      ]
@@ -15151,7 +15125,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/eventSessions/router.ts",
-   "line": 102,
+   "line": 89,
    "effects": [
     {
      "model": "Event",
@@ -15161,7 +15135,7 @@
       [
        [
         "ctx.prisma.event.findUnique",
-        "packages/backend/src/modules/eventSessions/router.ts:107"
+        "packages/backend/src/modules/eventSessions/router.ts:94"
        ]
       ]
      ]
@@ -15172,7 +15146,7 @@
      "fields": [
       "beginTime",
       "date",
-      "endTime",
+      "durationMinutes",
       "eventId",
       "location",
       "notes"
@@ -15181,7 +15155,7 @@
       [
        [
         "ctx.prisma.eventSession.create",
-        "packages/backend/src/modules/eventSessions/router.ts:119"
+        "packages/backend/src/modules/eventSessions/router.ts:106"
        ]
       ]
      ]
@@ -15193,21 +15167,8 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/eventSessions/router.ts",
-   "line": 144,
+   "line": 131,
    "effects": [
-    {
-     "model": "EventSession",
-     "op": "read",
-     "fields": [],
-     "trails": [
-      [
-       [
-        "ctx.prisma.eventSession.findUnique",
-        "packages/backend/src/modules/eventSessions/router.ts:153"
-       ]
-      ]
-     ]
-    },
     {
      "model": "EventSession",
      "op": "update",
@@ -15216,7 +15177,7 @@
       [
        [
         "ctx.prisma.eventSession.update",
-        "packages/backend/src/modules/eventSessions/router.ts:166"
+        "packages/backend/src/modules/eventSessions/router.ts:138"
        ]
       ]
      ]
@@ -15228,7 +15189,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/eventSessions/router.ts",
-   "line": 190,
+   "line": 162,
    "effects": [
     {
      "model": "EventSession",
@@ -15238,7 +15199,7 @@
       [
        [
         "ctx.prisma.eventSession.delete",
-        "packages/backend/src/modules/eventSessions/router.ts:195"
+        "packages/backend/src/modules/eventSessions/router.ts:167"
        ]
       ]
      ]
@@ -15802,7 +15763,7 @@
        ],
        [
         "onDelete: Cascade (Comment → Post)",
-        "prisma/schema.prisma:1445"
+        "prisma/schema.prisma:1448"
        ]
       ],
       [
@@ -15812,11 +15773,11 @@
        ],
        [
         "onDelete: Cascade (Comment → Post)",
-        "prisma/schema.prisma:1445"
+        "prisma/schema.prisma:1448"
        ],
        [
         "onDelete: Cascade (Comment → Comment)",
-        "prisma/schema.prisma:1447"
+        "prisma/schema.prisma:1450"
        ]
       ]
      ]
@@ -15925,7 +15886,7 @@
        ],
        [
         "onDelete: Cascade (Poll → Post)",
-        "prisma/schema.prisma:1508"
+        "prisma/schema.prisma:1511"
        ]
       ]
      ]
@@ -15943,11 +15904,11 @@
        ],
        [
         "onDelete: Cascade (Poll → Post)",
-        "prisma/schema.prisma:1508"
+        "prisma/schema.prisma:1511"
        ],
        [
         "onDelete: Cascade (PollOption → Poll)",
-        "prisma/schema.prisma:1525"
+        "prisma/schema.prisma:1528"
        ]
       ]
      ]
@@ -15965,15 +15926,15 @@
        ],
        [
         "onDelete: Cascade (Poll → Post)",
-        "prisma/schema.prisma:1508"
+        "prisma/schema.prisma:1511"
        ],
        [
         "onDelete: Cascade (PollOption → Poll)",
-        "prisma/schema.prisma:1525"
+        "prisma/schema.prisma:1528"
        ],
        [
         "onDelete: Cascade (PollVote → PollOption)",
-        "prisma/schema.prisma:1548"
+        "prisma/schema.prisma:1551"
        ]
       ]
      ]
@@ -19371,7 +19332,7 @@
        ],
        [
         "onDelete: Cascade (Comment → Comment)",
-        "prisma/schema.prisma:1447"
+        "prisma/schema.prisma:1450"
        ]
       ]
      ]
@@ -19754,7 +19715,7 @@
        ],
        [
         "onDelete: Cascade (PollOption → Poll)",
-        "prisma/schema.prisma:1525"
+        "prisma/schema.prisma:1528"
        ]
       ]
      ]
@@ -19772,11 +19733,11 @@
        ],
        [
         "onDelete: Cascade (PollOption → Poll)",
-        "prisma/schema.prisma:1525"
+        "prisma/schema.prisma:1528"
        ],
        [
         "onDelete: Cascade (PollVote → PollOption)",
-        "prisma/schema.prisma:1548"
+        "prisma/schema.prisma:1551"
        ]
       ]
      ]
@@ -20284,7 +20245,7 @@
        ],
        [
         "onDelete: Cascade (GalleryItem → Gallery)",
-        "prisma/schema.prisma:1702"
+        "prisma/schema.prisma:1705"
        ]
       ]
      ]
@@ -21513,7 +21474,7 @@
        ],
        [
         "onDelete: Cascade (DocumentReceipt → MemberDocument)",
-        "prisma/schema.prisma:1896"
+        "prisma/schema.prisma:1899"
        ]
       ]
      ]
@@ -21544,7 +21505,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberDocument)",
-        "prisma/schema.prisma:2022"
+        "prisma/schema.prisma:2025"
        ]
       ]
      ]
@@ -21562,7 +21523,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocumentRecipient → MemberDocument)",
-        "prisma/schema.prisma:1876"
+        "prisma/schema.prisma:1879"
        ]
       ]
      ]
@@ -22020,7 +21981,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberGroup)",
-        "prisma/schema.prisma:2026"
+        "prisma/schema.prisma:2029"
        ]
       ]
      ]
@@ -22101,7 +22062,7 @@
        ],
        [
         "onDelete: SetNull (MemberGroup → MemberGroup)",
-        "prisma/schema.prisma:1975"
+        "prisma/schema.prisma:1978"
        ]
       ]
      ]
@@ -22123,7 +22084,7 @@
        ],
        [
         "onDelete: Cascade (MemberGroupMembership → MemberGroup)",
-        "prisma/schema.prisma:1999"
+        "prisma/schema.prisma:2002"
        ]
       ]
      ]
@@ -27824,7 +27785,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberGroup)",
-        "prisma/schema.prisma:2026"
+        "prisma/schema.prisma:2029"
        ]
       ]
      ]
@@ -27885,7 +27846,7 @@
        ],
        [
         "onDelete: SetNull (MemberGroup → MemberGroup)",
-        "prisma/schema.prisma:1975"
+        "prisma/schema.prisma:1978"
        ]
       ]
      ]
@@ -27903,7 +27864,7 @@
        ],
        [
         "onDelete: Cascade (MemberGroupMembership → MemberGroup)",
-        "prisma/schema.prisma:1999"
+        "prisma/schema.prisma:2002"
        ]
       ]
      ]
@@ -28859,11 +28820,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (DocumentReceipt → MemberDocument)",
-        "prisma/schema.prisma:1896"
+        "prisma/schema.prisma:1899"
        ]
       ],
       [
@@ -28885,11 +28846,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (DocumentReceipt → MemberDocument)",
-        "prisma/schema.prisma:1896"
+        "prisma/schema.prisma:1899"
        ]
       ]
      ]
@@ -28918,7 +28879,7 @@
        ],
        [
         "onDelete: Cascade (FileVersion → MediaAsset)",
-        "prisma/schema.prisma:1269"
+        "prisma/schema.prisma:1272"
        ]
       ],
       [
@@ -28940,7 +28901,7 @@
        ],
        [
         "onDelete: Cascade (FileVersion → MediaAsset)",
-        "prisma/schema.prisma:1269"
+        "prisma/schema.prisma:1272"
        ]
       ],
       [
@@ -29025,7 +28986,7 @@
        ],
        [
         "onDelete: Cascade (GalleryItem → MediaAsset)",
-        "prisma/schema.prisma:1707"
+        "prisma/schema.prisma:1710"
        ]
       ],
       [
@@ -29047,7 +29008,7 @@
        ],
        [
         "onDelete: Cascade (GalleryItem → MediaAsset)",
-        "prisma/schema.prisma:1707"
+        "prisma/schema.prisma:1710"
        ]
       ]
      ]
@@ -29206,7 +29167,7 @@
        ],
        [
         "onDelete: Cascade (MediaPerson → MediaAsset)",
-        "prisma/schema.prisma:1199"
+        "prisma/schema.prisma:1202"
        ]
       ],
       [
@@ -29228,7 +29189,7 @@
        ],
        [
         "onDelete: Cascade (MediaPerson → MediaAsset)",
-        "prisma/schema.prisma:1199"
+        "prisma/schema.prisma:1202"
        ]
       ]
      ]
@@ -29258,7 +29219,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ]
       ],
       [
@@ -29280,7 +29241,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ]
       ]
      ]
@@ -29310,11 +29271,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberDocument)",
-        "prisma/schema.prisma:2022"
+        "prisma/schema.prisma:2025"
        ]
       ],
       [
@@ -29336,11 +29297,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberDocument)",
-        "prisma/schema.prisma:2022"
+        "prisma/schema.prisma:2025"
        ]
       ]
      ]
@@ -29370,11 +29331,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentRecipient → MemberDocument)",
-        "prisma/schema.prisma:1876"
+        "prisma/schema.prisma:1879"
        ]
       ],
       [
@@ -29396,11 +29357,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentRecipient → MemberDocument)",
-        "prisma/schema.prisma:1876"
+        "prisma/schema.prisma:1879"
        ]
       ]
      ]
@@ -29488,7 +29449,7 @@
        ],
        [
         "onDelete: Cascade (TicketEvent → Ticket)",
-        "prisma/schema.prisma:2314"
+        "prisma/schema.prisma:2317"
        ]
       ]
      ]
@@ -29506,7 +29467,7 @@
        ],
        [
         "onDelete: Cascade (TicketMessage → Ticket)",
-        "prisma/schema.prisma:2284"
+        "prisma/schema.prisma:2287"
        ]
       ]
      ]
@@ -29749,11 +29710,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (DocumentReceipt → MemberDocument)",
-        "prisma/schema.prisma:1896"
+        "prisma/schema.prisma:1899"
        ]
       ],
       [
@@ -29779,11 +29740,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (DocumentReceipt → MemberDocument)",
-        "prisma/schema.prisma:1896"
+        "prisma/schema.prisma:1899"
        ]
       ]
      ]
@@ -29816,7 +29777,7 @@
        ],
        [
         "onDelete: Cascade (FileVersion → MediaAsset)",
-        "prisma/schema.prisma:1269"
+        "prisma/schema.prisma:1272"
        ]
       ],
       [
@@ -29842,7 +29803,7 @@
        ],
        [
         "onDelete: Cascade (FileVersion → MediaAsset)",
-        "prisma/schema.prisma:1269"
+        "prisma/schema.prisma:1272"
        ]
       ],
       [
@@ -29947,7 +29908,7 @@
        ],
        [
         "onDelete: Cascade (GalleryItem → MediaAsset)",
-        "prisma/schema.prisma:1707"
+        "prisma/schema.prisma:1710"
        ]
       ],
       [
@@ -29973,7 +29934,7 @@
        ],
        [
         "onDelete: Cascade (GalleryItem → MediaAsset)",
-        "prisma/schema.prisma:1707"
+        "prisma/schema.prisma:1710"
        ]
       ]
      ]
@@ -30164,7 +30125,7 @@
        ],
        [
         "onDelete: Cascade (MediaPerson → MediaAsset)",
-        "prisma/schema.prisma:1199"
+        "prisma/schema.prisma:1202"
        ]
       ],
       [
@@ -30190,7 +30151,7 @@
        ],
        [
         "onDelete: Cascade (MediaPerson → MediaAsset)",
-        "prisma/schema.prisma:1199"
+        "prisma/schema.prisma:1202"
        ]
       ]
      ]
@@ -30224,7 +30185,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ]
       ],
       [
@@ -30250,7 +30211,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ]
       ]
      ]
@@ -30284,11 +30245,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberDocument)",
-        "prisma/schema.prisma:2022"
+        "prisma/schema.prisma:2025"
        ]
       ],
       [
@@ -30314,11 +30275,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberDocument)",
-        "prisma/schema.prisma:2022"
+        "prisma/schema.prisma:2025"
        ]
       ]
      ]
@@ -30352,11 +30313,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentRecipient → MemberDocument)",
-        "prisma/schema.prisma:1876"
+        "prisma/schema.prisma:1879"
        ]
       ],
       [
@@ -30382,11 +30343,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentRecipient → MemberDocument)",
-        "prisma/schema.prisma:1876"
+        "prisma/schema.prisma:1879"
        ]
       ]
      ]
@@ -30498,7 +30459,7 @@
        ],
        [
         "onDelete: Cascade (TicketEvent → Ticket)",
-        "prisma/schema.prisma:2314"
+        "prisma/schema.prisma:2317"
        ]
       ]
      ]
@@ -30520,7 +30481,7 @@
        ],
        [
         "onDelete: Cascade (TicketMessage → Ticket)",
-        "prisma/schema.prisma:2284"
+        "prisma/schema.prisma:2287"
        ]
       ]
      ]
@@ -35808,11 +35769,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (DocumentReceipt → MemberDocument)",
-        "prisma/schema.prisma:1896"
+        "prisma/schema.prisma:1899"
        ]
       ],
       [
@@ -35826,11 +35787,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (DocumentReceipt → MemberDocument)",
-        "prisma/schema.prisma:1896"
+        "prisma/schema.prisma:1899"
        ]
       ]
      ]
@@ -35852,7 +35813,7 @@
        ],
        [
         "onDelete: Cascade (FileVersion → MediaAsset)",
-        "prisma/schema.prisma:1269"
+        "prisma/schema.prisma:1272"
        ]
       ],
       [
@@ -35866,7 +35827,7 @@
        ],
        [
         "onDelete: Cascade (FileVersion → MediaAsset)",
-        "prisma/schema.prisma:1269"
+        "prisma/schema.prisma:1272"
        ]
       ]
      ]
@@ -35888,7 +35849,7 @@
        ],
        [
         "onDelete: Cascade (GalleryItem → MediaAsset)",
-        "prisma/schema.prisma:1707"
+        "prisma/schema.prisma:1710"
        ]
       ],
       [
@@ -35902,7 +35863,7 @@
        ],
        [
         "onDelete: Cascade (GalleryItem → MediaAsset)",
-        "prisma/schema.prisma:1707"
+        "prisma/schema.prisma:1710"
        ]
       ]
      ]
@@ -35968,7 +35929,7 @@
        ],
        [
         "onDelete: Cascade (MediaPerson → MediaAsset)",
-        "prisma/schema.prisma:1199"
+        "prisma/schema.prisma:1202"
        ]
       ],
       [
@@ -35982,7 +35943,7 @@
        ],
        [
         "onDelete: Cascade (MediaPerson → MediaAsset)",
-        "prisma/schema.prisma:1199"
+        "prisma/schema.prisma:1202"
        ]
       ]
      ]
@@ -36004,7 +35965,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ]
       ],
       [
@@ -36018,7 +35979,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ]
       ]
      ]
@@ -36040,11 +36001,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberDocument)",
-        "prisma/schema.prisma:2022"
+        "prisma/schema.prisma:2025"
        ]
       ],
       [
@@ -36058,11 +36019,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberDocument)",
-        "prisma/schema.prisma:2022"
+        "prisma/schema.prisma:2025"
        ]
       ]
      ]
@@ -36084,11 +36045,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentRecipient → MemberDocument)",
-        "prisma/schema.prisma:1876"
+        "prisma/schema.prisma:1879"
        ]
       ],
       [
@@ -36102,11 +36063,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentRecipient → MemberDocument)",
-        "prisma/schema.prisma:1876"
+        "prisma/schema.prisma:1879"
        ]
       ]
      ]
@@ -36214,11 +36175,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (DocumentReceipt → MemberDocument)",
-        "prisma/schema.prisma:1896"
+        "prisma/schema.prisma:1899"
        ]
       ],
       [
@@ -36232,11 +36193,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (DocumentReceipt → MemberDocument)",
-        "prisma/schema.prisma:1896"
+        "prisma/schema.prisma:1899"
        ]
       ]
      ]
@@ -36258,7 +36219,7 @@
        ],
        [
         "onDelete: Cascade (FileVersion → MediaAsset)",
-        "prisma/schema.prisma:1269"
+        "prisma/schema.prisma:1272"
        ]
       ],
       [
@@ -36272,7 +36233,7 @@
        ],
        [
         "onDelete: Cascade (FileVersion → MediaAsset)",
-        "prisma/schema.prisma:1269"
+        "prisma/schema.prisma:1272"
        ]
       ]
      ]
@@ -36311,7 +36272,7 @@
        ],
        [
         "onDelete: Cascade (GalleryItem → MediaAsset)",
-        "prisma/schema.prisma:1707"
+        "prisma/schema.prisma:1710"
        ]
       ],
       [
@@ -36325,7 +36286,7 @@
        ],
        [
         "onDelete: Cascade (GalleryItem → MediaAsset)",
-        "prisma/schema.prisma:1707"
+        "prisma/schema.prisma:1710"
        ]
       ]
      ]
@@ -36391,7 +36352,7 @@
        ],
        [
         "onDelete: Cascade (MediaPerson → MediaAsset)",
-        "prisma/schema.prisma:1199"
+        "prisma/schema.prisma:1202"
        ]
       ],
       [
@@ -36405,7 +36366,7 @@
        ],
        [
         "onDelete: Cascade (MediaPerson → MediaAsset)",
-        "prisma/schema.prisma:1199"
+        "prisma/schema.prisma:1202"
        ]
       ]
      ]
@@ -36427,7 +36388,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ]
       ],
       [
@@ -36441,7 +36402,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ]
       ]
      ]
@@ -36463,11 +36424,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberDocument)",
-        "prisma/schema.prisma:2022"
+        "prisma/schema.prisma:2025"
        ]
       ],
       [
@@ -36481,11 +36442,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberDocument)",
-        "prisma/schema.prisma:2022"
+        "prisma/schema.prisma:2025"
        ]
       ]
      ]
@@ -36507,11 +36468,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentRecipient → MemberDocument)",
-        "prisma/schema.prisma:1876"
+        "prisma/schema.prisma:1879"
        ]
       ],
       [
@@ -36525,11 +36486,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentRecipient → MemberDocument)",
-        "prisma/schema.prisma:1876"
+        "prisma/schema.prisma:1879"
        ]
       ]
      ]
@@ -36821,11 +36782,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (DocumentReceipt → MemberDocument)",
-        "prisma/schema.prisma:1896"
+        "prisma/schema.prisma:1899"
        ]
       ],
       [
@@ -36843,11 +36804,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (DocumentReceipt → MemberDocument)",
-        "prisma/schema.prisma:1896"
+        "prisma/schema.prisma:1899"
        ]
       ]
      ]
@@ -36873,7 +36834,7 @@
        ],
        [
         "onDelete: Cascade (FileVersion → MediaAsset)",
-        "prisma/schema.prisma:1269"
+        "prisma/schema.prisma:1272"
        ]
       ],
       [
@@ -36891,7 +36852,7 @@
        ],
        [
         "onDelete: Cascade (FileVersion → MediaAsset)",
-        "prisma/schema.prisma:1269"
+        "prisma/schema.prisma:1272"
        ]
       ]
      ]
@@ -36917,7 +36878,7 @@
        ],
        [
         "onDelete: Cascade (GalleryItem → MediaAsset)",
-        "prisma/schema.prisma:1707"
+        "prisma/schema.prisma:1710"
        ]
       ],
       [
@@ -36935,7 +36896,7 @@
        ],
        [
         "onDelete: Cascade (GalleryItem → MediaAsset)",
-        "prisma/schema.prisma:1707"
+        "prisma/schema.prisma:1710"
        ]
       ]
      ]
@@ -37017,7 +36978,7 @@
        ],
        [
         "onDelete: Cascade (MediaPerson → MediaAsset)",
-        "prisma/schema.prisma:1199"
+        "prisma/schema.prisma:1202"
        ]
       ],
       [
@@ -37035,7 +36996,7 @@
        ],
        [
         "onDelete: Cascade (MediaPerson → MediaAsset)",
-        "prisma/schema.prisma:1199"
+        "prisma/schema.prisma:1202"
        ]
       ]
      ]
@@ -37061,7 +37022,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ]
       ],
       [
@@ -37079,7 +37040,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ]
       ]
      ]
@@ -37105,11 +37066,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberDocument)",
-        "prisma/schema.prisma:2022"
+        "prisma/schema.prisma:2025"
        ]
       ],
       [
@@ -37127,11 +37088,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberDocument)",
-        "prisma/schema.prisma:2022"
+        "prisma/schema.prisma:2025"
        ]
       ]
      ]
@@ -37157,11 +37118,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentRecipient → MemberDocument)",
-        "prisma/schema.prisma:1876"
+        "prisma/schema.prisma:1879"
        ]
       ],
       [
@@ -37179,11 +37140,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentRecipient → MemberDocument)",
-        "prisma/schema.prisma:1876"
+        "prisma/schema.prisma:1879"
        ]
       ]
      ]
@@ -37841,11 +37802,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (DocumentReceipt → MemberDocument)",
-        "prisma/schema.prisma:1896"
+        "prisma/schema.prisma:1899"
        ]
       ],
       [
@@ -37855,11 +37816,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (DocumentReceipt → MemberDocument)",
-        "prisma/schema.prisma:1896"
+        "prisma/schema.prisma:1899"
        ]
       ]
      ]
@@ -37877,7 +37838,7 @@
        ],
        [
         "onDelete: Cascade (FileVersion → MediaAsset)",
-        "prisma/schema.prisma:1269"
+        "prisma/schema.prisma:1272"
        ]
       ],
       [
@@ -37887,7 +37848,7 @@
        ],
        [
         "onDelete: Cascade (FileVersion → MediaAsset)",
-        "prisma/schema.prisma:1269"
+        "prisma/schema.prisma:1272"
        ]
       ]
      ]
@@ -37905,7 +37866,7 @@
        ],
        [
         "onDelete: Cascade (GalleryItem → MediaAsset)",
-        "prisma/schema.prisma:1707"
+        "prisma/schema.prisma:1710"
        ]
       ],
       [
@@ -37915,7 +37876,7 @@
        ],
        [
         "onDelete: Cascade (GalleryItem → MediaAsset)",
-        "prisma/schema.prisma:1707"
+        "prisma/schema.prisma:1710"
        ]
       ]
      ]
@@ -37965,7 +37926,7 @@
        ],
        [
         "onDelete: Cascade (MediaPerson → MediaAsset)",
-        "prisma/schema.prisma:1199"
+        "prisma/schema.prisma:1202"
        ]
       ],
       [
@@ -37975,7 +37936,7 @@
        ],
        [
         "onDelete: Cascade (MediaPerson → MediaAsset)",
-        "prisma/schema.prisma:1199"
+        "prisma/schema.prisma:1202"
        ]
       ]
      ]
@@ -37993,7 +37954,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ]
       ],
       [
@@ -38003,7 +37964,7 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ]
       ]
      ]
@@ -38021,11 +37982,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberDocument)",
-        "prisma/schema.prisma:2022"
+        "prisma/schema.prisma:2025"
        ]
       ],
       [
@@ -38035,11 +37996,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentGroup → MemberDocument)",
-        "prisma/schema.prisma:2022"
+        "prisma/schema.prisma:2025"
        ]
       ]
      ]
@@ -38057,11 +38018,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentRecipient → MemberDocument)",
-        "prisma/schema.prisma:1876"
+        "prisma/schema.prisma:1879"
        ]
       ],
       [
@@ -38071,11 +38032,11 @@
        ],
        [
         "onDelete: Cascade (MemberDocument → MediaAsset)",
-        "prisma/schema.prisma:1835"
+        "prisma/schema.prisma:1838"
        ],
        [
         "onDelete: Cascade (MemberDocumentRecipient → MemberDocument)",
-        "prisma/schema.prisma:1876"
+        "prisma/schema.prisma:1879"
        ]
       ]
      ]
@@ -41646,7 +41607,7 @@
   "page /dashboard/courses/[id]": {
    "kind": "page",
    "file": "apps/web/src/app/(admin)/dashboard/courses/[id]/page.tsx",
-   "line": 13,
+   "line": 14,
    "effects": [
     {
      "model": "Course",
@@ -41656,7 +41617,7 @@
       [
        [
         "prisma.course.findUnique",
-        "apps/web/src/app/(admin)/dashboard/courses/[id]/page.tsx:22"
+        "apps/web/src/app/(admin)/dashboard/courses/[id]/page.tsx:23"
        ]
       ]
      ]
@@ -41669,7 +41630,7 @@
       [
        [
         "prisma.course.findUnique",
-        "apps/web/src/app/(admin)/dashboard/courses/[id]/page.tsx:22"
+        "apps/web/src/app/(admin)/dashboard/courses/[id]/page.tsx:23"
        ]
       ]
      ]
@@ -41792,7 +41753,7 @@
       [
        [
         "prisma.course.findUnique",
-        "apps/web/src/app/(admin)/dashboard/courses/[id]/page.tsx:22"
+        "apps/web/src/app/(admin)/dashboard/courses/[id]/page.tsx:23"
        ]
       ],
       [
@@ -44159,7 +44120,7 @@
   "page /course/[id]": {
    "kind": "page",
    "file": "apps/web/src/app/(public)/course/[id]/page.tsx",
-   "line": 28,
+   "line": 29,
    "effects": [
     {
      "model": "Course",
@@ -44169,7 +44130,7 @@
       [
        [
         "prisma.course.findUnique",
-        "apps/web/src/app/(public)/course/[id]/page.tsx:39"
+        "apps/web/src/app/(public)/course/[id]/page.tsx:40"
        ]
       ]
      ]
@@ -44182,7 +44143,7 @@
       [
        [
         "prisma.course.findUnique",
-        "apps/web/src/app/(public)/course/[id]/page.tsx:39"
+        "apps/web/src/app/(public)/course/[id]/page.tsx:40"
        ]
       ]
      ]
@@ -44355,7 +44316,7 @@
       [
        [
         "prisma.course.findUnique",
-        "apps/web/src/app/(public)/course/[id]/page.tsx:39"
+        "apps/web/src/app/(public)/course/[id]/page.tsx:40"
        ]
       ],
       [
@@ -44652,7 +44613,7 @@
   "page /events/[slug]": {
    "kind": "page",
    "file": "apps/web/src/app/(public)/events/[slug]/page.tsx",
-   "line": 59,
+   "line": 60,
    "effects": [
     {
      "model": "Discipline",
@@ -44662,7 +44623,7 @@
       [
        [
         "prisma.event.findUnique",
-        "apps/web/src/app/(public)/events/[slug]/page.tsx:66"
+        "apps/web/src/app/(public)/events/[slug]/page.tsx:67"
        ]
       ]
      ]
@@ -44675,7 +44636,7 @@
       [
        [
         "prisma.event.findUnique",
-        "apps/web/src/app/(public)/events/[slug]/page.tsx:66"
+        "apps/web/src/app/(public)/events/[slug]/page.tsx:67"
        ]
       ]
      ]
@@ -44688,7 +44649,7 @@
       [
        [
         "prisma.event.findUnique",
-        "apps/web/src/app/(public)/events/[slug]/page.tsx:66"
+        "apps/web/src/app/(public)/events/[slug]/page.tsx:67"
        ]
       ]
      ]
@@ -44701,7 +44662,7 @@
       [
        [
         "prisma.event.findUnique",
-        "apps/web/src/app/(public)/events/[slug]/page.tsx:66"
+        "apps/web/src/app/(public)/events/[slug]/page.tsx:67"
        ]
       ]
      ]
@@ -44807,7 +44768,7 @@
       [
        [
         "prisma.event.findUnique",
-        "apps/web/src/app/(public)/events/[slug]/page.tsx:66"
+        "apps/web/src/app/(public)/events/[slug]/page.tsx:67"
        ]
       ]
      ]
@@ -44887,7 +44848,7 @@
       [
        [
         "prisma.event.findUnique",
-        "apps/web/src/app/(public)/events/[slug]/page.tsx:66"
+        "apps/web/src/app/(public)/events/[slug]/page.tsx:67"
        ]
       ],
       [
@@ -46152,7 +46113,7 @@
   "page /seminars/[slug]": {
    "kind": "page",
    "file": "apps/web/src/app/(public)/seminars/[slug]/page.tsx",
-   "line": 64,
+   "line": 65,
    "effects": [
     {
      "model": "Discipline",
@@ -46162,7 +46123,7 @@
       [
        [
         "prisma.seminar.findUnique",
-        "apps/web/src/app/(public)/seminars/[slug]/page.tsx:71"
+        "apps/web/src/app/(public)/seminars/[slug]/page.tsx:72"
        ]
       ]
      ]
@@ -46268,7 +46229,7 @@
       [
        [
         "prisma.seminar.findUnique",
-        "apps/web/src/app/(public)/seminars/[slug]/page.tsx:71"
+        "apps/web/src/app/(public)/seminars/[slug]/page.tsx:72"
        ]
       ]
      ]
@@ -46281,7 +46242,7 @@
       [
        [
         "prisma.seminar.findUnique",
-        "apps/web/src/app/(public)/seminars/[slug]/page.tsx:71"
+        "apps/web/src/app/(public)/seminars/[slug]/page.tsx:72"
        ]
       ]
      ]
@@ -46294,7 +46255,7 @@
       [
        [
         "prisma.seminar.findUnique",
-        "apps/web/src/app/(public)/seminars/[slug]/page.tsx:71"
+        "apps/web/src/app/(public)/seminars/[slug]/page.tsx:72"
        ]
       ]
      ]
@@ -46374,7 +46335,7 @@
       [
        [
         "prisma.seminar.findUnique",
-        "apps/web/src/app/(public)/seminars/[slug]/page.tsx:71"
+        "apps/web/src/app/(public)/seminars/[slug]/page.tsx:72"
        ]
       ],
       [

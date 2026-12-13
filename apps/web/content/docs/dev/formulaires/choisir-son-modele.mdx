@@ -229,7 +229,7 @@ Une procédure existante n’est donc pas une raison de garder un formulaire en 
 
 Le formulaire d'un cours contient un constructeur de pages, des sélecteurs de discipline et d'instructeur, deux heures et une liste de prérequis. Ses valeurs ne sont pas toutes des champs texte : le contenu est un document de blocs, un objet qu'un `FormData` ne sait pas transporter. La server action est donc exclue. React Hook Form, lui, ne l'est pas : il tient les valeurs, valide avec le schéma partagé, et laisse le composant envoyer l'objet à une procédure tRPC.
 
-**Les règles, écrites une fois.** Le schéma vit dans `packages/contracts`, lu par le navigateur et par le serveur. Le formulaire et l'entrée de la procédure partagent les mêmes champs et la même règle « la fin suit le début » ; ils ne diffèrent que par les prérequis, saisis en texte (une ligne par prérequis) et reçus en tableau.
+**Les règles, écrites une fois.** Le schéma vit dans `packages/contracts`, lu par le navigateur et par le serveur. Le formulaire et l'entrée de la procédure partagent les mêmes champs et la même règle « le créneau se termine avant minuit » ; ils ne diffèrent que par les prérequis, saisis en texte (une ligne par prérequis) et reçus en tableau.
 
 <CodeExample
   language="ts"

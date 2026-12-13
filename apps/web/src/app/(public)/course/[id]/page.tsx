@@ -5,6 +5,7 @@ import { prisma } from "@akfc/backend/prisma.ts";
 import { audienceFor, DraftBanner, draftAccess, isLive } from "#features/editorial/editorialGate.tsx";
 import { PageRenderer } from "#features/page-builder/PageRenderer.tsx";
 import { parsePageContentV1 } from "@akfc/contracts/page/index.ts";
+import { endTimeOf } from "@akfc/contracts/time/timeSlot.ts";
 import { DAY_LABELS, formatTime, formatUserName } from "#lib/format/index.ts";
 
 /* ─────────────────────────────────────────────────────────────────────── */
@@ -66,7 +67,7 @@ export default async function PublicCoursePage({
         <h1 className="text-3xl font-bold">{course.discipline.name}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {DAY_LABELS[course.day] ?? course.day} •{" "}
-          {formatTime(course.beginTime)}–{formatTime(course.endTime)}
+          {formatTime(course.beginTime)}–{formatTime(endTimeOf(course))}
           {instructorName && <> • Animé par {instructorName}</>}
         </p>
       </header>

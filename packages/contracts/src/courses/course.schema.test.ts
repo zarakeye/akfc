@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { emptyPageContentV1 } from "#page/index.ts";
-import { END_AFTER_BEGIN_MESSAGE } from "#time/hhmm.schema.ts";
+import { ENDS_BEFORE_MIDNIGHT_MESSAGE } from "#time/timeSlot.ts";
 import { courseFormSchema, courseInputSchema } from "./course.schema.ts";
 
 /**
@@ -13,7 +13,7 @@ const valid = {
   audience: "ADULTS",
   day: "THURSDAY",
   beginTime: 1830,
-  endTime: 2000,
+  durationMinutes: 90,
   instructorId: null,
   content: emptyPageContentV1(),
 } as const;
@@ -33,14 +33,14 @@ describe("courseFormSchema : les valeurs du formulaire", () => {
     expect(r.error!.issues[0].message).toBe("Veuillez sélectionner une discipline.");
   });
 
-  it("refuse une fin avant le début, sous le champ de fin", () => {
-    const r = courseFormSchema.safeParse({ ...valid, beginTime: 2000, endTime: 1830, requisitesText: "" });
-    expect(errorPaths(r)).toEqual(["endTime"]);
-    expect(r.error!.issues[0].message).toBe(END_AFTER_BEGIN_MESSAGE);
+  it("refuse un créneau qui passe minuit, sous le champ de durée", () => {
+    const r = courseFormSchema.safeParse({ ...valid, beginTime: 2300, durationMinutes: 90, requisitesText: "" });
+    expect(errorPaths(r)).toEqual(["durationMinutes"]);
+    expect(r.error!.issues[0].message).toBe(ENDS_BEFORE_MIDNIGHT_MESSAGE);
   });
 
   it("refuse une heure impossible (18h60)", () => {
-    expect(errorPaths(courseFormSchema.safeParse({ ...valid, endTime: 1860, requisitesText: "" }))).toEqual(["endTime"]);
+    expect(errorPaths(courseFormSchema.safeParse({ ...valid, beginTime: 1860, requisitesText: "" }))).toEqual(["beginTime"]);
   });
 });
 
@@ -51,7 +51,7 @@ describe("courseInputSchema : l'entrée du serveur suit les mêmes règles", () 
     expect(r.data!.requisites).toEqual([]);
   });
 
-  it("refuse la même fin avant le début", () => {
-    expect(errorPaths(courseInputSchema.safeParse({ ...valid, beginTime: 2000, endTime: 1830 }))).toEqual(["endTime"]);
+  it("refuse le même créneau qui passe minuit", () => {
+    expect(errorPaths(courseInputSchema.safeParse({ ...valid, beginTime: 2300, durationMinutes: 90 }))).toEqual(["durationMinutes"]);
   });
 });

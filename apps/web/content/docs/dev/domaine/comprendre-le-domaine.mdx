@@ -11,11 +11,11 @@ entities:
   Discipline: [name, type, slug, publicationDate, familyId, originId, description, summary, summaryMediaId, categoryId, instructorId]
   DisciplineFamily: [name, slug]
   Origin: [name, slug]
-  Course: [disciplineId, audience, day, beginTime, endTime, instructorId]
+  Course: [disciplineId, audience, day, beginTime, durationMinutes, instructorId]
   Seminar: [label, disciplineId, externalDisciplineLabel, publicationDate, primaryAnimatorId]
-  SeminarSession: [seminarId, date, beginTime, endTime, location]
+  SeminarSession: [seminarId, date, beginTime, durationMinutes, location]
   Event: [label, externalDisciplineLabels, publicationDate, organizerId]
-  EventSession: [eventId, date, beginTime, endTime]
+  EventSession: [eventId, date, beginTime, durationMinutes]
   EventDiscipline: [eventId, disciplineId]
   Post: [title, publicationDate, authorId]
 stories:
@@ -56,11 +56,11 @@ schema:
     DisciplineFamily: [id, name, slug, createdAt, updatedAt, disciplines]
     Origin: [id, name, slug, description, createdAt, updatedAt, disciplines]
     Discipline: [id, name, type, slug, publicationDate, familyId, family, school, classification, originId, origin, categoryId, category, instructorId, instructor, createdAt, updatedAt, courses, seminars, eventLinks]
-    Course: [id, disciplineId, discipline, audience, day, beginTime, endTime, instructorId, instructor, requisites, createdAt, updatedAt]
+    Course: [id, disciplineId, discipline, audience, day, beginTime, durationMinutes, instructorId, instructor, requisites, createdAt, updatedAt]
     Seminar: [id, disciplineId, discipline, externalDisciplineLabel, label, audience, preRegistered, primaryAnimatorId, primaryAnimator, animators, publicationDate, createdAt, updatedAt, sessions]
-    SeminarSession: [id, seminarId, seminar, date, beginTime, endTime, location, notes, createdAt, updatedAt]
+    SeminarSession: [id, seminarId, seminar, date, beginTime, durationMinutes, location, notes, createdAt, updatedAt]
     Event: [id, label, audience, externalDisciplineLabels, organizerId, organizer, publicationDate, createdAt, updatedAt, sessions, disciplineLinks]
-    EventSession: [id, eventId, event, date, beginTime, endTime, location, notes, createdAt, updatedAt]
+    EventSession: [id, eventId, event, date, beginTime, durationMinutes, location, notes, createdAt, updatedAt]
     EventDiscipline: [eventId, disciplineId, event, discipline]
     Post: [id, title, authorId, author, publicationDate, createdAt, updatedAt]
     User: [disciplinesAsInstructor, coursesAsInstructor, seminarsAsPrimaryAnimator, seminarsAsAnimator, eventsAsOrganizer, posts]
@@ -101,7 +101,7 @@ Dans le code, un **stage** s’appelle `Seminar`. Le modèle s’appelait `Stage
 **Trois mots que cette partie emprunte à la suite du parcours.** Le domaine se lit dans le schéma, mais ses règles sont appliquées par des pièces que nous n’avons pas encore construites. Il suffit pour l’instant d’en connaître le rôle :
 
 - une **procédure** (`discipline.update`, `course.create`) est une fonction du serveur que le panneau de contrôle appelle par son nom, pour lire ou pour écrire ; un **routeur** (*router*) regroupe les procédures d’une même entité ;
-- un **schéma de validation** (écrit avec la bibliothèque Zod) décrit la forme qu’une donnée doit avoir, et la refuse si elle ne l’a pas ; un `refine` lui ajoute une règle libre, comme « la fin après le début » ;
+- un **schéma de validation** (écrit avec la bibliothèque Zod) décrit la forme qu’une donnée doit avoir, et la refuse si elle ne l’a pas ; un `refine` lui ajoute une règle libre, comme « le créneau se termine avant minuit » ;
 - le **constructeur de pages** (*page builder*) est l’éditeur du panneau de contrôle qui assemble un contenu à partir de blocs : un texte, une galerie, une liste de documents.
 </Callout>
 
@@ -155,7 +155,7 @@ La discipline est l’**art** au sens conceptuel ; le cours est le **créneau** 
 
 Un cours n’a pas de date : c’est « le mardi à 18h30, pour les adultes ». Les vacances et les annulations ponctuelles ne font pas partie du modèle, et c’est voulu : elles relèvent d’une actualité ou du bandeau d’annonces, sans toucher à la grille hebdomadaire. Le jour va du lundi au **dimanche** (l’énumération `Day` a sept valeurs, et la colonne « Horaires » du pied de page les trie dans cet ordre).
 
-Les horaires sont des entiers au format HHMM (`1830` pour 18h30), et non des `DateTime`. Une heure de cours n’a ni jour ni fuseau ; un `DateTime` aurait obligé à inventer une date arbitraire et à gérer le changement d’heure. Le chapitre suivant détaille cette convention, ses validations, et ce qu’elle permet <Cf vers="dev/domaine/les-conventions" section="Les heures : le format HHMM" />.
+Un créneau, c’est une heure de début et une durée : l’heure est un entier au format HHMM (`1830` pour 18h30), la durée un nombre de minutes, et l’heure de fin se calcule. Ni l’une ni l’autre n’est un `DateTime`. Une heure de cours n’a ni jour ni fuseau ; un `DateTime` aurait obligé à inventer une date arbitraire et à gérer le changement d’heure. Le chapitre suivant détaille cette convention, ses validations, et ce qu’elle permet <Cf vers="dev/domaine/les-conventions" section="Les heures : le format HHMM" />.
 
 **La contrainte d’unicité** empêche de saisir deux fois le même créneau pour le même public : « Tchoy Lee Fut, adultes, mercredi 18h » et « Tchoy Lee Fut, ados, mercredi 18h » sont deux cours légitimes ; deux fois le premier, non. Elle ne porte que sur l’heure de *début* : deux créneaux qui se chevauchent sans commencer à la même heure restent possibles, et c’est à l’administrateur d’y veiller.
 

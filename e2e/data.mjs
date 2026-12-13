@@ -107,8 +107,8 @@ export const DISCIPLINES = {
  * des 12-16 ans), un pour adultes. Inscriptions aux cours et majorité pré-cochée.
  */
 export const COURSES = /** @type {const} */ ({
-  ados: { day: "THURSDAY", beginTime: 1800, endTime: 1930, audience: "TEENAGERS" },
-  adultes: { day: "TUESDAY", beginTime: 2000, endTime: 2130, audience: "ADULTS" },
+  ados: { day: "THURSDAY", beginTime: 1800, durationMinutes: 90, audience: "TEENAGERS" },
+  adultes: { day: "TUESDAY", beginTime: 2000, durationMinutes: 90, audience: "ADULTS" },
 });
 
 /** Deux familles, rangées à l'inverse de l'alphabet de leurs disciplines. */

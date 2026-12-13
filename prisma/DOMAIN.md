@@ -158,7 +158,8 @@ revient chaque semaine.
 * `disciplineId` — la discipline enseignée (NOT NULL)
 * `audience` — le public (`TEENAGERS | ADULTS | ALL_AGES` : ados de 12 à 16 ans, adultes à partir de 17 ans — des mineurs peuvent y être inscrits —, tous publics)
 * `day` — le jour de la semaine (`MONDAY` à `SUNDAY`)
-* `beginTime`, `endTime` — heures au format **HHMM** (cf. conventions
+* `beginTime`, `durationMinutes` — le créneau : heure de début au format
+  **HHMM** et durée en minutes ; l'heure de fin se calcule (cf. conventions
   transverses)
 * `instructorId` (nullable) — instructeur spécifique de ce créneau.
   Voir « Les deux instructeurs » plus bas
@@ -236,7 +237,7 @@ dimanche après-midi.
 
 * `stageId` — rattachement au stage parent (NOT NULL, `onDelete: Cascade`)
 * `date` — la date de la séance
-* `beginTime`, `endTime` — heures au format HHMM
+* `beginTime`, `durationMinutes` — le créneau : début HHMM, durée en minutes
 * `location` (nullable) — adresse libre (« Dojo principal », « Gymnase
   Jean Moulin »)
 * `notes` (nullable) — chaîne libre pour des remarques (par exemple
@@ -322,8 +323,7 @@ Documentés en profondeur ailleurs (sous-chantier 2 pour
 ### Format des heures (HHMM)
 
 Tous les champs « heure de la journée » (`Course.beginTime`,
-`Course.endTime`, `StageSession.beginTime`, `StageSession.endTime`,
-`EventSession.beginTime`, `EventSession.endTime`) sont stockés au format
+`SeminarSession.beginTime`, `EventSession.beginTime`) sont stockés au format
 **HHMM en `Int`** :
 
 * `1830` = 18h30
@@ -350,6 +350,18 @@ qui expose deux inputs séparés HH/MM et combine en HHMM via
 l'affichage (« 18h30 »).
 
 Pas de fuseau horaire — toutes les heures sont  **locales au club** .
+
+### Le créneau : un début et une durée
+
+Un cours ou une séance stocke son heure de début (HHMM) et sa **durée en
+minutes** (`durationMinutes`, 90 = 1h30), pas son heure de fin. La fin se
+calcule avec `endTimeOf` (`packages/contracts/src/time/timeSlot.ts`) : une
+seule source, et une fin qui suit toujours le début, par construction.
+
+Seule règle : le créneau se termine avant minuit (`endsBeforeMidnight`), pour
+que sa fin reste une heure HHMM valide. Côté UI, `DurationInput` réutilise
+`TimeInput` (heures et minutes) et convertit en minutes ; `formatDuration`
+affiche une durée (« 1h30 »).
 
 ### Le composite Json (`content`, `description`, `program`)
 

@@ -6,8 +6,9 @@
  * ─── Modèle temporel ────────────────────────────────────────────────
  *
  * Une session AKFC = une **date** (jour pur, stocké à midi UTC pour
- * neutraliser le fuseau) + deux **heures HHMM** (`beginTime`/`endTime`)
- * en **heure locale du club** (Europe/Paris).
+ * neutraliser le fuseau) + un **créneau** : une heure de début HHMM et une
+ * durée en minutes, en **heure locale du club** (Europe/Paris). L'heure de fin
+ * se déduit du créneau (`endTimeOf`).
  *
  * On extrait le jour en UTC (`getUTC*`, cohérent avec le stockage midi
  * UTC), on y colle l'heure HHMM, et on marque le tout `TZID=Europe/Paris`.
@@ -18,17 +19,16 @@
  * `1830` devient `T183000`, conversion directe sans calcul.
  */
 
+import { endTimeOf, type TimeSlot } from "@akfc/contracts/time/timeSlot.ts";
+
 const CLUB_TZID = "Europe/Paris";
 
-export interface ICalEventInput {
+/** Une séance à exporter : son jour, son créneau (`TimeSlot` : début HHMM et durée), sa fiche. */
+export interface ICalEventInput extends TimeSlot {
   /** Identifiant unique et stable de l'événement (UID iCal). */
   uid: string;
   /** Jour de la session (stocké à midi UTC). */
   date: Date;
-  /** Heure de début au format HHMM (1830 = 18h30). */
-  beginTime: number;
-  /** Heure de fin au format HHMM. */
-  endTime: number;
   /** Titre affiché dans l'agenda. */
   summary: string;
   /** Lieu (optionnel). */
@@ -75,7 +75,7 @@ export function buildICalendar(
     lines.push(
       `DTSTART;TZID=${CLUB_TZID}:${formatLocalICalStamp(ev.date, ev.beginTime)}`,
     );
-    lines.push(`DTEND;TZID=${CLUB_TZID}:${formatLocalICalStamp(ev.date, ev.endTime)}`);
+    lines.push(`DTEND;TZID=${CLUB_TZID}:${formatLocalICalStamp(ev.date, endTimeOf(ev))}`);
     lines.push(`SUMMARY:${escapeICalText(ev.summary)}`);
     if (ev.location) {
       lines.push(`LOCATION:${escapeICalText(ev.location)}`);

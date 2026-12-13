@@ -2,30 +2,34 @@
 
 import { useState } from "react";
 import { Calendar, Pencil, Plus, Trash2, X } from "lucide-react";
+import { z } from "zod";
 
 import {
-  TimeInput,
-} from "#features/admin/common/components/TimeInput.tsx";
-import { formatHHMM } from "#lib/time/formatHHMM.ts";
+  ENDS_BEFORE_MIDNIGHT_ISSUE,
+  endTimeOf,
+  endsBeforeMidnight,
+  timeSlotFields,
+  type TimeSlot,
+} from "@akfc/contracts/time/timeSlot.ts";
+import { DurationInput } from "#features/admin/common/components/DurationInput.tsx";
+import { TimeInput } from "#features/admin/common/components/TimeInput.tsx";
+import { formatDuration, formatHHMM } from "#lib/time/formatHHMM.ts";
 import { useConfirm } from "#components/ui/useConfirm.tsx";
 
 /* ─────────────────────────────────────────────────────────────────────── */
 /*  Types                                                                  */
 /* ─────────────────────────────────────────────────────────────────────── */
 
-export interface SessionItem {
+/** Une séance : son jour et son créneau (`TimeSlot` : début HHMM et durée en minutes). */
+export interface SessionItem extends TimeSlot {
   id: number;
   date: Date;
-  beginTime: number;
-  endTime: number;
   location: string | null;
   notes: string | null;
 }
 
-export interface SessionDraft {
+export interface SessionDraft extends TimeSlot {
   date: Date;
-  beginTime: number;
-  endTime: number;
   location: string | null;
   notes: string | null;
 }
@@ -181,7 +185,7 @@ export function SessionsManager({
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {formatHHMM(session.beginTime)}–
-                    {formatHHMM(session.endTime)}
+                    {formatHHMM(endTimeOf(session))} ({formatDuration(session.durationMinutes)})
                     {session.location && ` • ${session.location}`}
                   </p>
                   {session.notes && (
@@ -221,6 +225,9 @@ export function SessionsManager({
 /*  Sous-composant : form d'une session (create / edit)                    */
 /* ─────────────────────────────────────────────────────────────────────── */
 
+/** Le créneau d'une séance, validé comme le fera le serveur. */
+const timeSlotSchema = z.object(timeSlotFields).refine(endsBeforeMidnight, ENDS_BEFORE_MIDNIGHT_ISSUE);
+
 interface SessionFormProps {
   initial?: SessionItem;
   onSave: (draft: SessionDraft) => Promise<void>;
@@ -234,7 +241,7 @@ function SessionForm({ initial, onSave, onCancel }: SessionFormProps) {
   const [beginTime, setBeginTime] = useState<number>(
     initial?.beginTime ?? 1000,
   );
-  const [endTime, setEndTime] = useState<number>(initial?.endTime ?? 1200);
+  const [durationMinutes, setDurationMinutes] = useState<number>(initial?.durationMinutes ?? 120);
   const [location, setLocation] = useState<string>(initial?.location ?? "");
   const [notes, setNotes] = useState<string>(initial?.notes ?? "");
   const [isSaving, setIsSaving] = useState(false);
@@ -247,8 +254,11 @@ function SessionForm({ initial, onSave, onCancel }: SessionFormProps) {
       setError("La date est obligatoire.");
       return;
     }
-    if (endTime <= beginTime) {
-      setError("L'heure de fin doit être strictement après l'heure de début.");
+    // Les mêmes règles que le serveur (`timeSlot.ts`) : une durée d'au moins une minute, un
+    // créneau qui se termine avant minuit.
+    const slot = timeSlotSchema.safeParse({ beginTime, durationMinutes });
+    if (!slot.success) {
+      setError(slot.error.issues[0].message);
       return;
     }
 
@@ -264,7 +274,7 @@ function SessionForm({ initial, onSave, onCancel }: SessionFormProps) {
       await onSave({
         date,
         beginTime,
-        endTime,
+        durationMinutes,
         location: location.trim() === "" ? null : location.trim(),
         notes: notes.trim() === "" ? null : notes.trim(),
       });
@@ -294,8 +304,8 @@ function SessionForm({ initial, onSave, onCancel }: SessionFormProps) {
         </label>
 
         <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium">Fin *</span>
-          <TimeInput value={endTime} onChange={setEndTime} />
+          <span className="font-medium">Durée *</span>
+          <DurationInput value={durationMinutes} onChange={setDurationMinutes} />
         </label>
       </div>
 

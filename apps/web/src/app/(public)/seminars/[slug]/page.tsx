@@ -5,6 +5,7 @@ import { prisma } from "@akfc/backend/prisma.ts";
 import { audienceFor, DraftBanner, draftAccess, isLive } from "#features/editorial/editorialGate.tsx";
 import { PageRenderer } from "#features/page-builder/PageRenderer.tsx";
 import { parsePageContentV1 } from "@akfc/contracts/page/index.ts";
+import { endTimeOf } from "@akfc/contracts/time/timeSlot.ts";
 import { formatHHMM } from "#lib/time/formatHHMM.ts";
 import { AddToCalendarLinks } from "#features/calendar/AddToCalendarLinks.tsx";
 import {
@@ -239,7 +240,7 @@ export default async function PublicStagePage({
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {formatHHMM(session.beginTime)}–
-                    {formatHHMM(session.endTime)}
+                    {formatHHMM(endTimeOf(session))}
                     {session.location && ` • ${session.location}`}
                   </p>
                   {session.notes && (
@@ -252,7 +253,7 @@ export default async function PublicStagePage({
                       title: stage.label,
                       date: session.date,
                       beginTime: session.beginTime,
-                      endTime: session.endTime,
+                      durationMinutes: session.durationMinutes,
                       location: session.location,
                       description: session.notes,
                     }}

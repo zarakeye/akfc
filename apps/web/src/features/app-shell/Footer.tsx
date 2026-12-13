@@ -43,7 +43,7 @@ export default async function Footer(): Promise<JSX.Element> {
         select: {
           day: true,
           beginTime: true,
-          endTime: true,
+          durationMinutes: true,
           audience: true,
           discipline: { select: { id: true, name: true, slug: true } },
         },

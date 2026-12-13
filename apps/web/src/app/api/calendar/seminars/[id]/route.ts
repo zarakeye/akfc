@@ -39,7 +39,7 @@ export async function GET(
     uid: `akfc-stage-${stage.id}-session-${s.id}@akfc`,
     date: s.date,
     beginTime: s.beginTime,
-    endTime: s.endTime,
+    durationMinutes: s.durationMinutes,
     summary: stage.label,
     location: s.location,
     description: s.notes,

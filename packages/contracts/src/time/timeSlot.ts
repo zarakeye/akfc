@@ -48,9 +48,16 @@ export function endsBeforeMidnight(slot: TimeSlot): boolean {
   return hhmmToMinutes(slot.beginTime) + slot.durationMinutes < MINUTES_PER_DAY;
 }
 
-/** L'erreur est rattachée à la durée : c'est sous elle que le formulaire l'affiche. */
+export const ENDS_BEFORE_MIDNIGHT_MESSAGE =
+  "Le créneau doit se terminer avant minuit : raccourcissez la durée ou avancez le début.";
+
+/**
+ * L'erreur est rattachée à la durée : c'est sous elle que le formulaire l'affiche.
+ * Le texte passe par `error`, pas par `message` : Zod retire `message` de l'objet qu'on lui donne,
+ * et cet objet est partagé par plusieurs schémas.
+ */
 export const ENDS_BEFORE_MIDNIGHT_ISSUE = {
-  message: "Le créneau doit se terminer avant minuit : raccourcissez la durée ou avancez le début.",
+  error: ENDS_BEFORE_MIDNIGHT_MESSAGE,
   path: ["durationMinutes"],
 };
 

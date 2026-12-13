@@ -7,7 +7,8 @@ import { z } from "zod";
  *
  * `max(2359)` ne suffit pas : 1860 (« 18h60 ») passerait. Le `refine` vérifie les minutes.
  *
- * Utilisé par les créneaux (Course) et les séances (SeminarSession, EventSession).
+ * Utilisé par les créneaux (Course) et les séances (SeminarSession, EventSession), pour l'heure de
+ * début ; la fin se déduit de la durée (`timeSlot.ts`).
  */
 export const hhmmSchema = z
   .number()
@@ -17,6 +18,3 @@ export const hhmmSchema = z
   .refine((v) => v % 100 < 60, {
     message: "Les minutes doivent être comprises entre 00 et 59 (1860 n’est pas une heure valide).",
   });
-
-/** Message commun aux trois routeurs quand la fin ne suit pas le début. */
-export const END_AFTER_BEGIN_MESSAGE = "L’heure de fin doit être postérieure à l’heure de début.";

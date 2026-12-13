@@ -52,9 +52,9 @@ La catégorie a servi d’exemple tout au long de la partie « Formulaires » <C
 
 Un stage a une discipline, une origine, un animateur principal. Le formulaire ne demande jamais de taper un identifiant : chaque relation a son **sélecteur partagé** (`DisciplineSelect`, `OriginSelect`, `FamilySelect`, `CategorySelect`, `InstructorSelect`, `AnimatorsMultiSelect`), qui interroge la base et affiche des noms.
 
-Ils vivent dans `features/admin/common/components`, à côté de `TimeInput` (une heure saisie, enregistrée au format HHMM <Cf vers="dev/domaine/les-conventions" section="Les heures : le format HHMM" />).
+Ils vivent dans `features/admin/common/components`, à côté de `TimeInput` (une heure saisie, enregistrée au format HHMM <Cf vers="dev/domaine/les-conventions" section="Les heures : le format HHMM" />) et de `DurationInput` (une durée saisie de la même façon, enregistrée en minutes).
 
-Le formulaire d’un cours, par exemple, ne vérifie lui-même que deux choses : une discipline choisie, et une heure de fin après l’heure de début. Le reste est l’affaire du serveur.
+Le formulaire d’un cours, par exemple, ne vérifie lui-même que deux choses : une discipline choisie, et un créneau qui se termine avant minuit. Le reste est l’affaire du serveur.
 
 ## Un animateur principal, des co-animateurs
 

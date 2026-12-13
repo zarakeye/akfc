@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 
 import { trpc } from "#core/trpc/trpcClient.ts";
-import { formatHHMM } from "#lib/time/formatHHMM.ts";
+import { formatDuration, formatHHMM } from "#lib/time/formatHHMM.ts";
+import { endTimeOf } from "@akfc/contracts/time/timeSlot.ts";
 import { AUDIENCE_LABELS, DAY_LABELS } from "#lib/format/index.ts";
 import { DeleteRowButton } from "#features/admin/common/delete/index.ts";
 
@@ -60,7 +61,7 @@ export default function CoursesListPage(): JSX.Element {
                 </span>
                 <span className="text-sm text-muted-foreground">
                   {DAY_LABELS[course.day] ?? course.day} •{" "}
-                  {formatHHMM(course.beginTime)}–{formatHHMM(course.endTime)} •{" "}
+                  {formatHHMM(course.beginTime)}–{formatHHMM(endTimeOf(course))} ({formatDuration(course.durationMinutes)}) •{" "}
                   {AUDIENCE_LABELS[course.audience] ?? course.audience}
                 </span>
               </Link>

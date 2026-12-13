@@ -156,7 +156,7 @@ L’événement applique la même règle à ses listes : au moins une discipline
   fullFileTitle="Voir le fichier complet"
 />
 
-Ce n’est pas une particularité des stages : c’est la règle générale de toute validation qui porte sur **plusieurs champs**, et la partie « Le domaine du club (1) » l’a appliquée aux horaires <Cf vers="dev/domaine/les-conventions" section="Les heures : le format HHMM" /> (« la fin après le début »). Une règle sur plusieurs champs se vérifie sur l’état qui sera enregistré, pas sur la requête seule.
+Ce n’est pas une particularité des stages : c’est la règle générale de toute validation qui porte sur **plusieurs champs** : elle se vérifie sur l’état qui sera enregistré, pas sur la requête seule. Les horaires ont longtemps posé le même problème (« la fin après le début ») ; il a disparu quand l’heure de fin a laissé place à une durée <Cf vers="dev/domaine/les-conventions" section="Les heures : le format HHMM" />.
 
 <Callout type="tip">
 « Au moins un des trois » est la **règle de cohérence** des rendez-vous qui ne sont plus obligatoirement rattachés à une discipline du club. Elle se vérifie dans le schéma à la création — pour l’événement, un schéma partagé (`hasAttachment`, dans `packages/contracts`) que son formulaire applique aussi avant d’envoyer —, et dans le routeur, après fusion avec l’état en base, à la modification.

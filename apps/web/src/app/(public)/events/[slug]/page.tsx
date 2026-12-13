@@ -5,6 +5,7 @@ import { prisma } from "@akfc/backend/prisma.ts";
 import { audienceFor, DraftBanner, draftAccess, isLive } from "#features/editorial/editorialGate.tsx";
 import { PageRenderer } from "#features/page-builder/PageRenderer.tsx";
 import { parsePageContentV1 } from "@akfc/contracts/page/index.ts";
+import { endTimeOf } from "@akfc/contracts/time/timeSlot.ts";
 import {
   formatUserName,
   formatTime,
@@ -148,7 +149,7 @@ export default async function PublicEventPage({
                   <span className="font-medium capitalize">
                     {formatSessionDate(s.date)}
                   </span>{" "}
-                  — {formatTime(s.beginTime)}–{formatTime(s.endTime)}
+                  — {formatTime(s.beginTime)}–{formatTime(endTimeOf(s))}
                   {s.location && (
                     <span className="text-muted-foreground">
                       {" "}
