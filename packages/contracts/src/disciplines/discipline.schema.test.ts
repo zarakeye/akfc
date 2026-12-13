@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { emptyPageContentV1 } from "#page/index.ts";
-import { createDisciplineSchema, disciplineFormSchema } from "./discipline.schema.ts";
+import { disciplineInputSchema, disciplineFormSchema } from "./discipline.schema.ts";
 
 /** Une discipline valide côté formulaire. */
 const form = {
@@ -37,7 +37,7 @@ describe("disciplineFormSchema : les valeurs du formulaire", () => {
   });
 });
 
-describe("createDisciplineSchema : l'entrée du serveur suit les mêmes règles", () => {
+describe("disciplineInputSchema : l'entrée du serveur suit les mêmes règles", () => {
   const server = {
     name: form.name,
     slug: form.slug,
@@ -48,15 +48,15 @@ describe("createDisciplineSchema : l'entrée du serveur suit les mêmes règles"
   };
 
   it("accepte une discipline minimale, publiée ou en brouillon", () => {
-    expect(createDisciplineSchema.safeParse({ ...server, publicationDate: null }).success).toBe(true);
-    expect(createDisciplineSchema.safeParse({ ...server, publicationDate: new Date() }).success).toBe(true);
+    expect(disciplineInputSchema.safeParse({ ...server, publicationDate: null }).success).toBe(true);
+    expect(disciplineInputSchema.safeParse({ ...server, publicationDate: new Date() }).success).toBe(true);
   });
 
   it("refuse la même catégorie non choisie", () => {
-    expect(paths(createDisciplineSchema.safeParse({ ...server, categoryId: 0 }))).toEqual(["categoryId"]);
+    expect(paths(disciplineInputSchema.safeParse({ ...server, categoryId: 0 }))).toEqual(["categoryId"]);
   });
 
   it("refuse une école vide : le formulaire envoie null à la place", () => {
-    expect(paths(createDisciplineSchema.safeParse({ ...server, school: "" }))).toEqual(["school"]);
+    expect(paths(disciplineInputSchema.safeParse({ ...server, school: "" }))).toEqual(["school"]);
   });
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { emptyPageContentV1 } from "#page/index.ts";
-import { createPostSchema, postFormSchema } from "./post.schema.ts";
+import { postInputSchema, postFormSchema } from "./post.schema.ts";
 
 const content = emptyPageContentV1();
 
@@ -21,13 +21,13 @@ describe("postFormSchema : les valeurs du formulaire", () => {
   });
 });
 
-describe("createPostSchema : l'entrée du serveur suit les mêmes règles", () => {
+describe("postInputSchema : l'entrée du serveur suit les mêmes règles", () => {
   it("refuse le même titre vide", () => {
-    expect(createPostSchema.safeParse({ title: " ", content }).success).toBe(false);
+    expect(postInputSchema.safeParse({ title: " ", content }).success).toBe(false);
   });
 
   it("accepte une date ou null (brouillon)", () => {
-    expect(createPostSchema.parse({ title: "A", content, publicationDate: null }).publicationDate).toBeNull();
-    expect(createPostSchema.parse({ title: "A", content, publicationDate: new Date(2026, 0, 1) }).publicationDate).toEqual(new Date(2026, 0, 1));
+    expect(postInputSchema.parse({ title: "A", content, publicationDate: null }).publicationDate).toBeNull();
+    expect(postInputSchema.parse({ title: "A", content, publicationDate: new Date(2026, 0, 1) }).publicationDate).toEqual(new Date(2026, 0, 1));
   });
 });

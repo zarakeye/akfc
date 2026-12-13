@@ -6,7 +6,7 @@ import { audienceSchema } from "#shared/audience.ts";
 
 /**
  * Les règles d'un stage (`Seminar`), écrites une fois et lues des deux côtés :
- *   - le serveur valide `createSeminarSchema` à l'entrée de `seminar.create`, et réutilise les
+ *   - le serveur valide `seminarInputSchema` à l'entrée de `seminar.create`, et réutilise les
  *     mêmes champs et les mêmes règles pour `seminar.update` ;
  *   - le formulaire du panneau de contrôle valide `seminarFormSchema` avant d'envoyer.
  *
@@ -88,7 +88,7 @@ export const DUPLICATE_CO_ANIMATOR_ISSUE = {
 };
 
 /** Entrée de `seminar.create`. */
-export const createSeminarSchema = z
+export const seminarInputSchema = z
   .object({
     ...seminarFields,
     coAnimatorIds: seminarFields.coAnimatorIds.default([]),
@@ -106,7 +106,7 @@ export const createSeminarSchema = z
   .refine(noDuplicateCoAnimator, DUPLICATE_CO_ANIMATOR_ISSUE)
   .refine(hasSeminarAttachment, SEMINAR_ATTACHMENT_ISSUE);
 
-export type CreateSeminarInput = z.infer<typeof createSeminarSchema>;
+export type SeminarInput = z.infer<typeof seminarInputSchema>;
 
 /** Valeurs du formulaire : les mêmes champs et les mêmes règles, trois champs en texte. */
 export const seminarFormSchema = z

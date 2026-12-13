@@ -3,7 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { audienceSchema } from "@akfc/contracts/shared/audience.ts";
 import {
-  createSeminarSchema,
+  seminarInputSchema,
   DUPLICATE_CO_ANIMATOR_ISSUE,
   noDuplicateCoAnimator,
   PRIMARY_IS_CO_ANIMATOR_ISSUE,
@@ -85,7 +85,6 @@ const audienceEnum = audienceSchema;
 
 // Les règles d'un stage vivent dans `@akfc/contracts/seminars/seminar.schema.ts` : le formulaire
 // du panneau de contrôle les applique avant d'envoyer, le serveur ici à la réception.
-const createInput = createSeminarSchema;
 
 const updateInput = z
   .object({
@@ -95,7 +94,7 @@ const updateInput = z
     // Validation « au moins un des trois » faite en router après merge
     // avec l'état actuel en DB, parce que Zod ne peut pas le savoir seul.
     disciplineId: seminarFields.disciplineId.optional(),
-    externalDisciplineLabel: createSeminarSchema.shape.externalDisciplineLabel,
+    externalDisciplineLabel: seminarInputSchema.shape.externalDisciplineLabel,
     originId: seminarFields.originId.optional(),
 
     label: seminarFields.label.optional(),
@@ -110,7 +109,7 @@ const updateInput = z
     preRegistered: z.array(z.string().trim().min(1)).optional(),
     primaryAnimatorId: seminarFields.primaryAnimatorId.optional(),
     coAnimatorIds: seminarFields.coAnimatorIds.optional(),
-    publicationDate: createSeminarSchema.shape.publicationDate,
+    publicationDate: seminarInputSchema.shape.publicationDate,
   })
   // Les règles sur les animateurs ne se déclenchent que si la requête fournit les champs concernés.
   .refine(primaryIsNotCoAnimator, PRIMARY_IS_CO_ANIMATOR_ISSUE)
@@ -256,7 +255,7 @@ export const seminarRouter = router({
 
   create: protectedProcedure
     .use(isAdmin)
-    .input(createInput)
+    .input(seminarInputSchema)
     .mutation(async ({ ctx, input }) => {
       assertOwnAvatars(ctx.sessionClient.user.id, input.description, input.program, input.summary);
       await assertPublicContentRights(ctx.prisma, input.description, input.program, input.summary);

@@ -235,13 +235,13 @@ Le formulaire d'un cours contient un constructeur de pages, des sélecteurs de d
   language="ts"
   filepath="packages/contracts/src/courses/course.schema.ts"
   filename="course.schema.ts"
-  snippetStart="/** Entrée de `course.create`. */"
+  snippetStart="/** Un cours complet, tel que saisi : l'entrée de `course.create`, et ce que la page d'édition envoie à `course.update`. */"
   snippetEnd="export type CourseFormValues = z.infer<typeof courseFormSchema>;"
   snippetTitle="Deux schémas, les mêmes règles"
   fullFileTitle="Voir le fichier complet"
 />
 
-Le router du serveur importe `createCourseSchema` au lieu d'écrire le sien : la promesse 1 est tenue par construction.
+Le router du serveur importe `courseInputSchema` au lieu d'écrire le sien : la promesse 1 est tenue par construction.
 
 **Le formulaire.** `useForm` reçoit le schéma par `zodResolver`, et les valeurs de départ :
 
@@ -381,7 +381,7 @@ Le formulaire ne contient pas la logique d'enregistrement : il reçoit une fonct
 
 ```tsx
 // apps/web/src/app/(admin)/dashboard/disciplines/[id]/edit/page.tsx (extrait)
-  const handleSubmit = async (input: DisciplineFormInput): Promise<void> => {
+  const handleSubmit = async (input: DisciplineInput): Promise<void> => {
     await updateMutation.mutateAsync({
       id: disciplineId,
       publicationDate: input.publicationDate,

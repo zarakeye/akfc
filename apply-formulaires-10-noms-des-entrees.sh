@@ -24,6 +24,8 @@ BACKUP="$(mktemp -d)"
 restore() {
   if [ -f "$BACKUP/list" ]; then
     while IFS= read -r f; do cp "$BACKUP/files/$f" "$f"; done < "$BACKUP/list"
+    # La carte des procédures a pu être régénérée : on la recalcule sur le code restauré.
+    if [ -f "$BACKUP/procedures" ]; then pnpm docs:procedures >/dev/null || true; fi
     echo "↩ fichiers restaurés dans leur état d'avant le script"
   fi
 }
@@ -164,6 +166,9 @@ if [ -n "${AKFC_APPLY_ONLY:-}" ]; then echo "AKFC_APPLY_ONLY : pas de vérificat
 
 # ─── Vérification, puis commit ───────────────────────────────────────────────
 trap 'restore' ERR
+# Les routers changent (alias `createInput` retirés) : la carte des procédures de la doc doit suivre.
+touch "$BACKUP/procedures"
+pnpm docs:procedures
 pnpm check
 trap - ERR
 

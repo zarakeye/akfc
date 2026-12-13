@@ -6,7 +6,7 @@ import { audienceSchema } from "#shared/audience.ts";
 
 /**
  * Les règles d'un événement, écrites une fois et lues des deux côtés :
- *   - le serveur valide `createEventSchema` à l'entrée de `event.create` ;
+ *   - le serveur valide `eventInputSchema` à l'entrée de `event.create` ;
  *   - le formulaire du panneau de contrôle valide `eventFormSchema` avant d'envoyer.
  *
  * Mêmes champs, même règle « au moins un rattachement ». Deux différences seulement :
@@ -58,7 +58,7 @@ export const ATTACHMENT_ISSUE = {
 };
 
 /** Entrée de `event.create`. */
-export const createEventSchema = z
+export const eventInputSchema = z
   .object({
     ...eventFields,
     summary: eventFields.summary.optional(),
@@ -70,7 +70,7 @@ export const createEventSchema = z
   })
   .refine(hasAttachment, ATTACHMENT_ISSUE);
 
-export type CreateEventInput = z.infer<typeof createEventSchema>;
+export type EventInput = z.infer<typeof eventInputSchema>;
 
 /** Valeurs du formulaire : les mêmes champs, la date comme texte du champ `datetime-local`. */
 export const eventFormSchema = z

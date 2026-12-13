@@ -6,7 +6,7 @@ import { disciplineTypeSchema } from "#shared/disciplineType.ts";
 
 /**
  * Les règles d'une discipline, écrites une fois et lues des deux côtés :
- *   - le serveur valide `createDisciplineSchema` à l'entrée de `discipline.create`, et réutilise
+ *   - le serveur valide `disciplineInputSchema` à l'entrée de `discipline.create`, et réutilise
  *     les mêmes champs pour `discipline.update` ;
  *   - le formulaire du panneau de contrôle valide `disciplineFormSchema` avant d'envoyer.
  *
@@ -42,7 +42,7 @@ export const disciplineFields = {
 };
 
 /** Entrée de `discipline.create`. */
-export const createDisciplineSchema = z.object({
+export const disciplineInputSchema = z.object({
   ...disciplineFields,
   familyId: disciplineFields.familyId.optional(),
   originId: disciplineFields.originId.optional(),
@@ -55,7 +55,7 @@ export const createDisciplineSchema = z.object({
   publicationDate: z.coerce.date().nullable().optional(),
 });
 
-export type CreateDisciplineInput = z.infer<typeof createDisciplineSchema>;
+export type DisciplineInput = z.infer<typeof disciplineInputSchema>;
 
 /** Valeurs du formulaire : les mêmes champs, l'école et la classification en texte. */
 export const disciplineFormSchema = z.object({

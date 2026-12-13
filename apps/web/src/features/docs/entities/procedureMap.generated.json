@@ -11346,7 +11346,7 @@
    "kind": "query",
    "access": "public",
    "file": "packages/backend/src/modules/courses/router.ts",
-   "line": 114,
+   "line": 113,
    "effects": [
     {
      "model": "Course",
@@ -11356,7 +11356,7 @@
       [
        [
         "ctx.prisma.course.findMany",
-        "packages/backend/src/modules/courses/router.ts:115"
+        "packages/backend/src/modules/courses/router.ts:114"
        ]
       ]
      ]
@@ -11368,7 +11368,7 @@
    "kind": "query",
    "access": "admin",
    "file": "packages/backend/src/modules/courses/router.ts",
-   "line": 129,
+   "line": 128,
    "effects": [
     {
      "model": "Course",
@@ -11378,7 +11378,7 @@
       [
        [
         "ctx.prisma.course.findMany",
-        "packages/backend/src/modules/courses/router.ts:130"
+        "packages/backend/src/modules/courses/router.ts:129"
        ]
       ]
      ]
@@ -11391,7 +11391,7 @@
       [
        [
         "ctx.prisma.course.findMany",
-        "packages/backend/src/modules/courses/router.ts:130"
+        "packages/backend/src/modules/courses/router.ts:129"
        ]
       ]
      ]
@@ -11404,7 +11404,7 @@
       [
        [
         "ctx.prisma.course.findMany",
-        "packages/backend/src/modules/courses/router.ts:130"
+        "packages/backend/src/modules/courses/router.ts:129"
        ]
       ]
      ]
@@ -11416,7 +11416,7 @@
    "kind": "query",
    "access": "public",
    "file": "packages/backend/src/modules/courses/router.ts",
-   "line": 154,
+   "line": 153,
    "effects": [
     {
      "model": "Course",
@@ -11426,7 +11426,7 @@
       [
        [
         "ctx.prisma.course.findFirst",
-        "packages/backend/src/modules/courses/router.ts:157"
+        "packages/backend/src/modules/courses/router.ts:156"
        ]
       ]
      ]
@@ -11438,7 +11438,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/courses/router.ts",
-   "line": 171,
+   "line": 170,
    "effects": [
     {
      "model": "Category",
@@ -11448,7 +11448,7 @@
       [
        [
         "ctx.prisma.discipline.findUnique",
-        "packages/backend/src/modules/courses/router.ts:183"
+        "packages/backend/src/modules/courses/router.ts:182"
        ]
       ]
      ]
@@ -11470,7 +11470,7 @@
       [
        [
         "tx.course.create",
-        "packages/backend/src/modules/courses/router.ts:222"
+        "packages/backend/src/modules/courses/router.ts:221"
        ]
       ]
      ]
@@ -11483,7 +11483,7 @@
       [
        [
         "ctx.prisma.discipline.findUnique",
-        "packages/backend/src/modules/courses/router.ts:183"
+        "packages/backend/src/modules/courses/router.ts:182"
        ]
       ]
      ]
@@ -11698,7 +11698,7 @@
       [
        [
         "ctx.prisma.user.findUnique",
-        "packages/backend/src/modules/courses/router.ts:205"
+        "packages/backend/src/modules/courses/router.ts:204"
        ]
       ]
      ]
@@ -11710,7 +11710,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/courses/router.ts",
-   "line": 258,
+   "line": 257,
    "effects": [
     {
      "model": "Course",
@@ -11720,7 +11720,7 @@
       [
        [
         "ctx.prisma.course.findUnique",
-        "packages/backend/src/modules/courses/router.ts:271"
+        "packages/backend/src/modules/courses/router.ts:270"
        ]
       ]
      ]
@@ -11741,7 +11741,7 @@
       [
        [
         "tx.course.update",
-        "packages/backend/src/modules/courses/router.ts:318"
+        "packages/backend/src/modules/courses/router.ts:317"
        ]
       ]
      ]
@@ -11956,7 +11956,7 @@
       [
        [
         "ctx.prisma.user.findUnique",
-        "packages/backend/src/modules/courses/router.ts:288"
+        "packages/backend/src/modules/courses/router.ts:287"
        ]
       ]
      ]
@@ -11968,7 +11968,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/courses/router.ts",
-   "line": 356,
+   "line": 355,
    "effects": [
     {
      "model": "Course",
@@ -11978,7 +11978,7 @@
       [
        [
         "tx.course.delete",
-        "packages/backend/src/modules/courses/router.ts:372"
+        "packages/backend/src/modules/courses/router.ts:371"
        ]
       ]
      ]
@@ -11992,7 +11992,7 @@
       [
        [
         "tx.course.delete",
-        "packages/backend/src/modules/courses/router.ts:372"
+        "packages/backend/src/modules/courses/router.ts:371"
        ],
        [
         "onDelete: Cascade (CourseEnrollment → Course)",
@@ -12086,7 +12086,7 @@
    "kind": "query",
    "access": "public",
    "file": "packages/backend/src/modules/disciplines/router.ts",
-   "line": 138,
+   "line": 137,
    "effects": [
     {
      "model": "Discipline",
@@ -12096,7 +12096,7 @@
       [
        [
         "ctx.prisma.discipline.findMany",
-        "packages/backend/src/modules/disciplines/router.ts:139"
+        "packages/backend/src/modules/disciplines/router.ts:138"
        ]
       ]
      ]
@@ -12108,7 +12108,7 @@
    "kind": "query",
    "access": "public",
    "file": "packages/backend/src/modules/disciplines/router.ts",
-   "line": 150,
+   "line": 149,
    "effects": [
     {
      "model": "Discipline",
@@ -12118,7 +12118,7 @@
       [
        [
         "ctx.prisma.discipline.findMany",
-        "packages/backend/src/modules/disciplines/router.ts:151"
+        "packages/backend/src/modules/disciplines/router.ts:150"
        ]
       ]
      ]
@@ -12130,7 +12130,7 @@
    "kind": "query",
    "access": "public",
    "file": "packages/backend/src/modules/disciplines/router.ts",
-   "line": 157,
+   "line": 156,
    "effects": [
     {
      "model": "Discipline",
@@ -12140,7 +12140,7 @@
       [
        [
         "ctx.prisma.discipline.findFirst",
-        "packages/backend/src/modules/disciplines/router.ts:161"
+        "packages/backend/src/modules/disciplines/router.ts:160"
        ]
       ]
      ]
@@ -12152,7 +12152,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/disciplines/router.ts",
-   "line": 175,
+   "line": 174,
    "effects": [
     {
      "model": "Category",
@@ -12172,7 +12172,7 @@
       [
        [
         "tx.category.findUniqueOrThrow",
-        "packages/backend/src/modules/disciplines/router.ts:257"
+        "packages/backend/src/modules/disciplines/router.ts:256"
        ]
       ]
      ]
@@ -12200,7 +12200,7 @@
       [
        [
         "tx.discipline.create",
-        "packages/backend/src/modules/disciplines/router.ts:198"
+        "packages/backend/src/modules/disciplines/router.ts:197"
        ]
       ]
      ]
@@ -12522,7 +12522,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/disciplines/router.ts",
-   "line": 267,
+   "line": 266,
    "effects": [
     {
      "model": "Category",
@@ -12542,7 +12542,7 @@
       [
        [
         "tx.category.findUniqueOrThrow",
-        "packages/backend/src/modules/disciplines/router.ts:378"
+        "packages/backend/src/modules/disciplines/router.ts:377"
        ]
       ]
      ]
@@ -12555,7 +12555,7 @@
       [
        [
         "tx.discipline.findUnique",
-        "packages/backend/src/modules/disciplines/router.ts:353"
+        "packages/backend/src/modules/disciplines/router.ts:352"
        ]
       ]
      ]
@@ -12581,7 +12581,7 @@
       [
        [
         "tx.discipline.update",
-        "packages/backend/src/modules/disciplines/router.ts:310"
+        "packages/backend/src/modules/disciplines/router.ts:309"
        ]
       ]
      ]
@@ -12886,7 +12886,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/disciplines/router.ts",
-   "line": 389,
+   "line": 388,
    "effects": [
     {
      "model": "Category",
@@ -12896,7 +12896,7 @@
       [
        [
         "ctx.prisma.discipline.findUnique",
-        "packages/backend/src/modules/disciplines/router.ts:419"
+        "packages/backend/src/modules/disciplines/router.ts:418"
        ]
       ]
      ]
@@ -12909,7 +12909,7 @@
       [
        [
         "ctx.prisma.course.count",
-        "packages/backend/src/modules/disciplines/router.ts:398"
+        "packages/backend/src/modules/disciplines/router.ts:397"
        ]
       ]
      ]
@@ -12922,7 +12922,7 @@
       [
        [
         "tx.discipline.delete",
-        "packages/backend/src/modules/disciplines/router.ts:467"
+        "packages/backend/src/modules/disciplines/router.ts:466"
        ]
       ]
      ]
@@ -12935,7 +12935,7 @@
       [
        [
         "ctx.prisma.discipline.findUnique",
-        "packages/backend/src/modules/disciplines/router.ts:419"
+        "packages/backend/src/modules/disciplines/router.ts:418"
        ]
       ]
      ]
@@ -12949,7 +12949,7 @@
       [
        [
         "tx.discipline.delete",
-        "packages/backend/src/modules/disciplines/router.ts:467"
+        "packages/backend/src/modules/disciplines/router.ts:466"
        ],
        [
         "onDelete: Cascade (EventDiscipline → Discipline)",
@@ -12966,7 +12966,7 @@
       [
        [
         "ctx.prisma.eventDiscipline.count",
-        "packages/backend/src/modules/disciplines/router.ts:400"
+        "packages/backend/src/modules/disciplines/router.ts:399"
        ]
       ]
      ]
@@ -12979,7 +12979,7 @@
       [
        [
         "tx.folder.deleteMany",
-        "packages/backend/src/modules/disciplines/router.ts:461"
+        "packages/backend/src/modules/disciplines/router.ts:460"
        ]
       ]
      ]
@@ -13009,7 +13009,7 @@
       [
        [
         "tx.folderLabel.deleteMany",
-        "packages/backend/src/modules/disciplines/router.ts:464"
+        "packages/backend/src/modules/disciplines/router.ts:463"
        ]
       ]
      ]
@@ -13041,7 +13041,7 @@
       [
        [
         "tx.mediaAsset.updateMany",
-        "packages/backend/src/modules/disciplines/router.ts:456"
+        "packages/backend/src/modules/disciplines/router.ts:455"
        ]
       ]
      ]
@@ -13115,7 +13115,7 @@
       [
        [
         "ctx.prisma.seminar.count",
-        "packages/backend/src/modules/disciplines/router.ts:399"
+        "packages/backend/src/modules/disciplines/router.ts:398"
        ]
       ]
      ]
@@ -13232,7 +13232,7 @@
    "kind": "query",
    "access": "public",
    "file": "packages/backend/src/modules/seminars/router.ts",
-   "line": 198,
+   "line": 197,
    "effects": [
     {
      "model": "Seminar",
@@ -13242,7 +13242,7 @@
       [
        [
         "ctx.prisma.seminar.findMany",
-        "packages/backend/src/modules/seminars/router.ts:199"
+        "packages/backend/src/modules/seminars/router.ts:198"
        ]
       ]
      ]
@@ -13254,7 +13254,7 @@
    "kind": "query",
    "access": "membre",
    "file": "packages/backend/src/modules/seminars/router.ts",
-   "line": 210,
+   "line": 209,
    "effects": [
     {
      "model": "Seminar",
@@ -13264,7 +13264,7 @@
       [
        [
         "ctx.prisma.seminar.findMany",
-        "packages/backend/src/modules/seminars/router.ts:211"
+        "packages/backend/src/modules/seminars/router.ts:210"
        ]
       ]
      ]
@@ -13276,7 +13276,7 @@
    "kind": "query",
    "access": "admin",
    "file": "packages/backend/src/modules/seminars/router.ts",
-   "line": 224,
+   "line": 223,
    "effects": [
     {
      "model": "Seminar",
@@ -13286,7 +13286,7 @@
       [
        [
         "ctx.prisma.seminar.findMany",
-        "packages/backend/src/modules/seminars/router.ts:227"
+        "packages/backend/src/modules/seminars/router.ts:226"
        ]
       ]
      ]
@@ -13298,7 +13298,7 @@
    "kind": "query",
    "access": "admin",
    "file": "packages/backend/src/modules/seminars/router.ts",
-   "line": 239,
+   "line": 238,
    "effects": [
     {
      "model": "Seminar",
@@ -13308,7 +13308,7 @@
       [
        [
         "ctx.prisma.seminar.findUnique",
-        "packages/backend/src/modules/seminars/router.ts:243"
+        "packages/backend/src/modules/seminars/router.ts:242"
        ]
       ]
      ]
@@ -13321,7 +13321,7 @@
       [
        [
         "ctx.prisma.seminar.findUnique",
-        "packages/backend/src/modules/seminars/router.ts:243"
+        "packages/backend/src/modules/seminars/router.ts:242"
        ]
       ]
      ]
@@ -13334,7 +13334,7 @@
       [
        [
         "ctx.prisma.seminar.findUnique",
-        "packages/backend/src/modules/seminars/router.ts:243"
+        "packages/backend/src/modules/seminars/router.ts:242"
        ]
       ]
      ]
@@ -13346,7 +13346,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/seminars/router.ts",
-   "line": 257,
+   "line": 256,
    "effects": [
     {
      "model": "Discipline",
@@ -13356,11 +13356,11 @@
       [
        [
         "assertDisciplineExists",
-        "packages/backend/src/modules/seminars/router.ts:154"
+        "packages/backend/src/modules/seminars/router.ts:153"
        ],
        [
         "prisma.discipline.findUnique",
-        "packages/backend/src/modules/seminars/router.ts:160"
+        "packages/backend/src/modules/seminars/router.ts:159"
        ]
       ]
      ]
@@ -13488,11 +13488,11 @@
       [
        [
         "assertOriginExists",
-        "packages/backend/src/modules/seminars/router.ts:172"
+        "packages/backend/src/modules/seminars/router.ts:171"
        ],
        [
         "prisma.origin.findUnique",
-        "packages/backend/src/modules/seminars/router.ts:177"
+        "packages/backend/src/modules/seminars/router.ts:176"
        ]
       ]
      ]
@@ -13581,7 +13581,7 @@
       [
        [
         "tx.seminar.create",
-        "packages/backend/src/modules/seminars/router.ts:280"
+        "packages/backend/src/modules/seminars/router.ts:279"
        ]
       ]
      ]
@@ -13620,17 +13620,17 @@
       [
        [
         "assertUsersExist",
-        "packages/backend/src/modules/seminars/router.ts:123"
+        "packages/backend/src/modules/seminars/router.ts:122"
        ],
        [
         "prisma.user.findMany",
-        "packages/backend/src/modules/seminars/router.ts:129"
+        "packages/backend/src/modules/seminars/router.ts:128"
        ]
       ],
       [
        [
         "tx.seminar.create",
-        "packages/backend/src/modules/seminars/router.ts:280"
+        "packages/backend/src/modules/seminars/router.ts:279"
        ]
       ]
      ]
@@ -13642,7 +13642,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/seminars/router.ts",
-   "line": 356,
+   "line": 355,
    "effects": [
     {
      "model": "Discipline",
@@ -13652,11 +13652,11 @@
       [
        [
         "assertDisciplineExists",
-        "packages/backend/src/modules/seminars/router.ts:154"
+        "packages/backend/src/modules/seminars/router.ts:153"
        ],
        [
         "prisma.discipline.findUnique",
-        "packages/backend/src/modules/seminars/router.ts:160"
+        "packages/backend/src/modules/seminars/router.ts:159"
        ]
       ]
      ]
@@ -13784,11 +13784,11 @@
       [
        [
         "assertOriginExists",
-        "packages/backend/src/modules/seminars/router.ts:172"
+        "packages/backend/src/modules/seminars/router.ts:171"
        ],
        [
         "prisma.origin.findUnique",
-        "packages/backend/src/modules/seminars/router.ts:177"
+        "packages/backend/src/modules/seminars/router.ts:176"
        ]
       ]
      ]
@@ -13862,13 +13862,13 @@
       [
        [
         "ctx.prisma.seminar.findUnique",
-        "packages/backend/src/modules/seminars/router.ts:381"
+        "packages/backend/src/modules/seminars/router.ts:380"
        ]
       ],
       [
        [
         "tx.seminar.findUnique",
-        "packages/backend/src/modules/seminars/router.ts:551"
+        "packages/backend/src/modules/seminars/router.ts:550"
        ]
       ]
      ]
@@ -13896,7 +13896,7 @@
       [
        [
         "tx.seminar.update",
-        "packages/backend/src/modules/seminars/router.ts:498"
+        "packages/backend/src/modules/seminars/router.ts:497"
        ]
       ]
      ]
@@ -13935,17 +13935,17 @@
       [
        [
         "ctx.prisma.seminar.findUnique",
-        "packages/backend/src/modules/seminars/router.ts:381"
+        "packages/backend/src/modules/seminars/router.ts:380"
        ]
       ],
       [
        [
         "assertUsersExist",
-        "packages/backend/src/modules/seminars/router.ts:123"
+        "packages/backend/src/modules/seminars/router.ts:122"
        ],
        [
         "prisma.user.findMany",
-        "packages/backend/src/modules/seminars/router.ts:129"
+        "packages/backend/src/modules/seminars/router.ts:128"
        ]
       ]
      ]
@@ -13957,7 +13957,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/seminars/router.ts",
-   "line": 567,
+   "line": 566,
    "effects": [
     {
      "model": "MediaAsset",
@@ -14045,7 +14045,7 @@
       [
        [
         "tx.seminar.delete",
-        "packages/backend/src/modules/seminars/router.ts:595"
+        "packages/backend/src/modules/seminars/router.ts:594"
        ]
       ]
      ]
@@ -14059,7 +14059,7 @@
       [
        [
         "tx.seminar.delete",
-        "packages/backend/src/modules/seminars/router.ts:595"
+        "packages/backend/src/modules/seminars/router.ts:594"
        ],
        [
         "onDelete: Cascade (SeminarSession → Seminar)",
@@ -14196,7 +14196,7 @@
    "kind": "query",
    "access": "public",
    "file": "packages/backend/src/modules/events/router.ts",
-   "line": 162,
+   "line": 161,
    "effects": [
     {
      "model": "Event",
@@ -14206,7 +14206,7 @@
       [
        [
         "ctx.prisma.event.findMany",
-        "packages/backend/src/modules/events/router.ts:163"
+        "packages/backend/src/modules/events/router.ts:162"
        ]
       ]
      ]
@@ -14218,7 +14218,7 @@
    "kind": "query",
    "access": "admin",
    "file": "packages/backend/src/modules/events/router.ts",
-   "line": 175,
+   "line": 174,
    "effects": [
     {
      "model": "Discipline",
@@ -14228,7 +14228,7 @@
       [
        [
         "ctx.prisma.event.findMany",
-        "packages/backend/src/modules/events/router.ts:178"
+        "packages/backend/src/modules/events/router.ts:177"
        ]
       ]
      ]
@@ -14241,7 +14241,7 @@
       [
        [
         "ctx.prisma.event.findMany",
-        "packages/backend/src/modules/events/router.ts:178"
+        "packages/backend/src/modules/events/router.ts:177"
        ]
       ]
      ]
@@ -14254,7 +14254,7 @@
       [
        [
         "ctx.prisma.event.findMany",
-        "packages/backend/src/modules/events/router.ts:178"
+        "packages/backend/src/modules/events/router.ts:177"
        ]
       ]
      ]
@@ -14266,7 +14266,7 @@
    "kind": "query",
    "access": "membre",
    "file": "packages/backend/src/modules/events/router.ts",
-   "line": 199,
+   "line": 198,
    "effects": [
     {
      "model": "Event",
@@ -14276,7 +14276,7 @@
       [
        [
         "ctx.prisma.event.findMany",
-        "packages/backend/src/modules/events/router.ts:200"
+        "packages/backend/src/modules/events/router.ts:199"
        ]
       ]
      ]
@@ -14288,7 +14288,7 @@
    "kind": "query",
    "access": "admin",
    "file": "packages/backend/src/modules/events/router.ts",
-   "line": 213,
+   "line": 212,
    "effects": [
     {
      "model": "Discipline",
@@ -14298,7 +14298,7 @@
       [
        [
         "ctx.prisma.event.findUnique",
-        "packages/backend/src/modules/events/router.ts:217"
+        "packages/backend/src/modules/events/router.ts:216"
        ]
       ]
      ]
@@ -14311,7 +14311,7 @@
       [
        [
         "ctx.prisma.event.findUnique",
-        "packages/backend/src/modules/events/router.ts:217"
+        "packages/backend/src/modules/events/router.ts:216"
        ]
       ]
      ]
@@ -14324,7 +14324,7 @@
       [
        [
         "ctx.prisma.event.findUnique",
-        "packages/backend/src/modules/events/router.ts:217"
+        "packages/backend/src/modules/events/router.ts:216"
        ]
       ]
      ]
@@ -14337,7 +14337,7 @@
       [
        [
         "ctx.prisma.event.findUnique",
-        "packages/backend/src/modules/events/router.ts:217"
+        "packages/backend/src/modules/events/router.ts:216"
        ]
       ]
      ]
@@ -14349,7 +14349,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/events/router.ts",
-   "line": 234,
+   "line": 233,
    "effects": [
     {
      "model": "Discipline",
@@ -14359,11 +14359,11 @@
       [
        [
         "assertDisciplinesExist",
-        "packages/backend/src/modules/events/router.ts:100"
+        "packages/backend/src/modules/events/router.ts:99"
        ],
        [
         "prisma.discipline.findMany",
-        "packages/backend/src/modules/events/router.ts:106"
+        "packages/backend/src/modules/events/router.ts:105"
        ]
       ]
      ]
@@ -14388,7 +14388,7 @@
       [
        [
         "tx.event.create",
-        "packages/backend/src/modules/events/router.ts:255"
+        "packages/backend/src/modules/events/router.ts:254"
        ]
       ]
      ]
@@ -14401,7 +14401,7 @@
       [
        [
         "tx.event.create",
-        "packages/backend/src/modules/events/router.ts:255"
+        "packages/backend/src/modules/events/router.ts:254"
        ]
       ]
      ]
@@ -14529,11 +14529,11 @@
       [
        [
         "assertOriginExists",
-        "packages/backend/src/modules/events/router.ts:120"
+        "packages/backend/src/modules/events/router.ts:119"
        ],
        [
         "prisma.origin.findUnique",
-        "packages/backend/src/modules/events/router.ts:125"
+        "packages/backend/src/modules/events/router.ts:124"
        ]
       ]
      ]
@@ -14633,11 +14633,11 @@
       [
        [
         "assertUserExists",
-        "packages/backend/src/modules/events/router.ts:137"
+        "packages/backend/src/modules/events/router.ts:136"
        ],
        [
         "prisma.user.findUnique",
-        "packages/backend/src/modules/events/router.ts:141"
+        "packages/backend/src/modules/events/router.ts:140"
        ]
       ]
      ]
@@ -14649,7 +14649,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/events/router.ts",
-   "line": 315,
+   "line": 314,
    "effects": [
     {
      "model": "Discipline",
@@ -14659,11 +14659,11 @@
       [
        [
         "assertDisciplinesExist",
-        "packages/backend/src/modules/events/router.ts:100"
+        "packages/backend/src/modules/events/router.ts:99"
        ],
        [
         "prisma.discipline.findMany",
-        "packages/backend/src/modules/events/router.ts:106"
+        "packages/backend/src/modules/events/router.ts:105"
        ]
       ]
      ]
@@ -14676,13 +14676,13 @@
       [
        [
         "ctx.prisma.event.findUnique",
-        "packages/backend/src/modules/events/router.ts:326"
+        "packages/backend/src/modules/events/router.ts:325"
        ]
       ],
       [
        [
         "tx.event.findUnique",
-        "packages/backend/src/modules/events/router.ts:455"
+        "packages/backend/src/modules/events/router.ts:454"
        ]
       ]
      ]
@@ -14706,7 +14706,7 @@
       [
        [
         "tx.event.update",
-        "packages/backend/src/modules/events/router.ts:405"
+        "packages/backend/src/modules/events/router.ts:404"
        ]
       ]
      ]
@@ -14719,7 +14719,7 @@
       [
        [
         "tx.eventDiscipline.createMany",
-        "packages/backend/src/modules/events/router.ts:437"
+        "packages/backend/src/modules/events/router.ts:436"
        ]
       ]
      ]
@@ -14732,7 +14732,7 @@
       [
        [
         "tx.eventDiscipline.deleteMany",
-        "packages/backend/src/modules/events/router.ts:435"
+        "packages/backend/src/modules/events/router.ts:434"
        ]
       ]
      ]
@@ -14745,7 +14745,7 @@
       [
        [
         "ctx.prisma.event.findUnique",
-        "packages/backend/src/modules/events/router.ts:326"
+        "packages/backend/src/modules/events/router.ts:325"
        ]
       ]
      ]
@@ -14873,11 +14873,11 @@
       [
        [
         "assertOriginExists",
-        "packages/backend/src/modules/events/router.ts:120"
+        "packages/backend/src/modules/events/router.ts:119"
        ],
        [
         "prisma.origin.findUnique",
-        "packages/backend/src/modules/events/router.ts:125"
+        "packages/backend/src/modules/events/router.ts:124"
        ]
       ]
      ]
@@ -14977,11 +14977,11 @@
       [
        [
         "assertUserExists",
-        "packages/backend/src/modules/events/router.ts:137"
+        "packages/backend/src/modules/events/router.ts:136"
        ],
        [
         "prisma.user.findUnique",
-        "packages/backend/src/modules/events/router.ts:141"
+        "packages/backend/src/modules/events/router.ts:140"
        ]
       ]
      ]
@@ -14993,7 +14993,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/events/router.ts",
-   "line": 471,
+   "line": 470,
    "effects": [
     {
      "model": "Event",
@@ -15003,7 +15003,7 @@
       [
        [
         "tx.event.delete",
-        "packages/backend/src/modules/events/router.ts:492"
+        "packages/backend/src/modules/events/router.ts:491"
        ]
       ]
      ]
@@ -15017,7 +15017,7 @@
       [
        [
         "tx.event.delete",
-        "packages/backend/src/modules/events/router.ts:492"
+        "packages/backend/src/modules/events/router.ts:491"
        ],
        [
         "onDelete: Cascade (EventDiscipline → Event)",
@@ -15035,7 +15035,7 @@
       [
        [
         "tx.event.delete",
-        "packages/backend/src/modules/events/router.ts:492"
+        "packages/backend/src/modules/events/router.ts:491"
        ],
        [
         "onDelete: Cascade (EventSession → Event)",
@@ -15250,7 +15250,7 @@
    "kind": "query",
    "access": "public",
    "file": "packages/backend/src/modules/posts/router.ts",
-   "line": 56,
+   "line": 55,
    "effects": [
     {
      "model": "Post",
@@ -15260,7 +15260,7 @@
       [
        [
         "ctx.prisma.post.findMany",
-        "packages/backend/src/modules/posts/router.ts:57"
+        "packages/backend/src/modules/posts/router.ts:56"
        ]
       ]
      ]
@@ -15272,7 +15272,7 @@
    "kind": "query",
    "access": "admin",
    "file": "packages/backend/src/modules/posts/router.ts",
-   "line": 64,
+   "line": 63,
    "effects": [
     {
      "model": "Post",
@@ -15282,7 +15282,7 @@
       [
        [
         "ctx.prisma.post.findMany",
-        "packages/backend/src/modules/posts/router.ts:67"
+        "packages/backend/src/modules/posts/router.ts:66"
        ]
       ]
      ]
@@ -15294,7 +15294,7 @@
    "kind": "query",
    "access": "admin",
    "file": "packages/backend/src/modules/posts/router.ts",
-   "line": 79,
+   "line": 78,
    "effects": [
     {
      "model": "Post",
@@ -15304,7 +15304,7 @@
       [
        [
         "ctx.prisma.post.findUnique",
-        "packages/backend/src/modules/posts/router.ts:83"
+        "packages/backend/src/modules/posts/router.ts:82"
        ]
       ]
      ]
@@ -15316,7 +15316,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/posts/router.ts",
-   "line": 92,
+   "line": 91,
    "effects": [
     {
      "model": "ImageConsentForm",
@@ -15507,7 +15507,7 @@
       [
        [
         "tx.post.create",
-        "packages/backend/src/modules/posts/router.ts:99"
+        "packages/backend/src/modules/posts/router.ts:98"
        ]
       ]
      ]
@@ -15552,7 +15552,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/posts/router.ts",
-   "line": 118,
+   "line": 117,
    "effects": [
     {
      "model": "ImageConsentForm",
@@ -15742,7 +15742,7 @@
       [
        [
         "tx.post.update",
-        "packages/backend/src/modules/posts/router.ts:137"
+        "packages/backend/src/modules/posts/router.ts:136"
        ]
       ]
      ]
@@ -15787,7 +15787,7 @@
    "kind": "mutation",
    "access": "admin",
    "file": "packages/backend/src/modules/posts/router.ts",
-   "line": 160,
+   "line": 159,
    "effects": [
     {
      "model": "Comment",
@@ -15798,7 +15798,7 @@
       [
        [
         "tx.post.delete",
-        "packages/backend/src/modules/posts/router.ts:189"
+        "packages/backend/src/modules/posts/router.ts:188"
        ],
        [
         "onDelete: Cascade (Comment → Post)",
@@ -15808,7 +15808,7 @@
       [
        [
         "tx.post.delete",
-        "packages/backend/src/modules/posts/router.ts:189"
+        "packages/backend/src/modules/posts/router.ts:188"
        ],
        [
         "onDelete: Cascade (Comment → Post)",
@@ -15829,7 +15829,7 @@
       [
        [
         "ctx.prisma.comment.findMany",
-        "packages/backend/src/modules/posts/router.ts:165"
+        "packages/backend/src/modules/posts/router.ts:164"
        ]
       ]
      ]
@@ -15921,7 +15921,7 @@
       [
        [
         "tx.post.delete",
-        "packages/backend/src/modules/posts/router.ts:189"
+        "packages/backend/src/modules/posts/router.ts:188"
        ],
        [
         "onDelete: Cascade (Poll → Post)",
@@ -15939,7 +15939,7 @@
       [
        [
         "tx.post.delete",
-        "packages/backend/src/modules/posts/router.ts:189"
+        "packages/backend/src/modules/posts/router.ts:188"
        ],
        [
         "onDelete: Cascade (Poll → Post)",
@@ -15961,7 +15961,7 @@
       [
        [
         "tx.post.delete",
-        "packages/backend/src/modules/posts/router.ts:189"
+        "packages/backend/src/modules/posts/router.ts:188"
        ],
        [
         "onDelete: Cascade (Poll → Post)",
@@ -15986,7 +15986,7 @@
       [
        [
         "tx.post.delete",
-        "packages/backend/src/modules/posts/router.ts:189"
+        "packages/backend/src/modules/posts/router.ts:188"
        ]
       ]
      ]
@@ -15999,13 +15999,13 @@
       [
        [
         "tx.reaction.deleteMany",
-        "packages/backend/src/modules/posts/router.ts:180"
+        "packages/backend/src/modules/posts/router.ts:179"
        ]
       ],
       [
        [
         "tx.reaction.deleteMany",
-        "packages/backend/src/modules/posts/router.ts:183"
+        "packages/backend/src/modules/posts/router.ts:182"
        ]
       ]
      ]

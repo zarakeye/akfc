@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { emptyPageContentV1 } from "#page/index.ts";
-import { createEventSchema, eventFormSchema } from "./event.schema.ts";
+import { eventInputSchema, eventFormSchema } from "./event.schema.ts";
 
 /** Les champs d'un événement valide, sans rattachement : chaque test ajoute le sien. */
 const base = {
@@ -46,7 +46,7 @@ describe("eventFormSchema : les champs obligatoires", () => {
   });
 });
 
-describe("createEventSchema : l'entrée du serveur suit la même règle", () => {
+describe("eventInputSchema : l'entrée du serveur suit la même règle", () => {
   /** Les mêmes champs, sans la date du formulaire. */
   const server = {
     label: base.label,
@@ -62,11 +62,11 @@ describe("createEventSchema : l'entrée du serveur suit la même règle", () => 
   };
 
   it("refuse le même événement sans rattachement", () => {
-    expect(paths(createEventSchema.safeParse(server))).toEqual(["disciplineIds"]);
+    expect(paths(eventInputSchema.safeParse(server))).toEqual(["disciplineIds"]);
   });
 
   it("accepte des listes et un résumé absents, s'il reste un rattachement", () => {
     const minimal = { label: base.label, slug: base.slug, audience: base.audience, organizerId: "u1", content: base.content };
-    expect(createEventSchema.safeParse({ ...minimal, originId: 2 }).success).toBe(true);
+    expect(eventInputSchema.safeParse({ ...minimal, originId: 2 }).success).toBe(true);
   });
 });

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { emptyPageContentV1 } from "#page/index.ts";
 import { END_AFTER_BEGIN_MESSAGE } from "#time/hhmm.schema.ts";
-import { courseFormSchema, createCourseSchema } from "./course.schema.ts";
+import { courseFormSchema, courseInputSchema } from "./course.schema.ts";
 
 /**
  * Les règles d'un cours, partagées par le formulaire et par le serveur. Un même jeu de valeurs
@@ -44,14 +44,14 @@ describe("courseFormSchema : les valeurs du formulaire", () => {
   });
 });
 
-describe("createCourseSchema : l'entrée du serveur suit les mêmes règles", () => {
+describe("courseInputSchema : l'entrée du serveur suit les mêmes règles", () => {
   it("accepte le même cours, prérequis en tableau (vide par défaut)", () => {
-    const r = createCourseSchema.safeParse(valid);
+    const r = courseInputSchema.safeParse(valid);
     expect(r.success).toBe(true);
     expect(r.data!.requisites).toEqual([]);
   });
 
   it("refuse la même fin avant le début", () => {
-    expect(errorPaths(createCourseSchema.safeParse({ ...valid, beginTime: 2000, endTime: 1830 }))).toEqual(["endTime"]);
+    expect(errorPaths(courseInputSchema.safeParse({ ...valid, beginTime: 2000, endTime: 1830 }))).toEqual(["endTime"]);
   });
 });

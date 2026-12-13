@@ -5,10 +5,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 import { trpc } from "#core/trpc/trpcClient.ts";
-import {
-  CourseForm,
-  type CourseFormInput,
-} from "#features/admin/courses/forms/CourseForm.tsx";
+import { CourseForm } from "#features/admin/courses/forms/CourseForm.tsx";
+import type { CourseInput } from "@akfc/contracts/courses/course.schema.ts";
 import { SuccessRedirect } from "#features/admin/common/components/SuccessRedirect.tsx";
 
 /**
@@ -43,17 +41,10 @@ export default function EditCoursePage({
     return <div className="text-destructive">Cours introuvable.</div>;
   }
 
-  const handleSubmit = async (input: CourseFormInput): Promise<void> => {
-    await updateMutation.mutateAsync({
-      id: courseId,
-      audience: input.audience,
-      day: input.day,
-      beginTime: input.beginTime,
-      endTime: input.endTime,
-      instructorId: input.instructorId,
-      requisites: input.requisites,
-      content: input.content,
-    });
+  const handleSubmit = async (input: CourseInput): Promise<void> => {
+    // Tout part tel quel. `disciplineId` est retiré par `course.update`, dont le schéma ne le
+    // connaît pas : la discipline d'un cours ne se change pas.
+    await updateMutation.mutateAsync({ id: courseId, ...input });
     await utils.course.getAll.invalidate();
     await utils.course.getById.invalidate({ id: courseId });
     setDone(true);

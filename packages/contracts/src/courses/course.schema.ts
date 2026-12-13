@@ -7,7 +7,7 @@ import { daySchema } from "#shared/weekday.ts";
 
 /**
  * Les règles d'un cours (un créneau hebdomadaire), écrites UNE fois et lues des deux côtés :
- *   - le serveur valide `createCourseSchema` à l'entrée de `course.create` ;
+ *   - le serveur valide `courseInputSchema` à l'entrée de `course.create` ;
  *   - le formulaire du panneau de contrôle valide `courseFormSchema` avant d'envoyer, pour
  *     afficher chaque erreur sous son champ.
  *
@@ -47,15 +47,15 @@ export function endAfterBegin(data: { beginTime?: number; endTime?: number }): b
 /** L'erreur est rattachée au champ de fin : c'est sous lui que le formulaire l'affiche. */
 export const END_AFTER_BEGIN_ISSUE = { message: END_AFTER_BEGIN_MESSAGE, path: ["endTime"] };
 
-/** Entrée de `course.create`. */
-export const createCourseSchema = z
+/** Un cours complet, tel que saisi : l'entrée de `course.create`, et ce que la page d'édition envoie à `course.update`. */
+export const courseInputSchema = z
   .object({
     ...courseFields,
     requisites: z.array(z.string().trim().min(1)).default([]),
   })
   .refine(endAfterBegin, END_AFTER_BEGIN_ISSUE);
 
-export type CreateCourseInput = z.infer<typeof createCourseSchema>;
+export type CourseInput = z.infer<typeof courseInputSchema>;
 
 /** Valeurs du formulaire : les mêmes champs, les prérequis en texte. */
 export const courseFormSchema = z

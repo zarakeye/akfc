@@ -5,10 +5,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 import { trpc } from "#core/trpc/trpcClient.ts";
-import {
-  CourseForm,
-  type CourseFormInput,
-} from "#features/admin/courses/forms/CourseForm.tsx";
+import { CourseForm } from "#features/admin/courses/forms/CourseForm.tsx";
+import type { CourseInput } from "@akfc/contracts/courses/course.schema.ts";
 import { SuccessRedirect } from "#features/admin/common/components/SuccessRedirect.tsx";
 
 /**
@@ -25,7 +23,7 @@ export default function CreateCoursePage(): JSX.Element {
    * Soumission du formulaire de création d'un cours.
    * @param input - Les données du formulaire.
    */
-  const handleSubmit = async (input: CourseFormInput): Promise<void> => {
+  const handleSubmit = async (input: CourseInput): Promise<void> => {
     const created = await createMutation.mutateAsync(input); // Création du cours via TRPC
     await utils.course.getAll.invalidate(); // Invalidation du cache pour forcer le rechargement de la liste des cours
     setCreatedId(created.id);

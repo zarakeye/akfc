@@ -22,7 +22,7 @@ import {
 import {
   courseFormSchema,
   type CourseFormValues,
-  type CreateCourseInput,
+  type CourseInput,
 } from "@akfc/contracts/courses/course.schema.ts";
 import { linesFromText, textFromLines } from "@akfc/contracts/shared/lines.ts";
 import { AUDIENCE_VALUES, type AudienceValue } from "@akfc/contracts/shared/audience.ts";
@@ -32,14 +32,11 @@ import { DAY_VALUES, type DayValue } from "@akfc/contracts/shared/weekday.ts";
 /*  Types                                                                  */
 /* ─────────────────────────────────────────────────────────────────────── */
 
-/** Ce que le formulaire remet à la page : l'entrée de `course.create`. */
-export type CourseFormInput = CreateCourseInput;
-
 export interface CourseFormProps {
   /** Pré-remplissage en mode édition. Absent en création. */
   initial?: Course;
   /** Appelée à la soumission avec un payload conforme au contrat course.create/update. */
-  onSubmit: (input: CourseFormInput) => Promise<void>;
+  onSubmit: (input: CourseInput) => Promise<void>;
   /** Libellé du bouton de soumission. Default "Enregistrer". */
   submitLabel?: string;
 }
@@ -68,7 +65,7 @@ function defaultValuesFor(initial?: Course): CourseFormValues {
 }
 
 /** Les valeurs du formulaire deviennent l'entrée du serveur : les prérequis passent du texte au tableau. */
-function toCourseInput({ requisitesText, ...rest }: CourseFormValues): CourseFormInput {
+function toCourseInput({ requisitesText, ...rest }: CourseFormValues): CourseInput {
   return { ...rest, requisites: linesFromText(requisitesText) };
 }
 

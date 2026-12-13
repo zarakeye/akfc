@@ -35,7 +35,7 @@ import {
 } from "@akfc/contracts/page/index.ts";
 import {
   seminarFormSchema,
-  type CreateSeminarInput,
+  type SeminarInput,
   type SeminarFormValues,
 } from "@akfc/contracts/seminars/seminar.schema.ts";
 
@@ -43,14 +43,11 @@ import {
 /*  Types                                                                  */
 /* ─────────────────────────────────────────────────────────────────────── */
 
-/** Ce que le formulaire remet à la page : l'entrée de `seminar.create`. */
-export type SeminarFormInput = CreateSeminarInput;
-
 export interface SeminarFormProps {
   /** Pré-remplissage en mode édition. Absent en création. */
   initial?: Seminar & { animators?: { id: string }[] };
   /** Appelée à la soumission. */
-  onSubmit: (input: SeminarFormInput) => Promise<void>;
+  onSubmit: (input: SeminarInput) => Promise<void>;
   /** Libellé du bouton de soumission. Default "Enregistrer". */
   submitLabel?: string;
 }
@@ -92,7 +89,7 @@ function toSeminarInput({
   preRegisteredText,
   publicationDateValue,
   ...rest
-}: SeminarFormValues): SeminarFormInput {
+}: SeminarFormValues): SeminarInput {
   return {
     ...rest,
     externalDisciplineLabel: externalDisciplineLabel === "" ? null : externalDisciplineLabel,

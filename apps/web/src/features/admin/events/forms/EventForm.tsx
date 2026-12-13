@@ -34,16 +34,13 @@ import {
 } from "@akfc/contracts/page/index.ts";
 import {
   eventFormSchema,
-  type CreateEventInput,
+  type EventInput,
   type EventFormValues,
 } from "@akfc/contracts/events/event.schema.ts";
 
 /* ─────────────────────────────────────────────────────────────────────── */
 /*  Types                                                                  */
 /* ─────────────────────────────────────────────────────────────────────── */
-
-/** Ce que le formulaire remet à la page : l'entrée de `event.create`. */
-export type EventFormInput = CreateEventInput;
 
 export interface EventFormProps {
   /**
@@ -54,7 +51,7 @@ export interface EventFormProps {
     disciplineLinks?: { disciplineId: number }[];
   };
   /** Appelée à la soumission. */
-  onSubmit: (input: EventFormInput) => Promise<void>;
+  onSubmit: (input: EventInput) => Promise<void>;
   /** Libellé du bouton de soumission. Default "Enregistrer". */
   submitLabel?: string;
 }
@@ -86,7 +83,7 @@ function defaultValuesFor(initial?: EventFormProps["initial"]): EventFormValues 
 }
 
 /** Les valeurs du formulaire deviennent l'entrée du serveur : le texte du champ date devient une date. */
-function toEventInput({ publicationDateValue, ...rest }: EventFormValues): EventFormInput {
+function toEventInput({ publicationDateValue, ...rest }: EventFormValues): EventInput {
   return { ...rest, publicationDate: fromDatetimeLocalValue(publicationDateValue) };
 }
 

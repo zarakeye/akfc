@@ -5,10 +5,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 import { trpc } from "#core/trpc/trpcClient.ts";
-import {
-  PostForm,
-  type PostFormInput,
-} from "#features/admin/posts/forms/PostForm.tsx";
+import { PostForm } from "#features/admin/posts/forms/PostForm.tsx";
+import type { PostInput } from "@akfc/contracts/posts/post.schema.ts";
 import { SuccessRedirect } from "#features/admin/common/components/SuccessRedirect.tsx";
 
 /**
@@ -20,7 +18,7 @@ export default function CreatePostPage(): JSX.Element {
   const createMutation = trpc.post.create.useMutation();
   const [createdId, setCreatedId] = useState<number | null>(null);
 
-  const handleSubmit = async (input: PostFormInput): Promise<void> => {
+  const handleSubmit = async (input: PostInput): Promise<void> => {
     const created = await createMutation.mutateAsync({
       title: input.title,
       content: input.content,

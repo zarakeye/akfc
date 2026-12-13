@@ -5,10 +5,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 import { trpc } from "#core/trpc/trpcClient.ts";
-import {
-  EventForm,
-  type EventFormInput,
-} from "#features/admin/events/forms/EventForm.tsx";
+import { EventForm } from "#features/admin/events/forms/EventForm.tsx";
+import type { EventInput } from "@akfc/contracts/events/event.schema.ts";
 import { SuccessRedirect } from "#features/admin/common/components/SuccessRedirect.tsx";
 
 /** Création d'un évènement — `/(admin)/dashboard/events/create`. */
@@ -17,7 +15,7 @@ export default function CreateEventPage(): JSX.Element {
   const createMutation = trpc.event.create.useMutation();
   const [createdId, setCreatedId] = useState<number | null>(null);
 
-  const handleSubmit = async (input: EventFormInput): Promise<void> => {
+  const handleSubmit = async (input: EventInput): Promise<void> => {
     const created = await createMutation.mutateAsync(input);
     await utils.event.getAllAdmin.invalidate();
     await utils.event.getAll.invalidate();

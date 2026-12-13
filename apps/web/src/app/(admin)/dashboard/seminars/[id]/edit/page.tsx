@@ -5,10 +5,8 @@ import Link from "next/link";
 import { ArrowLeft, Trash2 } from "lucide-react";
 
 import { trpc } from "#core/trpc/trpcClient.ts";
-import {
-  SeminarForm,
-  type SeminarFormInput,
-} from "#features/admin/seminars/forms/SeminarForm.tsx";
+import { SeminarForm } from "#features/admin/seminars/forms/SeminarForm.tsx";
+import type { SeminarInput } from "@akfc/contracts/seminars/seminar.schema.ts";
 import { SuccessRedirect } from "#features/admin/common/components/SuccessRedirect.tsx";
 import { SessionsManager } from "#features/admin/common/components/SessionsManager.tsx";
 import { useConfirm } from "#components/ui/useConfirm.tsx";
@@ -47,7 +45,7 @@ export default function EditStagePage({
     return <div className="text-destructive">Stage introuvable.</div>;
   }
 
-  const handleSubmit = async (input: SeminarFormInput): Promise<void> => {
+  const handleSubmit = async (input: SeminarInput): Promise<void> => {
     await updateMutation.mutateAsync({ id: seminarId, ...input });
     await utils.seminar.getAllAdmin.invalidate();
     await utils.seminar.getByIdAdmin.invalidate({ id: seminarId });

@@ -5,10 +5,8 @@ import Link from "next/link";
 import { ArrowLeft, Trash2 } from "lucide-react";
 
 import { trpc } from "#core/trpc/trpcClient.ts";
-import {
-  EventForm,
-  type EventFormInput,
-} from "#features/admin/events/forms/EventForm.tsx";
+import { EventForm } from "#features/admin/events/forms/EventForm.tsx";
+import type { EventInput } from "@akfc/contracts/events/event.schema.ts";
 import { SuccessRedirect } from "#features/admin/common/components/SuccessRedirect.tsx";
 import { SessionsManager } from "#features/admin/common/components/SessionsManager.tsx";
 import { useConfirm } from "#components/ui/useConfirm.tsx";
@@ -47,7 +45,7 @@ export default function EditEventPage({
     return <div className="text-destructive">Évènement introuvable.</div>;
   }
 
-  const handleSubmit = async (input: EventFormInput): Promise<void> => {
+  const handleSubmit = async (input: EventInput): Promise<void> => {
     await updateMutation.mutateAsync({ id: eventId, ...input });
     // La liste admin lit `getAllAdmin` (brouillons inclus) ; on invalide
     // les deux par sûreté.

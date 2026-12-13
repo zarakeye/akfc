@@ -5,10 +5,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 import { trpc } from "#core/trpc/trpcClient.ts";
-import {
-  DisciplineForm,
-  type DisciplineFormInput,
-} from "#features/admin/disciplines/forms/DisciplineForm.tsx";
+import { DisciplineForm } from "#features/admin/disciplines/forms/DisciplineForm.tsx";
+import type { DisciplineInput } from "@akfc/contracts/disciplines/discipline.schema.ts";
 import { SuccessRedirect } from "#features/admin/common/components/SuccessRedirect.tsx";
 
 /** Création d'une discipline — `/(admin)/dashboard/disciplines/create`. */
@@ -17,7 +15,7 @@ export default function CreateDisciplinePage(): JSX.Element {
   const createMutation = trpc.discipline.create.useMutation();
   const [createdId, setCreatedId] = useState<number | null>(null);
 
-  const handleSubmit = async (input: DisciplineFormInput): Promise<void> => {
+  const handleSubmit = async (input: DisciplineInput): Promise<void> => {
     const created = await createMutation.mutateAsync(input);
     await utils.discipline.getAll.invalidate();
     setCreatedId(created.id);

@@ -36,7 +36,7 @@ import {
 } from "@akfc/contracts/page/index.ts";
 import {
   disciplineFormSchema,
-  type CreateDisciplineInput,
+  type DisciplineInput,
   type DisciplineFormValues,
 } from "@akfc/contracts/disciplines/discipline.schema.ts";
 
@@ -94,14 +94,11 @@ function splitLegacySummary(raw: unknown): {
 /*  Types                                                                  */
 /* ─────────────────────────────────────────────────────────────────────── */
 
-/** Ce que le formulaire remet à la page : l'entrée de `discipline.create`. */
-export type DisciplineFormInput = CreateDisciplineInput;
-
 export interface DisciplineFormProps {
   /** Pré-remplissage en mode édition. Absent en création. */
   initial?: Discipline;
   /** Appelée à la soumission. */
-  onSubmit: (input: DisciplineFormInput) => Promise<void>;
+  onSubmit: (input: DisciplineInput) => Promise<void>;
 }
 
 /* ─────────────────────────────────────────────────────────────────────── */
@@ -142,7 +139,7 @@ function toDisciplineInput(
   { school, classification, ...rest }: DisciplineFormValues,
   publish: boolean,
   currentPublicationDate: Date | null,
-): DisciplineFormInput {
+): DisciplineInput {
   return {
     ...rest,
     school: school === "" ? null : school,

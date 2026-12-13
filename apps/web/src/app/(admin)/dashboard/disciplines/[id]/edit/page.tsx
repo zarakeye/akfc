@@ -6,10 +6,8 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { trpc } from "#core/trpc/trpcClient.ts";
-import {
-  DisciplineForm,
-  type DisciplineFormInput,
-} from "#features/admin/disciplines/forms/DisciplineForm.tsx";
+import { DisciplineForm } from "#features/admin/disciplines/forms/DisciplineForm.tsx";
+import type { DisciplineInput } from "@akfc/contracts/disciplines/discipline.schema.ts";
 import { SuccessRedirect } from "#features/admin/common/components/SuccessRedirect.tsx";
 
 /**
@@ -54,7 +52,7 @@ export default function EditDisciplinePage({
     return <div className="text-destructive">Discipline introuvable.</div>;
   }
 
-  const handleSubmit = async (input: DisciplineFormInput): Promise<void> => {
+  const handleSubmit = async (input: DisciplineInput): Promise<void> => {
     await updateMutation.mutateAsync({
       id: disciplineId,
       publicationDate: input.publicationDate,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { emptyPageContentV1 } from "#page/index.ts";
-import { createSeminarSchema, seminarFormSchema } from "./seminar.schema.ts";
+import { seminarInputSchema, seminarFormSchema } from "./seminar.schema.ts";
 
 /** Un stage valide côté formulaire, rattaché à une origine. */
 const form = {
@@ -55,7 +55,7 @@ describe("seminarFormSchema : les animateurs", () => {
   });
 });
 
-describe("createSeminarSchema : l'entrée du serveur suit les mêmes règles", () => {
+describe("seminarInputSchema : l'entrée du serveur suit les mêmes règles", () => {
   const server = {
     label: form.label,
     slug: form.slug,
@@ -66,16 +66,16 @@ describe("createSeminarSchema : l'entrée du serveur suit les mêmes règles", (
   };
 
   it("refuse le même stage sans rattachement", () => {
-    expect(paths(createSeminarSchema.safeParse(server))).toEqual(["disciplineId"]);
+    expect(paths(seminarInputSchema.safeParse(server))).toEqual(["disciplineId"]);
   });
 
   it("accepte un stage minimal rattaché à une discipline extérieure, co-animateurs vides par défaut", () => {
-    const r = createSeminarSchema.safeParse({ ...server, externalDisciplineLabel: "Calligraphie chinoise" });
+    const r = seminarInputSchema.safeParse({ ...server, externalDisciplineLabel: "Calligraphie chinoise" });
     expect(r.success).toBe(true);
     expect(r.data!.coAnimatorIds).toEqual([]);
   });
 
   it("refuse les mêmes co-animateurs en double", () => {
-    expect(paths(createSeminarSchema.safeParse({ ...server, originId: 4, coAnimatorIds: ["u2", "u2"] }))).toEqual(["coAnimatorIds"]);
+    expect(paths(seminarInputSchema.safeParse({ ...server, originId: 4, coAnimatorIds: ["u2", "u2"] }))).toEqual(["coAnimatorIds"]);
   });
 });

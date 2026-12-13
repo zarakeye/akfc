@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { disciplineTypeSchema } from "@akfc/contracts/shared/disciplineType.ts";
-import { createDisciplineSchema, disciplineFields } from "@akfc/contracts/disciplines/discipline.schema.ts";
+import { disciplineInputSchema, disciplineFields } from "@akfc/contracts/disciplines/discipline.schema.ts";
 
 import { router, protectedProcedure, publicProcedure } from "#trpc/core.ts";
 import { isAdmin } from "#trpc/middleware.ts";
@@ -88,7 +88,6 @@ const disciplineTypeEnum = disciplineTypeSchema;
 
 // Les règles d'une discipline vivent dans `@akfc/contracts/disciplines/discipline.schema.ts` : le
 // formulaire du panneau de contrôle les applique avant d'envoyer, le serveur ici à la réception.
-const createInput = createDisciplineSchema;
 
 const updateInput = z.object({
   id: z.number().int().positive(),
@@ -98,18 +97,18 @@ const updateInput = z.object({
 
   // nullable + optional : permet d'attacher, détacher, ou ne pas toucher selon `undefined` vs
   // `null` vs un id.
-  familyId: createDisciplineSchema.shape.familyId,
-  school: createDisciplineSchema.shape.school,
-  classification: createDisciplineSchema.shape.classification,
-  originId: createDisciplineSchema.shape.originId,
+  familyId: disciplineInputSchema.shape.familyId,
+  school: disciplineInputSchema.shape.school,
+  classification: disciplineInputSchema.shape.classification,
+  originId: disciplineInputSchema.shape.originId,
 
   // Non fournis = inchangés. Fournis, la synchronisation des médias s'applique.
   description: disciplineFields.description.optional(),
   summary: disciplineFields.summary.optional(),
-  summaryMediaId: createDisciplineSchema.shape.summaryMediaId,
+  summaryMediaId: disciplineInputSchema.shape.summaryMediaId,
 
   instructorId: disciplineFields.instructorId.optional(),
-  publicationDate: createDisciplineSchema.shape.publicationDate,
+  publicationDate: disciplineInputSchema.shape.publicationDate,
   // Note : `categoryId` volontairement absent — non modifiable.
 });
 
@@ -174,7 +173,7 @@ export const disciplineRouter = router({
 
   create: protectedProcedure
     .use(isAdmin)
-    .input(createInput)
+    .input(disciplineInputSchema)
     .mutation(async ({ ctx, input }) => {
       assertOwnAvatars(ctx.sessionClient.user.id, input.description, input.summary);
       await assertPublicContentRights(ctx.prisma, input.description, input.summary);

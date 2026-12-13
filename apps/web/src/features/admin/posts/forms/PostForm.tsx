@@ -24,7 +24,7 @@ import {
 } from "@akfc/contracts/page/index.ts";
 import {
   postFormSchema,
-  type CreatePostInput,
+  type PostInput,
   type PostFormValues,
 } from "@akfc/contracts/posts/post.schema.ts";
 
@@ -32,14 +32,11 @@ import {
 /*  Types                                                                  */
 /* ─────────────────────────────────────────────────────────────────────── */
 
-/** Ce que le formulaire remet à la page : l'entrée de `post.create`. */
-export type PostFormInput = CreatePostInput;
-
 export interface PostFormProps {
   /** Pré-remplissage en mode édition. Absent en création. */
   initial?: Post;
   /** Appelée à la soumission. */
-  onSubmit: (input: PostFormInput) => Promise<void>;
+  onSubmit: (input: PostInput) => Promise<void>;
   /** Libellé du bouton de soumission. Default "Enregistrer". */
   submitLabel?: string;
 }
@@ -55,7 +52,7 @@ function defaultValuesFor(initial?: Post): PostFormValues {
 }
 
 /** Les valeurs du formulaire deviennent l'entrée du serveur : le texte du champ date devient une date. */
-function toPostInput({ publicationDateValue, ...rest }: PostFormValues): PostFormInput {
+function toPostInput({ publicationDateValue, ...rest }: PostFormValues): PostInput {
   return { ...rest, publicationDate: fromDatetimeLocalValue(publicationDateValue) };
 }
 

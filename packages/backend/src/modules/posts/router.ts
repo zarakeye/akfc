@@ -6,7 +6,7 @@ import { router, protectedProcedure, publicProcedure } from "#trpc/core.ts";
 import { isAdmin } from "#trpc/middleware.ts";
 import { syncPageMediaReferences } from "#modules/media/services/syncPageMediaReferences.service.ts";
 
-import { createPostSchema, postFields } from "@akfc/contracts/posts/post.schema.ts";
+import { postInputSchema, postFields } from "@akfc/contracts/posts/post.schema.ts";
 import { assertOwnAvatars } from "#modules/media/services/assertOwnAvatars.service.ts";
 import { assertPublicContentRights } from "#modules/mediaPeople/publicContentRights.service.ts";
 
@@ -38,13 +38,12 @@ import { assertPublicContentRights } from "#modules/mediaPeople/publicContentRig
 
 // Les règles d'une actualité vivent dans `@akfc/contracts/posts/post.schema.ts` : le formulaire
 // du panneau de contrôle les applique avant d'envoyer, le serveur ici à la réception.
-const createInput = createPostSchema;
 
 const updateInput = z.object({
   id: z.number().int().positive(),
   title: postFields.title.optional(),
   content: postFields.content.optional(),
-  publicationDate: createPostSchema.shape.publicationDate,
+  publicationDate: postInputSchema.shape.publicationDate,
 });
 
 /* -------------------------------------------------------------------------- */
@@ -91,7 +90,7 @@ export const postRouter = router({
 
   create: protectedProcedure
     .use(isAdmin)
-    .input(createInput)
+    .input(postInputSchema)
     .mutation(async ({ ctx, input }) => {
       assertOwnAvatars(ctx.sessionClient.user.id, input.content);
       await assertPublicContentRights(ctx.prisma, input.content);

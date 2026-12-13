@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { audienceSchema } from "@akfc/contracts/shared/audience.ts";
-import { createEventSchema, eventFields } from "@akfc/contracts/events/event.schema.ts";
+import { eventInputSchema, eventFields } from "@akfc/contracts/events/event.schema.ts";
 
 import { router, protectedProcedure, publicProcedure } from "#trpc/core.ts";
 import { isAdmin } from "#trpc/middleware.ts";
@@ -71,7 +71,6 @@ const audienceEnum = audienceSchema;
 
 // Les règles d'un événement vivent dans `@akfc/contracts/events/event.schema.ts` : le formulaire
 // du panneau de contrôle les applique avant d'envoyer, le serveur ici à la réception.
-const createInput = createEventSchema;
 
 const updateInput = z.object({
   id: z.number().int().positive(),
@@ -89,7 +88,7 @@ const updateInput = z.object({
   originId: eventFields.originId.optional(),
 
   organizerId: eventFields.organizerId.optional(),
-  publicationDate: createEventSchema.shape.publicationDate,
+  publicationDate: eventInputSchema.shape.publicationDate,
 });
 
 /* -------------------------------------------------------------------------- */
@@ -233,7 +232,7 @@ export const eventRouter = router({
 
   create: protectedProcedure
     .use(isAdmin)
-    .input(createInput)
+    .input(eventInputSchema)
     .mutation(async ({ ctx, input }) => {
       assertOwnAvatars(ctx.sessionClient.user.id, input.content, input.summary);
       await assertPublicContentRights(ctx.prisma, input.content, input.summary);

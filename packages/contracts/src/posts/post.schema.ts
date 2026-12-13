@@ -4,7 +4,7 @@ import { pageContentSchemaV1 } from "#page/index.ts";
 
 /**
  * Les règles d'une actualité (`Post`), écrites une fois et lues des deux côtés :
- *   - le serveur valide `createPostSchema` à l'entrée de `post.create` ;
+ *   - le serveur valide `postInputSchema` à l'entrée de `post.create` ;
  *   - le formulaire du panneau de contrôle valide `postFormSchema` avant d'envoyer.
  *
  * Ils ne diffèrent que par la date de publication : le formulaire la tient comme le texte de son
@@ -18,12 +18,12 @@ export const postFields = {
 };
 
 /** Entrée de `post.create`. Date de publication : `null` = brouillon, future = programmée. */
-export const createPostSchema = z.object({
+export const postInputSchema = z.object({
   ...postFields,
   publicationDate: z.coerce.date().nullable().optional(),
 });
 
-export type CreatePostInput = z.infer<typeof createPostSchema>;
+export type PostInput = z.infer<typeof postInputSchema>;
 
 /** Valeurs du formulaire : les mêmes champs, la date comme texte du champ `datetime-local`. */
 export const postFormSchema = z.object({

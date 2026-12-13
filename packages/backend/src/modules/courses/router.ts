@@ -11,7 +11,7 @@ import { hhmmSchema, END_AFTER_BEGIN_MESSAGE } from "@akfc/contracts/time/hhmm.s
 import { audienceSchema } from "@akfc/contracts/shared/audience.ts";
 import { daySchema } from "@akfc/contracts/shared/weekday.ts";
 import {
-  createCourseSchema,
+  courseInputSchema,
   END_AFTER_BEGIN_ISSUE,
   endAfterBegin,
 } from "@akfc/contracts/courses/course.schema.ts";
@@ -69,7 +69,6 @@ const audienceEnum = audienceSchema;
 const beginTimeSchema = hhmmSchema;
 const endTimeSchema = hhmmSchema;
 
-const createInput = createCourseSchema;
 
 const updateInput = z
   .object({
@@ -170,7 +169,7 @@ export const courseRouter = router({
 
   create: protectedProcedure
     .use(isAdmin)
-    .input(createInput)
+    .input(courseInputSchema)
     .mutation(async ({ ctx, input }) => {
       assertOwnAvatars(ctx.sessionClient.user.id, input.content);
       await assertPublicContentRights(ctx.prisma, input.content);
