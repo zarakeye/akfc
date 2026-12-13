@@ -20,7 +20,7 @@ import { Label } from "#components/ui/Label.tsx";
  * d'erreur. Tout passe par des props visibles : pas de contexte caché.
  *
  *   <FormRow control={form.control} name="beginTime" label="Début"
- *     render={(field, a11y) => <TimeInput {...a11y} value={field.value} onChange={field.onChange} />} />
+ *     renderField={(field, a11y) => <TimeInput {...a11y} value={field.value} onChange={field.onChange} />} />
  *
  * Aucun générique n'est écrit à l'usage : TypeScript les déduit de `control` et de `name`.
  */
@@ -47,8 +47,10 @@ export interface A11yProps {
  * - `TTransformedValues` : le type des valeurs après le schéma (Zod peut les transformer), lu lui
  *   aussi sur `control`. Le `=` donne une valeur par défaut : sans transformation, c'est le même type.
  *
- * On reprend toutes les props d'un `Controller` (`control`, `name`…) sauf `render`, remplacé par le
- * nôtre, qui reçoit en plus les attributs d'accessibilité.
+ * On reprend toutes les props d'un `Controller` (`control`, `name`…) sauf son `render`, que
+ * `FormRow` fournit lui-même. À sa place, `renderField` : une autre fonction, d'une autre forme
+ * (deux arguments, `field` et `a11y`, et non un objet `{ field, fieldState, formState }`), d'où
+ * un autre nom.
  */
 export type FormRowProps<
   TFieldValues extends FieldValues,
@@ -62,10 +64,14 @@ export type FormRowProps<
   /** Classes de la ligne (par exemple `col-span-full`). */
   className?: string;
   /**
-   * Dessine le champ. `field` porte `value` (du type du champ `TName`), `onChange`, `onBlur`, `name`
-   * et `ref` ; `a11y` porte l'id et les attributs d'accessibilité.
+   * Dessine le champ seul (le libellé, l'aide et l'erreur sont dessinés par `FormRow`). `field` porte
+   * `value` (du type du champ `TName`), `onChange`, `onBlur`, `name` et `ref` ; `a11y` porte l'id et
+   * les attributs d'accessibilité.
    */
-  render: (field: ControllerRenderProps<TFieldValues, TName>, a11y: A11yProps) => ReactElement;
+  renderField: (
+    field: ControllerRenderProps<TFieldValues, TName>, // `value` est du type exact de ce champ
+    a11y: A11yProps // à étaler sur l'élément de saisie
+  ) => ReactElement;
 };
 
 export function FormRow<
@@ -76,9 +82,9 @@ export function FormRow<
   label,
   description,
   className,
-  render,
+  renderField,
   ...controllerProps
-}: FormRowProps<TFieldValues, TName, TTransformedValues>) {
+}: FormRowProps<TFieldValues, TName, TTransformedValues>): ReactElement {
   // Un id unique et stable par ligne : le même côté serveur et côté navigateur.
   const id = useId();
   const descriptionId = `${id}-description`;
@@ -86,7 +92,18 @@ export function FormRow<
 
   return (
     <Controller
-      {...controllerProps}
+      {...controllerProps} // `control`, `name`…
+
+      /**
+       * Le render du Controller : il dessine la ligne entière (libellé, champ, aide, erreur) et
+       * appelle `renderField` pour le champ lui-même.
+       * `field` porte `value`, `onChange`, `onBlur`, `name` et `ref` ; `fieldState` porte
+       * `invalid` et `error` (le message d'erreur).
+       * On calcule les attributs d'accessibilité à partir de l'id, de la présence d'une aide et de
+       * la présence d'une erreur.
+       * On ne désigne que ce qui est affiché : un id sans élément ne servirait à rien.
+       * Le champ reçoit les attributs d'accessibilité et doit les poser sur son élément de saisie.
+       */
       render={({ field, fieldState }) => {
         const message = fieldState.error?.message;
         // On ne désigne que ce qui est affiché : un id sans élément ne servirait à rien.
@@ -103,7 +120,7 @@ export function FormRow<
             >
               {label}
             </Label>
-            {render(field, { id, "aria-invalid": fieldState.invalid, "aria-describedby": describedBy })}
+            {renderField(field, { id, "aria-invalid": fieldState.invalid, "aria-describedby": describedBy })}
             {description && (
               <p id={descriptionId} className="text-sm text-muted-foreground">
                 {description}

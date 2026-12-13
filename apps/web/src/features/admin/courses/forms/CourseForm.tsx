@@ -140,7 +140,7 @@ export function CourseForm({
           control={form.control}
           name="disciplineId"
           label="Discipline"
-          render={(field, a11y) => (
+          renderField={(field, a11y) => (
             <DisciplineSelect {...a11y} value={field.value} onChange={field.onChange} />
           )}
         />
@@ -149,7 +149,7 @@ export function CourseForm({
           control={form.control}
           name="audience"
           label="Public"
-          render={(field, a11y) => (
+          renderField={(field, a11y) => (
             <select
               {...a11y}
               value={field.value}
@@ -170,7 +170,7 @@ export function CourseForm({
           control={form.control}
           name="day"
           label="Jour"
-          render={(field, a11y) => (
+          renderField={(field, a11y) => (
             <select
               {...a11y}
               value={field.value}
@@ -191,7 +191,7 @@ export function CourseForm({
           control={form.control}
           name="beginTime"
           label="Début"
-          render={(field, a11y) => (
+          renderField={(field, a11y) => (
             <TimeInput {...a11y} value={field.value} onChange={field.onChange} />
           )}
         />
@@ -201,7 +201,7 @@ export function CourseForm({
           name="durationMinutes"
           label="Durée"
           description={endHint}
-          render={(field, a11y) => (
+          renderField={(field, a11y) => (
             <DurationInput {...a11y} value={field.value} onChange={field.onChange} />
           )}
         />
@@ -210,7 +210,7 @@ export function CourseForm({
           control={form.control}
           name="instructorId"
           label="Instructeur"
-          render={(field, a11y) => (
+          renderField={(field, a11y) => (
             <InstructorSelect
               {...a11y}
               value={field.value ?? null}
@@ -225,7 +225,7 @@ export function CourseForm({
           name="requisitesText"
           label="Prérequis (un par ligne)"
           className="col-span-full"
-          render={(field, a11y) => (
+          renderField={(field, a11y) => (
             <textarea
               {...a11y}
               rows={3}
