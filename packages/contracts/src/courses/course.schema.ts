@@ -37,7 +37,7 @@ const courseFields = {
  * - À la création, les deux heures sont toujours présentes : la fonction les compare.
  * - À la modification, on n'envoie que ce qui change. Si une seule heure est fournie, l'autre est
  *   en base : le schéma ne peut pas comparer. Il renvoie alors `true`, qui veut dire « pas
- *   d'objection », pas « règle respectée ». La procédure `course.update` relit l'heure manquante
+ *   d'objection », non pas « règle respectée ». La procédure `course.update` prend le relais etrelit l'heure manquante
  *   en base et vérifie la combinaison qui sera réellement enregistrée.
  */
 export function endAfterBegin(data: { beginTime?: number; endTime?: number }): boolean {
