@@ -506,6 +506,8 @@ Mais cette interactivité a un prix : le serveur change de rôle.
 
 Le format qui s’impose est le JSON, un texte qui décrit des objets. Le serveur devient une **API** : une liste d’adresses, chacune recevant et renvoyant du JSON.
 
+Poussé jusqu’au bout, ce modèle donne l’**application monopage** (*Single Page Application*, *SPA*). Le navigateur charge une seule fois une page HTML presque vide, accompagnée du JavaScript. Ensuite, plus aucun rechargement : chaque clic, chaque changement d’écran devient un échange de données, et c’est le JavaScript qui met l’affichage à jour. On ne retélécharge plus la page entière à chaque action, ce qui allège aussi les échanges sur une connexion mobile.
+
 Et peu à peu, le site se coupe en deux applications :
 
 - un **front**, qui tourne dans le navigateur et construit l’interface ;
@@ -533,6 +535,24 @@ Face à un serveur lointain, quelqu’un doit orchestrer l’échange : prépare
 👉 ce sera le navigateur
 
 Des frameworks d’application naissent pour porter cette charge : AngularJS en 2010, puis React en 2013. Ils donnent enfin le contrôle de l’interface que le modèle natif n’offrait pas.
+
+#### Comment React met l’écran à jour
+
+Avant React, on modifiait l’affichage à la main : trouver l’élément, changer son texte, ajouter une classe. Avec React, on ne décrit plus les modifications, on décrit **l’interface attendue pour un état donné**. Quand l’état change, React se charge du reste, en trois temps :
+
+1. **Le rendu** (*render*). React exécute les composants concernés. Ils renvoient une description de l’interface : de simples objets JavaScript, légers, souvent appelés le **DOM virtuel**.
+2. **La comparaison.** React compare cette description avec celle du rendu précédent.
+3. **La validation** (*commit*). React n’applique au vrai DOM, celui que le navigateur affiche, que les différences.
+
+Un rendu a lieu quand l’état, les propriétés ou un contexte lu par un composant changent. Seuls ce composant et ses enfants sont recalculés, pas toute l’application.
+
+Ce détour a deux raisons. Modifier le DOM coûte cher au navigateur, qui doit recalculer la mise en page puis redessiner. Et tout recréer ferait perdre ce que l’utilisateur est en train de faire : le focus, le texte en cours de saisie, la position du curseur ou du défilement.
+
+👉 refaire le rendu d’un composant ne reconstruit pas la page : React la **retouche**
+
+<Callout type="info">
+La documentation de React appelle cette comparaison *reconciliation*. Elle n’a rien à voir avec la réconciliation qui donne son nom au deuxième mouvement de cette partie : là, c’est React qui renoue avec le modèle d’origine du web.
+</Callout>
 
 Mais en comblant la distance, le client prend peu à peu des rôles qui n’étaient pas les siens. Puisqu’il doit de toute façon tout préparer, il commence aussi à vérifier, à décider de ce qui est valide, à reconstruire une partie de la vérité.
 

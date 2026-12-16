@@ -52,7 +52,9 @@ export interface CourseFormProps {
 const AUDIENCES = optionsOf(AUDIENCE_VALUES, AUDIENCE_LABELS);
 const DAYS = optionsOf(DAY_VALUES, DAY_LABELS);
 
-/** Les valeurs de départ : celles du cours en édition, sinon des valeurs par défaut. */
+/** 
+ * Les valeurs de départ : celles du cours en édition, sinon des valeurs par défaut.
+ */
 function defaultValuesFor(initial?: Course): CourseFormValues {
   return {
     disciplineId: initial?.disciplineId ?? 0,
@@ -67,9 +69,18 @@ function defaultValuesFor(initial?: Course): CourseFormValues {
   };
 }
 
-/** Les valeurs du formulaire deviennent l'entrée du serveur : les prérequis passent du texte au tableau. */
-function toCourseInput({ requisitesText, ...rest }: CourseFormValues): CourseInput {
-  return { ...rest, requisites: linesFromText(requisitesText) };
+/** 
+ * Les valeurs du formulaire deviennent l'entrée du serveur :
+ * les prérequis passent du texte au tableau.
+ */
+function toCourseInput({
+  requisitesText,
+  ...rest
+}: CourseFormValues): CourseInput {
+  return {
+    ...rest,
+    requisites: linesFromText(requisitesText)
+  };
 }
 
 /* ─────────────────────────────────────────────────────────────────────── */
@@ -103,9 +114,11 @@ export function CourseForm({
   // Hors du React Compiler : ce composant lit `form.formState` (erreurs, envoi en cours), un objet
   // espion que le compilateur ne sait pas suivre ; mémorisé, le rendu ne suivrait plus les erreurs.
   "use no memo";
+
+  // React Hook Form : valeurs, erreurs, envoi en cours, validation par le schéma partagé.
   const form = useForm({
-    resolver: zodResolver(courseFormSchema),
-    defaultValues: defaultValuesFor(initial),
+    resolver: zodResolver(courseFormSchema), // `resolver` : le schéma partagé valide les valeurs et produit les erreurs.
+    defaultValues: defaultValuesFor(initial), // `defaultValues` : les valeurs du cours en édition, sinon des valeurs par défaut.
     // Erreurs au premier envoi, puis corrigées à la frappe.
     mode: "onSubmit",
     reValidateMode: "onChange",

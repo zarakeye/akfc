@@ -181,6 +181,19 @@ Avant de passer un objet à un composant client, ou de le renvoyer d'une procéd
 Un **select** dit à la base quels champs lire ; un **type de projection** décrit la forme exacte de ce qui sort, champ par champ. `SessionClient` est le modèle du genre : la partie sur l’authentification le lit en détail.
 </Promesse>
 
+## Ni site classique, ni application monopage
+
+Un site **classique** renvoie, à chaque clic, une nouvelle page HTML complète : le navigateur la recharge entièrement. Une **application monopage** (*SPA*) fait l'inverse : elle charge une seule fois une page presque vide et du JavaScript, puis tout se passe dans le navigateur <Cf vers="dev/formulaires/du-html-a-react" section="🌐 Puis le serveur s’éloigne" />. Chacune a son défaut : le site classique recharge tout à chaque action, l'application monopage n'affiche rien tant que son JavaScript n'est pas chargé, et un moteur de recherche n'y trouve qu'une page vide.
+
+L'App Router prend le meilleur des deux :
+
+- **Le premier accès** à une adresse renvoie une page HTML complète, rendue par le serveur. Elle s'affiche aussitôt, avant même que le JavaScript soit chargé, et les moteurs de recherche y lisent tout le contenu.
+- **Ensuite**, un clic sur un lien (`<Link>`) ne recharge plus la page. Next.js demande au serveur le seul résultat des composants serveur de la nouvelle page, et React l'intègre à l'écran en ne retouchant que ce qui change. Les layouts communs à l'ancienne et à la nouvelle page restent en place, avec l'état de leurs composants clients : le header ne se recharge pas.
+
+<DocsTable columnsJson='["","Site classique","Application monopage","App Router (le projet)"]' rowsJson='[["Premier affichage","HTML complet","page vide, puis le JavaScript","HTML complet"],["Navigation","rechargement complet","dans le navigateur, sans rechargement","dans le navigateur, sans rechargement"],["Moteurs de recherche","lisent tout","ne voient qu’une page vide","lisent tout"],["Ce qu’il faut gérer","rien de particulier","l’orchestration côté client","la frontière entre serveur et client"]]' />
+
+Ce compromis a un prix : deux mondes à faire cohabiter dans la même application. C'est l'objet de ce chapitre, avec « use client », ce qui traverse la frontière et, pour finir, le moment où le navigateur reprend le HTML du serveur.
+
 ## L'hydratation : le même rendu des deux côtés
 
 Un composant client est rendu deux fois : sur le serveur, pour le premier HTML, puis dans le navigateur, où React reprend ce HTML et y attache les événements. C'est l'**hydratation** (*hydration*). Le premier rendu, fait sur le serveur, est le **rendu serveur** (*server-side rendering*, *SSR*). Pour qu'elle réussisse, les deux rendus doivent produire le même résultat. Sinon React signale une erreur et refait le rendu côté client, avec un clignement visible.
@@ -206,7 +219,7 @@ Le thème illustre le dernier cas. Le layout racine lit la préférence du membr
 
 ## Récapitulatif
 
-<DocsTable columnsJson='["Question","Réponse du projet"]' rowsJson='[["Que déclare « use client » ?","Une frontière de module : le fichier et ses imports deviennent du code client."],["Que peut-on passer à un composant client ?","Des valeurs sérialisables (y compris Date, Map, JSX, server actions), pas de fonction ordinaire."],["Comment mettre du serveur dans du client ?","En le passant comme children ou comme propriété, jamais par import."],["Qu’est-ce qui protège les secrets ?","Seules les variables NEXT_PUBLIC_ vont au navigateur ; aucun secret ne porte ce préfixe."],["Et si un composant client importe un module serveur ?","Le module commence par import \"server-only\" : le build échoue."],["Un composant serveur peut-il appeler une fonction d’un fichier « use client » ?","Non : il n’en reçoit qu’une référence ; les fonctions pures vivent dans un fichier sans directive."],["Qu’est-ce qui protège les données ?","Un select explicite et un type de projection pour tout ce qui sort ; pas d’e-mail dans les données publiques."],["Comment éviter les erreurs d’hydratation ?","Le serveur fournit les valeurs que le client ne connaît pas encore (contexte, cookie)."]]' />
+<DocsTable columnsJson='["Question","Réponse du projet"]' rowsJson='[["Que déclare « use client » ?","Une frontière de module : le fichier et ses imports deviennent du code client."],["Que peut-on passer à un composant client ?","Des valeurs sérialisables (y compris Date, Map, JSX, server actions), pas de fonction ordinaire."],["Comment mettre du serveur dans du client ?","En le passant comme children ou comme propriété, jamais par import."],["Qu’est-ce qui protège les secrets ?","Seules les variables NEXT_PUBLIC_ vont au navigateur ; aucun secret ne porte ce préfixe."],["Et si un composant client importe un module serveur ?","Le module commence par import \"server-only\" : le build échoue."],["Un composant serveur peut-il appeler une fonction d’un fichier « use client » ?","Non : il n’en reçoit qu’une référence ; les fonctions pures vivent dans un fichier sans directive."],["Qu’est-ce qui protège les données ?","Un select explicite et un type de projection pour tout ce qui sort ; pas d’e-mail dans les données publiques."],["Comment éviter les erreurs d’hydratation ?","Le serveur fournit les valeurs que le client ne connaît pas encore (contexte, cookie)."],["Le site est-il une application monopage ?","Non : le premier accès renvoie un HTML complet, rendu par le serveur ; la navigation se fait ensuite dans le navigateur, sans rechargement."]]' />
 
 ## À suivre
 
