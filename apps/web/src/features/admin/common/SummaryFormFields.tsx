@@ -15,11 +15,14 @@ type SummaryValues = { summary: PageContentV1; summaryMediaId: string | null };
  * `setValue`, et l'erreur de longueur s'affiche dessous.
  *
  * Le formulaire qui l'utilise doit avoir deux champs, `summary` et `summaryMediaId`, et être
- * enveloppé dans `<Form {...form}>` : ce composant y retrouve le formulaire (`useFormContext`).
- * Écrit une fois pour l'événement, le stage et la discipline.
+ * enveloppé dans le `<FormProvider {...form}>` de React Hook Form : ce composant y retrouve le
+ * formulaire (`useFormContext`). C'est le seul contexte des formulaires du projet : un bloc
+ * partagé par trois formulaires (l'évènement, le stage, la discipline), qui lit et écrit deux
+ * champs, plutôt qu'une ligne. Les lignes, elles, passent leurs props (`FormRow`).
  */
 export function SummaryFormFields({ legend, help }: { legend: string; help: ReactNode }) {
-  // Hors du React Compiler : lit `formState` (l'erreur du résumé).
+  // Hors du React Compiler : lit `formState` (l'erreur du résumé), un objet espion modifié en
+  // place dont la lecture abonne le composant ; mémorisé, le rendu resservirait d'anciennes valeurs.
   "use no memo";
   const form = useFormContext<SummaryValues>();
   const summary = useWatch({ control: form.control, name: "summary" });

@@ -72,7 +72,10 @@ export const eventInputSchema = z
 
 export type EventInput = z.infer<typeof eventInputSchema>;
 
-/** Valeurs du formulaire : les mêmes champs, la date comme texte du champ `datetime-local`. */
+/**
+ * Valeurs du formulaire après validation, celles que reçoit `submitValid` : les mêmes champs, la
+ * date comme texte du champ `datetime-local`. `toEventInput` les traduit ensuite en `EventInput`.
+ */
 export const eventFormSchema = z
   .object({
     ...eventFields,

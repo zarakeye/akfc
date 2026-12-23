@@ -1,12 +1,17 @@
 "use client";
 
 import { trpc } from "#core/trpc/trpcClient.ts";
+import type { A11yProps } from "#components/ui/FormRow.tsx";
 
 /* ─────────────────────────────────────────────────────────────────────── */
 /*  Props                                                                  */
 /* ─────────────────────────────────────────────────────────────────────── */
 
-export interface OriginSelectProps {
+/**
+ * `id`, `aria-invalid`, `aria-describedby` : posés sur le `<select>`, pour qu'un libellé le désigne
+ * et qu'un lecteur d'écran annonce son erreur. `FormRow` les fournit (`a11y`).
+ */
+export interface OriginSelectProps extends Partial<A11yProps> {
   /**
    * ID de l'origine sélectionnée. `null` = « Aucune » sélectionnée.
    * Sémantique métier : `null` est une valeur valide pour une discipline
@@ -16,8 +21,6 @@ export interface OriginSelectProps {
   value: number | null;
   /** Notifié au changement avec le nouvel ID ou `null`. */
   onChange: (value: number | null) => void;
-  /** Optionnel : ID du select pour `<label htmlFor>`. */
-  id?: string;
   /** Optionnel : classes Tailwind supplémentaires. */
   className?: string;
   /** Optionnel : label pour l'option « Aucune ». Default "— Aucune —". */
@@ -37,23 +40,23 @@ export interface OriginSelectProps {
  * `Discipline.originId`, `Stage.originId`, `Event.originId` sont tous
  * nullables.
  *
- * Réutilisable dans les forms admin Discipline, Stage et Event qui
- * arriveront dans les prochaines livraisons. Vit dans
- * `features/admin/common/components/` parce qu'il n'est spécifique à
- * aucune entité métier — comme `DisciplineSelect` et `InstructorSelect`.
+ * Utilisé par les formulaires des disciplines, des stages et des
+ * évènements. Vit dans `features/admin/common/components/` parce qu'il
+ * n'est spécifique à aucune entité métier, comme `DisciplineSelect` et
+ * `InstructorSelect`.
  */
 export function OriginSelect({
   value,
   onChange,
-  id,
   className,
   emptyLabel = "— Aucune —",
+  ...aria
 }: OriginSelectProps) {
   const { data: origins, isLoading } = trpc.origin.getAll.useQuery();
 
   return (
     <select
-      id={id}
+      {...aria}
       value={value === null ? "" : String(value)}
       onChange={(e) =>
         onChange(e.target.value === "" ? null : Number(e.target.value))

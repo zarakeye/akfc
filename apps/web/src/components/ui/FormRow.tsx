@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type ReactElement } from "react";
+import { useId, type ReactElement, type ReactNode } from "react";
 import {
   Controller,
   type ControllerProps,
@@ -63,6 +63,11 @@ export type FormRowProps<
   label: string;
   /** Une aide facultative, affichée sous le champ et reliée à lui par `aria-describedby`. */
   description?: string;
+  /**
+   * Une action facultative, à droite du libellé (un bouton « régénérer »…). Elle reste hors du
+   * `<label>` : un bouton dans un libellé serait annoncé avec lui et capterait ses clics.
+   */
+  labelAction?: ReactNode;
   /** Classes de la ligne (par exemple `col-span-full`). */
   className?: string;
   /**
@@ -83,6 +88,7 @@ export function FormRow<
 >({
   label,
   description,
+  labelAction,
   className,
   renderField,
   ...controllerProps
@@ -115,13 +121,16 @@ export function FormRow<
 
         return (
           <div className={cn("grid gap-1", className)}>
-            <Label
-              htmlFor={id}
-              data-error={fieldState.invalid}
-              className="data-[error=true]:text-destructive"
-            >
-              {label}
-            </Label>
+            <div className="flex items-center justify-between gap-2">
+              <Label
+                htmlFor={id}
+                data-error={fieldState.invalid}
+                className="data-[error=true]:text-destructive"
+              >
+                {label}
+              </Label>
+              {labelAction}
+            </div>
             {renderField(field, { id, "aria-invalid": fieldState.invalid, "aria-describedby": describedBy })}
             {description && (
               <p id={descriptionId} className="text-sm text-muted-foreground">
