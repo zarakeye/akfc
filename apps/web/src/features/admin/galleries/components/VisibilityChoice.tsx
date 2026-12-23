@@ -23,6 +23,9 @@ export type GalleryVisibility = VisibilityValue;
  * options restent visibles, avec ce qu'elles veulent dire, et un clic suffit pour passer de
  * l'une à l'autre (ce que fait la visite guidée de la démo, pour voir le tableau du droit à
  * l'image changer de couleur). Le champ envoyé par le formulaire garde son nom : `visibility`.
+ *
+ * Le groupe est nommé par la légende du `<fieldset>` qui l'entoure, dans le formulaire : les
+ * boutons radio de même `name` forment déjà un groupe pour le navigateur et le lecteur d'écran.
  */
 export function VisibilityChoice({
   name,
@@ -36,7 +39,7 @@ export function VisibilityChoice({
   onBlur?: () => void;
 }): JSX.Element {
   return (
-    <div role="radiogroup" aria-label="Visibilité" className="flex gap-2">
+    <div className="flex gap-2">
       {OPTIONS.map((o) => (
         <label
           key={o.value}

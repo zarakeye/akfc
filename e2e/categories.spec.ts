@@ -15,12 +15,13 @@ test.beforeEach(async ({ page }) => {
 test("une galerie de la catégorie des stages propose de choisir le stage, quel que soit son libellé", async ({ page }) => {
   await page.goto("/dashboard/galleries/create");
   const facets = page.locator('[data-tour="galleries.form.facets"]');
-  const category = facets.locator("select#categoryId");
-  await expect(facets.locator("select#seminarId")).toHaveCount(0);
+  const category = facets.getByLabel("Catégorie", { exact: true });
+  const seminar = facets.getByLabel("Stage", { exact: true });
+  await expect(seminar).toHaveCount(0);
   await category.selectOption({ label: "Stages d'été" });
-  await expect(facets.locator("select#seminarId")).toBeVisible();
+  await expect(seminar).toBeVisible();
   await category.selectOption({ label: "Cours" });
-  await expect(facets.locator("select#seminarId")).toHaveCount(0);
+  await expect(seminar).toHaveCount(0);
 });
 
 test("la liste des catégories nomme celle qui manque, et sa clé, pas seulement son libellé", async ({ page }) => {
