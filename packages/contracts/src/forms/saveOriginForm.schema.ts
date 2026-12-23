@@ -11,7 +11,7 @@ import { slugSchema } from "#slug/slug.schema.ts";
  * La conversion `""` → `null` (pour la DB) se fait dans l'action, pas ici.
  *
  * `id` reste `z.coerce.number()` (vient du FormData) et est exclu du resolver
- * client via `.pick(...)`, donc son `.coerce` ne perturbe pas le typage du form.
+ * client via `.omit({ id: true })`, donc son `.coerce` ne perturbe pas le typage du form.
  */
 export const saveOriginFormSchema = z.object({
   id: z.coerce.number().int().positive().optional(),
