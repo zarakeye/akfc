@@ -25,7 +25,10 @@ export const postInputSchema = z.object({
 
 export type PostInput = z.infer<typeof postInputSchema>;
 
-/** Valeurs du formulaire : les mêmes champs, la date comme texte du champ `datetime-local`. */
+/**
+ * Valeurs du formulaire après validation, celles que reçoit `submitValid` : les mêmes champs, la
+ * date comme texte du champ `datetime-local`. `toPostInput` les traduit ensuite en `PostInput`.
+ */
 export const postFormSchema = z.object({
   ...postFields,
   publicationDateValue: z.string(),
