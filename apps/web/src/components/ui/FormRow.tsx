@@ -68,6 +68,12 @@ export type FormRowProps<
    * `<label>` : un bouton dans un libellé serait annoncé avec lui et capterait ses clics.
    */
   labelAction?: ReactNode;
+  /**
+   * Libellé lu par les lecteurs d'écran mais masqué à l'écran (`sr-only`), pour un champ que sa
+   * mise en page explique déjà (la connexion compacte de l'en-tête). Le champ garde son nom
+   * accessible et son lien au libellé ; un placeholder ne les remplace pas.
+   */
+  labelSrOnly?: boolean;
   /** Classes de la ligne (par exemple `col-span-full`). */
   className?: string;
   /**
@@ -89,6 +95,7 @@ export function FormRow<
   label,
   description,
   labelAction,
+  labelSrOnly = false,
   className,
   renderField,
   ...controllerProps
@@ -119,18 +126,26 @@ export function FormRow<
           [description ? descriptionId : null, message ? errorId : null].filter(Boolean).join(" ") ||
           undefined;
 
+        const labelElement = (
+          <Label
+            htmlFor={id}
+            data-error={fieldState.invalid}
+            className={cn("data-[error=true]:text-destructive", labelSrOnly && "sr-only")}
+          >
+            {label}
+          </Label>
+        );
+
         return (
           <div className={cn("grid gap-1", className)}>
-            <div className="flex items-center justify-between gap-2">
-              <Label
-                htmlFor={id}
-                data-error={fieldState.invalid}
-                className="data-[error=true]:text-destructive"
-              >
-                {label}
-              </Label>
-              {labelAction}
-            </div>
+            {labelAction ? (
+              <div className="flex items-center justify-between gap-2">
+                {labelElement}
+                {labelAction}
+              </div>
+            ) : (
+              labelElement
+            )}
             {renderField(field, { id, "aria-invalid": fieldState.invalid, "aria-describedby": describedBy })}
             {description && (
               <p id={descriptionId} className="text-sm text-muted-foreground">

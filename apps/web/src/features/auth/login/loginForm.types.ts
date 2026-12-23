@@ -1,10 +1,10 @@
 import type { FormActionState } from "@akfc/contracts/forms/form-action.types.ts";
+import type { LoginInput } from "@akfc/contracts/auth/auth.schema.ts";
 
-export type LoginField = "email" | "password";
+/** Les champs du formulaire : ceux de l'entrée de la connexion, sans transformation. */
+export type LoginField = keyof LoginInput;
 
 export type LoginFormState = FormActionState<undefined, LoginField>;
-
-export type LoginFormValues = { email: string; password: string };
 
 /**
  * État initial du formulaire. Défini ICI (fichier de types, sans "use server") et NON dans
