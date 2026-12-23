@@ -108,7 +108,10 @@ export const seminarInputSchema = z
 
 export type SeminarInput = z.infer<typeof seminarInputSchema>;
 
-/** Valeurs du formulaire : les mêmes champs et les mêmes règles, trois champs en texte. */
+/**
+ * Valeurs du formulaire après validation, celles que reçoit `submitValid` : les mêmes champs et les
+ * mêmes règles, trois champs en texte. `toSeminarInput` les traduit ensuite en `SeminarInput`.
+ */
 export const seminarFormSchema = z
   .object({
     ...seminarFields,
