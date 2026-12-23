@@ -227,7 +227,7 @@ Une procédure existante n’est donc pas une raison de garder un formulaire en 
 
 #### Technique 2 : React Hook Form et mutation tRPC
 
-Le formulaire d'un cours contient un constructeur de pages, des sélecteurs de discipline et d'instructeur, deux heures et une liste de prérequis. Ses valeurs ne sont pas toutes des champs texte : le contenu est un document de blocs, un objet qu'un `FormData` ne sait pas transporter. La server action est donc exclue. React Hook Form, lui, ne l'est pas : il tient les valeurs, valide avec le schéma partagé, et laisse le composant envoyer l'objet à une procédure tRPC.
+Le formulaire d'un cours contient un constructeur de pages, des sélecteurs de discipline et d'instructeur, deux heures et une liste de prérequis. Ses valeurs ne sont pas toutes des champs texte : le contenu est un document de blocs, un objet qu'un `FormData` ne sait pas transporter. La server action est donc exclue. React Hook Form, lui, ne l'est pas : il tient les valeurs, valide avec le schéma partagé, et laisse le composant envoyer l'objet à une procédure tRPC. Les formulaires d'une actualité, d'un évènement, d'un stage et d'une discipline suivent le même modèle ; nous lisons ici celui du cours.
 
 **Les règles, écrites une fois.** Le schéma vit dans `packages/contracts`, lu par le navigateur et par le serveur. Le formulaire et l'entrée de la procédure partagent les mêmes champs et la même règle « le créneau se termine avant minuit » ; ils ne diffèrent que par les prérequis, saisis en texte (une ligne par prérequis) et reçus en tableau.
 
@@ -292,7 +292,7 @@ Le router du serveur importe `courseInputSchema` au lieu d'écrire le sien : la 
 
 `touched` (« l'administrateur a-t-il pris la main ? ») n'est pas une donnée du formulaire, mais un état de l'interface : il garde son `useState`, à côté de React Hook Form. `Path<T>` est le type des noms de champs de `T` : `useAutoSlug(form, "label", "slug", …)` est vérifié par TypeScript.
 
-Deux autres morceaux sont partagés de la même façon. La présentation synthétique (le résumé de la carte d'agenda et son image) est branchée sur le formulaire par un seul composant, `SummaryFormFields`, qui retrouve le formulaire par `useFormContext` ; sa limite de longueur, un réglage du site, est vérifiée à l'envoi par `useSummaryLimitCheck`. Et une liste saisie ligne par ligne (les prérequis d'un cours ou d'un stage) passe du texte au tableau par une seule fonction, `linesFromText`.
+Deux autres morceaux sont partagés de la même façon. La présentation synthétique (le résumé de la carte d'agenda et son image) est branchée sur le formulaire par un seul composant, `SummaryFormFields`, qui retrouve le formulaire par `useFormContext`, sous le `FormProvider` de React Hook Form : c'est le seul contexte des formulaires du projet, et le chapitre suivant dit pourquoi <Cf vers="dev/formulaires/un-formulaire-riche-piece-par-piece" section="Le seul contexte : la présentation synthétique" /> ; sa limite de longueur, un réglage du site, est vérifiée à l'envoi par `useSummaryLimitCheck`. Et une liste saisie ligne par ligne (les prérequis d'un cours ou d'un stage) passe du texte au tableau par une seule fonction, `linesFromText`.
 
 #### Avant : un état par champ
 
