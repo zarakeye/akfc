@@ -7,7 +7,7 @@ import { CATEGORY_KEYS } from "#categories/categoryKey.ts";
  *   - `id` PRÉSENT → édition
  *
  * `id` est `z.coerce.number()` car il provient d'un input caché (string dans
- * le FormData) et il est EXCLU du resolver client via `.pick({ key: true, type: true })`.
+ * le FormData) et il est EXCLU du resolver client via `.omit({ id: true })`.
  * Les champs saisis (`key`, `type`) sont les seuls validés côté client ; l'action valide
  * le schéma complet.
  *

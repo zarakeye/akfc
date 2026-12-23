@@ -92,7 +92,7 @@ Le contrat a une deuxième moitié : le **schéma**, qui dit non plus la forme d
 
 Il est utilisé deux fois, de deux façons différentes :
 
-- côté client, par le résolveur de React Hook Form, mais en partie seulement : `.pick({ key: true, type: true })` ne garde que les deux champs saisis, car `id` vient d’un champ caché que l’utilisateur ne saisit pas ;
+- côté client, par le résolveur de React Hook Form, mais en partie seulement : `.omit({ id: true })` ne garde que les deux champs saisis, car `id` vient d’un champ caché que l’utilisateur ne saisit pas ;
 - côté serveur, par l’action, en entier, `id` compris.
 
 Les messages d’erreur sont écrits dans le schéma, en français, pour l’utilisateur final : ce sont eux qui s’affichent sous les champs, qu’ils viennent du navigateur ou du serveur.

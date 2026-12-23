@@ -3,6 +3,7 @@
 import { useForm } from "react-hook-form";
 import { JSX, startTransition, useActionState, useEffect } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { z } from "zod";
 import type { Category } from "@prisma/client";
 
 import { saveCategoryFormSchema } from "@akfc/contracts/forms/saveCategoryForm.schema.ts";
@@ -11,43 +12,49 @@ import {
   saveCategoryFormAction,
   type SaveCategoryFormState,
 } from "#features/admin/categories/actions/saveCategoryForm.action.ts";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "#components/ui/Form.tsx";
+import { FormRow } from "#components/ui/FormRow.tsx";
 import { Input } from "#components/ui/Input.tsx";
 import { Button } from "#components/ui/Button.tsx";
 import { trpc } from "#core/trpc/trpcClient.ts";
 import { SuccessRedirect } from "#features/admin/common/components/SuccessRedirect.tsx";
 
-interface FormValues {
-  key: CategoryKey;
-  type: string;
-}
+/** Les champs saisis, seuls validés dans le navigateur : tout le schéma, sauf l'`id` de l'input caché. */
+const enteredFieldsSchema = saveCategoryFormSchema.omit({ id: true });
 
 /**
- * Formulaire de catégorie — création ET édition via `initial?`, sur le pattern
- * hybride (RHF + `useActionState` + server action `saveCategoryFormAction`).
+ * Formulaire d'une catégorie, en création et en édition (`initial`) : le modèle hybride, React Hook
+ * Form + `useActionState` + la server action `saveCategoryFormAction`.
  *
- * La distinction create/edit ne tient qu'à `initial` :
- *   - défauts du `useForm` ;
- *   - input caché `id` rendu seulement en édition (→ l'action bascule dessus) ;
- *   - libellés.
- * L'action renvoyant toujours `categoryId`, le `SuccessRedirect` est identique
- * dans les deux cas.
+ * - **Les valeurs** sont gardées par React Hook Form (`useForm`) dans son magasin, hors de l'état
+ *   React. Le composant ne lit pas `formState` : chaque ligne (`FormRow`) s'abonne elle-même à son
+ *   champ. Il n'a donc pas besoin de `"use no memo"`.
+ * - **Les règles** viennent du schéma partagé `saveCategoryFormSchema` (packages/contracts).
+ *   Dans le navigateur, on ne valide que les champs saisis (`key`, `type`) ; la server action
+ *   valide le schéma complet, `id` compris.
+ * - **Les champs** passent par `FormRow` (un `Controller` de React Hook Form, avec son libellé, son
+ *   erreur et ses attributs d'accessibilité). Chaque élément de saisie porte le `name` du champ :
+ *   c'est lui que `FormData` transporte jusqu'à la server action.
+ * - **L'envoi** : `onSubmit` lit le `FormData` tant que l'évènement est disponible, `handleSubmit`
+ *   arrête l'envoi natif et valide, puis l'action n'est relancée que si tout est valide
+ *   (`startTransition`). La réponse de l'action (`state`) dit le succès ou l'erreur du serveur.
+ * - **Un vrai `<form>`**, envoyé par son bouton `type="submit"` ou par Entrée. `noValidate` : la
+ *   validation est celle du schéma, affichée sous chaque champ ; le navigateur n'y ajoute pas ses
+ *   propres bulles.
  *
- * La catégorie se choisit dans la liste fixe (`course`, `seminar`, `event`), parmi celles
- * qui n'existent pas encore ; une fois choisie, elle ne change plus (affichée, et renvoyée
- * par un input caché). Le libellé, lui, reste modifiable.
+ * La distinction création / édition ne tient qu'à `initial` : les valeurs de départ, l'input caché
+ * `id` (présent seulement en édition : l'action bascule alors sur la mise à jour) et les libellés.
+ * L'action renvoyant toujours `categoryId`, le `SuccessRedirect` est le même dans les deux cas.
+ *
+ * La catégorie se choisit dans la liste fixe (`course`, `seminar`, `event`), parmi celles qui
+ * n'existent pas encore ; une fois choisie, elle ne change plus (affichée, et renvoyée par un
+ * input caché). Le libellé, lui, reste modifiable.
  */
 export function CategoryForm({ initial }: { initial?: Category }): JSX.Element {
   // Resolver client : on ne valide QUE `key` et `type` (l'`id` vient de l'input caché).
-  const form = useForm<FormValues>({
-    resolver: zodResolver(saveCategoryFormSchema.pick({ key: true, type: true })),
+  // Le type est écrit : sans lui, TypeScript le déduirait des valeurs de départ, où `key` peut
+  // manquer (création), au lieu du schéma.
+  const form = useForm<z.input<typeof enteredFieldsSchema>>({
+    resolver: zodResolver(enteredFieldsSchema),
     defaultValues: { key: initial?.key ?? undefined, type: initial?.type ?? "" },
     // Erreurs au premier envoi, puis corrigées à la frappe ; pas en quittant le champ (onBlur) :
     // le message disparaîtrait au moment du clic, le bouton bougerait et le clic tomberait à côté.
@@ -83,98 +90,95 @@ export function CategoryForm({ initial }: { initial?: Category }): JSX.Element {
   }
 
   return (
-    <Form {...form}>
-      <form
-        action={formAction}
-        onSubmit={(e) => {
-          // Lu tout de suite, tant que l'évènement est disponible.
-          const formData = new FormData(e.currentTarget);
-          // handleSubmit arrête l'envoi natif, valide, et ne relance l'action que si tout est valide.
-          void form.handleSubmit(() => startTransition(() => formAction(formData)))(e);
-        }}
-        className="max-w-md space-y-4"
-      >
-        {/* Présent uniquement en édition → fait basculer l'action sur update. */}
-        {initial && <input type="hidden" name="id" value={initial.id} />}
+    <form
+      action={formAction}
+      onSubmit={(e) => {
+        // Lu tout de suite, tant que l'évènement est disponible.
+        const formData = new FormData(e.currentTarget);
+        // handleSubmit arrête l'envoi natif, valide, et ne relance l'action que si tout est valide.
+        void form.handleSubmit(() => startTransition(() => formAction(formData)))(e);
+      }}
+      noValidate
+      className="max-w-md space-y-4"
+    >
+      {/* Présent uniquement en édition → fait basculer l'action sur update. */}
+      {initial && <input type="hidden" name="id" value={initial.id} />}
 
-        <FormField
-          control={form.control}
-          name="key"
-          render={({ field }) => (
-            <FormItem data-tour="categories.form.key">
-              <FormLabel>Catégorie</FormLabel>
-              {keyLocked ? (
-                <>
-                  <p className="text-sm">{CATEGORY_KEY_LABELS[field.value]}</p>
-                  <input type="hidden" name="key" value={field.value} />
-                </>
-              ) : (
-                <FormControl>
-                  <select
-                    name={field.name}
-                    value={field.value ?? ""}
-                    onBlur={field.onBlur}
-                    onChange={(e) => {
-                      const key = e.target.value as CategoryKey;
-                      field.onChange(key);
-                      // Libellé vide : on propose celui de la liste.
-                      if (!form.getValues("type").trim()) {
-                        form.setValue("type", CATEGORY_KEY_LABELS[key], { shouldValidate: true });
-                      }
-                    }}
-                    className="w-full rounded border border-input bg-background px-2 py-1.5 text-sm"
-                  >
-                    <option value="" disabled>
-                      — Choisir —
-                    </option>
-                    {freeKeys.map((k) => (
-                      <option key={k} value={k}>
-                        {CATEGORY_KEY_LABELS[k]}
-                      </option>
-                    ))}
-                  </select>
-                </FormControl>
-              )}
-              <div className="h-6">
-                <FormMessage />
-              </div>
-            </FormItem>
-          )}
-        />
+      <FormRow
+        control={form.control}
+        name="key"
+        label="Catégorie"
+        description={keyLocked ? "Elle ne change plus une fois choisie." : undefined}
+        renderField={(field, a11y) =>
+          keyLocked ? (
+            <>
+              {/* Affichée sans nom de champ ; la valeur part par l'input caché. */}
+              <input
+                {...a11y}
+                type="text"
+                value={CATEGORY_KEY_LABELS[field.value]}
+                disabled
+                data-tour="categories.form.key"
+                className="w-full cursor-not-allowed rounded border border-input bg-muted px-2 py-1.5 text-sm text-muted-foreground"
+              />
+              <input type="hidden" name={field.name} value={field.value} />
+            </>
+          ) : (
+            <select
+              {...a11y}
+              name={field.name}
+              value={field.value ?? ""}
+              onBlur={field.onBlur}
+              onChange={(e) => {
+                const key = e.target.value as CategoryKey;
+                field.onChange(key);
+                // Libellé vide : on propose celui de la liste.
+                if (!form.getValues("type").trim()) {
+                  form.setValue("type", CATEGORY_KEY_LABELS[key], { shouldValidate: true });
+                }
+              }}
+              data-tour="categories.form.key"
+              className="w-full rounded border border-input bg-background px-2 py-1.5 text-sm"
+            >
+              <option value="" disabled>
+                — Choisir —
+              </option>
+              {freeKeys.map((k) => (
+                <option key={k} value={k}>
+                  {CATEGORY_KEY_LABELS[k]}
+                </option>
+              ))}
+            </select>
+          )
+        }
+      />
 
-        <FormField
-          control={form.control}
-          name="type"
-          render={({ field }) => (
-            <FormItem data-tour="categories.form.type">
-              <FormLabel>Libellé</FormLabel>
-              <FormControl>
-                <Input
-                  {...field}
-                  id="type"
-                  type="text"
-                  placeholder="Le nom affiché sur le site"
-                />
-              </FormControl>
-              <div className="h-6">
-                <FormMessage />
-              </div>
-            </FormItem>
-          )}
-        />
+      <FormRow
+        control={form.control}
+        name="type"
+        label="Libellé"
+        renderField={(field, a11y) => (
+          <Input
+            {...a11y}
+            {...field}
+            type="text"
+            placeholder="Le nom affiché sur le site"
+            data-tour="categories.form.type"
+          />
+        )}
+      />
 
-        {state.error && <p className="text-destructive">{state.error}</p>}
+      {state.error && <p className="text-destructive">{state.error}</p>}
 
-        <div className="flex justify-end" data-tour="categories.form.submit">
-          <Button type="submit" disabled={isPending}>
-            {isPending
-              ? "Enregistrement…"
-              : initial
-                ? "Mettre à jour"
-                : "Créer"}
-          </Button>
-        </div>
-      </form>
-    </Form>
+      <div className="flex justify-end" data-tour="categories.form.submit">
+        <Button type="submit" disabled={isPending}>
+          {isPending
+            ? "Enregistrement…"
+            : initial
+              ? "Mettre à jour"
+              : "Créer"}
+        </Button>
+      </div>
+    </form>
   );
 }
