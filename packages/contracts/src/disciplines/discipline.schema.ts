@@ -57,7 +57,11 @@ export const disciplineInputSchema = z.object({
 
 export type DisciplineInput = z.infer<typeof disciplineInputSchema>;
 
-/** Valeurs du formulaire : les mêmes champs, l'école et la classification en texte. */
+/**
+ * Valeurs du formulaire après validation, celles que reçoit `submitValid` : les mêmes champs,
+ * l'école et la classification en texte. `toDisciplineInput` les traduit ensuite en
+ * `DisciplineInput`, avec la décision de publication.
+ */
 export const disciplineFormSchema = z.object({
   ...disciplineFields,
   school: optionalTextSchema,

@@ -1,12 +1,17 @@
 "use client";
 
 import { trpc } from "#core/trpc/trpcClient.ts";
+import type { A11yProps } from "#components/ui/FormRow.tsx";
 
 /* ─────────────────────────────────────────────────────────────────────── */
 /*  Props                                                                  */
 /* ─────────────────────────────────────────────────────────────────────── */
 
-export interface CategorySelectProps {
+/**
+ * `id`, `aria-invalid`, `aria-describedby` : posés sur le `<select>`, pour qu'un libellé le désigne
+ * et qu'un lecteur d'écran annonce son erreur. `FormRow` les fournit (`a11y`).
+ */
+export interface CategorySelectProps extends Partial<A11yProps> {
   /**
    * ID de la catégorie sélectionnée. `0` = placeholder (rien de choisi).
    * Convention alignée sur `DisciplineSelect`.
@@ -14,8 +19,6 @@ export interface CategorySelectProps {
   value: number;
   /** Notifié au changement avec le nouvel ID. */
   onChange: (value: number) => void;
-  /** Optionnel : ID du select pour `<label htmlFor>`. */
-  id?: string;
   /** Optionnel : classes Tailwind supplémentaires. */
   className?: string;
 }
@@ -34,21 +37,21 @@ export interface CategorySelectProps {
  * doit valider que la valeur finale est différente de 0 avant de
  * soumettre (cf. DisciplineForm).
  *
- * Réutilisable dans tout form qui doit sélectionner une catégorie.
- * Vit sous `features/admin/common/components/` parce que pas
- * spécifique à une entité métier.
+ * Réutilisable dans tout formulaire qui doit sélectionner une catégorie.
+ * Vit sous `features/admin/common/components/` parce qu'il n'est
+ * spécifique à aucune entité métier.
  */
 export function CategorySelect({
   value,
   onChange,
-  id,
   className,
+  ...aria
 }: CategorySelectProps) {
   const { data: categories, isLoading } = trpc.category.getAll.useQuery();
 
   return (
     <select
-      id={id}
+      {...aria}
       value={String(value)}
       onChange={(e) => onChange(Number(e.target.value))}
       className={
