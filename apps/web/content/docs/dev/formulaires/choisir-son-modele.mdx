@@ -272,7 +272,7 @@ Le router du serveur importe `courseInputSchema` au lieu d'écrire le sien : la 
 
 `name` n'est pas une chaîne quelconque : c'est l'une des clés du type des valeurs, et TypeScript refuse un nom de champ qui n'existe pas. `field.value` a le type de ce champ précis (un nombre au format HHMM pour une heure). TypeScript déduit ces types de `control` et de `name` : aucun générique n'est écrit à l'usage. Les composants de saisie du projet (`TimeInput`, `DisciplineSelect`, `InstructorSelect`) acceptent les attributs de `a11y` et les posent sur leur élément.
 
-**Trois détails qui comptent.**
+**Trois détails qui comptent.** Le chapitre suivant reprend le formulaire pièce par pièce <Cf vers="dev/formulaires/un-formulaire-riche-piece-par-piece" />.
 
 - **`"use no memo"`.** Le composant lit `form.formState` (les erreurs, l'envoi en cours), un objet espion que le React Compiler ne sait pas suivre : mémorisé, le rendu ne suivrait plus les erreurs. La directive, en tête du composant, le laisse hors du Compiler (partie « Configuration », chapitre sur `next.config`).
 - **Un vrai `<form>`, des boutons qui disent leur rôle.** `<form onSubmit={form.handleSubmit(submitValid)} noValidate>` : chaque outil garde son rôle. Le navigateur s'occupe de l'envoi, par le bouton `type="submit"` ou par la touche Entrée dans un champ, et annonce un formulaire aux lecteurs d'écran ; React Hook Form valide et transmet les valeurs. `noValidate` coupe les bulles du navigateur : la validation est celle du schéma, affichée sous chaque champ. Le constructeur de pages contient ses propres boutons (ajouter un bloc, choisir une image) ; dans un `<form>`, un bouton sans type est un bouton d'envoi. Chacun déclare donc `type="button"`, et une règle du lint le vérifie partout <Cf vers="dev/qualite/typecheck-et-lint" section="Un bouton dit son rôle" />.
@@ -887,8 +887,8 @@ Nous savons maintenant :
 
 ## À suivre
 
-Les formulaires ont redonné l’autorité au serveur pour une mutation. Une application lit, compose, synchronise et invalide bien davantage qu’elle ne soumet : il lui faut un contrat pour **tous** ses échanges.
+Le critère est posé, et les deux techniques du projet ont montré leur code. Avant de quitter les formulaires, nous lisons le plus riche d’entre eux de haut en bas : ce que fait chaque pièce, et pourquoi.
 
 <Callout type="tip">
-**Partie suivante : l’API avec tRPC.** Un routeur par domaine, des procédures typées de bout en bout, la validation par Zod, et ce que le navigateur reçoit vraiment.
+**Chapitre suivant : Un formulaire riche, pièce par pièce.** Les trois formes que prennent les valeurs, les abonnements qui décident des rendus, l’envoi par un vrai `<form>`, les lignes `FormRow` et leurs types génériques, et le constructeur de pages branché par un `Controller`.
 </Callout>

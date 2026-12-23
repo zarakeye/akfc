@@ -42,7 +42,10 @@ export const courseInputSchema = z
 
 export type CourseInput = z.infer<typeof courseInputSchema>;
 
-/** Valeurs du formulaire : les mêmes champs, les prérequis en texte. */
+/**
+ * Valeurs du formulaire après validation, celles que reçoit `submitValid` : les mêmes champs, les
+ * prérequis en texte. `toCourseInput` les traduit ensuite en `CourseInput`.
+ */
 export const courseFormSchema = z
   .object({
     ...courseFields,

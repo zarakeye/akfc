@@ -41,11 +41,13 @@ export interface A11yProps {
 /**
  * Les props de `FormRow`.
  *
- * - `TFieldValues` : le type des valeurs du formulaire (ici `CourseFormValues`), lu sur `control`.
+ * - `TFieldValues` : le type des valeurs du formulaire avant validation (celles du magasin de React
+ *   Hook Form), lu sur `control`. Dans `CourseForm`, c'est la face d'entrée de `courseFormSchema`.
  * - `TName` : le nom exact du champ, l'un des noms de `FieldPath<TFieldValues>` ; TypeScript refuse
  *   un nom qui n'existe pas. Le retenir permet de donner à `field.value` le type de CE champ.
- * - `TTransformedValues` : le type des valeurs après le schéma (Zod peut les transformer), lu lui
- *   aussi sur `control`. Le `=` donne une valeur par défaut : sans transformation, c'est le même type.
+ * - `TTransformedValues` : le type des valeurs après validation (Zod peut les compléter ou les
+ *   transformer), lu lui aussi sur `control`. Dans `CourseForm`, c'est `CourseFormValues`. Le `=`
+ *   donne une valeur par défaut : quand le schéma ne change rien, c'est le même type.
  *
  * On reprend toutes les props d'un `Controller` (`control`, `name`…) sauf son `render`, que
  * `FormRow` fournit lui-même. À sa place, `renderField` : une autre fonction, d'une autre forme

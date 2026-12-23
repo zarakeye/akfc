@@ -38,9 +38,12 @@ import { endTimeOf, endsBeforeMidnight } from "@akfc/contracts/time/timeSlot.ts"
 export interface CourseFormProps {
   /** Pré-remplissage en mode édition. Absent en création. */
   initial?: Course;
-  /** Appelée à la soumission avec un payload conforme au contrat course.create/update. */
+  /**
+   * Fournie par la page : reçoit l'entrée du serveur (`CourseInput`) et appelle la mutation tRPC,
+   * `create` en création, `update` en édition. Le formulaire ne sait pas lequel des deux.
+   */
   onSubmit: (input: CourseInput) => Promise<void>;
-  /** Libellé du bouton de soumission. Default "Enregistrer". */
+  /** Libellé du bouton d'envoi. Par défaut : « Enregistrer ». */
   submitLabel?: string;
 }
 
@@ -69,9 +72,14 @@ function defaultValuesFor(initial?: Course): CourseFormValues {
   };
 }
 
-/** 
+/**
  * Les valeurs du formulaire deviennent l'entrée du serveur :
  * les prérequis passent du texte au tableau.
+ *
+ * Le trajet des valeurs :
+ *   le magasin de React Hook Form (avant validation)
+ *     → validation par `courseFormSchema` → `CourseFormValues` (reçu par `submitValid`)
+ *     → `toCourseInput` → `CourseInput` (envoyé au serveur par `onSubmit`)
  */
 function toCourseInput({
   requisitesText,
@@ -90,7 +98,9 @@ function toCourseInput({
 /**
  * Formulaire d'un cours : React Hook Form + mutation tRPC.
  *
- * - **Les valeurs** sont tenues par React Hook Form (`useForm`), pas par un `useState` par champ.
+ * - **Les valeurs** sont gardées par React Hook Form (`useForm`) dans son magasin, hors de l'état
+ *   React : taper ne relance pas de rendu. Le composant ne refait son rendu que pour ce à quoi il
+ *   est abonné : `errors` et `isSubmitting` (lus dans `formState`), le début et la durée (`useWatch`).
  * - **Les règles** viennent du schéma partagé `courseFormSchema` (packages/contracts) : les mêmes
  *   que le serveur applique à l'entrée de `course.create`. `zodResolver` les branche sur le
  *   formulaire ; chaque erreur s'affiche sous son champ (`FormRow`).
@@ -111,11 +121,15 @@ export function CourseForm({
   onSubmit,
   submitLabel = "Enregistrer",
 }: CourseFormProps) {
-  // Hors du React Compiler : ce composant lit `form.formState` (erreurs, envoi en cours), un objet
-  // espion que le compilateur ne sait pas suivre ; mémorisé, le rendu ne suivrait plus les erreurs.
+  // Hors du React Compiler. Ce composant lit `form.formState` (erreurs, envoi en cours), un objet
+  // espion : React Hook Form le modifie en place, et le lire y abonne le composant. Le compilateur
+  // suppose l'inverse (un changement crée un nouvel objet, une lecture ne fait rien) : mémorisé, le
+  // rendu resservirait d'anciennes valeurs. Les abonnements, eux, continuent de fonctionner.
   "use no memo";
 
   // React Hook Form : valeurs, erreurs, envoi en cours, validation par le schéma partagé.
+  // Ses types sont déduits du résolveur : les valeurs avant validation (le magasin, `field.value`)
+  // et après validation (`CourseFormValues`, reçu par `submitValid`).
   const form = useForm({
     resolver: zodResolver(courseFormSchema), // `resolver` : le schéma partagé valide les valeurs et produit les erreurs.
     defaultValues: defaultValuesFor(initial), // `defaultValues` : les valeurs du cours en édition, sinon des valeurs par défaut.
@@ -123,17 +137,20 @@ export function CourseForm({
     mode: "onSubmit",
     reValidateMode: "onChange",
   });
+  // Lire ces deux propriétés y abonne le composant : parmi tout `formState`, seuls leurs changements
+  // relancent son rendu.
   const { errors, isSubmitting } = form.formState;
 
   // La fin se déduit du créneau : elle s'affiche sous la durée, tant que le créneau finit avant minuit
-  // (sinon, c'est l'erreur de la durée qui s'affiche).
+  // (sinon, c'est l'erreur de la durée qui s'affiche). `useWatch` abonne le composant au début et à
+  // la durée : sans lui, React Hook Form ne relancerait aucun rendu et l'heure de fin resterait figée.
   const [beginTime, durationMinutes] = useWatch({ control: form.control, name: ["beginTime", "durationMinutes"] });
   const slot = { beginTime, durationMinutes };
   const endHint = endsBeforeMidnight(slot) ? `Fin à ${formatHHMM(endTimeOf(slot))}` : undefined;
 
   // N'est appelée que si le schéma est respecté. Une erreur du serveur (doublon, droits…)
   // est rangée dans `errors.root.server` et affichée sous le formulaire.
-  const submitValid = async (values: CourseFormValues) => {
+  const submitValid = async (values: CourseFormValues): Promise<void> => {
     try {
       await onSubmit(toCourseInput(values));
     } catch (err) {
@@ -257,8 +274,9 @@ export function CourseForm({
           name="content"
           render={({ field }) => (
             <PageBuilder
-              // Le schéma décrit le contenu « en entrée » (des champs à valeur par défaut encore
-              // facultatifs) ; ici la valeur vient toujours du constructeur, donc complète.
+              // `field.value` est typé avant validation : des champs à valeur par défaut (le `layout`
+              // d'une galerie) y sont encore facultatifs. Ici, la valeur vient toujours du
+              // constructeur, donc complète.
               value={field.value as PageContentV1}
               onChange={field.onChange}
               adapter={finderStorageAdapter}

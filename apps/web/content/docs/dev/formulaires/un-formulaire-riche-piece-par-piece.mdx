@@ -1,0 +1,246 @@
+---
+title: "Un formulaire riche, pièce par pièce"
+description: "Le formulaire d’un cours lu de haut en bas : ses props, les trois formes que prennent les valeurs (du magasin de React Hook Form à l’entrée du serveur), les abonnements qui décident de ses rendus, l’envoi par un vrai <form>, les lignes FormRow et leurs types génériques, et le constructeur de pages branché par un Controller."
+section: "Formulaires"
+order: 8
+prerequis:
+  - dev/formulaires/choisir-son-modele
+---
+
+import { Callout } from "#features/docs/ui/Callout.tsx"
+import DocsTable from "#features/docs/ui/DocsTable.tsx"
+
+> **Précédemment.** Le formulaire d’un cours suit la seconde technique du projet : React Hook Form pour la saisie, une mutation tRPC pour l’envoi. Le chapitre précédent en a donné les grandes lignes. Celui-ci le lit de haut en bas, pour comprendre ce que fait chaque pièce, et pourquoi.
+
+Le fichier est `apps/web/src/features/admin/courses/forms/CourseForm.tsx`. Il sert à la création comme à l’édition d’un cours, et il ne sait pas lequel des deux il fait : il délègue l’enregistrement à la page qui l’utilise.
+
+## Les props : ce que la page fournit
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/admin/courses/forms/CourseForm.tsx"
+  filename="CourseForm.tsx"
+  snippetStart="export interface CourseFormProps {"
+  snippetEnd="}"
+  snippetTitle="Les props du formulaire"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+- **`initial`**, facultatif : un cours. Son absence signifie une création ; sa présence, une édition, et ses valeurs deviennent les valeurs de départ des champs.
+- **`onSubmit`** : une fonction qui reçoit un `CourseInput` et renvoie une promesse. La page de création y appelle la mutation tRPC `create` ; celle d’édition appelle `update`, en ajoutant l’`id` du cours, que le formulaire ignore. C’est ce qui permet au même formulaire de servir aux deux cas.
+- **`submitLabel`**, facultatif : le texte du bouton d’envoi.
+
+## Trois formes pour les mêmes valeurs
+
+Le formulaire et le serveur n’ont pas besoin de la même forme de données. Les types viennent du contrat, dans `packages/contracts`, que le navigateur et le serveur importent tous les deux : les règles y sont écrites une seule fois.
+
+- **`CourseInput`** est l’**entrée du serveur** : ce que reçoivent les procédures `course.create` et `course.update`, et ce que contrôle leur `.input(courseInputSchema)`. Le serveur ne connaît pas le formulaire : il définit ce qu’il accepte, et n’importe quel client (ce formulaire, demain l’application mobile) doit le lui fournir. Les prérequis y sont un tableau, comme en base.
+- **`CourseFormValues`** est la forme des valeurs du formulaire **après validation**. Le champ des prérequis est un `<textarea>`, qui ne connaît qu’une chaîne : les prérequis y sont un texte, `requisitesText`, un par ligne.
+
+S’y ajoute une troisième forme, celle des valeurs **avant validation**, dans le magasin de React Hook Form <Cf vers="dev/formulaires/react-hook-form" section="🔔 Comment React Hook Form évite les rendus" />. Le constructeur de pages en est la raison : certains champs de ses blocs ont une valeur par défaut dans le schéma (le `layout` d’une galerie). Facultatifs avant validation, ils sont toujours présents après.
+
+Le trajet complet des valeurs, de la saisie au serveur :
+
+```
+magasin de React Hook Form   →  validation   →  CourseFormValues      →  toCourseInput  →  CourseInput
+(avant validation)              par le schéma    (reçu par submitValid)                      (envoyé au serveur)
+```
+
+Deux fonctions assurent les passages entre le cours et le formulaire :
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/admin/courses/forms/CourseForm.tsx"
+  filename="CourseForm.tsx"
+  snippetStart="function defaultValuesFor(initial?: Course): CourseFormValues {"
+  snippetEnd="}"
+  snippetTitle="À l’ouverture : les valeurs de départ"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/admin/courses/forms/CourseForm.tsx"
+  filename="CourseForm.tsx"
+  snippetStart="function toCourseInput({"
+  snippetEnd="}"
+  snippetTitle="À l’envoi : la traduction pour le serveur"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+`defaultValuesFor` reprend les valeurs du cours en édition (le tableau des prérequis devient un texte), et fournit sinon une valeur à chaque champ. `toCourseInput` fait le chemin inverse, à la frontière : elle met `requisitesText` de côté, garde tous les autres champs tels quels, et ajoute `requisites`, le texte découpé en lignes. C’est le seul endroit du code qui connaît la différence entre ce qui sert à saisir et ce qui sert à enregistrer.
+
+Les valeurs sont validées deux fois. Dans le navigateur, pour le **confort** : chaque erreur s’affiche sous son champ, sans aller-retour. Sur le serveur, pour la **sécurité** : n’importe qui peut appeler l’API sans passer par le formulaire. À l’exécution, ce sont les **schémas** qui vérifient les données ; les types n’existent que pendant l’écriture du code.
+
+<Callout type="info">
+Un autre choix aurait supprimé la traduction : un champ par prérequis, avec `useFieldArray` de React Hook Form. Le formulaire tiendrait directement un tableau, au prix d’une interface plus lourde (ajouter, supprimer une ligne). Un `<textarea>` et une fonction de trois lignes ont été préférés.
+</Callout>
+
+## `useForm` et les abonnements
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/admin/courses/forms/CourseForm.tsx"
+  filename="CourseForm.tsx"
+  snippetStart="  const form = useForm({"
+  snippetEnd="  const { errors, isSubmitting } = form.formState;"
+  snippetTitle="Le formulaire confié à React Hook Form"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+`useForm` reçoit le schéma par `zodResolver`, les valeurs de départ, et deux réglages : la première validation a lieu à l’envoi (`mode: "onSubmit"`), puis chaque frappe revalide (`reValidateMode: "onChange"`), si bien que les erreurs s’effacent pendant la correction. Ses types ne sont pas écrits : ils sont déduits du résolveur, avant et après validation.
+
+Le composant ne refait son rendu que pour ce à quoi il est abonné, les sonnettes du chapitre sur React Hook Form <Cf vers="dev/formulaires/react-hook-form" section="🔔 Comment React Hook Form évite les rendus" /> :
+
+- **`errors` et `isSubmitting`**, lus dans `formState` : parmi tout ce que contient l’objet espion, seuls ces deux-là le relancent ;
+- **le début et la durée du créneau**, déclarés à `useWatch`, pour afficher l’heure de fin :
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/admin/courses/forms/CourseForm.tsx"
+  filename="CourseForm.tsx"
+  snippetStart='  const [beginTime, durationMinutes] = useWatch({ control: form.control, name: ["beginTime", "durationMinutes"] });'
+  snippetLines="3"
+  snippetLead="3"
+  snippetTitle="L’heure de fin suit la saisie"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Sans `useWatch`, l’heure de fin resterait figée : React Hook Form met à jour son magasin à chaque touche sans demander de rendu. Avec lui, chaque modification du début ou de la durée refait le rendu de tout `CourseForm` et de ses enfants. React ne retouche ensuite que le texte de l’heure de fin. On pourrait limiter ce rendu en plaçant `useWatch` dans un petit composant qui n’affiche que l’heure de fin : le gain serait réel, mais négligeable pour un formulaire de cette taille.
+
+Le composant commence par `"use no memo"`, parce qu’il lit `formState` : compilé, il resservirait d’anciennes valeurs <Cf vers="dev/formulaires/react-hook-form" section="🔔 Comment React Hook Form évite les rendus" />.
+
+## L’envoi
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/admin/courses/forms/CourseForm.tsx"
+  filename="CourseForm.tsx"
+  snippetStart="  const submitValid = async (values: CourseFormValues): Promise<void> => {"
+  snippetEnd="  };"
+  snippetLead="2"
+  snippetTitle="Appelée avec des valeurs valides"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Le formulaire est un vrai `<form onSubmit={form.handleSubmit(submitValid)} noValidate>`. L’attribut `noValidate` désactive la validation native du navigateur. Par défaut, celle-ci passe en premier : elle bloquerait l’envoi avant même l’événement `submit`, avec ses propres bulles. Or `mode: "onSubmit"` place notre première validation à l’envoi, dans `handleSubmit` : elle n’aurait donc jamais lieu. Le schéma reste ainsi la seule source de règles, et les erreurs ont une seule présentation, sous chaque champ.
+
+À l’envoi, le navigateur enchaîne sa validation native (coupée), l’événement `submit`, puis son action par défaut, un envoi classique qui rechargerait la page. `handleSubmit` appelle `preventDefault` pour l’empêcher, puis valide les valeurs avec `courseFormSchema` :
+
+- **si elles sont invalides**, React Hook Form range les erreurs dans `formState.errors`, champ par champ ; elles s’affichent sous chaque champ, et rien ne part ;
+- **si elles sont valides**, il appelle `submitValid`. Cette fonction ne teste rien : elle n’est appelée qu’avec des valeurs déjà validées, d’où son nom. Elle les traduit avec `toCourseInput`, puis les passe à `onSubmit`.
+
+Si l’enregistrement échoue (le serveur refuse, le réseau est coupé), la promesse de `onSubmit` est rejetée. Le `catch` range le message dans `errors.root.server`, une erreur qui ne concerne aucun champ en particulier.
+
+## Les lignes : `FormRow`
+
+La plupart des champs sont des lignes `FormRow`, un composant du projet : un libellé, le champ, une aide facultative et l’erreur du champ.
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/admin/courses/forms/CourseForm.tsx"
+  filename="CourseForm.tsx"
+  snippetStart='          name="durationMinutes"'
+  snippetEnd="        />"
+  snippetLead="2"
+  snippetTitle="La ligne de la durée"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+### Ses types génériques
+
+Les types de `FormRow` ne sont jamais écrits : à chaque appel, TypeScript les déduit des props `control` et `name`.
+
+<DocsTable columnsJson='["Paramètre","Ce qu’il représente","Dans la ligne de la durée"]' rowsJson='[["TFieldValues","Le type des valeurs du formulaire avant validation, déduit de control.","La face d’entrée de courseFormSchema."],["TName","Le nom du champ, l’un des noms de l’union FieldPath<TFieldValues> ; une faute de frappe est refusée.","\"durationMinutes\""],["TTransformedValues","Le type des valeurs après validation. FormRow le garde parce que control le porte ; par défaut, il vaut TFieldValues.","CourseFormValues"]]' />
+
+`FieldValues`, sans `T`, est une borne fournie par React Hook Form : « un objet à clés texte ». `TFieldValues extends FieldValues` se lit « n’importe quel objet de formulaire ». De même, `FieldPath<…>` est l’union de tous les noms possibles, et `TName` le nom choisi parmi eux.
+
+Le type de la valeur n’est pas défini à part : il est **lu dans le formulaire**. `PathValue<TFieldValues, TName>` donne ce qui se trouve à la position `TName` dans `TFieldValues`, comme on lirait `valeurs["durationMinutes"]`. C’est le type de `field.value` : ici un `number`, que TypeScript accepte de passer à `DurationInput`. Si le schéma changeait, ce type suivrait sans rien réécrire.
+
+### Ses props
+
+`FormRowProps` reprend les props d’un `Controller` de React Hook Form (`control`, `name`, `rules`…), qu’il lui transmet telles quelles, **sauf son `render`**. À la place, il ajoute `label`, `description`, `className`, et `renderField` :
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/components/ui/FormRow.tsx"
+  filename="FormRow.tsx"
+  snippetStart="export type FormRowProps<"
+  snippetEnd="};"
+  snippetTitle="Les props : celles d’un Controller, sauf render"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+`Omit<…, "render">` retire le `render` du `Controller` ; `& { … }` ajoute les props de `FormRow`. Sans le `Omit`, les deux définitions coexisteraient, et aucune fonction ne pourrait satisfaire les deux à la fois. `renderField` porte un autre nom parce que ce n’est pas la même fonction : elle reçoit deux arguments, `field` et `a11y`, et ne dessine que le champ, quand le `render` du `Controller` reçoit un objet `{ field, fieldState, formState }` et dessine tout.
+
+### Ce qu’il fait
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/components/ui/FormRow.tsx"
+  filename="FormRow.tsx"
+  snippetStart="      render={({ field, fieldState }) => {"
+  snippetEnd="      }}"
+  snippetTitle="Le render du Controller : la ligne entière"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+`FormRow` crée un id unique et stable avec `useId`, le même côté serveur et côté navigateur, puis rend un `Controller`. Le `render` de ce `Controller` est un adaptateur :
+
+1. React Hook Form l’appelle avec `{ field, fieldState }`. Le `Controller` est abonné à son propre champ : seule sa ligne refait son rendu quand ce champ change ou que son erreur apparaît.
+2. Il lit le message d’erreur dans `fieldState`.
+3. Il calcule les attributs d’accessibilité : `id`, que le libellé désigne par `htmlFor` ; `aria-invalid` ; `aria-describedby`, qui ne désigne que ce qui est affiché (l’aide, l’erreur).
+4. Il dessine le libellé, appelle `renderField(field, a11y)` pour le champ, puis l’aide et l’erreur.
+
+`a11y` n’existe pas en HTML : c’est un objet du projet, typé `A11yProps`, qui transporte trois attributs natifs. Étalé sur l’élément de saisie (`{...a11y}`), il ne laisse dans le HTML que `id`, `aria-invalid` et `aria-describedby`, que le navigateur et les lecteurs d’écran comprennent. Les composants de saisie du projet (`TimeInput`, `DurationInput`, `DisciplineSelect`…) acceptent ces attributs, par `Partial<A11yProps>`, et les posent sur leur élément.
+
+## Le contenu : un `Controller` pour le constructeur de pages
+
+Le contenu de la page du cours est aussi un champ, `content`. Il n’a pas la forme d’une ligne `FormRow` :
+
+- **Ce n’est pas un élément de saisie unique.** Le constructeur rassemble des blocs, chacun avec ses champs ; un libellé relié à un seul élément n’aurait pas de sens. Le groupe est donc un `<fieldset>`, nommé par sa légende, « Contenu de la page » : c’est la manière native de nommer un groupe de champs.
+- **Ses erreurs ne portent pas sur le champ entier**, mais sur un bloc précis (`content.blocks.2…`). Un seul message, sous le groupe, signale qu’un bloc est invalide.
+- **Il n’a ni aide ni attributs `a11y` à recevoir.**
+
+Un `Controller` suffit, avec son propre `render` :
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/admin/courses/forms/CourseForm.tsx"
+  filename="CourseForm.tsx"
+  snippetStart="        <Controller"
+  snippetEnd="        />"
+  snippetTitle="Le constructeur de pages, branché par un Controller"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+- **Un composant contrôlé.** `PageBuilder` ne garde pas le contenu dans un état à lui : il reçoit `value` et signale chaque modification (ajout, édition, suppression, déplacement d’un bloc) en appelant `onChange` avec le contenu entier. Le `Controller` fait le pont avec le magasin. Le contenu est validé et envoyé avec le reste, comme n’importe quel champ.
+- **Le `as PageContentV1`.** `field.value` est typé avant validation, où le `layout` d’une galerie peut manquer ; `PageBuilder` attend un contenu complet. Le `as` affirme à TypeScript que la valeur, venue du constructeur, est complète. TypeScript ne le vérifie pas : le commentaire du code dit pourquoi l’affirmation tient.
+- **`adapter` et `appRoot`.** Le constructeur ouvre le sélecteur de médias, mais ne sait pas où les fichiers sont stockés : on lui injecte un adaptateur et la racine des médias. Il reste ainsi indépendant du stockage.
+- **Ses boutons déclarent `type="button"`** (ajouter un bloc, choisir une image) : dans le `<form>`, un bouton sans type l’enverrait <Cf vers="dev/qualite/typecheck-et-lint" section="Un bouton dit son rôle" />.
+
+## L’erreur du serveur et le bouton d’envoi
+
+<CodeExample
+  language="tsx"
+  filepath="apps/web/src/features/admin/courses/forms/CourseForm.tsx"
+  filename="CourseForm.tsx"
+  snippetStart="      {errors.root?.server && ("
+  snippetEnd="      </div>"
+  snippetTitle="Le message du serveur et le bouton"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+Si l’enregistrement a échoué, `errors.root.server` s’affiche au-dessus du bouton. Le bouton est `type="submit"` ; pendant l’envoi, il est désactivé pour éviter un double envoi, et affiche « Enregistrement… ». `errors` et `isSubmitting` sont les deux propriétés de `formState` lues en tête du composant : ce sont elles qui relancent son rendu.
+
+## Récapitulatif
+
+<DocsTable columnsJson='["Question","Réponse"]' rowsJson='[["Le formulaire sait-il s’il crée ou modifie ?","Non : la page fournit onSubmit, qui appelle create ou update."],["Quelles formes prennent les valeurs ?","Avant validation (le magasin), après validation (CourseFormValues), puis l’entrée du serveur (CourseInput), par toCourseInput."],["Qu’est-ce qui relance le rendu du composant ?","errors et isSubmitting (lus dans formState), le début et la durée (useWatch)."],["Pourquoi « use no memo » ?","Le composant lit formState, un objet modifié en place dont la lecture abonne : compilé, il afficherait d’anciennes valeurs."],["Pourquoi noValidate ?","Pour que la validation du navigateur ne passe pas avant celle du schéma, qui reste la seule source de règles."],["Que fait submitValid ?","Rien de la validation : appelée avec des valeurs valides, elle les traduit et les passe à onSubmit, puis range un éventuel refus du serveur dans errors.root.server."],["D’où vient le type de field.value ?","Il est lu dans le formulaire : PathValue<TFieldValues, TName>."],["Pourquoi le contenu n’est-il pas une ligne FormRow ?","Ce n’est pas un élément de saisie unique, et ses erreurs portent sur un bloc : un fieldset et un Controller suffisent."]]' />
+
+## À suivre
+
+Les formulaires ont redonné l’autorité au serveur pour une mutation. Une application lit, compose, synchronise et invalide bien davantage qu’elle ne soumet : il lui faut un contrat pour **tous** ses échanges.
+
+<Callout type="tip">
+**Partie suivante : l’API avec tRPC.** Un routeur par domaine, des procédures typées de bout en bout, la validation par Zod, et ce que le navigateur reçoit vraiment.
+</Callout>
