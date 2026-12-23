@@ -3,7 +3,6 @@
 import { JSX, startTransition, useActionState, useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Eye, EyeOff } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -11,6 +10,7 @@ import { trpcClient } from "#core/trpc/trpcClient.ts";
 import { useSessionStore } from "#lib/stores/useSessionStore.ts";
 import { loginSchema, type LoginInput } from "@akfc/contracts/auth/auth.schema.ts";
 import { FormRow } from "#components/ui/FormRow.tsx";
+import { PasswordInput } from "#features/auth/PasswordInput.tsx";
 import { loginFormAction } from "#features/auth/login/loginForm.action.ts";
 import {
   initialLoginFormState,
@@ -53,7 +53,6 @@ import {
  * chevauchaient. Plus étroits jusqu'à 2xl.
  */
 export default function LoginForm({ compact = false }: { compact?: boolean } = {}): JSX.Element {
-  const [showPassword, setShowPassword] = useState(false);
   const [sessionError, setSessionError] = useState<string | null>(null);
   // L'adresse retenue lors d'une connexion précédente. Le serveur n'a pas accès au navigateur : il
   // rend « rien », et le client relit après l'hydratation (useSyncExternalStore), sans écart entre
@@ -153,27 +152,14 @@ export default function LoginForm({ compact = false }: { compact?: boolean } = {
           label="Mot de passe"
           labelSrOnly
           renderField={(field, a11y) => (
-            <div className="relative">
-              <input
-                {...a11y}
-                {...field}
-                type={showPassword ? "text" : "password"}
-                data-tour="auth.login.password"
-                placeholder="Mot de passe"
-                autoComplete="current-password"
-                className={`border rounded bg-card px-2 py-1 pr-9 ${compact ? "w-40 2xl:w-auto" : ""}`}
-              />
-              <button
-                type="button"
-                tabIndex={-1}
-                onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-                aria-pressed={showPassword}
-                className="absolute inset-y-0 right-0 flex items-center px-2 text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
+            <PasswordInput
+              {...a11y}
+              {...field}
+              data-tour="auth.login.password"
+              placeholder="Mot de passe"
+              autoComplete="current-password"
+              className={`bg-card px-2 py-1 pr-9 ${compact ? "w-40 2xl:w-auto" : ""}`}
+            />
           )}
         />
       </div>

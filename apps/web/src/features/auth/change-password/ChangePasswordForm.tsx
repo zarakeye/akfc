@@ -4,26 +4,43 @@ import { startTransition, useActionState, useEffect, type JSX } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { changePasswordFormSchema } from "@akfc/contracts/auth/auth.schema.ts";
-import { PasswordField } from "#features/auth/PasswordField.tsx";
+import {
+  changePasswordFormSchema,
+  type ChangePasswordFormValues,
+} from "@akfc/contracts/auth/auth.schema.ts";
+import { FormRow } from "#components/ui/FormRow.tsx";
+import { PasswordInput } from "#features/auth/PasswordInput.tsx";
 import { changePasswordFormAction } from "#features/auth/change-password/changePasswordForm.action.ts";
 import {
   initialChangePasswordFormState,
+  type ChangePasswordField,
   type ChangePasswordFormState,
-  type ChangePasswordFormValues,
 } from "#features/auth/change-password/changePasswordForm.types.ts";
 
 /**
- * Changement de mot de passe (membre connecté, page profil), sur le modèle hybride :
- *   - React Hook Form et le schéma partagé (confirmation comprise) préviennent les erreurs ;
- *   - useActionState relie le formulaire à la server action et suit l'envoi ;
- *   - la server action revalide et appelle le service, qui vérifie le mot de passe ACTUEL.
- * Succès → les autres appareils sont déconnectés ; la session en cours est conservée.
+ * Changement de mot de passe (membre connecté, page profil) : le modèle hybride, React Hook Form +
+ * `useActionState` + la server action `changePasswordFormAction`.
+ *
+ * - **Les valeurs** sont gardées par React Hook Form (`useForm`) dans son magasin, hors de l'état
+ *   React. Le composant ne lit pas `formState` : chaque ligne (`FormRow`) s'abonne elle-même à son
+ *   champ, et les erreurs de champ renvoyées par le serveur y sont rangées par `setError`. Il n'a
+ *   donc pas besoin de `"use no memo"`.
+ * - **Les règles** viennent du schéma partagé `changePasswordFormSchema` (packages/contracts) :
+ *   l'entrée de la procédure plus la confirmation. La server action le revalide, puis appelle le
+ *   service, qui vérifie le mot de passe ACTUEL.
+ * - **Les champs** passent par `FormRow` (libellé relié, erreur, attributs d'accessibilité) ; le
+ *   champ lui-même est un `PasswordInput`, avec son bouton œil. Chacun porte le `name` que
+ *   `FormData` transporte jusqu'à la server action.
+ * - **L'envoi** : `onSubmit` lit le `FormData` tant que l'évènement est disponible, `handleSubmit`
+ *   arrête l'envoi natif et valide, puis l'action n'est relancée que si tout est valide
+ *   (`startTransition`).
+ * - **Un vrai `<form>`**, envoyé par son bouton `type="submit"` ou par Entrée. `noValidate` : la
+ *   validation est celle du schéma ; le navigateur n'y ajoute pas ses propres bulles.
+ *
+ * Succès → les champs se vident, les autres appareils sont déconnectés ; la session en cours est
+ * conservée.
  */
 export default function ChangePasswordForm(): JSX.Element {
-  // Hors du React Compiler : react-hook-form signale ses changements par un proxy (`formState`)
-  // que le compilateur ne voit pas ; mémorisé, le rendu ne suivrait plus les erreurs.
-  "use no memo";
   const [state, formAction, isPending] = useActionState<ChangePasswordFormState, FormData>(
     changePasswordFormAction,
     initialChangePasswordFormState,
@@ -36,7 +53,7 @@ export default function ChangePasswordForm(): JSX.Element {
     mode: "onSubmit",
     reValidateMode: "onChange",
   });
-  const { register, reset, setError, formState } = form;
+  const { reset, setError } = form;
 
   // Réussite : les champs se vident. Refus du serveur : chaque erreur se range sous son champ.
   useEffect(() => {
@@ -46,7 +63,7 @@ export default function ChangePasswordForm(): JSX.Element {
     }
     if (state.status !== "error" || !state.fieldErrors) return;
     for (const [field, message] of Object.entries(state.fieldErrors)) {
-      if (message) setError(field as keyof ChangePasswordFormValues, { type: "server", message });
+      if (message) setError(field as ChangePasswordField, { type: "server", message });
     }
   }, [state, reset, setError]);
 
@@ -77,23 +94,29 @@ export default function ChangePasswordForm(): JSX.Element {
       )}
 
       <div className="grid gap-2">
-        <PasswordField
+        <FormRow
+          control={form.control}
+          name="currentPassword"
           label="Mot de passe actuel"
-          autoComplete="current-password"
-          error={formState.errors.currentPassword?.message}
-          {...register("currentPassword")}
+          renderField={(field, a11y) => (
+            <PasswordInput {...a11y} {...field} autoComplete="current-password" />
+          )}
         />
-        <PasswordField
+        <FormRow
+          control={form.control}
+          name="newPassword"
           label="Nouveau mot de passe"
-          autoComplete="new-password"
-          error={formState.errors.newPassword?.message}
-          {...register("newPassword")}
+          renderField={(field, a11y) => (
+            <PasswordInput {...a11y} {...field} autoComplete="new-password" />
+          )}
         />
-        <PasswordField
+        <FormRow
+          control={form.control}
+          name="confirmPassword"
           label="Confirmer le nouveau mot de passe"
-          autoComplete="new-password"
-          error={formState.errors.confirmPassword?.message}
-          {...register("confirmPassword")}
+          renderField={(field, a11y) => (
+            <PasswordInput {...a11y} {...field} autoComplete="new-password" />
+          )}
         />
       </div>
 

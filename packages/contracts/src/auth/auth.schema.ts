@@ -42,6 +42,8 @@ export type LoginInput = z.infer<typeof loginSchema>;
 /** Demande d'un lien de réinitialisation (« Mot de passe oublié »). */
 export const requestPasswordResetSchema = z.object({ email: emailSchema });
 
+export type RequestPasswordResetInput = z.infer<typeof requestPasswordResetSchema>;
+
 /** Réinitialisation (lien reçu par e-mail après « Mot de passe oublié »). */
 export const resetPasswordSchema = z.object({
   token: z.string().min(10),
@@ -61,6 +63,9 @@ export const resetPasswordFormSchema = resetPasswordSchema
   });
 
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+
+/** Les valeurs du formulaire de réinitialisation : l'entrée, plus la confirmation. */
+export type ResetPasswordFormValues = z.infer<typeof resetPasswordFormSchema>;
 
 /**
  * Changement de mot de passe pour un utilisateur CONNECTÉ.
@@ -86,3 +91,6 @@ export const changePasswordFormSchema = changePasswordSchema
   });
 
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+/** Les valeurs du formulaire de changement : l'entrée, plus la confirmation. */
+export type ChangePasswordFormValues = z.infer<typeof changePasswordFormSchema>;

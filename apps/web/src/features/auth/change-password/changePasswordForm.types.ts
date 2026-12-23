@@ -1,14 +1,10 @@
 import type { FormActionState } from "@akfc/contracts/forms/form-action.types.ts";
+import type { ChangePasswordFormValues } from "@akfc/contracts/auth/auth.schema.ts";
 
-export type ChangePasswordField = "currentPassword" | "newPassword" | "confirmPassword";
+/** Les champs du formulaire, ceux où une erreur peut se ranger. */
+export type ChangePasswordField = keyof ChangePasswordFormValues;
 
 export type ChangePasswordFormState = FormActionState<undefined, ChangePasswordField>;
-
-export type ChangePasswordFormValues = {
-  currentPassword: string;
-  newPassword: string;
-  confirmPassword: string;
-};
 
 /**
  * État initial du formulaire. Défini ICI (fichier de types, sans "use server") et NON dans

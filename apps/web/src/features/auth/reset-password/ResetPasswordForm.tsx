@@ -5,26 +5,43 @@ import { JSX, startTransition, useActionState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { PASSWORD_MIN_LENGTH, resetPasswordFormSchema } from "@akfc/contracts/auth/auth.schema.ts";
-import { PasswordField } from "#features/auth/PasswordField.tsx";
+import {
+  PASSWORD_MIN_LENGTH,
+  resetPasswordFormSchema,
+  type ResetPasswordFormValues,
+} from "@akfc/contracts/auth/auth.schema.ts";
+import { FormRow } from "#components/ui/FormRow.tsx";
+import { PasswordInput } from "#features/auth/PasswordInput.tsx";
 import { resetPasswordFormAction } from "#features/auth/reset-password/resetPasswordForm.action.ts";
 import {
   initialResetPasswordFormState,
+  type ResetPasswordField,
   type ResetPasswordFormState,
-  type ResetPasswordFormValues,
 } from "#features/auth/reset-password/resetPasswordForm.types.ts";
 
 /**
- * Formulaire de réinitialisation (ou de premier mot de passe, `isWelcome`), sur le modèle hybride :
- *   - React Hook Form et le schéma partagé préviennent les erreurs sous les champs ;
- *   - useActionState relie le formulaire à la server action et suit l'envoi ;
- *   - la server action revalide avec le même schéma et appelle le service, qui fait foi.
- * Le jeton du lien voyage dans un champ caché. Sans JavaScript, le formulaire s'envoie quand même.
+ * Formulaire de réinitialisation (ou de premier mot de passe, `isWelcome`) : le modèle hybride,
+ * React Hook Form + `useActionState` + la server action `resetPasswordFormAction`.
+ *
+ * - **Les valeurs** sont gardées par React Hook Form (`useForm`) dans son magasin, hors de l'état
+ *   React. Le composant ne lit pas `formState` : chaque ligne (`FormRow`) s'abonne elle-même à son
+ *   champ, et les erreurs de champ renvoyées par le serveur y sont rangées par `setError`. Il n'a
+ *   donc pas besoin de `"use no memo"`.
+ * - **Les règles** viennent du schéma partagé `resetPasswordFormSchema` (packages/contracts) :
+ *   l'entrée de la procédure plus la confirmation. La server action le revalide, puis appelle le
+ *   service, qui fait foi.
+ * - **Les champs** passent par `FormRow` (libellé relié, erreur, attributs d'accessibilité) ; le
+ *   champ lui-même est un `PasswordInput`, avec son bouton œil. Chacun porte le `name` que
+ *   `FormData` transporte jusqu'à la server action.
+ * - **L'envoi** : `onSubmit` lit le `FormData` tant que l'évènement est disponible, `handleSubmit`
+ *   arrête l'envoi natif et valide, puis l'action n'est relancée que si tout est valide
+ *   (`startTransition`). Sans JavaScript, le formulaire s'envoie quand même.
+ * - **Un vrai `<form>`**, envoyé par son bouton `type="submit"` ou par Entrée. `noValidate` : la
+ *   validation est celle du schéma ; le navigateur n'y ajoute pas ses propres bulles.
+ *
+ * Le jeton du lien voyage dans un champ caché.
  */
 export function ResetPasswordForm({ token, isWelcome }: { token: string; isWelcome: boolean }): JSX.Element {
-  // Hors du React Compiler : react-hook-form signale ses changements par un proxy (`formState`)
-  // que le compilateur ne voit pas ; mémorisé, le rendu ne suivrait plus les erreurs.
-  "use no memo";
   const [state, formAction, isPending] = useActionState<ResetPasswordFormState, FormData>(
     resetPasswordFormAction,
     initialResetPasswordFormState,
@@ -38,13 +55,13 @@ export function ResetPasswordForm({ token, isWelcome }: { token: string; isWelco
     mode: "onSubmit",
     reValidateMode: "onChange",
   });
-  const { register, setError, formState } = form;
+  const { setError } = form;
 
   // Les erreurs de champ renvoyées par le serveur se rangent sous les champs, comme les locales.
   useEffect(() => {
     if (state.status !== "error" || !state.fieldErrors) return;
     for (const [field, message] of Object.entries(state.fieldErrors)) {
-      if (message) setError(field as keyof ResetPasswordFormValues, { type: "server", message });
+      if (message) setError(field as ResetPasswordField, { type: "server", message });
     }
   }, [state, setError]);
 
@@ -78,21 +95,28 @@ export function ResetPasswordForm({ token, isWelcome }: { token: string; isWelco
             pour la validation, et dans ce champ caché pour l'envoi. */}
         <input type="hidden" name="token" value={token} />
 
-        <PasswordField
+        <FormRow
+          control={form.control}
+          name="newPassword"
           label="Nouveau mot de passe"
-          autoComplete="new-password"
-          placeholder={`Min. ${PASSWORD_MIN_LENGTH} caractères`}
-          disabled={disabled}
-          error={formState.errors.newPassword?.message}
-          {...register("newPassword")}
+          renderField={(field, a11y) => (
+            <PasswordInput
+              {...a11y}
+              {...field}
+              autoComplete="new-password"
+              placeholder={`Min. ${PASSWORD_MIN_LENGTH} caractères`}
+              disabled={disabled}
+            />
+          )}
         />
 
-        <PasswordField
+        <FormRow
+          control={form.control}
+          name="confirmPassword"
           label="Confirmer"
-          autoComplete="new-password"
-          disabled={disabled}
-          error={formState.errors.confirmPassword?.message}
-          {...register("confirmPassword")}
+          renderField={(field, a11y) => (
+            <PasswordInput {...a11y} {...field} autoComplete="new-password" disabled={disabled} />
+          )}
         />
 
         <button
