@@ -19,9 +19,10 @@ test("le tuto « Créer un post » se suit jusqu'au bout", async ({ page }) => {
   await expect(bubble(1)).toBeVisible();
   await page.locator('[data-tour="posts.list.create"]').click();
 
-  // 2. Une saisie, sur une autre page : le curseur est déjà dans le champ.
+  // 2. Une saisie, sur une autre page : le curseur est déjà dans le champ. La cible est la ligne
+  // entière (libellé, champ, erreur) ; le tuto met le curseur dans son champ.
   await expect(bubble(2)).toBeVisible();
-  const title = page.locator('[data-tour="posts.form.title"]');
+  const title = page.locator('[data-tour="posts.form.title"] input');
   await expect(title).toBeFocused();
   const next = page.getByRole("button", { name: "Suivant" });
   await expect(next).toBeDisabled();
