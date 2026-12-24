@@ -9,6 +9,8 @@ import type { AppRouter } from "@akfc/backend/modules/index.ts";
 import { PenLine, Send } from "lucide-react";
 
 import { trpc } from "#core/trpc/trpcClient.ts";
+import { FormRow } from "#components/ui/FormRow.tsx";
+import { PasswordInput } from "#features/auth/PasswordInput.tsx";
 import type { ImageUsageValue } from "@akfc/contracts/legal/imageConsent.ts";
 import { BlankConsentFormPreview } from "#features/image-consent/BlankConsentFormCard.tsx";
 import { ConsentChoicesFields } from "#features/image-consent/ConsentChoicesFields.tsx";
@@ -33,7 +35,8 @@ import {
  *   (page /autorisation-parent/…). La page dit ce qui manque au club, et où en est la demande.
  * - Majorité non renseignée : le club doit d'abord la renseigner.
  * Tout se fait en ligne : une fois le majeur ou le parent ayant validé, le récapitulatif PDF des
- * autorisations et refus rejoint les formulaires du membre. *
+ * autorisations et refus rejoint les formulaires du membre.
+ *
  * Les deux formulaires (majeur, mineur) suivent le modèle hybride : React Hook Form et le schéma
  * partagé dans le navigateur, une server action pour l'enregistrement.
  */
@@ -219,7 +222,22 @@ function submitWith(
   };
 }
 
-/** Majeur : ses choix, signés de son mot de passe (server action confirmMineFormAction). */
+/**
+ * Majeur : ses choix, signés de son mot de passe. Le modèle hybride, React Hook Form +
+ * `useActionState` + la server action `confirmMineFormAction`.
+ *
+ * - **Les valeurs** sont gardées par React Hook Form dans son magasin. Le composant s'abonne par
+ *   `useWatch` aux choix, qu'il affiche ; il ne lit pas `formState` : la ligne du mot de passe
+ *   (`FormRow`) s'abonne elle-même à son champ, et une erreur du serveur y est rangée par
+ *   `setError`. Il n'a donc pas besoin de `"use no memo"`.
+ * - **Les règles** viennent du schéma partagé `confirmMineSchema` (packages/contracts), que la
+ *   server action revalide.
+ * - **Les champs** : le mot de passe passe par `FormRow` (libellé relié, erreur, attributs
+ *   d'accessibilité), avec un `PasswordInput` ; les choix sont un groupe (`ConsentChoicesFields`),
+ *   piloté par `setValue`, dont les valeurs partent sous leur `name`.
+ * - **L'envoi** : `submitWith`, la séquence commune (FormData lu tout de suite, `handleSubmit`,
+ *   puis `startTransition`). **Un vrai `<form>`**, `noValidate`.
+ */
 function AdultConsentForm({
   latest,
   onText,
@@ -231,9 +249,6 @@ function AdultConsentForm({
   onCancel: () => void;
   onDone: () => Promise<void>;
 }): JSX.Element {
-  // Hors du React Compiler : react-hook-form signale ses changements par un proxy (`formState`)
-  // que le compilateur ne voit pas ; mémorisé, le rendu ne suivrait plus les erreurs.
-  "use no memo";
   const [state, formAction, isPending] = useActionState<ConfirmMineFormState, FormData>(
     confirmMineFormAction,
     initialConfirmMineFormState,
@@ -244,7 +259,7 @@ function AdultConsentForm({
     mode: "onSubmit",
     reValidateMode: "onChange",
   });
-  const { register, setValue, setError, control, formState } = form;
+  const { setValue, setError, control } = form;
   const [usages, keep] = useWatch({ control, name: ["usages", "keepAfterLeave"] });
 
   useEffect(() => {
@@ -278,17 +293,21 @@ function AdultConsentForm({
         />
       </div>
 
-      <label className="flex max-w-xs flex-col gap-1">
-        <span className="font-medium">Votre mot de passe, pour signer</span>
-        <input
-          type="password"
-          autoComplete="current-password"
-          data-tour="consent.password"
-          className="rounded border border-border px-2 py-1.5"
-          {...register("password")}
-        />
-        {formState.errors.password && <span className="text-destructive">{formState.errors.password.message}</span>}
-      </label>
+      <FormRow
+        control={control}
+        name="password"
+        data-tour="consent.password"
+        label="Votre mot de passe, pour signer"
+        className="max-w-xs"
+        renderField={(field, a11y) => (
+          <PasswordInput
+            {...a11y}
+            {...field}
+            autoComplete="current-password"
+            className="border-border px-2 py-1.5 pr-10"
+          />
+        )}
+      />
 
       {errMsg && <p className="text-destructive">{errMsg}</p>}
       <div className="flex flex-wrap gap-3">
@@ -308,7 +327,14 @@ function AdultConsentForm({
   );
 }
 
-/** Mineur : ses souhaits, envoyés à son parent (server action requestGuardianFormAction). */
+/**
+ * Mineur : ses souhaits, envoyés à son parent. Le modèle hybride, React Hook Form +
+ * `useActionState` + la server action `requestGuardianFormAction`.
+ *
+ * Les choix sont un groupe (`ConsentChoicesFields`) piloté par `setValue` ; le composant s'y abonne
+ * par `useWatch` et ne lit pas `formState` : pas de `"use no memo"`. Les règles viennent du schéma
+ * partagé `requestGuardianSchema` ; l'envoi suit la séquence commune (`submitWith`).
+ */
 function MinorWishesForm({
   start,
   onText,
@@ -320,9 +346,6 @@ function MinorWishesForm({
   onCancel: () => void;
   onDone: () => Promise<void>;
 }): JSX.Element {
-  // Hors du React Compiler : react-hook-form signale ses changements par un proxy (`formState`)
-  // que le compilateur ne voit pas ; mémorisé, le rendu ne suivrait plus les erreurs.
-  "use no memo";
   const [state, formAction, isPending] = useActionState<RequestGuardianFormState, FormData>(
     requestGuardianFormAction,
     initialRequestGuardianFormState,

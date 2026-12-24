@@ -1,7 +1,7 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, type JSX } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { startTransition, useActionState, useEffect, useId, type JSX } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import type { inferRouterOutputs } from "@trpc/server";
@@ -50,11 +50,25 @@ export function BirthDateGuardianPage({ token }: { token: string }): JSX.Element
 
 type RequestData = inferRouterOutputs<AppRouter>["imageConsent"]["birthDateRequest"];
 
-type BirthDateValues = z.input<typeof confirmBirthDateSchema>;
-
+/**
+ * La date de naissance renseignée ou vérifiée par le parent : le modèle hybride, React Hook Form +
+ * `useActionState` + la server action `confirmBirthDateFormAction`.
+ *
+ * - **Les valeurs** sont gardées par React Hook Form dans son magasin. Le composant s'abonne par
+ *   `useWatch` à la date, qu'il affiche ; il lit `formState` (les erreurs de la date, `isSubmitted`
+ *   pour revalider après un clic) : d'où `"use no memo"`.
+ * - **Les règles** : le schéma partagé `confirmBirthDateSchema`, plus deux règles vérifiées ici pour
+ *   prévenir le parent avant l'envoi (`clientSchema`) ; le service les refait et fait foi.
+ * - **Les champs** : la date, un composant piloté par `setValue` ; une case à cocher branchée par un
+ *   `Controller`, son erreur reliée. Le jeton du lien part dans un champ caché.
+ * - **L'envoi** : FormData lu tout de suite, `handleSubmit`, puis `startTransition`. **Un vrai
+ *   `<form>`**, `noValidate`.
+ */
 function BirthDateForm({ token, data: r }: { token: string; data: RequestData }): JSX.Element {
-  // Hors du React Compiler : react-hook-form signale ses changements par un proxy (`formState`)
-  // que le compilateur ne voit pas ; mémorisé, le rendu ne suivrait plus les erreurs.
+  // Hors du React Compiler. Ce composant lit `form.formState` (les erreurs, l'envoi déjà fait), un
+  // objet espion : React Hook Form le modifie en place, et le lire y abonne le composant. Le
+  // compilateur suppose l'inverse (un changement crée un nouvel objet, une lecture ne fait rien) :
+  // mémorisé, le rendu resservirait d'anciennes valeurs. Les abonnements, eux, continuent.
   "use no memo";
   const [state, formAction, isPending] = useActionState<ConfirmBirthDateFormState, FormData>(
     confirmBirthDateFormAction,
@@ -71,14 +85,15 @@ function BirthDateForm({ token, data: r }: { token: string; data: RequestData })
       ctx.addIssue({ code: "custom", path: ["confirmAdult"], message: ADULT_BIRTH_DATE_UNCONFIRMED });
     }
   });
-  const form = useForm<BirthDateValues, unknown, z.output<typeof clientSchema>>({
+  const legalErrorId = useId();
+  const form = useForm<z.input<typeof clientSchema>, unknown, z.output<typeof clientSchema>>({
     resolver: zodResolver(clientSchema),
     defaultValues: { token, birthDate: r.birthDate ?? "", confirmAdult: false, isLegalRepresentative: false },
     // Erreurs au premier envoi, puis corrigées à la saisie (voir le chapitre sur React Hook Form).
     mode: "onSubmit",
     reValidateMode: "onChange",
   });
-  const { register, setValue, setError, control, formState } = form;
+  const { setValue, setError, control, formState } = form;
   const [birthDateValue, confirmAdult] = useWatch({ control, name: ["birthDate", "confirmAdult"] });
   const birthDate = String(birthDateValue ?? "");
   const clearing = birthDate === "" && r.birthDate !== null;
@@ -130,7 +145,7 @@ function BirthDateForm({ token, data: r }: { token: string; data: RequestData })
       noValidate
       className="mt-6 space-y-5"
     >
-      <input type="hidden" {...register("token")} />
+      <input type="hidden" name="token" value={token} />
       <p>
         Bonjour {r.guardianName}. {r.memberName} vous demande de{" "}
         {r.birthDate ? "vérifier sa date de naissance enregistrée par le club" : "renseigner sa date de naissance"}. Elle
@@ -161,15 +176,37 @@ function BirthDateForm({ token, data: r }: { token: string; data: RequestData })
         </p>
       )}
 
-      <div>
-        <label className="flex items-start gap-2">
-          <input type="checkbox" className="mt-1" {...register("isLegalRepresentative")} />
-          <span>
-            Je suis {r.guardianName}, représentant légal ({r.guardianRelation}) de {r.memberName}.
-          </span>
-        </label>
-        {errors.isLegalRepresentative && <p className="mt-1 text-destructive">{errors.isLegalRepresentative.message}</p>}
-      </div>
+      {/* Une case dont le libellé la suit : le <label> qui l'entoure la nomme, par un `Controller`
+          seul. Cochée, elle envoie "on" sous son nom ; son erreur lui est reliée. */}
+      <Controller
+        control={control}
+        name="isLegalRepresentative"
+        render={({ field, fieldState }) => (
+          <div>
+            <label className="flex items-start gap-2">
+              <input
+                type="checkbox"
+                className="mt-1"
+                name={field.name}
+                ref={field.ref}
+                checked={field.value ?? false}
+                onChange={(e) => field.onChange(e.target.checked)}
+                onBlur={field.onBlur}
+                aria-invalid={fieldState.invalid}
+                aria-describedby={fieldState.error ? legalErrorId : undefined}
+              />
+              <span>
+                Je suis {r.guardianName}, représentant légal ({r.guardianRelation}) de {r.memberName}.
+              </span>
+            </label>
+            {fieldState.error && (
+              <p id={legalErrorId} className="mt-1 text-destructive">
+                {fieldState.error.message}
+              </p>
+            )}
+          </div>
+        )}
+      />
 
       {errMsg && <p className="text-destructive">{errMsg}</p>}
       <button

@@ -1,7 +1,7 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useState, type JSX } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { startTransition, useActionState, useEffect, useId, useState, type JSX } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import type { inferRouterOutputs } from "@trpc/server";
@@ -63,18 +63,34 @@ const clientSchema = confirmGuardianSchema.superRefine((v, ctx) => {
     ctx.addIssue({ code: "custom", path: ["confirmAdult"], message: ADULT_BIRTH_DATE_UNCONFIRMED });
   }
 });
-type GuardianValues = z.input<typeof clientSchema>;
-
+/**
+ * La validation du parent : le modèle hybride, React Hook Form + `useActionState` + la server
+ * action `confirmGuardianFormAction`.
+ *
+ * - **Les valeurs** sont gardées par React Hook Form dans son magasin. Le composant s'abonne par
+ *   `useWatch` aux choix et à la date, qu'il affiche ; il lit `formState` (les erreurs de la date,
+ *   `isSubmitted` pour revalider après un clic) : d'où `"use no memo"`.
+ * - **Les règles** : le schéma partagé `confirmGuardianSchema`, plus la règle de la date de majeur
+ *   (`clientSchema`) ; la server action revalide, le service fait foi.
+ * - **Les champs** sont des groupes ou des composants pilotés par `setValue` (les choix, la date),
+ *   et une case à cocher branchée par un `Controller`, son erreur reliée. Le jeton du lien part
+ *   dans un champ caché.
+ * - **L'envoi** : FormData lu tout de suite, `handleSubmit`, puis `startTransition`. **Un vrai
+ *   `<form>`**, `noValidate`.
+ */
 function GuardianForm({ token, data: r }: { token: string; data: RequestData }): JSX.Element {
-  // Hors du React Compiler : react-hook-form signale ses changements par un proxy (`formState`)
-  // que le compilateur ne voit pas ; mémorisé, le rendu ne suivrait plus les erreurs.
+  // Hors du React Compiler. Ce composant lit `form.formState` (les erreurs, l'envoi déjà fait), un
+  // objet espion : React Hook Form le modifie en place, et le lire y abonne le composant. Le
+  // compilateur suppose l'inverse (un changement crée un nouvel objet, une lecture ne fait rien) :
+  // mémorisé, le rendu resservirait d'anciennes valeurs. Les abonnements, eux, continuent.
   "use no memo";
   const [textOpen, setTextOpen] = useState(false);
   const [state, formAction, isPending] = useActionState<ConfirmGuardianFormState, FormData>(
     confirmGuardianFormAction,
     initialConfirmGuardianFormState,
   );
-  const form = useForm<GuardianValues, unknown, z.output<typeof clientSchema>>({
+  const legalErrorId = useId();
+  const form = useForm<z.input<typeof clientSchema>, unknown, z.output<typeof clientSchema>>({
     resolver: zodResolver(clientSchema),
     defaultValues: {
       token,
@@ -88,7 +104,7 @@ function GuardianForm({ token, data: r }: { token: string; data: RequestData }):
     mode: "onSubmit",
     reValidateMode: "onChange",
   });
-  const { register, setValue, setError, control, formState } = form;
+  const { setValue, setError, control, formState } = form;
   // Les choix et la date sont tenus par des champs pilotés ; leurs valeurs suivent l'état du formulaire.
   const [usages, keep, birthDate, confirmAdult] = useWatch({
     control,
@@ -163,7 +179,7 @@ function GuardianForm({ token, data: r }: { token: string; data: RequestData }):
       noValidate
       className="mt-6 space-y-5"
     >
-      <input type="hidden" {...register("token")} />
+      <input type="hidden" name="token" value={token} />
       <p>
         Bonjour {r.guardianName}. {r.memberName} a indiqué ses souhaits pour l&apos;usage de son image par le club. Comme son
         représentant légal ({r.guardianRelation}), c&apos;est vous qui décidez : ses choix sont pré-cochés, vous pouvez les
@@ -199,16 +215,38 @@ function GuardianForm({ token, data: r }: { token: string; data: RequestData }):
         {errors.confirmAdult && <p className="mt-1 text-destructive">{errors.confirmAdult.message}</p>}
       </div>
 
-      <div>
-        <label className="flex items-start gap-2" data-tour="guardian.legal">
-          <input type="checkbox" className="mt-1" {...register("isLegalRepresentative")} />
-          <span>
-            Je suis {r.guardianName}, représentant légal ({r.guardianRelation}) de {r.memberName}, et je donne cette
-            autorisation pour lui.
-          </span>
-        </label>
-        {errors.isLegalRepresentative && <p className="mt-1 text-destructive">{errors.isLegalRepresentative.message}</p>}
-      </div>
+      {/* Une case dont le libellé la suit : le <label> qui l'entoure la nomme, par un `Controller`
+          seul. Cochée, elle envoie "on" sous son nom ; son erreur lui est reliée. */}
+      <Controller
+        control={control}
+        name="isLegalRepresentative"
+        render={({ field, fieldState }) => (
+          <div>
+            <label className="flex items-start gap-2" data-tour="guardian.legal">
+              <input
+                type="checkbox"
+                className="mt-1"
+                name={field.name}
+                ref={field.ref}
+                checked={field.value ?? false}
+                onChange={(e) => field.onChange(e.target.checked)}
+                onBlur={field.onBlur}
+                aria-invalid={fieldState.invalid}
+                aria-describedby={fieldState.error ? legalErrorId : undefined}
+              />
+              <span>
+                Je suis {r.guardianName}, représentant légal ({r.guardianRelation}) de {r.memberName}, et je donne cette
+                autorisation pour lui.
+              </span>
+            </label>
+            {fieldState.error && (
+              <p id={legalErrorId} className="mt-1 text-destructive">
+                {fieldState.error.message}
+              </p>
+            )}
+          </div>
+        )}
+      />
 
       {errMsg && <p className="text-destructive">{errMsg}</p>}
       <button
