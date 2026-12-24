@@ -49,6 +49,8 @@ export const replyTicketSchema = z.object({
     .max(TICKET_BODY_MAX, `La réponse ne doit pas dépasser ${TICKET_BODY_MAX} caractères.`),
 });
 
+export type ReplyTicketInput = z.infer<typeof replyTicketSchema>;
+
 /** Passage de relais, avec une note (procédure ticket.transfer, server action du transfert). */
 export const transferTicketSchema = z.object({
   id: z.string().min(1),
@@ -59,3 +61,5 @@ export const transferTicketSchema = z.object({
     .min(1, "La note est obligatoire.")
     .max(TICKET_NOTE_MAX, `La note ne doit pas dépasser ${TICKET_NOTE_MAX} caractères.`),
 });
+
+export type TransferTicketInput = z.infer<typeof transferTicketSchema>;

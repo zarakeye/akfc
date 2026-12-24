@@ -5,19 +5,33 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { trpc } from "#core/trpc/trpcClient.ts";
-import { replyTicketSchema } from "@akfc/contracts/tickets/ticket.schema.ts";
+import { replyTicketSchema, type ReplyTicketInput } from "@akfc/contracts/tickets/ticket.schema.ts";
+import { FormRow } from "#components/ui/FormRow.tsx";
 import { replyTicketFormAction } from "#features/tickets/reply/replyTicketForm.action.ts";
 import {
   initialReplyTicketFormState,
   type ReplyTicketFormState,
 } from "#features/tickets/reply/replyTicketForm.types.ts";
 
-type ReplyValues = { id: string; body: string };
-
 /**
- * Réponse au demandeur (page d'une demande), sur le modèle hybride : React Hook Form et le
- * schéma partagé dans le navigateur, server action replyTicketFormAction pour l'envoi. Le texte
- * commence par une formule d'appel ; laissée seule, elle ne fait pas une réponse.
+ * Réponse au demandeur (page d'une demande) : le modèle hybride, React Hook Form +
+ * `useActionState` + la server action `replyTicketFormAction`.
+ *
+ * - **Les valeurs** sont gardées par React Hook Form (`useForm`) dans son magasin, hors de l'état
+ *   React. Le composant ne lit pas `formState` : la ligne (`FormRow`) s'abonne elle-même à son
+ *   champ, et une erreur renvoyée par le serveur y est rangée par `setError`. Il n'a donc pas
+ *   besoin de `"use no memo"`.
+ * - **Les règles** viennent du schéma partagé `replyTicketSchema` (packages/contracts), plus une
+ *   règle propre à ce formulaire : le texte commence par une formule d'appel, et laissée seule,
+ *   elle ne fait pas une réponse. Le type des valeurs est l'entrée de la réponse (`ReplyTicketInput`).
+ * - **Le champ** passe par `FormRow` (libellé relié, aide, erreur, attributs d'accessibilité) ; il
+ *   porte le `name` que `FormData` transporte jusqu'à la server action, avec l'`id` de la demande,
+ *   dans un champ caché.
+ * - **L'envoi** : `onSubmit` lit le `FormData` tant que l'évènement est disponible, `handleSubmit`
+ *   arrête l'envoi natif et valide, puis l'action n'est relancée que si tout est valide
+ *   (`startTransition`). Après un envoi réussi, le texte repart de la formule d'appel.
+ * - **Un vrai `<form>`**, envoyé par son bouton `type="submit"`. `noValidate` : la validation est
+ *   celle du schéma ; le navigateur n'y ajoute pas ses propres bulles.
  */
 export function ReplyTicketForm({
   ticketId,
@@ -30,9 +44,6 @@ export function ReplyTicketForm({
   replyTo: string;
   onDone: () => Promise<void>;
 }): JSX.Element {
-  // Hors du React Compiler : react-hook-form signale ses changements par un proxy (`formState`)
-  // que le compilateur ne voit pas ; mémorisé, le rendu ne suivrait plus les erreurs.
-  "use no memo";
   const greeting = requesterName ? `Bonjour ${requesterName},\n\n` : "Bonjour,\n\n";
   const mailIntake = trpc.ticket.access.useQuery().data?.mailIntake === true;
 
@@ -46,14 +57,14 @@ export function ReplyTicketForm({
     path: ["body"],
     message: "Écrivez votre réponse.",
   });
-  const form = useForm<ReplyValues>({
+  const form = useForm<ReplyTicketInput>({
     resolver: zodResolver(schema),
     defaultValues: { id: ticketId, body: greeting },
     // Erreurs au premier envoi, puis corrigées à la frappe (voir le chapitre sur React Hook Form).
     mode: "onSubmit",
     reValidateMode: "onChange",
   });
-  const { register, reset, setError, formState } = form;
+  const { reset, setError } = form;
 
   useEffect(() => {
     if (state.status === "success") {
@@ -88,23 +99,26 @@ export function ReplyTicketForm({
       className="mb-6 rounded-lg border border-border p-4"
       data-tour="tickets.reply"
     >
-      <input type="hidden" {...register("id")} />
-      <label className="mb-2 block text-sm font-medium" htmlFor="ticket-reply">
-        Répondre
-      </label>
-      <textarea
-        id="ticket-reply"
+      {/* L'id de la demande : dans les valeurs pour la validation, dans ce champ caché pour l'envoi. */}
+      <input type="hidden" name="id" value={ticketId} />
+      <FormRow
+        control={form.control}
+        name="body"
         data-tour="tickets.reply.body"
-        className="min-h-44 w-full resize-y rounded-md border border-border bg-background p-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-        {...register("body")}
+        label="Répondre"
+        description={`Envoyé par e-mail depuis l'adresse du site, signé de votre nom. ${
+          mailIntake
+            ? "S'il répond à cet e-mail, sa réponse s'ajoutera ici."
+            : `S'il répond, sa réponse arrivera à ${replyTo}.`
+        }`}
+        renderField={(field, a11y) => (
+          <textarea
+            {...a11y}
+            {...field}
+            className="min-h-44 w-full resize-y rounded-md border border-border bg-background p-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          />
+        )}
       />
-      <p className="mt-1 text-xs text-muted-foreground">
-        Envoyé par e-mail depuis l&apos;adresse du site, signé de votre nom.{" "}
-        {mailIntake
-          ? "S'il répond à cet e-mail, sa réponse s'ajoutera ici."
-          : `S'il répond, sa réponse arrivera à ${replyTo}.`}
-      </p>
-      {formState.errors.body && <p className="mt-2 text-sm text-destructive">{formState.errors.body.message}</p>}
       {errMsg && <p className="mt-2 text-sm text-destructive">{errMsg}</p>}
       {notice && <p className="mt-2 text-sm text-success">{notice}</p>}
       <button
