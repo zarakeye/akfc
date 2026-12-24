@@ -102,6 +102,7 @@ export function FamilyForm({ initial }: { initial?: DisciplineFamily }): JSX.Ele
       <FormRow
         control={form.control}
         name="name"
+        data-tour="families.form.name"
         label="Nom"
         renderField={(field, a11y) => (
           <Input
@@ -113,7 +114,6 @@ export function FamilyForm({ initial }: { initial?: DisciplineFamily }): JSX.Ele
               field.onChange(e);
               autoSlug.onSourceChange(e.target.value);
             }}
-            data-tour="families.form.name"
           />
         )}
       />

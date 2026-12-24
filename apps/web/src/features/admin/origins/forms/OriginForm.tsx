@@ -108,6 +108,7 @@ export function OriginForm({ initial }: { initial?: Origin }): JSX.Element {
       <FormRow
         control={form.control}
         name="name"
+        data-tour="origins.form.name"
         label="Nom"
         renderField={(field, a11y) => (
           <Input
@@ -119,7 +120,6 @@ export function OriginForm({ initial }: { initial?: Origin }): JSX.Element {
               field.onChange(e);
               autoSlug.onSourceChange(e.target.value);
             }}
-            data-tour="origins.form.name"
           />
         )}
       />

@@ -177,6 +177,7 @@ export function CreateGalleryForm(): JSX.Element {
       <FormRow
         control={form.control}
         name="title"
+        data-tour="galleries.form.title"
         label="Titre"
         renderField={(field, a11y) => (
           <Input
@@ -188,7 +189,6 @@ export function CreateGalleryForm(): JSX.Element {
               field.onChange(e);
               autoSlug.onSourceChange(e.target.value);
             }}
-            data-tour="galleries.form.title"
           />
         )}
       />

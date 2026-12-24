@@ -134,13 +134,13 @@ export function PostForm({
         <FormRow
           control={form.control}
           name="title"
+          data-tour="posts.form.title"
           label="Titre *"
           renderField={(field, a11y) => (
             <input
               {...a11y}
               type="text"
               {...field}
-              data-tour="posts.form.title"
               placeholder="Reprise des cours, Résultats de la compétition…"
               className="rounded border border-input bg-background px-2 py-1 text-sm"
             />
@@ -150,6 +150,7 @@ export function PostForm({
         <FormRow
           control={form.control}
           name="publicationDateValue"
+          data-tour="posts.form.publicationDate"
           label="Date de publication"
           description="Laisser vide = brouillon (non visible publiquement). Une date future programme la publication."
           renderField={(field, a11y) => (
@@ -157,7 +158,6 @@ export function PostForm({
               {...a11y}
               type="datetime-local"
               {...field}
-              data-tour="posts.form.publicationDate"
               className="rounded border border-input bg-background px-2 py-1 text-sm"
             />
           )}

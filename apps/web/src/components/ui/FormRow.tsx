@@ -74,6 +74,11 @@ export type FormRowProps<
    * accessible et son lien au libellé ; un placeholder ne les remplace pas.
    */
   labelSrOnly?: boolean;
+  /**
+   * La cible d'une visite guidée, posée sur la ligne entière (libellé, champ, aide, erreur) : la
+   * visite la met en valeur, et un test trouve le champ dedans (`[data-tour="…"] input`).
+   */
+  "data-tour"?: string;
   /** Classes de la ligne (par exemple `col-span-full`). */
   className?: string;
   /**
@@ -96,6 +101,7 @@ export function FormRow<
   description,
   labelAction,
   labelSrOnly = false,
+  "data-tour": dataTour,
   className,
   renderField,
   ...controllerProps
@@ -137,7 +143,7 @@ export function FormRow<
         );
 
         return (
-          <div className={cn("grid gap-1", className)}>
+          <div className={cn("grid gap-1", className)} data-tour={dataTour}>
             {labelAction ? (
               <div className="flex items-center justify-between gap-2">
                 {labelElement}

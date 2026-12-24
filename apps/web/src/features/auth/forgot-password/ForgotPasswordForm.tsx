@@ -76,6 +76,7 @@ export function ForgotPasswordForm(): JSX.Element {
         <FormRow
           control={form.control}
           name="email"
+          data-tour="auth.forgot.email"
           label="Email"
           renderField={(field, a11y) => (
             <input
@@ -83,7 +84,6 @@ export function ForgotPasswordForm(): JSX.Element {
               {...field}
               type="email"
               autoComplete="email"
-              data-tour="auth.forgot.email"
               className="border rounded px-3 py-2"
               placeholder="toi@exemple.com"
             />

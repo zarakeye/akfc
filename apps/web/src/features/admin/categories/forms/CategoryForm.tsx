@@ -107,6 +107,7 @@ export function CategoryForm({ initial }: { initial?: Category }): JSX.Element {
       <FormRow
         control={form.control}
         name="key"
+        data-tour="categories.form.key"
         label="Catégorie"
         description={keyLocked ? "Elle ne change plus une fois choisie." : undefined}
         renderField={(field, a11y) =>
@@ -118,7 +119,6 @@ export function CategoryForm({ initial }: { initial?: Category }): JSX.Element {
                 type="text"
                 value={CATEGORY_KEY_LABELS[field.value]}
                 disabled
-                data-tour="categories.form.key"
                 className="w-full cursor-not-allowed rounded border border-input bg-muted px-2 py-1.5 text-sm text-muted-foreground"
               />
               <input type="hidden" name={field.name} value={field.value} />
@@ -137,7 +137,6 @@ export function CategoryForm({ initial }: { initial?: Category }): JSX.Element {
                   form.setValue("type", CATEGORY_KEY_LABELS[key], { shouldValidate: true });
                 }
               }}
-              data-tour="categories.form.key"
               className="w-full rounded border border-input bg-background px-2 py-1.5 text-sm"
             >
               <option value="" disabled>
@@ -156,6 +155,7 @@ export function CategoryForm({ initial }: { initial?: Category }): JSX.Element {
       <FormRow
         control={form.control}
         name="type"
+        data-tour="categories.form.type"
         label="Libellé"
         renderField={(field, a11y) => (
           <Input
@@ -163,7 +163,6 @@ export function CategoryForm({ initial }: { initial?: Category }): JSX.Element {
             {...field}
             type="text"
             placeholder="Le nom affiché sur le site"
-            data-tour="categories.form.type"
           />
         )}
       />

@@ -92,6 +92,8 @@ Une étape désigne son élément par un **nom**, pas par sa position dans la pa
   fullFileTitle="Voir le fichier complet"
 />
 
+Sur une ligne de formulaire, le nom se donne à `FormRow`, qui le pose sur la ligne entière : la visite met en valeur le libellé et le champ ensemble, et un test retrouve le champ dedans (`[data-tour="posts.form.title"] input`).
+
 Une classe CSS change avec le style, un texte avec la langue ou une reformulation, une position avec la mise en page : un tuto qui s’y accrocherait casserait à chaque retouche. `data-tour` ne sert qu’aux tutos ; il ne change rien à l’affichage, et dit à qui modifie le composant que **quelqu’un dépend de ce nom** <Cf vers="dev/demarrer/facon-de-travailler" />.
 
 Les noms suivent la page et le rôle de l’élément (`posts.list.create`, `posts.form.title`) : on devine, en lisant le tuto, où se trouve chaque cible.
