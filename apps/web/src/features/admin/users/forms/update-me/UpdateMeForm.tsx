@@ -1,14 +1,18 @@
 "use client";
 
-import { JSX, useEffect, useMemo } from "react";
-import { useActionState } from "react";
+import { JSX, startTransition, useActionState, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { useFormStatus } from "react-dom";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 import { trpc } from "#core/trpc/trpcClient.ts";
+import { FormRow } from "#components/ui/FormRow.tsx";
+import {
+  updateMeFormSchema,
+  type UpdateMeFormValues,
+} from "@akfc/contracts/forms/updateMeForm.schema.ts";
 import { useSessionStore } from "#lib/stores/useSessionStore.ts";
 import { AvatarUploader } from "#features/avatar/AvatarUploader.tsx";
 import { BlankConsentFormCard } from "#features/image-consent/BlankConsentFormCard.tsx";
@@ -16,24 +20,11 @@ import { AskGuardianBirthDate } from "#features/image-consent/AskGuardianBirthDa
 import { updateMeFormAction } from "./updateMeForm.action";
 import {
   initialUpdateMeFormState,
+  type UpdateMeField,
   type UpdateMeFormState,
-  type UpdateMeFormValues,
 } from "./updateMeForm.types";
 
-function SubmitButton(props: { disabled?: boolean }): JSX.Element {
-  const { pending } = useFormStatus();
-
-  return (
-    <button
-      type="submit"
-      // Couleurs du thème : en mode sombre, un bouton noir disparaissait sur le fond de la page.
-      className="rounded bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-      disabled={pending || props.disabled}
-    >
-      {pending ? "Enregistrement..." : "Enregistrer"}
-    </button>
-  );
-}
+const fieldClass = "border rounded px-3 py-2";
 
 /** Destination de retour selon le contexte d'appel (?from=). */
 function resolveBackHref(from: string | null): { href: string; label: string } {
@@ -43,10 +34,31 @@ function resolveBackHref(from: string | null): { href: string; label: string } {
   return { href: "/profil", label: "Retour au profil" };
 }
 
+/**
+ * « Mon profil » du membre connecté : le modèle hybride, React Hook Form + `useActionState` + la
+ * server action `updateMeFormAction`.
+ *
+ * - **Les valeurs** sont gardées par React Hook Form (`useForm`) dans son magasin, hors de l'état
+ *   React, puis remplies avec le profil chargé (`reset`). Le composant lit `formState` (`isDirty` :
+ *   le bouton ne s'active qu'après une modification) : d'où `"use no memo"`.
+ * - **Les règles** viennent du schéma partagé `updateMeFormSchema` (packages/contracts), que la
+ *   server action applique aussi ; le type des valeurs en est tiré (`UpdateMeFormValues`).
+ * - **Les champs** passent par `FormRow` (libellé relié, aide, erreur, attributs d'accessibilité) ;
+ *   chaque élément de saisie porte le `name` que `FormData` transporte jusqu'à la server action.
+ *   L'avatar a son propre flux (`AvatarUploader`), hors de l'envoi.
+ * - **L'envoi** : `onSubmit` lit le `FormData` tant que l'évènement est disponible, `handleSubmit`
+ *   arrête l'envoi natif et valide, puis l'action n'est relancée que si tout est valide
+ *   (`startTransition`). Réussite → la session est relue, puis retour à la page d'origine.
+ * - **Un vrai `<form>`**, envoyé par son bouton `type="submit"` ou par Entrée. `noValidate` : la
+ *   validation est celle du schéma ; le navigateur n'y ajoute pas ses propres bulles.
+ *
+ * La date de naissance vérifiée par un instructeur, ou celle d'un mineur, n'est pas modifiable ici.
+ */
 export default function UpdateMeForm(): JSX.Element {
-  // Hors du React Compiler : react-hook-form signale ses changements par un proxy (`formState`)
-  // que le compilateur ne voit pas. Mémorisé, le rendu ne se relançait pas à la frappe : isDirty
-  // restait faux et le bouton « Enregistrer » ne s'activait jamais.
+  // Hors du React Compiler. Ce composant lit `form.formState` (`isDirty`), un objet espion : React
+  // Hook Form le modifie en place, et le lire y abonne le composant. Le compilateur suppose
+  // l'inverse (un changement crée un nouvel objet, une lecture ne fait rien) : mémorisé, le rendu
+  // ne se relançait pas à la frappe, `isDirty` restait faux et le bouton ne s'activait jamais.
   "use no memo";
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -57,18 +69,13 @@ export default function UpdateMeForm(): JSX.Element {
   const birthDateLock = trpc.imageConsent.onlineState.useQuery().data?.birthDateLock ?? null;
   const birthDateLocked = birthDateLock !== null;
 
-  const [state, formAction] = useActionState<UpdateMeFormState, FormData>(
+  const [state, formAction, isPending] = useActionState<UpdateMeFormState, FormData>(
     updateMeFormAction,
     initialUpdateMeFormState,
   );
 
-  const {
-    register,
-    reset,
-    setError,
-    clearErrors,
-    formState: { errors, isDirty },
-  } = useForm<UpdateMeFormValues>({
+  const form = useForm<UpdateMeFormValues>({
+    resolver: zodResolver(updateMeFormSchema),
     defaultValues: {
       firstName: "",
       lastName: "",
@@ -82,6 +89,13 @@ export default function UpdateMeForm(): JSX.Element {
     mode: "onSubmit",
     reValidateMode: "onChange",
   });
+  // `isDirty` : lire cette propriété y abonne le composant.
+  const {
+    reset,
+    setError,
+    clearErrors,
+    formState: { isDirty },
+  } = form;
 
   useEffect(() => {
     if (!profileQuery.data) return;
@@ -111,19 +125,10 @@ export default function UpdateMeForm(): JSX.Element {
     if (!state.fieldErrors) return;
 
     clearErrors();
-
-    const fe = state.fieldErrors;
-
-    if (fe.firstName)
-      setError("firstName", { type: "server", message: fe.firstName });
-    if (fe.lastName)
-      setError("lastName", { type: "server", message: fe.lastName });
-    if (fe.pseudo) setError("pseudo", { type: "server", message: fe.pseudo });
-    if (fe.aboutMe)
-      setError("aboutMe", { type: "server", message: fe.aboutMe });
-    if (fe.phone) setError("phone", { type: "server", message: fe.phone });
-    if (fe.birthDate)
-      setError("birthDate", { type: "server", message: fe.birthDate });
+    // Les erreurs de champ renvoyées par le serveur se rangent sous les champs, comme les locales.
+    for (const [field, message] of Object.entries(state.fieldErrors)) {
+      if (message) setError(field as UpdateMeField, { type: "server", message });
+    }
   }, [state, setError, clearErrors]);
 
   useEffect(() => {
@@ -144,9 +149,7 @@ export default function UpdateMeForm(): JSX.Element {
   const loadError = profileQuery.error;
   const isFirstLogin = useSessionStore((s) => s.session?.user?.isFirstLogin ?? false);
 
-  const canSubmit = useMemo(() => {
-    return !loading && !loadError && isDirty;
-  }, [loading, loadError, isDirty]);
+  const canSubmit = !loading && !loadError && isDirty;
 
   return (
     <section className="space-y-4">
@@ -195,93 +198,74 @@ export default function UpdateMeForm(): JSX.Element {
         </div>
       )}
 
-      <form action={formAction} className="max-w-xl space-y-4">
+      <form
+        action={formAction}
+        onSubmit={(e) => {
+          // Lu tout de suite, tant que l'évènement est disponible.
+          const formData = new FormData(e.currentTarget);
+          // handleSubmit arrête l'envoi natif, valide, et ne relance l'action que si tout est valide.
+          void form.handleSubmit(() => startTransition(() => formAction(formData)))(e);
+        }}
+        noValidate
+        className="max-w-xl space-y-4"
+      >
         <div className="grid gap-2">
-          <label className="grid gap-1">
-            <span className="text-sm">Prénom</span>
-            <input
-              className="border rounded px-3 py-2"
-              {...register("firstName")}
-            />
-            {errors.firstName?.message && (
-              <span className="text-xs text-destructive">
-                {errors.firstName.message}
-              </span>
-            )}
-          </label>
+          <FormRow
+            control={form.control}
+            name="firstName"
+            label="Prénom"
+            renderField={(field, a11y) => <input {...a11y} {...field} className={fieldClass} />}
+          />
 
-          <label className="grid gap-1">
-            <span className="text-sm">Nom</span>
-            <input
-              className="border rounded px-3 py-2"
-              {...register("lastName")}
-            />
-            {errors.lastName?.message && (
-              <span className="text-xs text-destructive">
-                {errors.lastName.message}
-              </span>
-            )}
-          </label>
+          <FormRow
+            control={form.control}
+            name="lastName"
+            label="Nom"
+            renderField={(field, a11y) => <input {...a11y} {...field} className={fieldClass} />}
+          />
 
-          <label className="grid gap-1">
-            <span className="text-sm">Pseudo</span>
-            <input
-              className="border rounded px-3 py-2"
-              {...register("pseudo")}
-            />
-            {errors.pseudo?.message && (
-              <span className="text-xs text-destructive">
-                {errors.pseudo.message}
-              </span>
-            )}
-          </label>
+          <FormRow
+            control={form.control}
+            name="pseudo"
+            label="Pseudo"
+            renderField={(field, a11y) => <input {...a11y} {...field} className={fieldClass} />}
+          />
 
-          <label className="grid gap-1" data-tour="profil.form.phone">
-            <span className="text-sm">Téléphone</span>
-            <input
-              className="border rounded px-3 py-2"
-              {...register("phone")}
-            />
-            {errors.phone?.message && (
-              <span className="text-xs text-destructive">
-                {errors.phone.message}
-              </span>
-            )}
-          </label>
+          <FormRow
+            control={form.control}
+            name="phone"
+            data-tour="profil.form.phone"
+            label="Téléphone"
+            renderField={(field, a11y) => <input {...a11y} {...field} className={fieldClass} />}
+          />
 
-          <label className="grid gap-1">
-            <span className="text-sm">Date de naissance</span>
-            <input
-              type="date"
-              className="border rounded px-3 py-2 disabled:bg-muted disabled:text-muted-foreground"
-              disabled={birthDateLocked}
-              {...register("birthDate")}
-            />
-            {birthDateLock === "CLUB" && (
-              <span className="text-xs text-muted-foreground">
-                Renseignée par le club : pour la corriger, adressez-vous à un instructeur.
-              </span>
+          <FormRow
+            control={form.control}
+            name="birthDate"
+            label="Date de naissance"
+            description={
+              birthDateLock === "CLUB"
+                ? "Renseignée par le club : pour la corriger, adressez-vous à un instructeur."
+                : undefined
+            }
+            renderField={(field, a11y) => (
+              <input
+                {...a11y}
+                {...field}
+                type="date"
+                disabled={birthDateLocked}
+                className={`${fieldClass} disabled:bg-muted disabled:text-muted-foreground`}
+              />
             )}
-            {errors.birthDate?.message && (
-              <span className="text-xs text-destructive">
-                {errors.birthDate.message}
-              </span>
-            )}
-          </label>
+          />
           {birthDateLock === "GUARDIAN" && <AskGuardianBirthDate hasDate={Boolean(profileQuery.data?.birthDate)} />}
 
-          <label className="grid gap-1">
-            <span className="text-sm">À propos</span>
-            <textarea
-              className="min-h-24 border rounded px-3 py-2"
-              {...register("aboutMe")}
-            />
-            {errors.aboutMe?.message && (
-              <span className="text-xs text-destructive">
-                {errors.aboutMe.message}
-              </span>
-            )}
-          </label>
+          <FormRow
+            control={form.control}
+            name="aboutMe"
+            label="À propos"
+            renderField={(field, a11y) => <textarea {...a11y} {...field} className={`min-h-24 ${fieldClass}`} />}
+          />
 
           <div className="grid gap-2" data-tour="profil.form.avatar">
             <span className="text-sm">Photo de profil</span>
@@ -294,7 +278,14 @@ export default function UpdateMeForm(): JSX.Element {
         {/* Le bouton juste sous les champs : placé après la carte du formulaire de droit à l'image,
             il passait inaperçu. */}
         <div className="flex items-center gap-3" data-tour="profil.form.submit">
-          <SubmitButton disabled={!canSubmit} />
+          <button
+            type="submit"
+            // Couleurs du thème : en mode sombre, un bouton noir disparaissait sur le fond de la page.
+            className="rounded bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+            disabled={isPending || !canSubmit}
+          >
+            {isPending ? "Enregistrement..." : "Enregistrer"}
+          </button>
           {!isDirty && (
             <span className="text-xs text-muted-foreground">
               Modifiez un champ pour pouvoir enregistrer.

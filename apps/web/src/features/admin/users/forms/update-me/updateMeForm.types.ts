@@ -1,18 +1,10 @@
 import type { FormActionState } from "@akfc/contracts/forms/form-action.types.ts";
+import type { UpdateMeFormValues } from "@akfc/contracts/forms/updateMeForm.schema.ts";
 
-export type UpdateMeField =
-  "firstName" | "lastName" | "pseudo" | "aboutMe" | "phone" | "birthDate";
+/** Les champs du formulaire, ceux où une erreur peut se ranger. */
+export type UpdateMeField = keyof UpdateMeFormValues;
 
 export type UpdateMeFormState = FormActionState<undefined, UpdateMeField>;
-
-export type UpdateMeFormValues = {
-  firstName: string;
-  lastName: string;
-  pseudo?: string;
-  aboutMe?: string;
-  phone?: string;
-  birthDate?: string;
-};
 
 /**
  * État initial du formulaire. Défini ICI (fichier de types, sans
