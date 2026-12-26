@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* react-ts-tab-lib écrit ses styles par défaut en classes Tailwind ; Tailwind ne lisant pas
+   node_modules, on lui indique la bibliothèque pour qu'il les génère. */
+@source "../../node_modules/react-ts-tab-lib/dist";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
