@@ -14,7 +14,9 @@ type StyleClassNames = NonNullable<TableProps<Record<string, unknown>>["styleCla
  * `currentColor` leur fait suivre la couleur du texte.
  *
  * Survol : depuis la 1.10, toute la ligne réagit (chaque `<tr>` est un `group` Tailwind), d'où
- * les classes `group-hover:` ; sans elles, la bibliothèque mettrait ses gris par défaut.
+ * les classes `group-hover:` ; sans elles, la bibliothèque mettrait ses gris par défaut. Il prend
+ * une teinte de la couleur du club, pour se distinguer des lignes paires (`bg-muted`).
+ * Depuis la 1.11, ces couleurs peignent la cellule entière, et non plus un bloc autour du texte.
  */
 export const TABLE_STYLES: StyleClassNames = {
   tableBorders: "border border-border",
@@ -27,9 +29,9 @@ export const TABLE_STYLES: StyleClassNames = {
   sortIndicatorColor: "currentColor",
   rows: {
     oddRowBackgroundColor: "bg-card",
-    evenRowBackgroundColor: "bg-muted/40",
+    evenRowBackgroundColor: "bg-muted",
     textColor: "text-foreground",
-    hoverBackgroundColor: "group-hover:bg-muted",
+    hoverBackgroundColor: "group-hover:bg-brand/15",
     hoverTextColor: "group-hover:text-foreground",
   },
   rangeLengthOptions: {

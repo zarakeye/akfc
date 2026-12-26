@@ -96,7 +96,8 @@ export default function DocsTable({
   // Ordre de l'auteur conservé : la table trie par défaut sur sa première colonne. Trier sur
   // une propriété absente des colonnes ne compare rien (comparateur nul) → ordre d'origine.
   // Couleurs du thème (et non `text-white`, illisible sur le fond clair de la doc) ; cellules
-  // à la ligne (`whitespace-normal`) pour les phrases longues.
+  // à la ligne (`whitespace-normal`) pour les phrases longues. La marge intérieure des cellules
+  // vient de la bibliothèque (rows.paddingX).
   //
   // En-tête NON collant : la bibliothèque pose `sticky top-0` sur la ligne d'en-tête, pensé pour une
   // table qui défile dans son propre cadre. Dans la doc, la table n'a pas de cadre qui défile : c'est
@@ -115,7 +116,7 @@ export default function DocsTable({
           defaultOrder={{ property: "__order", order: "asc" }}
           // Une table de doc s'affiche en entier : pas de pagination au-delà de 10 lignes.
           rangeLengthOptions={[Math.max(10, rows.length)]}
-          styleClassNames={{ ...TABLE_STYLES, cells: "whitespace-normal align-top pr-4" }}
+          styleClassNames={{ ...TABLE_STYLES, cells: "whitespace-normal align-top" }}
         />
       </div>
     </div>
