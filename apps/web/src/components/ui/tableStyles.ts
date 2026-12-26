@@ -12,6 +12,9 @@ type StyleClassNames = NonNullable<TableProps<Record<string, unknown>>["styleCla
  * passées ici viennent de notre code : elles sont générées, et basculent avec le mode sombre.
  * Les icônes (tri, navigation) sont des SVG dont la couleur est un attribut `fill` :
  * `currentColor` leur fait suivre la couleur du texte.
+ *
+ * Survol : depuis la 1.10, toute la ligne réagit (chaque `<tr>` est un `group` Tailwind), d'où
+ * les classes `group-hover:` ; sans elles, la bibliothèque mettrait ses gris par défaut.
  */
 export const TABLE_STYLES: StyleClassNames = {
   tableBorders: "border border-border",
@@ -26,6 +29,8 @@ export const TABLE_STYLES: StyleClassNames = {
     oddRowBackgroundColor: "bg-card",
     evenRowBackgroundColor: "bg-muted/40",
     textColor: "text-foreground",
+    hoverBackgroundColor: "group-hover:bg-muted",
+    hoverTextColor: "group-hover:text-foreground",
   },
   rangeLengthOptions: {
     buttonBackgroundColor: "bg-card hover:bg-muted",
