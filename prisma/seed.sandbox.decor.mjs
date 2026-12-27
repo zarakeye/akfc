@@ -245,7 +245,9 @@ export async function seedLibraryDecor({ prisma, storage, adminId, memberId, pac
     return;
   }
   const instructor = pack.persons.find((p) => p.instructor) ?? null;
-  const partial = pack.persons.find((p) => !p.instructor) ?? null;
+  // Une autre personne que l'instructeur ; de préférence un simple membre, si le paquet en a un.
+  const partial =
+    pack.persons.find((p) => !p.instructor) ?? pack.persons.find((p) => p.id !== instructor?.id) ?? null;
 
   // 1. Les droits à l'image : l'instructeur a tout accordé, une autre personne seulement l'espace
   // membres. Le membre de démonstration n'a rien donné : c'est à lui de le faire dans le parcours.
@@ -549,7 +551,9 @@ export async function seedEspaceDecor({ prisma, memberId }) {
 export async function seedGalerieDecor({ prisma, storage, appRoot, adminId, domain, pack }) {
   const library = pack.photos.filter((p) => !/^(personal-space|collaborative-group-spaces|avatars)\//.test(p.path));
   const instructor = pack.persons.find((p) => p.instructor) ?? null;
-  const partial = pack.persons.find((p) => !p.instructor) ?? null;
+  // Une autre personne que l'instructeur ; de préférence un simple membre, si le paquet en a un.
+  const partial =
+    pack.persons.find((p) => !p.instructor) ?? pack.persons.find((p) => p.id !== instructor?.id) ?? null;
   const camille = await prisma.user.findUnique({ where: { email: `camille@${domain}` }, select: { id: true } });
   if (library.length < 3 || !instructor || !partial || !camille) {
     console.log("ℹ Décor de la galerie : il manque des photos ou des personnes, exercice non préparé");
