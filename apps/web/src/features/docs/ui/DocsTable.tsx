@@ -2,6 +2,7 @@
 
 import { Table, type Column } from 'react-ts-tab-lib';
 import { TABLE_STYLES } from "#components/ui/tableStyles.ts";
+import { TABLE_TEXTS } from "#components/ui/tableTexts.ts";
 
 interface DocsTableProps {
   /**
@@ -117,6 +118,7 @@ export default function DocsTable({
           // Une table de doc s'affiche en entier : pas de pagination au-delà de 10 lignes.
           rangeLengthOptions={[Math.max(10, rows.length)]}
           styleClassNames={{ ...TABLE_STYLES, cells: "whitespace-normal align-top" }}
+          textContent={TABLE_TEXTS}
         />
       </div>
     </div>

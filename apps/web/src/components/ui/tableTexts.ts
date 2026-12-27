@@ -1,0 +1,20 @@
+import type { TextContentType } from "react-ts-tab-lib";
+
+/**
+ * Textes français communs aux tableaux `react-ts-tab-lib`, qui sont en anglais par défaut.
+ * Les libellés des boutons de pagination ne se voient pas : ils sont lus par les lecteurs d'écran.
+ */
+export const TABLE_TEXTS: TextContentType = {
+  searchLabel: "Rechercher",
+  sampleLabelPrefix: "Afficher",
+  sampleLabelSuffix: "lignes",
+  emptyTableText: "Aucun résultat",
+  rangeInfoText: {
+    showEntries_altText: "Lignes ",
+    to_altText: " à ",
+    of_altText: " sur ",
+    entries_altText: "",
+  },
+  previousPageButtonLabel: "Page précédente",
+  nextPageButtonLabel: "Page suivante",
+};

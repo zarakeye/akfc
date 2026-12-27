@@ -208,6 +208,8 @@ Les tableaux de l'administration viennent d'une bibliothèque, `react-ts-tab-lib
   fullFileTitle="Voir le fichier complet"
 />
 
+Leurs textes suivent la même idée : la bibliothèque parle anglais par défaut, `tableTexts.ts` les donne en français une seule fois. Il contient aussi les noms des boutons de pagination, que seuls les lecteurs d'écran annoncent. Depuis la version 1.13.0, ces tableaux s'utilisent au clavier : Tab pour atteindre un en-tête ou une ligne, Entrée pour trier ou ouvrir.
+
 Le mode sombre garde une feuille à lui, `styles/dark.css`, pour ce qui ne passe pas par un rôle : la déclaration `color-scheme: dark` (barres de défilement et champs natifs du navigateur), et la classe `prose`. Le plugin de typographie fixe ses couleurs pour un fond clair ; en mode sombre, ses variables `--tw-prose-*` sont remplacées par les valeurs « inversées » qu'il fournit, avec le corps du texte sur `--foreground`.
 
 <Callout type="tip">

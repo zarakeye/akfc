@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { trpc } from '#core/trpc/trpcClient.ts';
 import { Table, type Column } from 'react-ts-tab-lib';
 import { TABLE_STYLES } from '#components/ui/tableStyles.ts';
+import { TABLE_TEXTS } from '#components/ui/tableTexts.ts';
 import { deleteColumn } from "#features/admin/common/delete/index.ts";
 import { AUDIENCE_LABELS } from "#lib/format/index.ts";
 
@@ -78,6 +79,7 @@ export default function SeminarsTable(): JSX.Element {
   return (
     <Table
       styleClassNames={TABLE_STYLES}
+      textContent={TABLE_TEXTS}
       columns={columns}
       rows={rows}
       onRowClick={(row: StageRow | null) => {

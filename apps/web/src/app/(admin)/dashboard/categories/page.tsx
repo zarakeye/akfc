@@ -7,6 +7,7 @@ import { Plus } from "lucide-react";
 import { trpc } from "#core/trpc/trpcClient.ts";
 import { Table, type Column } from "react-ts-tab-lib";
 import { TABLE_STYLES } from "#components/ui/tableStyles.ts";
+import { TABLE_TEXTS } from "#components/ui/tableTexts.ts";
 import { CATEGORY_KEYS, CATEGORY_KEY_LABELS } from "@akfc/contracts/categories/categoryKey.ts";
 import { deleteColumn } from "#features/admin/common/delete/index.ts";
 
@@ -84,6 +85,7 @@ function CategoriesTable(): JSX.Element {
   return (
     <Table
       styleClassNames={TABLE_STYLES}
+      textContent={TABLE_TEXTS}
       columns={columns}
       rows={rows}
       onRowClick={(row: CategoryRow | null) => {
