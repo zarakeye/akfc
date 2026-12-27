@@ -6,7 +6,7 @@ import { TRPCError } from "@trpc/server";
 
 /**
  * Ce qui compte comme extension en fin de nom : 1 à 8 caractères
- * alphanumériques. Exclut les points internes d'un libellé (« (ep. BAZZE) »).
+ * alphanumériques. Exclut les points internes d'un libellé (« (ep. MARTIN) »).
  */
 const EXTENSION_PATTERN = /\.[A-Za-z0-9]{1,8}$/;
 
@@ -600,9 +600,9 @@ export const storageRouter = router({
       // Extension de la SOURCE, réappliquée telle quelle.
       //
       // ⚠️ Un point dans un nom n'est PAS forcément un séparateur
-      // d'extension : « CNI recto PORQUET (ep. BAZZE) Yvonne » en contient
+      // d'extension : « CNI recto DUPONT (ep. MARTIN) Jeanne » en contient
       // un. Couper au dernier point produirait une pseudo-extension
-      // « . BAZZE) Yvonne » et mutilerait le fichier au renommage. On
+      // « . MARTIN) Jeanne » et mutilerait le fichier au renommage. On
       // n'accepte donc qu'un suffixe AYANT LA FORME d'une extension.
       // Un DOSSIER n'a pas d'extension : « photos.2024 » renommé en
       // « archives » doit donner « archives », pas « archives.2024 ».

@@ -133,22 +133,13 @@ function placeholderPath(relative) {
 }
 
 /**
- * Le nom d'origine, extension `.jpg` (réencodé), unique dans son dossier (`a.png` et `a.jpg` côte
- * à côte deviennent `a.jpg` et `a-2.jpg`).
+ * Le chemin d'une photo dans le paquet : son dossier d'origine, et le nom neutre de son fichier.
+ * Jamais le nom d'origine : le paquet est public, et un nom de fichier peut porter celui d'une
+ * personne.
  * @param {string} relative  chemin, clés déjà posées
- * @param {Set<string>} taken
+ * @param {string} file  nom dans photos/ (`photo-0014.jpg`), unique dans le paquet
  */
-function jpgPath(relative, taken) {
-  const dir = path.posix.dirname(relative);
-  const base = path.posix.basename(relative).replace(/\.[^.]+$/, "") || "photo";
-  for (let n = 1; ; n += 1) {
-    const candidate = `${dir}/${n === 1 ? base : `${base}-${n}`}.jpg`;
-    if (!taken.has(candidate)) {
-      taken.add(candidate);
-      return candidate;
-    }
-  }
-}
+const neutralPath = (relative, file) => `${path.posix.dirname(relative)}/${file}`;
 
 /** Prénoms et noms fictifs, attribués dans l'ordre : un même vrai nom reçoit toujours le même. */
 const FICTIONAL_FIRST = ["Camille", "Hugo", "Léa", "Théo", "Inès", "Nathan", "Manon", "Lucas", "Chloé", "Mathis", "Jade",
@@ -313,7 +304,6 @@ function collectCapitalized(node, words, fictional) {
 async function main() {
   rmSync(OUT_DIR, { recursive: true, force: true });
   mkdirSync(path.join(OUT_DIR, "photos"), { recursive: true });
-  const taken = new Set();
   let failed = 0;
   /** La cause du premier échec (code d'erreur seulement : pas de chemin, qui peut porter un nom). */
   let firstError = "";
@@ -343,7 +333,7 @@ async function main() {
       const { data, info } = await toJpeg(await readObject(asset.fullPath));
       const file = nextFile();
       writeFileSync(path.join(OUT_DIR, "photos", file), data);
-      const packPath = jpgPath(placeholderPath(asset.fullPath.slice(asset.appRoot.length + 1)), taken);
+      const packPath = neutralPath(placeholderPath(asset.fullPath.slice(asset.appRoot.length + 1)), file);
       photos.push({ file, path: packPath, width: info.width, height: info.height });
       mediaPaths.set(asset.id, packPath);
     } catch (error) {
@@ -365,7 +355,7 @@ async function main() {
       const file = nextFile();
       writeFileSync(path.join(OUT_DIR, "photos", file), data);
       const person = keyOf("person", user.id);
-      avatars.push({ person, file, path: jpgPath(`avatars/{${person}}/${path.posix.basename(key)}`, taken) });
+      avatars.push({ person, file, path: `avatars/{${person}}/${file}` });
     } catch (error) {
       fail(error);
     }

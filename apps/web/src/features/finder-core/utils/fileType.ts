@@ -74,7 +74,7 @@ export function displayName(
  * Nom sans son extension — ce que l'utilisateur édite lors d'un renommage.
  *
  * ⚠️ On NE coupe PAS au dernier point : un nom peut légitimement en contenir
- * (« CNI recto PORQUET (ep. BAZZE) Yvonne »), et couper là tronquerait le
+ * (« CNI recto DUPONT (ep. MARTIN) Jeanne »), et couper là tronquerait le
  * nom. On retire uniquement le suffixe `.{format}` quand `format` — la
  * source autoritaire, issue du metadata — est connu et présent en fin de nom.
  */
