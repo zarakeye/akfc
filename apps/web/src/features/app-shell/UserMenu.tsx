@@ -73,14 +73,12 @@ export default function UserMenu({ variant = "bar" }: { variant?: "bar" | "panel
           <Link
             href="/profil"
             className="block w-full px-4 py-2 text-left text-sm text-foreground hover:bg-muted"
-            onClick={menu.close}
           >
             Mon profil
           </Link>
           <Link
             href="/profil/droit-a-l-image"
             className="block w-full px-4 py-2 text-left text-sm text-foreground hover:bg-muted"
-            onClick={menu.close}
           >
             Mon droit à l&apos;image
           </Link>
@@ -88,7 +86,6 @@ export default function UserMenu({ variant = "bar" }: { variant?: "bar" | "panel
             <Link
               href="/deposer"
               className="block w-full px-4 py-2 text-left text-sm text-foreground hover:bg-muted"
-              onClick={menu.close}
             >
               Déposer un ou plusieurs fichiers
             </Link>
@@ -97,7 +94,6 @@ export default function UserMenu({ variant = "bar" }: { variant?: "bar" | "panel
             <Link
               href="/dashboard"
               className="block w-full px-4 py-2 text-left text-sm text-foreground hover:bg-muted"
-              onClick={menu.close}
             >
               Panneau de contrôle
             </Link>
@@ -106,7 +102,6 @@ export default function UserMenu({ variant = "bar" }: { variant?: "bar" | "panel
             <Link
               href="/dashboard/tickets"
               className="flex w-full items-center justify-between px-4 py-2 text-left text-sm text-foreground hover:bg-muted"
-              onClick={menu.close}
             >
               Demandes reçues
               {ticketAccess.data.open > 0 && (
@@ -127,7 +122,6 @@ export default function UserMenu({ variant = "bar" }: { variant?: "bar" | "panel
           <Link
             href="/profil/ou-j-apparais"
             className="block w-full px-4 py-2 text-left text-sm text-foreground hover:bg-muted"
-            onClick={menu.close}
           >
             Où j&apos;apparais
           </Link>

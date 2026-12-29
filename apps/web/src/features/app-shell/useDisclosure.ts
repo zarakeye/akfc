@@ -11,6 +11,9 @@ import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent
  *   Espace et annonce son état (`aria-expanded`). Échap ferme et rend le curseur au bouton ; quitter
  *   le menu avec Tab le ferme.
  * - Clic ailleurs dans la page : ferme.
+ * - Lien choisi dans le menu : ferme. Le header reste en place d'une page à l'autre : sans cela, un
+ *   menu épinglé resterait ouvert par-dessus la nouvelle page. Au clavier, le curseur revient au
+ *   titre : le lien qui le portait vient d'être masqué.
  *
  * Un clic de SOURIS sur le titre n'inverse pas l'état : le survol a déjà ouvert le menu, l'inverser
  * le refermerait sous le pointeur. Seul un « clic » produit par le clavier (Entrée, Espace :
@@ -48,7 +51,6 @@ export function useDisclosure({ hover = true }: { hover?: boolean } = {}) {
 
   return {
     open,
-    close: (): void => setOpen(false),
     /** À poser sur l'élément qui contient le bouton ET le menu. */
     rootProps: {
       ref: rootRef,
@@ -80,6 +82,13 @@ export function useDisclosure({ hover = true }: { hover?: boolean } = {}) {
       },
     },
     /** À poser sur le conteneur des liens du menu. */
-    menuProps: { id: menuId },
+    menuProps: {
+      id: menuId,
+      onClick: (e: MouseEvent): void => {
+        if (!(e.target as Element).closest("a")) return;
+        setOpen(false);
+        if (e.detail === 0) buttonRef.current?.focus();
+      },
+    },
   };
 }
