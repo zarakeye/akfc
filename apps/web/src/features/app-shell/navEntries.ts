@@ -48,6 +48,12 @@ export const NAV_ENTRIES: NavEntry[] = [
 ];
 
 /**
+ * Titre d'une rubrique de la barre : toujours sur une ligne, de plus en plus grand quand la place
+ * le permet (1 280, 1 440 puis 1 800 px, connecté ou non).
+ */
+export const NAV_TITLE = "whitespace-nowrap text-base font-bold min-[1440px]:text-lg min-[1800px]:text-[20px]";
+
+/**
  * Halo emerald au survol, commun à tous les items de la barre.
  */
 export const NAV_GLOW =

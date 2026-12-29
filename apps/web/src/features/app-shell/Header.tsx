@@ -17,6 +17,7 @@ import {
   NAV_SUB_ACTIVE_PANEL,
   NAV_ENTRIES,
   NAV_GLOW,
+  NAV_TITLE,
   type NavEntry,
 } from "#features/app-shell/navEntries.ts";
 import { trpc } from "#core/trpc/trpcClient.ts";
@@ -94,13 +95,13 @@ export default function Header({
       {/* Logo — rembourrage et taille réduits sous `xl`, où l'ancien
           `px-20 py-10` mangeait presque toute la largeur d'un téléphone. */}
       <Link href="/">
-        {/* Trois paliers : le `px-20` d'origine coûtait 160px de chaque
-            côté, ce que la barre ne pouvait pas se permettre avant 1536px. */}
+        {/* Le `px-20` d'origine coûte 160px : la barre ne peut pas se le
+            permettre avant 1800px, quand le formulaire de connexion est là. */}
         {/* Logo dans un CARRÉ (largeur = hauteur, object-contain : quel que soit le fichier, il y tient
             entier), agrandi SANS grandir la barre : le rembourrage vertical cède exactement ce que le
             carré gagne (hauteur de barre inchangée : 92 / 112 / 180 px selon le palier ; logo 84 / 104 / 164 px). Le logo carré
             à pastille intégrée remplit ce carré. */}
-        <div className="flex items-center px-4 py-4 xl:px-6 xl:py-5 2xl:px-20 2xl:py-5">
+        <div className="flex items-center px-4 py-4 xl:py-5 min-[1440px]:px-6 min-[1800px]:px-20">
           {logoUrl ? (
             // Logo personnalisé (réglages) — <img> simple : URL de proxy
             // dynamique, hors pipeline next/image.
@@ -128,14 +129,14 @@ export default function Header({
           négocie rien avec ses voisins et poussait le logo hors de sa place.
           `flex-1` prend ce qui reste, `min-w-0` autorise le rétrécissement
           plutôt que le débordement. */}
-      <nav className="hidden min-w-0 flex-1 items-center justify-center gap-4 xl:flex 2xl:gap-6" data-tour="header.nav">
+      <nav className="hidden min-w-0 flex-1 items-center justify-center gap-3 xl:flex min-[1440px]:gap-4 min-[1800px]:gap-6" data-tour="header.nav">
         {visible.map((entry) => {
           if (entry.kind === "activities") {
             return <OurActivitiesMenu key="activities" />;
           }
 
           if (entry.kind === "link") {
-            const linkClass = `${NAV_GLOW} whitespace-nowrap text-lg font-bold 2xl:text-[20px] ${isActive(entry) ? NAV_ACTIVE : ""}`;
+            const linkClass = `${NAV_GLOW} ${NAV_TITLE} ${isActive(entry) ? NAV_ACTIVE : ""}`;
             return (
               // aria-current : l'état actif se VOIT (gras, souligné) ; il doit aussi s'ENTENDRE.
               <Link key={entry.href} href={entry.href} className={linkClass} aria-current={isActive(entry) ? "page" : undefined}>
@@ -149,7 +150,7 @@ export default function Header({
       </nav>
 
       {/* ── Authentification (≥ xl) ───────────────────────────────────── */}
-      <div className="hidden shrink-0 items-center gap-3 pr-4 xl:flex xl:pr-6" data-tour="header.account">
+      <div className="hidden shrink-0 items-center gap-3 py-4 pl-4 pr-6 xl:flex" data-tour="header.account">
         <ThemeToggle tone="onDark" />
         <Suspense fallback={<div>Chargement...</div>}>
           {user
@@ -320,14 +321,14 @@ function BarMenu({
 }) {
   const { open, rootProps, buttonProps, menuProps } = useDisclosure();
   return (
-    <div {...rootProps} className={`relative flex items-center whitespace-nowrap 2xl:text-[20px] ${NAV_GLOW}`}>
+    <div {...rootProps} className={`relative flex items-center ${NAV_GLOW}`}>
       <button
         type="button"
         {...buttonProps}
         data-tour-row=""
         className="flex items-center rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        <span className={`whitespace-nowrap text-lg font-bold ${active ? NAV_ACTIVE : ""}`}>{entry.label}</span>
+        <span className={`${NAV_TITLE} ${active ? NAV_ACTIVE : ""}`}>{entry.label}</span>
         <Image
           src="/chevron-white.svg"
           alt=""

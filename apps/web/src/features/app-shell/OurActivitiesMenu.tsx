@@ -7,6 +7,7 @@ import {
   NAV_ACTIVE,
   NAV_SUB_ACTIVE_BAR,
   NAV_SUB_ACTIVE_PANEL,
+  NAV_TITLE,
 } from "#features/app-shell/navEntries.ts";
 import { trpc } from "#core/trpc/trpcClient.ts";
 import { useDisclosure } from "#features/app-shell/useDisclosure.ts";
@@ -139,14 +140,14 @@ export default function OurActivitiesMenu({
         data-tour-row=""
         className="flex items-center rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        <span className={`text-lg font-bold ${onDisciplines ? NAV_ACTIVE : ""}`}>Nos disciplines</span>
+        <span className={`${NAV_TITLE} ${onDisciplines ? NAV_ACTIVE : ""}`}>Nos disciplines</span>
         <Image
           src="/chevron-white.svg"
           alt=""
           aria-hidden="true"
-          width={30}
-          height={30}
-          className={`transition-transform duration-300 ${bar.open ? "rotate-180" : ""}`}
+          width={22}
+          height={22}
+          className={`shrink-0 transition-transform duration-300 ${bar.open ? "rotate-180" : ""}`}
         />
       </button>
       <div

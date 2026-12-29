@@ -49,8 +49,9 @@ import {
  * propose à la visite suivante ; décocher la case l'oublie aussitôt.
  *
  * `compact` : dans la barre de l'en-tête (≥ xl), à côté du menu. Les champs, à leur largeur
- * naturelle, ne laissaient pas assez de place au menu entre 1280 et 1536 px : ses rubriques se
- * chevauchaient. Plus étroits jusqu'à 2xl.
+ * naturelle, ne laissaient pas assez de place au menu : ses rubriques passaient sur deux lignes ou
+ * recouvraient le formulaire. Ils restent donc étroits, et les lignes plus serrées, pour que le
+ * formulaire garde de l'air au-dessus et au-dessous de lui sans grandir la barre.
  */
 export default function LoginForm({ compact = false }: { compact?: boolean } = {}): JSX.Element {
   const [sessionError, setSessionError] = useState<string | null>(null);
@@ -125,7 +126,7 @@ export default function LoginForm({ compact = false }: { compact?: boolean } = {
         void form.handleSubmit(() => startTransition(() => formAction(formData)))(e);
       }}
       noValidate
-      className="flex flex-col gap-4"
+      className={`flex flex-col ${compact ? "gap-2" : "gap-4"}`}
     >
       <div className="flex items-start gap-2">
         <FormRow
@@ -141,7 +142,7 @@ export default function LoginForm({ compact = false }: { compact?: boolean } = {
               data-tour="auth.login.email"
               placeholder="Adresse e-mail"
               autoComplete="email"
-              className={`border rounded bg-card px-2 py-1 ${compact ? "w-40 2xl:w-auto" : ""}`}
+              className={`border rounded bg-card px-2 py-1 ${compact ? "w-36 min-[1440px]:w-40" : ""}`}
             />
           )}
         />
@@ -158,7 +159,7 @@ export default function LoginForm({ compact = false }: { compact?: boolean } = {
               data-tour="auth.login.password"
               placeholder="Mot de passe"
               autoComplete="current-password"
-              className={`bg-card px-2 py-1 pr-9 ${compact ? "w-40 2xl:w-auto" : ""}`}
+              className={`bg-card px-2 py-1 pr-9 ${compact ? "w-40" : ""}`}
             />
           )}
         />
@@ -181,7 +182,7 @@ export default function LoginForm({ compact = false }: { compact?: boolean } = {
         type="submit"
         data-tour="auth.login.submit"
         disabled={isPending || state.status === "success"}
-        className="px-4 py-2 rounded bg-brand text-brand-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+        className={`${compact ? "py-1.5" : "py-2"} px-4 rounded bg-brand text-brand-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60`}
       >
         {isPending ? "Connexion…" : "Se connecter"}
       </button>

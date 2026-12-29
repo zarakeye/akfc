@@ -33,6 +33,8 @@ Une entrée est un **lien**, un **menu** à sous-liens, ou l'entrée spéciale *
 
 Cette liste alimente **deux rendus**. À partir de 1 280 pixels de large (`xl`), une barre horizontale ; en dessous, un bouton « burger » qui ouvre un panneau plein écran. Les deux parcourent `NAV_ENTRIES` : un lien ajouté à la liste apparaît des deux côtés, sans risque de l'oublier dans l'un.
 
+La barre est la plus serrée pour un visiteur : le formulaire de connexion y tient à côté du menu. Le texte des rubriques (`NAV_TITLE`) grandit donc par paliers, à 1 280, 1 440 puis 1 800 pixels, et reste toujours sur une ligne. Avant d'allonger un libellé ou d'ajouter une rubrique, vérifier la barre déconnecté, à 1 280 et 1 440 pixels.
+
 <DocsTable columnsJson='["","Barre (≥ xl)","Panneau (< xl)"]' rowsJson='[["Sous-menus","Ouverts au survol, ou au clavier par leur titre (plus loin, chapitre « L’accessibilité »).","Ouverts à l’appui, par un bouton."],["Connexion et menu du membre","À droite de la barre.","En pied de panneau."],["Cloches","À droite de la barre.","Toujours visibles dans la barre réduite, hors du panneau."],["Fermeture","—","Bouton, touche Échap, appui sur le fond ou sur un lien."]]' />
 
 Le panneau n'existe pas seulement par manque de place. Le survol n'existe pas sur un écran tactile : dans la barre, les sous-menus y étaient inaccessibles. Le panneau les ouvre à l'appui. Les cloches, elles, restent hors du panneau : leur intérêt est d'être vues sans qu'on les cherche.
@@ -80,7 +82,7 @@ L’état actif se **voit** : gras, souligné (`NAV_ACTIVE`). Il doit aussi s’
   language="tsx"
   filepath="apps/web/src/features/app-shell/Header.tsx"
   filename="Header.tsx"
-  snippetStart="const linkClass = `${NAV_GLOW} whitespace-nowrap text-lg font-bold 2xl:text-[20px] ${isActive(entry) ? NAV_ACTIVE :"
+  snippetStart="const linkClass = `${NAV_GLOW} ${NAV_TITLE} ${isActive(entry) ? NAV_ACTIVE :"
   snippetLead="1"
   snippetEnd="(fin du bloc)"
   snippetHighlight="5"
