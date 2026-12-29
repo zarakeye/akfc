@@ -1,0 +1,16 @@
+// La démo dans GitHub Codespaces : une machine par visiteur, sur son compte GitHub, sans carte bancaire.
+// Lien : https://codespaces.new/zarakeye/akfc?devcontainer_path=.devcontainer%2Fdemo%2Fdevcontainer.json
+{
+  "name": "Démo AKFC",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": { "moby": false }
+  },
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  // Un seul port pour tout : le site, ses fichiers et la boîte mail (infra/codespaces/Caddyfile).
+  "forwardPorts": [8080],
+  "portsAttributes": { "8080": { "label": "Site AKFC (démo)", "onAutoForward": "silent" } },
+  "otherPortsAttributes": { "onAutoForward": "ignore" },
+  // Dans le terminal visible, à chaque ouverture : prépare la démo, ou la relance après une pause.
+  "postAttachCommand": "bash infra/codespaces/demo.sh"
+}

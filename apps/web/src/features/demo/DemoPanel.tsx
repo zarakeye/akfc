@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore, useTransition, type JSX } from "react";
-import { Clock, FlaskConical, Mail, UserRound, X } from "lucide-react";
+import { FlaskConical, Mail, UserRound, X } from "lucide-react";
 
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "#features/demo/demoAccounts.ts";
 import { DemoTours, ROLE_BADGE } from "#features/demo/DemoTours.tsx";
@@ -13,15 +13,6 @@ import { tourStore } from "#features/tours/tour.store.ts";
 import { switchDemoAccountAction } from "#features/demo/switchDemoAccount.action.ts";
 import type { DemoInfo } from "#features/demo/demoInfo.ts";
 
-// L'horloge : une valeur par seconde. Côté serveur, pas d'heure (pas de compte à rebours rendu).
-function subscribeClock(listener: () => void): () => void {
-  const timer = window.setInterval(listener, 1000);
-  return () => window.clearInterval(timer);
-}
-const readClock = (): number => Math.floor(Date.now() / 1000) * 1000;
-const noClock = (): number | null => null;
-
-/** « 47:05 », « 0:42 » : le temps restant, minutes et secondes. */
 /**
  * Le type de la session ouverte, en clair : ce que flotte la pastille à côté du panneau replié.
  * Le nom du compte n'y figure pas : le site l'affiche déjà partout où il sert.
@@ -50,17 +41,10 @@ function SessionBadge({ role, known }: { role: Exclude<DemoRole, "parent">; know
   );
 }
 
-function formatRemaining(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  const minutes = Math.floor(total / 60);
-  const seconds = total % 60;
-  return `${minutes}:${String(seconds).padStart(2, "0")}`;
-}
-
 /**
- * Le panneau de la démo, posé sur toutes les pages quand DEMO_MODE=1 : le temps qui reste, le
- * compte connecté, « Me connecter en tant que… », les parcours, et la boîte mail de la démo. Replié, il n'est
- * qu'une pastille en bas à gauche ; son état (ouvert, fermé) est retenu par le navigateur.
+ * Le panneau de la démo, posé sur toutes les pages quand DEMO_MODE=1 : le compte connecté,
+ * « Me connecter en tant que… », les parcours, et la boîte mail de la démo. Replié, il n'est qu'une
+ * pastille en bas à gauche ; son état (ouvert, fermé) est retenu par le navigateur.
  */
 export function DemoPanel({ info, currentEmail }: { info: DemoInfo; currentEmail: string | null }): JSX.Element {
   // Le panneau n'existe que dans la démo : il le signale aux fichiers d'exemple (demoMode.ts).
@@ -72,14 +56,10 @@ export function DemoPanel({ info, currentEmail }: { info: DemoInfo; currentEmail
     () => false,
   );
   const open = useSyncExternalStore(subscribeOpen, readOpen, () => true) && !touring;
-  const now = useSyncExternalStore<number | null>(subscribeClock, readClock, noClock);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const toggle = writeOpen;
 
-  const remaining = info.endsAt !== null && now !== null ? info.endsAt - now : null;
-  const ended = remaining !== null && remaining <= 0;
-  const late = remaining !== null && remaining < 5 * 60 * 1000;
   // Le compte connecté : celui de la session côté navigateur, qui suit une connexion faite par le
   // formulaire (un tuto guidé) sans rechargement ; à défaut, celui du rendu serveur.
   const status = useSessionStore((st) => st.status);
@@ -97,14 +77,6 @@ export function DemoPanel({ info, currentEmail }: { info: DemoInfo; currentEmail
     });
   };
 
-  const timer =
-    remaining === null ? null : (
-      <span className={`inline-flex items-center gap-1 tabular-nums ${late ? "text-warning" : ""}`}>
-        <Clock className="h-3.5 w-3.5" aria-hidden />
-        {ended ? "terminée" : formatRemaining(remaining)}
-      </span>
-    );
-
   if (!open) {
     // Un compte connecté hors de la liste (une personne du décor) : « Autre compte », en neutre.
     const role: Exclude<DemoRole, "parent"> = current?.key ?? "visiteur";
@@ -118,7 +90,6 @@ export function DemoPanel({ info, currentEmail }: { info: DemoInfo; currentEmail
       >
         <FlaskConical className="h-4 w-4" aria-hidden />
         Démo
-        {timer}
       </button>
       <SessionBadge role={role} known={current !== null || !email} />
       </div>
@@ -135,24 +106,15 @@ export function DemoPanel({ info, currentEmail }: { info: DemoInfo; currentEmail
           <FlaskConical className="h-4 w-4" aria-hidden />
           Démo d&apos;AKFC
         </span>
-        <span className="flex items-center gap-3">
-          {timer}
-          <button
-            type="button"
-            onClick={() => toggle(false)}
-            className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-            aria-label="Replier le panneau"
-          >
-            <X className="h-4 w-4" aria-hidden />
-          </button>
-        </span>
+        <button
+          type="button"
+          onClick={() => toggle(false)}
+          className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          aria-label="Replier le panneau"
+        >
+          <X className="h-4 w-4" aria-hidden />
+        </button>
       </header>
-
-      {ended && (
-        <p className="mx-4 mt-3 rounded-md bg-warning-muted px-3 py-2 text-warning">
-          L&apos;heure est écoulée : rechargez l&apos;onglet Killercoda pour une nouvelle session.
-        </p>
-      )}
 
       <section className="px-4 py-3">
         <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Connecté en tant que</h2>

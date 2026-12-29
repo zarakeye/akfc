@@ -47528,7 +47528,7 @@
       [
        [
         "<DemoPanel>",
-        "apps/web/src/features/demo/DemoPanel.tsx:65"
+        "apps/web/src/features/demo/DemoPanel.tsx:49"
        ],
        [
         "switchDemoAccountAction",
@@ -47604,7 +47604,7 @@
       [
        [
         "<DemoPanel>",
-        "apps/web/src/features/demo/DemoPanel.tsx:65"
+        "apps/web/src/features/demo/DemoPanel.tsx:49"
        ],
        [
         "switchDemoAccountAction",
@@ -47632,7 +47632,7 @@
       [
        [
         "<DemoPanel>",
-        "apps/web/src/features/demo/DemoPanel.tsx:65"
+        "apps/web/src/features/demo/DemoPanel.tsx:49"
        ],
        [
         "switchDemoAccountAction",

@@ -1,6 +1,6 @@
 ---
 title: "Une démo en ligne, gratuite"
-description: "La sandbox, ouverte à n’importe qui depuis un lien, sans rien installer, sans coût et sans aucune donnée réelle : ce qu’une démo demande à un hébergeur et ce que Killercoda en donne, un scénario de deux scripts, un paquet de photos sans vraies personnes, un site qui sait qu’il est en démo, ce qu’on simule faute de boîte mail et d’horloge, des parcours guidés que le visiteur fait lui-même, et un test qui les rejoue tous."
+description: "La sandbox, ouverte à n’importe qui depuis un lien, sans rien installer, sans coût et sans aucune donnée réelle : ce qu’une démo demande à un hébergeur et ce que GitHub Codespaces en donne, une porte d’entrée unique devant la sandbox, un paquet de photos sans vraies personnes, un site qui sait qu’il est en démo, ce qu’on simule faute de boîte mail et de temps, des parcours guidés que le visiteur fait lui-même, et un test qui les rejoue tous."
 section: "Infrastructure et déploiement"
 order: 3
 prerequis:
@@ -12,59 +12,85 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** Une commande lance le site entier, avec des comptes connus et des images déjà construites ; trois variables le font répondre ailleurs que sur `localhost`.
 
-La sandbox suppose encore que le visiteur a Docker, un terminal, et l’envie de s’en servir. Un recruteur qui ouvre un CV n’a rien de tout cela : il a un lien, et quelques minutes. Ce chapitre raconte comment nous avons fait de la sandbox une **démo en ligne** — un lien, et le site complet, à lui seul, pour une heure — sans payer d’hébergement, sans exposer aucune donnée réelle, et sans que rien de ce que fait le visiteur n’atteigne la production.
+La sandbox suppose encore que le visiteur a Docker, un terminal, et l’envie de s’en servir. Un recruteur qui ouvre un CV n’a rien de tout cela : il a un lien, et quelques minutes. Ce chapitre raconte comment nous avons fait de la sandbox une **démo en ligne** — un lien, et le site complet, à lui seul — sans payer d’hébergement, sans exposer aucune donnée réelle, et sans que rien de ce que fait le visiteur n’atteigne la production.
 
 ## Ce que le visiteur doit trouver 🎯
 
-Nous nous sommes fixé cinq exigences, et tout le reste en découle :
+Nous nous sommes fixé six exigences, et tout le reste en découle :
 
 - **un lien**, rien à installer ;
+- **rien à payer**, et aucune carte bancaire à donner ;
 - **le site complet**, pas une maquette : la médiathèque, les droits à l’image, les demandes au club, le panneau de contrôle ;
 - **une démo à lui seul** : ce qu’il crée, renomme ou supprime ne se voit chez personne d’autre, et le visiteur suivant repart d’une démo neuve ;
 - **aucune donnée réelle** : ni nom d’adhérent, ni photo où l’on reconnaîtrait quelqu’un ;
 - **rien vers la production** : ni sa base, ni son stockage, ni ses secrets, ni son serveur.
 
-La troisième exigence décide de l’hébergement. Une démo partagée par tous les visiteurs, sur une machine qui reste allumée, montrerait à chacun ce que le précédent a cassé ; pire, n’importe qui pourrait y publier une image sur une galerie publique, sous le nom du club. Il faut une machine **par visiteur**, créée à l’ouverture et détruite à la fin.
+L’exigence d’une démo à lui seul décide de l’hébergement. Une démo partagée par tous les visiteurs, sur une machine qui reste allumée, montrerait à chacun ce que le précédent a cassé ; pire, n’importe qui pourrait y publier une image sur une galerie publique, sous le nom du club. Il faut une machine **par visiteur**, créée à l’ouverture et jetée ensuite.
 
 ## Ce qu’une démo demande à un hébergeur
 
 La sandbox fixe le contrat. Il lui faut :
 
-<DocsTable columnsJson='["Besoin", "Pourquoi"]' rowsJson='[["Linux, avec Docker et son plugin compose", "La sandbox est un fichier compose (chapitre précédent)."], ["Environ 4 Go de mémoire", "Postgres, le stockage, Mailpit, puis le site ; le seed, au démarrage, est le moment le plus gourmand."], ["Une adresse publique par port", "Le navigateur du visiteur atteint le site (3010), le stockage (9000, pour les URL signées) et Mailpit (8025)."], ["Le droit de télécharger", "Les images sur GHCR, le paquet de photos sur GitHub."], ["Une machine jetable", "La troisième exigence : une par visiteur, détruite à la fin."]]' />
+<DocsTable columnsJson='["Besoin", "Pourquoi"]' rowsJson='[["Linux, avec Docker et son plugin compose", "La sandbox est un fichier compose (chapitre précédent)."], ["Environ 4 Go de mémoire", "Postgres, le stockage, Mailpit, puis le site ; le seed, au démarrage, est le moment le plus gourmand."], ["Des adresses que le navigateur atteint", "Celle du site, celle du stockage (pour les URL signées) et celle de Mailpit."], ["Le droit de télécharger", "Les images sur GHCR, le paquet de photos sur GitHub."], ["Une machine jetable", "Une par visiteur, qui ne sert à personne d’autre."], ["Un accès sans paiement", "Ni abonnement, ni carte bancaire « pour vérification »."]]' />
 
-Notre serveur de production remplirait les quatre premières lignes, pas la dernière : il porte aussi d’autres backends, et nous n’y lançons pas des conteneurs pour des inconnus. **Killercoda** remplit les cinq. C’est une plateforme de travaux pratiques : un *scénario*, décrit dans un dépôt GitHub, ouvre pour chaque visiteur une machine virtuelle neuve (ici `ubuntu-4GB`), avec un terminal et des pages d’explication à côté, et la supprime à la fin de la session. Chaque port de la machine a une adresse publique, du type `https://<identifiant>-3010.<serveur>.killercoda.com`.
+Notre serveur de production remplirait presque tout, sauf la machine jetable : il porte aussi d’autres backends, et nous n’y lançons pas des conteneurs pour des inconnus. **GitHub Codespaces** remplit tout. C’est un environnement de développement en ligne : à partir d’un dépôt, GitHub ouvre pour chaque visiteur une machine virtuelle neuve, avec un éditeur de code dans le navigateur, et un terminal. Un lien suffit :
 
-C’est gratuit, sans limite sur le nombre de visiteurs. En échange, le visiteur paie trois choses, et la démo les annonce :
+```txt
+https://codespaces.new/zarakeye/akfc?devcontainer_path=.devcontainer%2Fdemo%2Fdevcontainer.json
+```
 
-- **un compte Killercoda**, gratuit, à créer avant de lancer le scénario ;
-- **quelques minutes d’attente** : chaque machine neuve télécharge les images et remplit sa base ;
-- **une heure**, au plus, par session (en offre gratuite) ; il peut en relancer une autre, sans limite par jour.
+La machine est créée **sur le compte GitHub du visiteur**, et compte sur son quota gratuit. Nous ne payons rien, quel que soit le nombre de visiteurs. Voici ce que cela lui demande :
 
-Killercoda limite aussi, à court terme, la fréquence des démarrages, et demande un CAPTCHA quand beaucoup de visiteurs arrivent de la même adresse IP — toute une équipe qui teste depuis un même bureau, par exemple.
+<DocsTable columnsJson='["Ce que le visiteur donne", "Ce qu’il faut savoir"]' rowsJson='[["Un compte GitHub", "Gratuit, sans moyen de paiement. Presque tous les développeurs en ont un ; une personne des ressources humaines, rarement."], ["Quelques minutes d’attente", "GitHub crée la machine, puis elle télécharge les images et remplit sa base : 219 secondes pour cette seconde partie, lors du premier essai."], ["Un peu de son quota", "60 heures par mois sur une machine à deux cœurs, avec un compte gratuit. Sans moyen de paiement enregistré, GitHub bloque au-delà du quota, il ne facture pas."], ["Une machine à supprimer", "Elle s’arrête après 30 minutes sans activité, et GitHub la supprime après 30 jours d’arrêt. D’ici là, elle occupe son quota de stockage : le terminal lui rappelle de la supprimer."]]' />
+
+La démo a d’abord tourné sur une plateforme de travaux pratiques, Killercoda. Fin 2026, celle-ci demandait une carte bancaire à tout nouveau compte, « pour vérification », sans rien débiter. Peu importe le débit : quelqu’un qui découvre un projet ne sort pas sa carte. La sandbox, elle, n’a presque pas changé : seuls les quelques fichiers qui l’adaptent à l’hébergeur ont été remplacés.
 
 <Callout type="insight">
-Un hébergeur de démo se choisit sur l’isolement autant que sur le prix : une machine par visiteur, c’est une démo qu’on peut laisser casser.
+Un hébergeur de démo se choisit sur l’isolement et sur ce qu’il demande au visiteur, autant que sur le prix. Et comme ses conditions changent, ce qui dépend de lui tient dans un dossier à part.
 </Callout>
 
-## Le scénario : deux scripts et trois pages
+## Quatre fichiers devant la sandbox
 
-Un scénario Killercoda est un dossier : un `index.json` qui le décrit (titre, étapes, machine), une page Markdown par étape, et deux scripts lancés à l’ouverture. Le nôtre vit dans le monorepo, dans `infra/killercoda/akfc-demo/`, à côté du code qu’il lance : nous le modifions et le relisons avec le reste. Killercoda, lui, lit un dépôt public à part, `zarakeye/akfc-killercoda`, qui n’en contient que la copie :
+La sandbox du chapitre précédent resservait telle quelle. Quatre fichiers l’adaptent à Codespaces :
 
-<DocsTable columnsJson='["Fichier", "Rôle"]' rowsJson='[["index.json", "Le titre, les étapes, et la machine : ubuntu-4GB."], ["intro.md, step1.md, finish.md", "Les pages : ce qui se prépare, comment ouvrir le site et avec quels comptes, et la fin."], ["background.sh", "Lancé à l’ouverture, sans être affiché : prépare la machine et démarre la sandbox."], ["foreground.sh", "Le terminal que voit le visiteur : il attend que la démo soit prête, et le dit."]]' />
+<DocsTable columnsJson='["Fichier", "Rôle"]' rowsJson='[[".devcontainer/demo/devcontainer.json", "La machine : Ubuntu, Docker, deux cœurs et 8 Go, un seul port transmis, et le script à lancer."], ["infra/codespaces/demo.sh", "Le démarrage, dans le terminal que voit le visiteur, puis l’adresse à ouvrir."], ["docker-compose.sandbox.codespaces.yml", "Ajoute à la sandbox une porte d’entrée, le service gateway."], ["infra/codespaces/Caddyfile", "Les règles de cette porte : qui reçoit quoi, et sous quelle adresse."]]' />
 
-`scripts/publier-scenario-killercoda.sh` copie le dossier dans un clone du dépôt publié et y commite ; le `git push`, avec ses identifiants, reste à faire à la main. Et le workflow `.github/workflows/killercoda.yml` compare, sur `main`, les deux copies : il échoue tant que la copie publiée diffère, pour rappeler qu’il reste à publier. C’est un workflow à part, et pas un job de la CI : un scénario pas encore publié ne doit pas bloquer la construction des images, qui attend une CI réussie.
+Le fichier `devcontainer.json` est dans un sous-dossier, `demo`, et pas à la racine de `.devcontainer/` : le dépôt pourra avoir un jour un environnement pour y développer, sans le mélanger avec la démo. C’est ce que désigne `devcontainer_path`, dans le lien.
 
-Tout le travail est dans `background.sh` :
+`postAttachCommand` lance `demo.sh` à chaque ouverture, donc aussi quand le visiteur revient après une pause :
 
 <CodeWalkthrough
   language="bash"
-  filepath="infra/killercoda/akfc-demo/background.sh"
-  filename="background.sh"
-  title="infra/killercoda/akfc-demo/background.sh"
-  stepsJson='[{"title": "Tout dans les logs", "body": "Le script tourne sans terminal : personne ne verrait ses messages. `exec` redirige d’un coup toute sa sortie, erreurs comprises, vers `/tmp/akfc-setup.log`. Quand la démo ne démarre pas, c’est la première chose à lire (`tail -30 /tmp/akfc-setup.log`, dans le terminal de la session).", "scope": "1-3", "focus": "3-3"}, {"title": "La fin de la session, et l’attente", "body": "L’heure de fin est calculée tout de suite : maintenant, plus une heure, en secondes depuis 1970. Le script écrit ensuite le petit programme que lancera le terminal visible : des points toutes les cinq secondes, jusqu’à ce qu’un fichier dise « prêt » (`/tmp/akfc-ready`) ou « échec » (`/tmp/akfc-failed`). Les deux scripts ne se parlent que par ces fichiers.", "scope": "4-17", "focus": "5-5"}, {"title": "Le plugin compose, absent", "body": "La machine de Killercoda a Docker, mais pas `docker compose`. Le script télécharge le plugin officiel pour l’architecture de la machine (`uname -m`), dans le dossier où Docker cherche ses plugins. `set -x`, juste avant, recopie chaque commande dans les logs.", "scope": "18-31", "focus": "25-25"}, {"title": "Le dépôt, sans git", "body": "La machine n’a besoin que des fichiers compose du dépôt, pas de son historique : l’archive de `main`, téléchargée et décompressée sur place. `demo-data/` reste vide : le paquet de photos viendra par son adresse.", "scope": "33-36", "focus": "35-35"}, {"title": "Les adresses de Killercoda", "body": "`/etc/killercoda/host` contient l’adresse publique de la machine, avec `PORT` à la place du port. `sed` en tire celle du site, du stockage et de Mailpit : ce sont les variables du chapitre précédent, lues par le fichier compose. `AKFC_BIND=0.0.0.0`, parce que le proxy de Killercoda joint la machine de l’extérieur. Restent l’adresse du paquet de photos, celle des images, et l’heure de fin.", "scope": "38-45", "focus": "40-40"}, {"title": "Les images, pas la construction", "body": "Le second fichier compose remplace la construction par le téléchargement des images publiées sur GHCR : construire prendrait plus de temps que la session n’en laisse.", "scope": "47-47", "focus": "47-47"}, {"title": "Prêt, ou pas", "body": "Le site répond-il ? Toutes les cinq secondes, pendant dix minutes au plus. Un code 200 ou une redirection, et le fichier « prêt » est posé ; au bout des dix minutes, le fichier « échec ». Le terminal du visiteur, qui guettait l’un des deux, le lui dit.", "scope": "49-55", "focus": "52-52"}]'
+  filepath="infra/codespaces/demo.sh"
+  filename="demo.sh"
+  title="infra/codespaces/demo.sh"
+  stepsJson='[{"title": "Dans un Codespace, ou rien", "body": "`set -euo pipefail` arrête le script à la première erreur. `CODESPACE_NAME` est posée par GitHub ; ailleurs, le script s’arrête et renvoie à la sandbox locale.", "scope": "1-6", "focus": "6-6"}, {"title": "Une seule adresse", "body": "Codespaces donne à chaque port une adresse de la forme `<nom>-8080.app.github.dev`. Le script la compose, puis en tire celle du site, du stockage et de Mailpit : les trois variables du chapitre précédent, avec une seule et même origine. La section suivante dit pourquoi.", "scope": "8-11", "focus": "8-8"}, {"title": "Les images et les photos", "body": "Les images publiées sur GHCR, et le paquet de photos publié en release. Construire sur la machine du visiteur lui coûterait de longues minutes.", "scope": "12-13", "focus": "12-12"}, {"title": "Attendre Docker", "body": "La machine vient de démarrer : Docker peut ne pas encore répondre. Trente essais, un toutes les deux secondes.", "scope": "17-20", "focus": "20-20"}, {"title": "Trois fichiers compose", "body": "La sandbox, les images publiées à la place de la construction, puis la porte d’entrée. Chaque fichier complète le précédent. La sortie va dans un fichier : le visiteur voit des points, pas des centaines de lignes de téléchargement.", "scope": "22-25", "focus": "23-23"}, {"title": "Dire l’échec", "body": "`wait` rend le code de sortie de la commande lancée en arrière-plan. En cas d’échec, les dernières lignes utiles s’affichent, sans qu’il faille chercher où elles sont.", "scope": "26-28", "focus": "26-26"}, {"title": "Prêt quand le site répond", "body": "Des conteneurs démarrés ne font pas un site prêt. Le script interroge la porte d’entrée jusqu’à recevoir un code 200, pendant deux minutes au plus.", "scope": "29-34", "focus": "31-31"}, {"title": "Quoi faire maintenant", "body": "L’adresse, la boîte mail, le mot de passe, et le rappel de supprimer la machine.", "scope": "36-47", "focus": "41-41"}]'
 />
 
-Rien n’est construit sur la machine : elle télécharge des images déjà prêtes, un paquet déjà prêt, et lance. C’est ce qui tient le démarrage en quelques minutes.
+`up -d` est sans danger quand tout tourne déjà : il ne recrée que ce qui manque. Après une pause, la même commande relance les conteneurs, et le visiteur retrouve ce qu’il avait créé.
+
+## Une porte d’entrée unique
+
+La sandbox a trois adresses : le site, le stockage, la boîte mail. Dans Codespaces, deux choses l’empêchent de marcher ainsi.
+
+La première est que **les adresses sont privées**. Le navigateur n’est reconnu sur l’adresse d’un port qu’après l’avoir ouverte. Le visiteur ouvre celle du site. Les fichiers d’origine et les envois, qui passent directement du navigateur au stockage, viseraient une autre adresse : ils seraient refusés.
+
+La seconde est que **Codespaces change l’adresse annoncée au serveur**. Entre le navigateur et la machine, un relais remplace les en-têtes `Host` et `Origin` par `localhost`. Or deux protections s’appuient sur eux :
+
+- Next.js compare `Origin` à l’adresse du site avant d’exécuter une *server action*, pour refuser un formulaire envoyé depuis un autre site. Les deux ne correspondent plus : la connexion échoue, avec « Invalid Server Actions request » dans les logs ;
+- la signature d’une URL de stockage couvre l’adresse. Une adresse changée en route, et la signature est fausse.
+
+On pourrait rendre les ports publics et assouplir la protection de Next.js. Nous avons préféré ne toucher ni à l’une ni à l’autre : un petit serveur, Caddy, reçoit tout, remet la véritable adresse, et distribue.
+
+<CodeWalkthrough
+  language="txt"
+  filepath="infra/codespaces/Caddyfile"
+  filename="Caddyfile"
+  title="infra/codespaces/Caddyfile"
+  stepsJson='[{"title": "Un relais local", "body": "Pas de certificat à obtenir (`auto_https off`) : GitHub s’en charge devant la machine. Pas d’interface d’administration non plus.", "scope": "8-11", "focus": "10-10"}, {"title": "Remettre la véritable adresse", "body": "Un bloc réutilisable. `Host` et `X-Forwarded-Host` reprennent l’adresse publique, que `demo.sh` a donnée. `Origin` n’est corrigé que s’il valait `localhost` : la requête d’un autre site garde son origine, et reste refusée.", "scope": "13-18", "focus": "17-17"}, {"title": "Les fichiers, reconnus à leur signature", "body": "Une URL signée porte toujours le paramètre `X-Amz-Signature`. Le chemin n’aurait pas suffi : le stockage range tout sous `/documents/`, et le site a lui aussi une page `/documents`.", "scope": "21-27", "focus": "22-22"}, {"title": "La boîte mail", "body": "Mailpit répond sous `/mailpit` : `MP_WEBROOT`, dans le fichier compose, le lui dit.", "scope": "28-32", "focus": "28-28"}, {"title": "Tout le reste au site", "body": "L’image du site est celle de la production, sans aucun réglage pour Codespaces.", "scope": "33-37", "focus": "34-34"}]'
+/>
+
+👉 un seul port, une seule origine : rien à rendre public, et aucune protection à affaiblir
 
 ## Des données crédibles, et aucune vraie
 
@@ -89,21 +115,21 @@ Les photos ne suffisent pas. Un parcours guidé qui apprend à ranger une photo 
 
 L’image de la démo est l’image de production. Ce qui la distingue se lit **au lancement**, dans l’environnement que pose le fichier compose : `DEMO_MODE=1`. Le site en tire `IS_DEMO` (`apps/web/src/config/siteUrl.ts`) : aucune page n’est indexée par les moteurs de recherche, et le **panneau de la démo** s’affiche, en bas à gauche de chaque page.
 
-Le panneau a besoin de deux informations que seule la session connaît : l’heure de fin, et l’adresse de Mailpit vue par le navigateur.
+Le panneau a besoin d’une information que seule la machine connaît : l’adresse de Mailpit vue par le navigateur.
 
 <CodeWalkthrough
   language="ts"
   filepath="apps/web/src/features/demo/demoInfo.ts"
   filename="demoInfo.ts"
   title="apps/web/src/features/demo/demoInfo.ts"
-  stepsJson='[{"title": "Côté serveur seulement", "body": "`server-only` fait échouer la construction si un composant client importe ce fichier : les variables d’environnement du serveur ne partent pas dans le JavaScript du navigateur.", "scope": "1-3", "focus": "1-1"}, {"title": "Lues au lancement, pas à la construction", "body": "Next.js remplace `process.env.NEXT_PUBLIC_…` par sa valeur **au moment de la construction**. Lues par une variable intermédiaire (`runtimeEnv`), comme `SITE_URL` dans `siteUrl.ts` et le mailer, ces variables restent lues au lancement : une même image sert toutes les sessions, chacune avec son heure de fin.", "scope": "5-12", "focus": "12-12"}, {"title": "Hors démo, rien", "body": "`null` hors démo : le panneau ne s’affiche pas, et le site de production n’en sait rien.", "scope": "16-17", "focus": "17-17"}, {"title": "Une fin, ou pas de compte à rebours", "body": "`DEMO_ENDS_AT` est posée par le scénario Killercoda, en secondes. Absente, comme dans une sandbox lancée en local, elle donne `null` : pas de compte à rebours. L’adresse de Mailpit, elle, a une valeur par défaut, celle de la sandbox locale.", "scope": "18-23", "focus": "20-20"}]'
+  stepsJson='[{"title": "Côté serveur seulement", "body": "`server-only` fait échouer la construction si un composant client importe ce fichier : les variables d’environnement du serveur ne partent pas dans le JavaScript du navigateur.", "scope": "1-3", "focus": "1-1"}, {"title": "Lue au lancement, pas à la construction", "body": "Next.js remplace `process.env.NEXT_PUBLIC_…` par sa valeur **au moment de la construction**. Lue par une variable intermédiaire (`runtimeEnv`), comme `SITE_URL` dans `siteUrl.ts` et le mailer, `DEMO_MAIL_URL` reste lue au lancement : une même image sert toutes les démos, chacune à son adresse.", "scope": "5-9", "focus": "9-9"}, {"title": "Hors démo, rien", "body": "`null` hors démo : le panneau ne s’affiche pas, et le site de production n’en sait rien.", "scope": "13-14", "focus": "14-14"}, {"title": "Une adresse par défaut", "body": "Sans `DEMO_MAIL_URL`, l’adresse est celle de la sandbox locale. La barre oblique finale est retirée, pour qu’il n’y en ait jamais deux de suite.", "scope": "15-15", "focus": "15-15"}]'
 />
 
 Le panneau range les **parcours guidés** par famille : ceux qui montrent une fonction du site (la médiathèque, les groupes…) et ceux qui parlent à un métier (Lead Front, Backend, CTO, RSSI). Chaque parcours affiche le rôle dans lequel il se fait — un compte de la démo, un visiteur sans compte, ou le parent d’un mineur, qui n’a pas de compte —, et chaque étape aussi, avec un bouton qui connecte le bon compte. Chaque parcours renvoie enfin aux chapitres de cette documentation qui expliquent ce qu’il vient de montrer.
 
 ## Ce que la démo n’a pas, simulé
 
-Deux choses du vrai site n’existent pas dans une machine d’une heure. La première est une **boîte mail qui reçoit** : en production, le club relève la boîte `noreply@` et rattache chaque réponse d’un demandeur à sa demande <Cf vers="dev/membres/demandes" />. La sandbox n’a que Mailpit, qui capture les envois et n’en relève aucun. La seconde est le **temps** : le récapitulatif des demandes ouvertes part chaque matin, et personne n’attendra le matin.
+Deux choses du vrai site n’existent pas dans une machine jetable. La première est une **boîte mail qui reçoit** : en production, le club relève la boîte `noreply@` et rattache chaque réponse d’un demandeur à sa demande <Cf vers="dev/membres/demandes" />. La sandbox n’a que Mailpit, qui capture les envois et n’en relève aucun. La seconde est le **temps** : le récapitulatif des demandes ouvertes part chaque matin, et personne n’attendra le matin.
 
 Dans la démo seulement, la page d’une demande montre donc deux boutons : l’un fait répondre le demandeur par e-mail, l’autre fait répondre quelqu’un d’autre. La liste des demandes en montre un troisième, qui envoie le récapitulatif tout de suite. La réponse simulée n’a rien de simulé une fois construite :
 
@@ -163,19 +189,19 @@ Un parcours guidé qui se rejoue est aussi un test de bout en bout : il passe pa
 
 ## Ce qui ne touche jamais la production
 
-<DocsTable columnsJson='["Ce qui pourrait fuir", "Pourquoi ça ne fuit pas"]' rowsJson='[["La base, le stockage, les secrets de la production", "La démo a les siens, dans sa machine : ceux de la sandbox, publics par nature. Les images publiées ne contiennent aucun secret."], ["Le serveur", "Rien ne tourne dessus : chaque visiteur a une machine de Killercoda, détruite à la fin."], ["Les photos et les noms des adhérents", "Le paquet vient de la base de développement, aux visages retouchés ; les noms y sont remplacés ; les vidéos n’y sont pas."], ["Les e-mails", "Mailpit les capture tous ; aucun ne part vers une vraie boîte."], ["Les fonctions de démo", "Les procédures demoReply et demoRecap répondent « introuvable » hors DEMO_MODE."], ["Les moteurs de recherche", "DEMO_MODE : aucune page de la démo n’est indexée."]]' />
+<DocsTable columnsJson='["Ce qui pourrait fuir", "Pourquoi ça ne fuit pas"]' rowsJson='[["La base, le stockage, les secrets de la production", "La démo a les siens, dans sa machine : ceux de la sandbox, publics par nature. Les images publiées ne contiennent aucun secret."], ["Le serveur", "Rien ne tourne dessus : chaque visiteur a sa machine, sur son compte GitHub."], ["Les photos et les noms des adhérents", "Le paquet vient de la base de développement, aux visages retouchés ; les noms y sont remplacés ; les vidéos n’y sont pas."], ["Les e-mails", "Mailpit les capture tous ; aucun ne part vers une vraie boîte."], ["Les fonctions de démo", "Les procédures demoReply et demoRecap répondent « introuvable » hors DEMO_MODE."], ["Les moteurs de recherche", "DEMO_MODE : aucune page de la démo n’est indexée."]]' />
 
 ## Récapitulatif
 
-<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Où tourne la démo ?", "Sur Killercoda : une machine ubuntu-4GB par visiteur, détruite au bout d’une heure au plus."], ["Que coûte-t-elle au visiteur ?", "Un compte Killercoda gratuit, et quelques minutes de démarrage."], ["Où vit le scénario ?", "Dans infra/killercoda/akfc-demo, la source ; zarakeye/akfc-killercoda en est la copie publiée, vérifiée par killercoda.yml."], ["Que fait background.sh ?", "Installe compose, télécharge les fichiers du dépôt, tire de /etc/killercoda/host les adresses publiques, lance la sandbox avec les images publiées, et dit quand elle est prête."], ["D’où viennent les photos ?", "Du paquet de démo, fabriqué sur le Mac depuis la base de développement : visages retouchés, sans métadonnées, sans noms, sans vidéos."], ["Comment le site sait-il qu’il est en démo ?", "DEMO_MODE, lu au lancement ; DEMO_ENDS_AT et DEMO_MAIL_URL nourrissent le panneau."], ["Et sans boîte mail ni horloge ?", "Des boutons de démo qui construisent un vrai e-mail de réponse et le confient au vrai traitement, ou envoient le récapitulatif tout de suite."], ["Qui fait les gestes d’un parcours ?", "Le visiteur ; le curseur montre exactement où."], ["Comment sait-on que tous les parcours marchent ?", "pnpm e2e:demo les joue deux fois, comme un visiteur, à trois largeurs d’écran."]]' />
+<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Où tourne la démo ?", "Dans GitHub Codespaces : une machine par visiteur, sur son propre compte."], ["Que coûte-t-elle au visiteur ?", "Un compte GitHub gratuit, sans carte bancaire, et quelques minutes de démarrage."], ["Que fait demo.sh ?", "Compose l’adresse publique, lance la sandbox avec les images publiées et la porte d’entrée, attend que le site réponde, puis donne l’adresse."], ["Pourquoi une porte d’entrée ?", "Une seule adresse pour le site, les fichiers et la boîte mail, et des en-têtes Host et Origin remis à leur véritable valeur."], ["D’où viennent les photos ?", "Du paquet de démo, fabriqué sur le Mac depuis la base de développement : visages retouchés, sans métadonnées, sans noms, sans vidéos."], ["Comment le site sait-il qu’il est en démo ?", "DEMO_MODE, lu au lancement ; DEMO_MAIL_URL donne au panneau l’adresse de la boîte mail."], ["Et sans boîte mail ni horloge ?", "Des boutons de démo qui construisent un vrai e-mail de réponse et le confient au vrai traitement, ou envoient le récapitulatif tout de suite."], ["Qui fait les gestes d’un parcours ?", "Le visiteur ; le curseur montre exactement où."], ["Comment sait-on que tous les parcours marchent ?", "pnpm e2e:demo les joue deux fois, comme un visiteur, à trois largeurs d’écran."]]' />
 
 ## Ce que nous devons savoir expliquer
 
 Avant de passer à la suite, nous devrions pouvoir expliquer :
 
-- pourquoi une démo a besoin d’une machine par visiteur, et ce que Killercoda demande en échange ;
-- comment une même image d’application sait qu’elle est en démo, à quelle adresse elle répond, et quand sa session finit ;
-- pourquoi le scénario vit dans le monorepo alors que Killercoda le lit ailleurs, et comment les deux copies restent identiques ;
+- pourquoi une démo a besoin d’une machine par visiteur, et ce que GitHub Codespaces demande en échange ;
+- comment une même image d’application sait qu’elle est en démo, et à quelle adresse elle répond ;
+- pourquoi un formulaire et une URL signée échouent quand un relais change l’adresse, et ce que fait la porte d’entrée ;
 - d’où viennent les photos et les noms de la démo, et pourquoi aucun n’est réel ;
 - comment la démo montre la réponse par e-mail sans boîte mail, sans pour autant l’imiter ;
 - pourquoi le test des parcours clique à la position du curseur, et pas sur l’élément visé.

@@ -267,7 +267,7 @@ export const DEMO_TOURS: DemoTour[] = [
     steps: [
       { text: "La documentation des développeurs, intégrée au site", href: "/docs/dev" },
       { text: "Le compose de la sandbox, dans la doc", href: dev("infrastructure/la-sandbox"), tour: "demo.code.sandbox" },
-      { text: "Dans le terminal Killercoda : docker ps, puis docker compose logs seeder" },
+      { text: "Dans le terminal du Codespace : docker ps, puis docker logs akfc-seeder-1" },
     ],
     docs: [
       { label: "La sandbox", href: dev("infrastructure/la-sandbox") },

@@ -5,7 +5,7 @@
 #
 # Quoi : les deux images qui sortent du Dockerfile, `runner` (le site) et `migrator` (migrations
 # et seed), chacune pour deux architectures :
-#   - amd64 : Killercoda, les PC, les Mac Intel ;
+#   - amd64 : GitHub Codespaces, les PC, les Mac Intel ;
 #   - arm64 : les Mac Apple Silicon, un VM ARM (Oracle).
 # Chaque architecture se construit sur une machine de GitHub de la même architecture : pas
 # d'émulation, plusieurs fois plus lente. Puis un dernier job réunit les deux sous un même nom

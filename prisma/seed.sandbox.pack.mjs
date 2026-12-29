@@ -2,7 +2,7 @@
 // des groupes et des disciplines FICTIFS. Appelé par seed.sandbox.mjs ; idempotent.
 //
 // Le paquet (demo-pack.tar.gz, fait par `pnpm demo:pack` sur le Mac) est cherché :
-//   1. à l'adresse AKFC_DEMO_PACK_URL (une release GitHub, pour Killercoda) ;
+//   1. à l'adresse AKFC_DEMO_PACK_URL (une release GitHub, pour la démo en ligne) ;
 //   2. sinon dans /demo-data/demo-pack.tar.gz (le dossier demo-data/ du dépôt, monté en lecture).
 // Sans paquet, la sandbox démarre quand même, sans photos.
 //

@@ -1,0 +1,38 @@
+# La porte d'entrée de la démo dans Codespaces : une seule adresse pour le site, les fichiers et la
+# boîte mail.
+#
+# - Une adresse Codespaces est privée : chaque port a la sienne, et le navigateur n'y est reconnu
+#   qu'après l'avoir ouverte. Les fichiers échangés avec le stockage, sur un autre, seraient refusés.
+# - Codespaces présente le visiteur comme « localhost » (en-têtes Host et Origin). Next.js refuserait
+#   ses formulaires, et le stockage ses URL signées : la véritable adresse est remise ici.
+{
+	admin off
+	auto_https off
+}
+
+(public_address) {
+	header_up Host {$AKFC_PUBLIC_HOST}
+	header_up X-Forwarded-Host {$AKFC_PUBLIC_HOST}
+	header_up X-Forwarded-Proto https
+	header_up Origin "^https?://localhost(:[0-9]+)?$" "https://{$AKFC_PUBLIC_HOST}"
+}
+
+:8080 {
+	# Une URL signée mène au stockage ; sa signature la distingue de la page /documents du site.
+	@signed query X-Amz-Signature=*
+	handle @signed {
+		reverse_proxy storage:8333 {
+			import public_address
+		}
+	}
+	handle /mailpit* {
+		reverse_proxy mailpit:8025 {
+			import public_address
+		}
+	}
+	handle {
+		reverse_proxy app:3000 {
+			import public_address
+		}
+	}
+}

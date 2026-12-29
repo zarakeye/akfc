@@ -1,0 +1,18 @@
+# La sandbox dans GitHub Codespaces : une porte d'entrée unique devant le site, le stockage et
+# Mailpit. S'ajoute à docker-compose.sandbox.yml et docker-compose.sandbox.images.yml ; lancé par
+# infra/codespaces/demo.sh, qui donne les adresses.
+services:
+  gateway:
+    image: caddy:2.7-alpine
+    depends_on:
+      app:
+        condition: service_started
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      AKFC_PUBLIC_HOST: "${AKFC_PUBLIC_HOST:?AKFC_PUBLIC_HOST manquante : lancer infra/codespaces/demo.sh}"
+    volumes:
+      - ./infra/codespaces/Caddyfile:/etc/caddy/Caddyfile:ro
+  mailpit:
+    environment:
+      MP_WEBROOT: "/mailpit"
