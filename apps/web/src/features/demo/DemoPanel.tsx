@@ -41,13 +41,18 @@ function SessionBadge({ role, known }: { role: Exclude<DemoRole, "parent">; know
   );
 }
 
+/** Masqué quand la fenêtre est peu haute : un ordinateur portable, par exemple. */
+const SHORT_SCREEN_HIDDEN = "[@media(max-height:50rem)]:hidden";
+
 /**
  * Le panneau de la démo, posé sur toutes les pages quand DEMO_MODE=1 : le compte connecté,
  * « Me connecter en tant que… », les parcours, et la boîte mail de la démo. Replié, il n'est qu'une
  * pastille en bas à gauche ; son état (ouvert, fermé) est retenu par le navigateur.
  *
  * Le coin lui-même est au bouton « ? » des tutoriels (TourLauncher) : la pastille se met à sa droite,
- * le panneau au-dessus. Seule la liste des parcours défile : le reste demeure visible.
+ * le panneau au-dessus. Il s'arrête sous le header, dont la hauteur suit la largeur de l'écran (les
+ * trois `max-h`), pour ne jamais cacher le menu du site. Seule la liste des parcours défile ; sur un
+ * écran peu haut (`SHORT_SCREEN_HIDDEN`), les textes d'aide s'effacent pour lui laisser la place.
  */
 export function DemoPanel({ info, currentEmail }: { info: DemoInfo; currentEmail: string | null }): JSX.Element {
   // Le panneau n'existe que dans la démo : il le signale aux fichiers d'exemple (demoMode.ts).
@@ -102,7 +107,7 @@ export function DemoPanel({ info, currentEmail }: { info: DemoInfo; currentEmail
   return (
     <aside
       aria-label="Panneau de la démo"
-      className="fixed bottom-20 left-4 z-[60] flex max-h-[calc(100dvh-6rem)] w-96 max-w-[calc(100vw-2rem)] flex-col overflow-y-auto rounded-xl border border-border bg-popover text-sm text-popover-foreground shadow-2xl"
+      className="fixed bottom-20 left-4 z-[60] flex max-h-[calc(100dvh-14rem)] w-96 max-w-[calc(100vw-2rem)] xl:max-h-[calc(100dvh-16rem)] 2xl:max-h-[calc(100dvh-18rem)] flex-col overflow-y-auto rounded-xl border border-border bg-popover text-sm text-popover-foreground shadow-2xl"
     >
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-3">
         <span className="inline-flex items-center gap-2 font-semibold">
@@ -143,7 +148,7 @@ export function DemoPanel({ info, currentEmail }: { info: DemoInfo; currentEmail
                   }`}
                 >
                   <span className="block font-medium">{a.label}</span>
-                  <span className="block text-xs text-muted-foreground">{a.hint}</span>
+                  <span className={`block text-xs text-muted-foreground ${SHORT_SCREEN_HIDDEN}`}>{a.hint}</span>
                 </button>
               </li>
             );
@@ -173,7 +178,7 @@ export function DemoPanel({ info, currentEmail }: { info: DemoInfo; currentEmail
           <Mail className="h-4 w-4" aria-hidden />
           La boîte mail de la démo (Mailpit)
         </a>
-        <p className="mt-1 text-xs text-muted-foreground">Tous les e-mails envoyés par le site y arrivent.</p>
+        <p className={`mt-1 text-xs text-muted-foreground ${SHORT_SCREEN_HIDDEN}`}>Tous les e-mails envoyés par le site y arrivent.</p>
       </section>
     </aside>
   );
