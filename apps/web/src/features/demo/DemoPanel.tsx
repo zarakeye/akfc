@@ -45,6 +45,9 @@ function SessionBadge({ role, known }: { role: Exclude<DemoRole, "parent">; know
  * Le panneau de la démo, posé sur toutes les pages quand DEMO_MODE=1 : le compte connecté,
  * « Me connecter en tant que… », les parcours, et la boîte mail de la démo. Replié, il n'est qu'une
  * pastille en bas à gauche ; son état (ouvert, fermé) est retenu par le navigateur.
+ *
+ * Le coin lui-même est au bouton « ? » des tutoriels (TourLauncher) : la pastille se met à sa droite,
+ * le panneau au-dessus. Seule la liste des parcours défile : le reste demeure visible.
  */
 export function DemoPanel({ info, currentEmail }: { info: DemoInfo; currentEmail: string | null }): JSX.Element {
   // Le panneau n'existe que dans la démo : il le signale aux fichiers d'exemple (demoMode.ts).
@@ -81,7 +84,7 @@ export function DemoPanel({ info, currentEmail }: { info: DemoInfo; currentEmail
     // Un compte connecté hors de la liste (une personne du décor) : « Autre compte », en neutre.
     const role: Exclude<DemoRole, "parent"> = current?.key ?? "visiteur";
     return (
-      <div className="fixed bottom-4 left-4 z-[60] flex items-center gap-3">
+      <div className="fixed bottom-4 left-20 z-[60] flex h-12 items-center gap-3">
       <button
         type="button"
         onClick={() => toggle(true)}
@@ -99,9 +102,9 @@ export function DemoPanel({ info, currentEmail }: { info: DemoInfo; currentEmail
   return (
     <aside
       aria-label="Panneau de la démo"
-      className="fixed bottom-4 left-4 z-[60] flex max-h-[calc(100dvh-2rem)] w-96 max-w-[calc(100vw-2rem)] flex-col overflow-y-auto rounded-xl border border-border bg-popover text-sm text-popover-foreground shadow-2xl"
+      className="fixed bottom-20 left-4 z-[60] flex max-h-[calc(100dvh-6rem)] w-96 max-w-[calc(100vw-2rem)] flex-col overflow-y-auto rounded-xl border border-border bg-popover text-sm text-popover-foreground shadow-2xl"
     >
-      <header className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-4 py-3">
         <span className="inline-flex items-center gap-2 font-semibold">
           <FlaskConical className="h-4 w-4" aria-hidden />
           Démo d&apos;AKFC
@@ -116,17 +119,15 @@ export function DemoPanel({ info, currentEmail }: { info: DemoInfo; currentEmail
         </button>
       </header>
 
-      <section className="px-4 py-3">
-        <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Connecté en tant que</h2>
-        <p className="inline-flex items-center gap-2">
-          <UserRound className="h-4 w-4 text-muted-foreground" aria-hidden />
-          {current ? current.label : email ? email : "visiteur (non connecté)"}
+      <section className="shrink-0 px-4 py-3">
+        <p className="mb-3 flex items-center gap-2">
+          <UserRound className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+          <span>
+            Connecté en tant que : <strong>{current ? current.label : email ? email : "visiteur (non connecté)"}</strong>
+          </span>
         </p>
-      </section>
-
-      <section className="border-t border-border px-4 py-3">
         <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Me connecter en tant que…</h2>
-        <ul className="flex flex-col gap-1.5">
+        <ul className="grid grid-cols-2 gap-1.5">
           {DEMO_ACCOUNTS.map((a) => {
             const active = a.email === email;
             return (
@@ -135,7 +136,7 @@ export function DemoPanel({ info, currentEmail }: { info: DemoInfo; currentEmail
                   type="button"
                   disabled={pending || active}
                   onClick={() => switchTo(a.key)}
-                  className={`w-full rounded-md border px-3 py-2 text-left transition ${
+                  className={`flex h-full w-full flex-col rounded-md border px-2.5 py-1.5 text-left transition ${
                     active
                       ? "border-success bg-success-muted"
                       : "border-border hover:border-ring hover:bg-muted disabled:opacity-60"
@@ -154,12 +155,15 @@ export function DemoPanel({ info, currentEmail }: { info: DemoInfo; currentEmail
         </p>
       </section>
 
-      <section className="border-t border-border px-4 py-3">
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Parcours</h2>
-        <DemoTours onSwitch={switchTo} currentKey={current?.key ?? null} pending={pending} />
+      <section className="flex min-h-36 flex-col border-t border-border pt-3">
+        <h2 className="mb-2 shrink-0 px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Parcours</h2>
+        {/* La barre de défilement est toujours visible : macOS la cache d'ordinaire, et la suite de la liste avec. */}
+        <div className="mr-1 min-h-0 overflow-y-auto pl-4 pr-2 pb-3 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-muted-foreground/60 [&::-webkit-scrollbar]:w-2">
+          <DemoTours onSwitch={switchTo} currentKey={current?.key ?? null} pending={pending} />
+        </div>
       </section>
 
-      <section className="border-t border-border px-4 py-3">
+      <section className="shrink-0 border-t border-border px-4 py-3">
         <a
           href={info.mailUrl}
           target="_blank"
