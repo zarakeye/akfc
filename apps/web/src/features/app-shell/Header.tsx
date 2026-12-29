@@ -160,7 +160,7 @@ export default function Header({
                 <UserMenu />
               </div>
             )
-            : <LoginForm compact />
+            : <HeaderLoginForm compact />
           }
         </Suspense>
       </div>
@@ -294,7 +294,7 @@ export default function Header({
                 connexion ne tient pas dans une barre de téléphone. */}
             <div className="mt-6 border-t border-gray-700 pt-6">
               <Suspense fallback={<div className="text-white">Chargement...</div>}>
-                {user ? <UserMenu variant="panel" /> : <LoginForm />}
+                {user ? <UserMenu variant="panel" /> : <HeaderLoginForm />}
               </Suspense>
             </div>
           </div>
@@ -354,6 +354,15 @@ function BarMenu({
           </Link>
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Le bandeau est noir dans les deux thèmes : son formulaire garde donc toujours les couleurs sombres. */
+function HeaderLoginForm({ compact }: { compact?: boolean }) {
+  return (
+    <div className="dark text-foreground">
+      <LoginForm compact={compact} />
     </div>
   );
 }
