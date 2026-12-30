@@ -39,7 +39,7 @@ définis en v1 :
 
 | `type`             | Forme du contenu                              | Renderer attendu            |
 | -------------------- | --------------------------------------------- | --------------------------- |
-| `tiptap`           | ProseMirror JSON (opaque pour le contrat)     | HTML enrichi, RSC           |
+| `tiptap`           | ProseMirror JSON (liste blanche, `richText.ts`) | HTML enrichi, RSC           |
 | `image-gallery`    | Liste de `{ mediaId, caption? }`+`layout` | Galerie d'images            |
 | `audio-collection` | Liste de `{ mediaId, title? }`              | Lecteur audio multi-piste   |
 | `document-list`    | Liste de `{ mediaId, label? }`              | Liste de liens télécharg. |
@@ -53,10 +53,9 @@ définis en v1 :
 Les blocs média stockent un `mediaId` (cuid stable de `MediaAsset`),
 **jamais** un `fullPath` ni une URL.
 
-Pourquoi : un asset peut être renommé ou déplacé à l'intérieur de
-`published` sans casser la page qui le référence — le `mediaId` reste
-stable, c'est `MediaAsset.publicId` / `MediaAsset.fullPath` qui se
-mettent à jour côté DB lors d'un rename Cloudinary.
+Pourquoi : un fichier peut être renommé ou déplacé dans la médiathèque
+sans casser la page qui le référence. Le `mediaId` reste stable ; c'est
+`MediaAsset.fullPath` qui change en base.
 
 La résolution `mediaId → URL` se fait au moment du rendu, via une query
 batch côté serveur, et n'apparaît jamais dans le composite persisté.
@@ -87,8 +86,9 @@ contre les références fantômes au moment où le contrat évolue.
 
 ### Cas particulier : ProseMirror
 
-Le contenu d'un bloc `tiptap` est traité comme opaque par le schema
-(`Record<string, unknown>`). L'extracteur le traverse récursivement
+Le contenu d'un bloc `tiptap` est validé par `richTextContentSchema`
+(`richText.ts`), une liste blanche de nœuds, de marques et
+d'attributs. L'extracteur, lui, le traverse récursivement
 pour trouver les nodes `library-image` (introduits par l'extension
 TipTap du builder — cf. sous-chantier 3) et collecter leurs
 `attrs.mediaId`.
@@ -109,9 +109,9 @@ puisse importer deux versions côte-à-côte si jamais on écrit un
 migrateur :
 
 ```ts
-import { pageContentSchemaV1 } from '@contracts/page/blocks.v1'
-import { pageContentSchemaV2 } from '@contracts/page/blocks.v2'
-import { migrate as migrateV1toV2 } from '@contracts/page/migrate.v1ToV2'
+import { pageContentSchemaV1 } from '@akfc/contracts/page/blocks.v1.ts'
+import { pageContentSchemaV2 } from '@akfc/contracts/page/blocks.v2.ts'
+import { migrate as migrateV1toV2 } from '@akfc/contracts/page/migrate.v1ToV2.ts'
 ```
 
 ### Quand créer une v2
@@ -148,7 +148,7 @@ Créer une nouvelle version si :
 
 ```
                    ┌──────────────────────────┐
-                   │  @contracts/page         │
+                   │  @akfc/contracts/page    │
                    │                          │
                    │  - pageBlockSchemaV1     │
                    │  - pageContentSchemaV1   │
@@ -169,7 +169,6 @@ Créer une nouvelle version si :
 
 Le builder, le backend et le renderer ne se parlent jamais directement.
 Ils partagent uniquement ce contrat. C'est la même discipline appliquée
-à `@contracts/storage` (un contrat agnostique consommé par des adapters
-concrets) ou `@contracts/cloudinary/tree.contract.v1` (un contrat
-versionné consommé par un mapper). Le composite de page rejoue ce motif
+à `@akfc/contracts/storage` (un contrat agnostique consommé par des adapters
+concrets). Le composite de page rejoue ce motif
 sur un nouveau terrain.

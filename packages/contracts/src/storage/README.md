@@ -1,4 +1,4 @@
-# `@contracts/storage`
+# `@akfc/contracts/storage`
 
 Contrat agnostique des adapters de stockage du finder.
 

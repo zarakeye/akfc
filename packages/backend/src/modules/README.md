@@ -1,118 +1,36 @@
-# 📦 Backend Architecture – README (Version Formation)
+# `modules/` : un dossier par domaine
 
-## 🎯 Objectif
+Chaque dossier porte un domaine de l'application : `posts`, `galleries`, `imageConsent`, `storage`, `tickets`… Ce qui sert à tous vit à côté, dans `src/` : `trpc/` (le contexte et les procédures), `lib/` (sessions, sécurité), `email/` et `prisma.ts`.
 
-Ce backend est structuré pour :
-- comprendre facilement le code
-- apprendre une architecture scalable
-- séparer clairement les responsabilités
+## Dans un module
 
----
+- **`router.ts`** : les procédures tRPC du domaine. Une procédure contrôle l'accès, valide l'entrée avec Zod, puis agit. Quand le travail est court, il reste là (`posts/`).
+- **`*.service.ts`** : la logique métier, dès qu'elle grossit ou qu'elle sert à plusieurs endroits. Le nom du fichier dit ce qu'il fait : `submitTicket.service.ts`, `resolveMoveIntent.service.ts`.
+- **`*.test.ts`** et **`*.int.test.ts`** : les tests unitaires, et les tests d'intégration sur une vraie base.
 
-## 🧱 Structure globale
-
-```
-src/
-├── email/
-├── lib/
-├── mappers/
-├── middlewares/
-├── modules/
-├── trpc/
-├── types/
-├── prisma.ts
-```
-
----
-
-## 🧠 Philosophie
-
-### 1. Modules = logique métier
-Chaque dossier dans `modules/` correspond à un domaine :
-- auth
-- users
-- cloudinary
-- etc.
-
-### 2. Infrastructure
-- `trpc/` → expose l’API
-- `lib/` → outils partagés
-
-### 3. Services transverses
-- `email/`
-- `mappers/`
-
----
-
-## 📦 Exemple : module auth
+Exemple, le module `auth` :
 
 ```
 auth/
-├── router.ts
-├── getSessionFromRequest.ts
-├── services/
-│   ├── auth.service.ts
-│   └── passwordReset.service.ts
+├── router.ts                  # connexion, déconnexion, mot de passe oublié…
+├── getSessionFromRequest.ts   # qui fait cette requête ?
+└── services/
 ```
 
-### Rôles
-
-- `router.ts` → point d’entrée
-- `services/` → logique métier
-- `getSessionFromRequest.ts` → gestion session
-
----
-
-## 🧩 Règles importantes
-
-### ✅ À faire
-
-- garder les routers simples
-- mettre la logique dans services
-- organiser progressivement (pas trop tôt)
-
-### ❌ À éviter
-
-- logique métier dans router
-- duplication de code
-- mélange des responsabilités
-
----
-
-## 🔁 Flow complet
+## Le trajet d'une requête
 
 ```
-Client
- → router tRPC
-   → validation (Zod)
-   → service métier
-     → DB / API
- → réponse
+navigateur
+  → procédure tRPC : accès, puis validation de l'entrée (Zod)
+    → service, si la logique le demande
+      → base (Prisma) ou stockage (S3)
+  → réponse typée
 ```
 
----
+## Les règles
 
-## 🧠 Ce qu’il faut retenir
+- Les schémas partagés avec l'interface vivent dans `packages/contracts`, pas ici.
+- Le contrôle d'accès a lieu ici, toujours. L'écran peut masquer un bouton ; il ne protège rien.
+- Un module n'est découpé que quand il en a besoin.
 
-- Zod protège les entrées
-- tRPC structure les routes
-- les services contiennent la vraie logique
-- l’architecture est modulaire
-
----
-
-## 🎓 Pourquoi cette architecture est pédagogique
-
-Elle permet de comprendre :
-
-- où écrire quoi
-- comment découper un backend
-- comment évoluer sans casser le code
-
----
-
-## 🚀 Étape suivante
-
-- ajouter des rôles et permissions
-- renforcer les middlewares
-- documenter chaque module
+La documentation du projet détaille tout cela, dans `apps/web/content/docs/dev/api`.
