@@ -25,7 +25,7 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** Dans la bibliothèque, un administrateur sélectionne, renomme, déplace par une fenêtre, publie et jette. Chaque geste passe par le serveur, et le finder relit ce qui a changé.
 
-« Déplacer… » demande d’ouvrir une fenêtre et de redescendre l’arborescence jusqu’à la destination. Or le dossier visé est souvent déjà sous les yeux, dans l’arbre, dans la grille ou dans le fil d’Ariane. Faire glisser les fichiers dessus est plus direct. Ce geste soulève quatre questions :
+« Déplacer… » demande d’ouvrir une fenêtre et de redescendre l’arborescence jusqu’à la destination. Or le dossier visé est souvent déjà sous les yeux : dans l’arbre, dans la grille, dans le fil d’Ariane, ou ouvert au centre. Faire glisser les fichiers dessus est plus direct. Ce geste soulève quatre questions :
 
 1. **Transporter.** Comment savoir, au moment du dépôt, ce qu’on a saisi ?
 2. **Cibler.** Quels éléments acceptent un dépôt, et comment le montrent-ils ?
@@ -125,10 +125,11 @@ Le contenu d’un `DataTransfer` peut venir d’une autre page, qui aurait emplo
 
 ## Les cibles
 
-Trois sortes d’éléments acceptent un dépôt :
+Quatre sortes d’éléments acceptent un dépôt :
 
 - les **dossiers de l’arbre** ;
 - les **dossiers de la grille**, dans ses trois vues (vignettes, liste, tableau) ;
+- le **panneau central** lui-même (`GridDropZone`), pour le dossier qu’il affiche : le fond, et les fichiers déjà là ;
 - les **segments du fil d’Ariane**, la feuille comprise <Cf vers="dev/finder/la-grille-le-tri-la-recherche" /> : on peut ramener des fichiers d’un autre dossier dans celui qu’on regarde.
 
 Toutes suivent le même schéma, porté par un seul hook, `useFolderDropTarget(chemin, { enabled })`. Il rend un état (`isDragOver`, pour la surbrillance) et quatre gestionnaires à poser sur l’élément ; en lecture seule, ou pour un fichier, il n’en rend aucun :
@@ -145,7 +146,7 @@ Toutes suivent le même schéma, porté par un seul hook, `useFolderDropTarget(c
 />
 
 1. **`dragenter` et `dragover`** : si ce n’est pas un glisser du finder, on ne fait rien. Sinon, on accepte (`preventDefault`), on arrête la propagation pour que le dossier parent ne s’allume pas aussi, et on règle `dropEffect` et la surbrillance.
-2. **`dragleave`** arrive aussi quand le pointeur passe sur un **enfant** de la cible (une icône, le libellé). On l’ignore tant que l’élément rejoint (`relatedTarget`) relève de la même cible ; sinon la surbrillance clignoterait. Dans l’arbre, un sous-dossier est **dans** le bloc de son parent mais forme une autre cible : le parent s’éteint alors.
+2. **`dragleave`** arrive aussi quand le pointeur passe sur un **enfant** de la cible (une icône, le libellé). On l’ignore tant que l’élément rejoint (`relatedTarget`) relève de la même cible ; sinon la surbrillance clignoterait. Dans l’arbre, un sous-dossier est **dans** le bloc de son parent mais forme une autre cible : le parent s’éteint alors. Et comme un glisser annulé par Échap peut finir sans `dragleave`, une cible allumée écoute aussi `dragend`.
 3. **`drop`** : la section « Déposer ».
 
 Il reste une difficulté. La surbrillance devrait dire si le dépôt est permis, mais une cible ne peut pas lire le paquet avant le dépôt (règle 2 du navigateur). Le fantôme, lui, a reçu les éléments au départ. Les cibles lui posent donc la question :
@@ -163,7 +164,7 @@ Il reste une difficulté. La surbrillance devrait dire si le dépôt est permis,
 
 La surbrillance et le badge du fantôme appliquent ainsi la même règle, et ne peuvent pas se contredire.
 
-Enfin, chaque cible porte un attribut `data-finder-drop-path` qui contient son chemin. Le fantôme le lit pour savoir ce qu’il survole (section « Le fantôme »). L’attribut va sur l’élément qui reçoit les gestionnaires, pas ailleurs : dans l’arbre, c’est tout le bloc du dossier, contenu compris. Survoler un fichier d’un dossier ouvert, c’est viser ce dossier.
+Enfin, chaque cible porte un attribut `data-finder-drop-path` qui contient son chemin. Le fantôme le lit pour savoir ce qu’il survole (section « Le fantôme »). L’attribut va sur l’élément qui reçoit les gestionnaires, pas ailleurs : dans l’arbre, c’est tout le bloc du dossier, contenu compris. Survoler un fichier d’un dossier ouvert, c’est viser ce dossier. Le panneau central suit la même règle, et un dossier de la grille, qui porte son propre attribut, passe devant lui.
 
 ## Qui décide qu’un dépôt est permis
 
@@ -294,7 +295,7 @@ Les zones d’envoi des formulaires gèrent leurs fichiers et annulent ce compor
 
 ## Récapitulatif
 
-<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Quelle bibliothèque ?", "Aucune : l’API Drag and Drop du navigateur."], ["Qu’emporte-t-on ?", "La sélection si l’élément saisi en fait partie, sinon lui seul ; chemins, identifiants, types."], ["Comment reconnaître un glisser du finder ?", "Un type MIME à lui, puis une validation du contenu au dépôt."], ["Où peut-on déposer ?", "Sur un dossier de l’arbre ou de la grille, ou sur un segment du fil d’Ariane : un seul hook, un seul dépôt."], ["Comment une cible sait-elle si le dépôt est permis, sans lire le paquet ?", "Elle demande au fantôme, qui a reçu les éléments au départ."], ["Qui décide ?", "L’absurde et l’inutile dans le navigateur ; les droits et le métier sur le serveur."], ["Déposer sur la corbeille ?", "La même confirmation que le menu, puis le même chemin."], ["Glisser publie-t-il ?", "Jamais : seul media.setStatus change un statut."], ["Pourquoi un fantôme impératif ?", "Il bouge à chaque dragover : un rendu React par mouvement serait du travail pour rien."], ["Un fichier du bureau lâché à côté d’une zone d’envoi ?", "Rien : une garde sur window annule l’ouverture du fichier par le navigateur."]]' />
+<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Quelle bibliothèque ?", "Aucune : l’API Drag and Drop du navigateur."], ["Qu’emporte-t-on ?", "La sélection si l’élément saisi en fait partie, sinon lui seul ; chemins, identifiants, types."], ["Comment reconnaître un glisser du finder ?", "Un type MIME à lui, puis une validation du contenu au dépôt."], ["Où peut-on déposer ?", "Sur un dossier de l’arbre ou de la grille, sur le panneau central, ou sur un segment du fil d’Ariane : un seul hook, un seul dépôt."], ["Comment une cible sait-elle si le dépôt est permis, sans lire le paquet ?", "Elle demande au fantôme, qui a reçu les éléments au départ."], ["Qui décide ?", "L’absurde et l’inutile dans le navigateur ; les droits et le métier sur le serveur."], ["Déposer sur la corbeille ?", "La même confirmation que le menu, puis le même chemin."], ["Glisser publie-t-il ?", "Jamais : seul media.setStatus change un statut."], ["Pourquoi un fantôme impératif ?", "Il bouge à chaque dragover : un rendu React par mouvement serait du travail pour rien."], ["Un fichier du bureau lâché à côté d’une zone d’envoi ?", "Rien : une garde sur window annule l’ouverture du fichier par le navigateur."]]' />
 
 ## Ce que nous devons savoir expliquer
 

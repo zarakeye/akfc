@@ -22,7 +22,7 @@
  * `media.setStatus`).
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FileAdapter } from '@akfc/contracts/finder/index.ts';
 import { APP_ROOT } from '@akfc/config/app.ts';
 import { useFinderStore } from '#features/finder-core/state/useFinderStore.ts';
@@ -97,6 +97,16 @@ export function useFolderDropTarget(
   >;
 } {
   const [isDragOver, setIsDragOver] = useState(false);
+
+  // Un glisser annulé (Échap) finit sans `drop`, et parfois sans `dragleave` : la cible resterait
+  // allumée.
+  useEffect(() => {
+    if (!isDragOver) return;
+    const turnOff = () => setIsDragOver(false);
+    window.addEventListener('dragend', turnOff);
+    return () => window.removeEventListener('dragend', turnOff);
+  }, [isDragOver]);
+
   if (!options.enabled) return { isDragOver: false, handlers: {} };
 
   return {

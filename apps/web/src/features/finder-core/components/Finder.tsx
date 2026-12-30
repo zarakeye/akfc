@@ -34,6 +34,7 @@ import PreviewPanel from "#features/finder-core/components/PreviewPanel.tsx";
 import { FinderReadOnlyContext } from "#features/finder-core/state/FinderReadOnlyContext.ts";
 import { useIsBreakpoint } from "#hooks/use-is-breakpoint.ts";
 import FinderTree from "#features/finder-core/components/FinderTree.tsx";
+import { GridDropZone } from "#features/finder-core/components/GridDropZone.tsx";
 import GridItem from "#features/finder-core/components/GridItem.tsx";
 import StatusFilterBar from "#features/finder-core/components/StatusFilterBar.tsx";
 // Le dialogue de `trash-view`, celui dont `EmptyBinButton` se sert déjà.
@@ -835,8 +836,10 @@ export default function Finder({
                 </div>
               )}
 
-              <div
-                className="p-4 overflow-auto flex-1"
+              <GridDropZone
+                folderPath={currentPath}
+                enabled={!readOnly}
+                adapter={adapter}
                 onClick={handleVoidClick}
                 onContextMenu={(e) => {
                   e.preventDefault();
@@ -1047,7 +1050,7 @@ export default function Finder({
                     })}
                   </div>
                 )}
-              </div>
+              </GridDropZone>
             </>
           )}
         </Panel>
