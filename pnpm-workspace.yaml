@@ -2,5 +2,25 @@ packages:
   - apps/*
   - packages/*
 
-ignoredBuiltDependencies:
-  - sharp
+# Versions imposées à tout l'arbre. Deux copies de @tiptap/pm cassaient l'éditeur de texte.
+overrides:
+  '@tiptap/pm': 3.34.0
+  '@tiptap/core': 3.34.0
+  '@tailwindcss/typography>postcss-selector-parser': ^6.1.6
+
+# Dépendances qui voudraient lancer un script à leur installation : pnpm exige une réponse pour
+# chacune. Aucune n'en a besoin ici (le client Prisma est généré par notre script postinstall).
+allowBuilds:
+  '@heroui/shared-utils': false
+  '@parcel/watcher': false
+  '@prisma/client': false
+  '@prisma/engines': false
+  esbuild: false
+  prisma: false
+  sharp: false
+  unrs-resolver: false
+
+# pnpm n'installe pas un paquet publié depuis moins d'un jour : le temps qu'une version piégée soit
+# repérée et retirée. Nos propres bibliothèques n'ont pas à attendre.
+minimumReleaseAgeExclude:
+  - '@zarakeye/*'

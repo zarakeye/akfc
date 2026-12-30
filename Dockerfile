@@ -21,7 +21,11 @@ FROM node:${NODE_VERSION}-slim AS base
 RUN apt-get update \
   && apt-get install -y --no-install-recommends openssl ca-certificates \
   && rm -rf /var/lib/apt/lists/*
-RUN corepack enable
+# Corepack à une version connue : avant la 0.34.5, il ne sait pas lancer pnpm 12.
+RUN npm install -g corepack@0.34.5 && corepack enable
+# Les dépendances viennent de l'étape deps : pnpm ne doit ni les revérifier ni les réinstaller avant
+# chaque commande, et surtout pas au moment d'une migration en production.
+ENV pnpm_config_verify_deps_before_run=false
 WORKDIR /app
 
 # ─── Dépendances ──────────────────────────────────────────────────────────

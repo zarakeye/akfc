@@ -29,7 +29,7 @@ Chaque dossier de `apps/` et de `packages/` qui contient un `package.json` est u
 
 <Arbre racine="akfc/" texte="
 package.json                        # la racine : les scripts, l'outillage, le client Prisma
-pnpm-workspace.yaml                 # la liste des paquets
+pnpm-workspace.yaml                 # la liste des paquets, et les réglages de pnpm
 apps/web/package.json               # @akfc/web : l'application Next.js
 packages/backend/package.json       # @akfc/backend : routeurs tRPC, services, accès base
 packages/config/package.json        # @akfc/config : la configuration partagée
@@ -171,17 +171,32 @@ Ajouter une dépendance se fait avec `pnpm --filter <paquet> add <dépendance>` 
 
 ### Forcer une version : overrides
 
-Deux bibliothèques peuvent demander deux versions différentes d'une même dépendance. Pour l'éditeur de texte, deux copies de `@tiptap/pm` dans l'arbre cassaient l'éditeur : chacune croyait être la seule. Le champ `pnpm.overrides` impose une version unique à tout l'arbre :
+Deux bibliothèques peuvent demander deux versions différentes d'une même dépendance. Pour l'éditeur de texte, deux copies de `@tiptap/pm` dans l'arbre cassaient l'éditeur : chacune croyait être la seule. Le réglage `overrides` impose une version unique à tout l'arbre :
 
-```json
-// package.json (extrait)
-"pnpm": {
-  "overrides": {
-    "@tiptap/pm": "3.27.3",
-    "@tiptap/core": "3.27.3"
-  }
-},
+```yaml
+# pnpm-workspace.yaml (extrait)
+overrides:
+  '@tiptap/pm': 3.34.0
+  '@tiptap/core': 3.34.0
 ```
+
+Jusqu'à pnpm 10, ces réglages vivaient dans le champ `pnpm` du `package.json`. Depuis la version 11, ce champ n'est plus lu : tout est dans `pnpm-workspace.yaml`.
+
+### Se protéger d'un paquet piégé
+
+Installer un paquet, c'est faire entrer le code de quelqu'un d'autre. Deux réglages du même fichier limitent le risque :
+
+```yaml
+# pnpm-workspace.yaml (extrait)
+allowBuilds:
+  esbuild: false
+  prisma: false
+minimumReleaseAgeExclude:
+  - '@zarakeye/*'
+```
+
+- **`allowBuilds`** : certaines dépendances veulent lancer un script à leur installation, donc exécuter du code sur la machine. pnpm exige une réponse pour chacune, et l'installation échoue tant qu'il en manque une. Ici, toutes sont à `false` : le projet fonctionne sans. À l'ajout d'une dépendance qui en réclame un, `pnpm approve-builds` pose la question.
+- **L'âge minimum** : pnpm n'installe pas une version publiée depuis moins d'un jour, le temps qu'une version piégée soit repérée et retirée. `minimumReleaseAgeExclude` en dispense nos propres bibliothèques, comme `@zarakeye/react-table`.
 
 ### Le package.json de la racine et ses scripts
 
@@ -195,7 +210,7 @@ Deux bibliothèques peuvent demander deux versions différentes d'une même dép
   fullFileTitle="Voir le fichier complet"
 />
 
-La racine n'est pas un paquet comme les autres : elle n'a ni `imports` ni `exports`, aucun code ne l'importe. Elle porte ce qui vaut pour tout le dépôt : `packageManager` (la version de pnpm, lue par corepack), les forçages de version (`pnpm.overrides`), l'outillage, et surtout les **scripts**.
+La racine n'est pas un paquet comme les autres : elle n'a ni `imports` ni `exports`, aucun code ne l'importe. Elle porte ce qui vaut pour tout le dépôt : `packageManager` (la version de pnpm, lue par corepack), l'outillage, et surtout les **scripts**.
 
 Le champ `scripts` donne un nom court aux commandes du projet. `pnpm dev` lance le script `dev` du `package.json` du dossier courant. Voici les seize scripts de la racine, dans l'ordre du fichier :
 

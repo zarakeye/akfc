@@ -9,7 +9,8 @@ import fs from "node:fs";
 
 const lock = fs.readFileSync("pnpm-lock.yaml", "utf8");
 // Lockfile v9 : « packages: » décrit chaque version une fois ; « snapshots: » liste les copies installées.
-const snapshots = lock.slice(lock.indexOf("\nsnapshots:"));
+// Le dernier « snapshots: » : depuis pnpm 11, un premier document décrit pnpm lui-même, avant celui du projet.
+const snapshots = lock.slice(lock.lastIndexOf("\nsnapshots:"));
 const copies = [...new Set([...snapshots.matchAll(/^ {2}next@([^:]+):$/gm)].map((m) => m[1]))];
 if (copies.length !== 1) {
   console.error(`✗ Next.js : ${copies.length} copie(s) dans pnpm-lock.yaml (une seule attendue) :`);

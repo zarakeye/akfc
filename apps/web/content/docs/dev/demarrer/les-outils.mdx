@@ -16,7 +16,7 @@ Avant la première ligne de code, il faut une poignée d'outils sur la machine. 
 
 ## Ce que chaque outil apporte
 
-<DocsTable columnsJson='["Outil", "Version", "Ce qu’il fait pour le projet"]' rowsJson='[["Git", "récente", "Garder l’historique du code, enregistrer chaque étape (un commit), revenir en arrière, partager le dépôt avec le serveur."], ["Node.js", "22, épinglée dans .nvmrc", "Exécuter le JavaScript hors du navigateur : Next.js, les scripts, les outils. La même version que l’image de production."], ["nvm", "0.40", "Installer Node.js dans le dossier personnel, et passer d’une version à l’autre selon le projet."], ["pnpm", "10.24, via corepack", "Installer les bibliothèques et relier entre eux les paquets du monorepo. La version est épinglée dans package.json."], ["Docker", "Docker Desktop (macOS, Windows), Docker Engine (Linux)", "Faire tourner, sans les installer sur la machine, la base PostgreSQL, le stockage et la boîte mail de développement ; puis construire l’image qui part en production."], ["VS Code", "récente", "Écrire le code, avec TypeScript, ESLint et Prisma qui signalent les erreurs pendant la frappe."], ["pgAdmin (facultatif)", "récente", "Regarder les tables et les lignes de la base de développement, et y lancer une requête SQL."]]' />
+<DocsTable columnsJson='["Outil", "Version", "Ce qu’il fait pour le projet"]' rowsJson='[["Git", "récente", "Garder l’historique du code, enregistrer chaque étape (un commit), revenir en arrière, partager le dépôt avec le serveur."], ["Node.js", "22, épinglée dans .nvmrc", "Exécuter le JavaScript hors du navigateur : Next.js, les scripts, les outils. La même version que l’image de production."], ["nvm", "0.40", "Installer Node.js dans le dossier personnel, et passer d’une version à l’autre selon le projet."], ["pnpm", "12.31, via corepack", "Installer les bibliothèques et relier entre eux les paquets du monorepo. La version est épinglée dans package.json."], ["Docker", "Docker Desktop (macOS, Windows), Docker Engine (Linux)", "Faire tourner, sans les installer sur la machine, la base PostgreSQL, le stockage et la boîte mail de développement ; puis construire l’image qui part en production."], ["VS Code", "récente", "Écrire le code, avec TypeScript, ESLint et Prisma qui signalent les erreurs pendant la frappe."], ["pgAdmin (facultatif)", "récente", "Regarder les tables et les lignes de la base de développement, et y lancer une requête SQL."]]' />
 
 ### Pourquoi Docker
 
@@ -164,11 +164,15 @@ Cette commande n'est écrite dans aucun fichier du dépôt pour le poste de dév
 À partir de Node.js 25, corepack n'est plus fourni avec Node. Le projet est sur Node 22, qui le fournit encore ; sur une version plus récente, on l'installe d'abord à part avec `npm install -g corepack`, puis `corepack enable` s'utilise de la même façon.
 </Callout>
 
+<Callout type="warning">
+Depuis sa version 12, pnpm n'est plus un programme JavaScript mais un exécutable, et un corepack antérieur à la 0.34.5 ne sait pas le lancer (« Cannot find module … pnpm.cjs »). `corepack --version` dit où l'on en est ; `npm install -g corepack@0.34.5` le met à jour. Si l'erreur persiste, c'est que le premier téléchargement, incomplet, est resté dans le cache : on supprime le dossier que le message cite.
+</Callout>
+
 Ce lanceur, à chaque appel, lit le champ `packageManager` du `package.json` le plus proche :
 
 ```json
 // package.json (extrait)
-"packageManager": "pnpm@10.24.0+sha512.01ff8ae71b4419903b65c60fb2dc9d34cf8bb6e06d03bde112ef38f7a34d6904c424ba66bea5cdcf12890230bf39f9580473140ed9c946fef328b6e5238a345a"
+"packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0"
 ```
 
 La première fois, il télécharge cette version exacte de pnpm, vérifie qu'elle correspond au hash qui suit `+sha512.`, puis l'exécute ; les fois suivantes, il la reprend dans son cache. Le champ ne s'écrit pas à la main : `corepack use pnpm@<version>` le remplit, hash compris. C'est ainsi qu'on change de version de pnpm pour tout le monde : un commit qui modifie cette ligne.
@@ -179,7 +183,7 @@ L'image de production procède de la même façon, au tout début de sa construc
 
 ```dockerfile
 # Dockerfile (extrait)
-RUN corepack enable
+RUN npm install -g corepack@0.34.5 && corepack enable
 ```
 
 Épingler la version garantit que tous les développeurs et le serveur produisent le même `pnpm-lock.yaml` pour les mêmes dépendances, et donc installent exactement les mêmes paquets.
