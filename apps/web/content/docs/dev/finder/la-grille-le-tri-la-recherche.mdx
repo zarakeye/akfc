@@ -40,9 +40,9 @@ Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune 
 
 Le panneau central montre le contenu du dossier courant de trois façons, au choix de l’utilisateur (le choix est une préférence gardée dans le navigateur) <Cf vers="dev/finder/le-store-du-finder" /> :
 
-<DocsTable columnsJson='["Vue", "Composant d’une ligne", "Pour quoi faire"]' rowsJson='[["Grille", "GridItem", "Reconnaître des photos à leur vignette."], ["Tableau", "FinderTableRow", "Comparer : colonnes nom, type, taille, date, expéditeur, triables d’un clic."], ["Liste compacte", "FinderCompactRow", "Voir beaucoup de noms d’un coup, sur un petit écran."]]' />
+<DocsTable columnsJson='["Vue", "Composant d’une ligne", "Pour quoi faire"]' rowsJson='[["Grille", "GridItem", "Reconnaître des photos à leur vignette."], ["Tableau", "FinderTableRow", "Comparer : colonnes nom, type, statut, taille."], ["Liste compacte", "FinderCompactRow", "Voir beaucoup de noms d’un coup, sur un petit écran."]]' />
 
-Trois vues, mais **une seule préparation**. Avant d’afficher quoi que ce soit, `Finder` construit la liste à montrer, en trois étapes enchaînées, chacune dans un `useMemo` :
+Trois vues, mais **une seule préparation**. Avant d’afficher quoi que ce soit, le hook `useGridContent` construit la liste à montrer, en trois étapes enchaînées :
 
 1. **les fichiers visibles** : le contenu du dossier, moins ce que le filtre du finder écarte (le sélecteur de médias ne garde que les images et les vidéos), moins ce que la lentille de statut écarte ;
 2. **la liste triée** : dossiers et fichiers visibles, triés selon le tri choisi ;
@@ -52,21 +52,36 @@ Les trois vues lisent ces mêmes groupes ; seule la façon de dessiner une ligne
 
 👉 la vue est une façon de dessiner, pas une façon de calculer
 
-### Ce que `useMemo` apporte ici
+### Ne pas retrier à chaque rendu
 
-`useMemo(calcul, dépendances)` garde le résultat d’un calcul tant que ses dépendances n’ont pas changé. Un tri de quelques centaines de fichiers n’est pas lent en soi ; mais `Finder` se redessine pour bien d’autres raisons (une sélection, un survol de glisser-déposer). Sans `useMemo`, chaque rendu retrierait tout, et, surtout, produirait un **nouveau tableau** : les composants qui le reçoivent croiraient la liste changée et se redessineraient aussi. Avec lui, le tableau garde son identité tant que le contenu, le filtre et le tri n’ont pas bougé.
+Un tri de quelques centaines de fichiers n’est pas lent en soi ; mais `Finder` se redessine pour bien d’autres raisons (une sélection, un survol de glisser-déposer). Si chaque rendu refaisait le calcul, il produirait surtout un **nouveau tableau** : les composants qui le reçoivent croiraient la liste changée et se redessineraient aussi.
+
+On écrirait d’ordinaire ce calcul dans un `useMemo(calcul, dépendances)`, qui garde le résultat tant que ses dépendances n’ont pas changé. Ici, le React Compiler s’en charge : il lit le code au moment de la compilation et ajoute lui-même cette mémoire.
+
+Il a toutefois ses limites, et c’est la raison d’être du hook. Les mêmes lignes, écrites au milieu des effets et des gestionnaires de `Finder`, n’étaient pas gardées en mémoire : nous l’avons vu en lisant le code qu’il produit. Isolées dans `useGridContent`, elles le sont. La sélection suit la même règle, dans `useSelectedNodes`.
+
+<CodeExample
+  language="ts"
+  filepath="apps/web/src/features/finder-core/hooks/useGridContent.ts"
+  filename="useGridContent.ts"
+  snippetStart="  const visibleFiles = filterVisibleFiles("
+  snippetEnd="  return { displayFolders, sortedItems"
+  snippetHighlight="1,4,7,9"
+  snippetTitle="Les trois étapes, sans useMemo"
+  fullFileTitle="Voir le fichier complet"
+/>
 
 ## La lentille de statut
 
 Un dossier contient des fichiers **en attente** (envoyés, pas encore validés) et des fichiers **publiés**. Le statut est une métadonnée de chaque fichier, pas un emplacement <Cf vers="dev/stockage/servir-un-fichier" section="Le cycle de vie d’un média" />. La lentille (« Tous », « En attente », « Validés ») permet de n’en voir qu’une sorte sans changer de dossier :
 
 <CodeExample
-  language="tsx"
-  filepath="apps/web/src/features/finder-core/components/Finder.tsx"
-  filename="Finder.tsx"
-  snippetStart="const visibleFiles = useMemo(() => {"
-  snippetEnd="  }, [files, fileFilter, statusFilter]);"
-  snippetHighlight="2,4"
+  language="ts"
+  filepath="apps/web/src/features/finder-core/utils/gridContent.ts"
+  filename="gridContent.ts"
+  snippetStart="export function filterVisibleFiles("
+  snippetEnd="(fin du bloc)"
+  snippetHighlight="6,8"
   snippetTitle="Le filtre du finder, puis la lentille"
   fullFileTitle="Voir le fichier complet"
 />
@@ -319,7 +334,7 @@ Chaque partie de l’écran a sa façon de ne pas faire attendre : l’arbre ré
 
 Avant de passer aux actions sur les fichiers, nous devrions pouvoir expliquer :
 
-- pourquoi trois vues partagent une seule préparation, et ce que `useMemo` y apporte ;
+- pourquoi trois vues partagent une seule préparation, et pourquoi elle vit dans un hook à part ;
 - ce que la lentille de statut cache, et ce qu’elle ne cache jamais ;
 - comment `sortNodes` copie, compare, inverse et départage ;
 - ce que font `numeric` et `sensitivity` dans un `Intl.Collator` ;

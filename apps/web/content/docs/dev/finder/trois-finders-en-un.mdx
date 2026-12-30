@@ -303,12 +303,12 @@ La première version de cette imbrication **fabriquait** des nœuds : pour chaqu
 Le second bug est venu d’un administrateur qui ouvrait « Mes espaces ». Dans la grille, chaque sous-espace apparaissait **deux fois**, avec un avertissement de React sur deux enfants de même clé (la `key`, qui permet à React de reconnaître chaque élément d’une liste d’un rendu à l’autre). Deux mécanismes imbriquaient les mêmes espaces : l’adapter des membres, et la transformation de la grille, active pour un administrateur. Pour un membre, `groupSpaceHierarchy` est vide : le bug ne se voyait pas. La transformation se retire désormais quand le finder est en lecture seule :
 
 <CodeExample
-  language="tsx"
-  filepath="apps/web/src/features/finder-core/components/Finder.tsx"
-  filename="Finder.tsx"
-  snippetStart="const displayFolders = useMemo(() => {"
-  snippetLines="5"
-  snippetHighlight="5"
+  language="ts"
+  filepath="apps/web/src/features/finder-core/hooks/useGridContent.ts"
+  filename="useGridContent.ts"
+  snippetStart="  const displayFolders = readOnly"
+  snippetLines="3"
+  snippetHighlight="2"
   snippetTitle="Une seule imbrication à la fois"
   fullFileTitle="Voir le fichier complet"
 />

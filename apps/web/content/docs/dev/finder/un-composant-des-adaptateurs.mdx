@@ -296,7 +296,7 @@ Le stockage dit **ce qui existe** ; la base dit **ce que c’est** : qui l’a e
   filename="useMediaAssetEnrichment.ts"
   snippetStart="export function useMediaAssetEnrichment(): void {"
   snippetEnd="(fin du bloc)"
-  snippetHighlight="15,65"
+  snippetHighlight="12,45,59"
   snippetTitle="useMediaAssetEnrichment"
   fullFileTitle="Voir le fichier complet"
 />
@@ -305,10 +305,10 @@ Pourquoi deux requêtes plutôt qu’une ? Parce qu’un réseau lent ou une bas
 
 Ce hook-ci, contrairement à l’adaptateur, utilise bien un hook tRPC (`trpc.media.getByPaths.useQuery`). Ce n’est pas une contradiction : il **est** un hook, appelé dans le corps de `Finder`, et il profite ainsi du cache de React Query. Une fiche lue il y a moins d’une minute (`staleTime: 60_000`) n’est pas redemandée quand on revient sur le dossier.
 
-Deux précautions évitent un travail inutile :
+Deux précautions :
 
-- **la clé `filePathsKey`** : la liste des chemins est jointe en une chaîne. Un tableau recréé à chaque rendu aurait une identité nouvelle à chaque fois, et relancerait l’effet pour rien ; une chaîne identique, non ;
-- **le test `hasNewData`** : si aucune fiche n’apporte de nouveauté (même date de création, même statut), le store n’est pas touché, et rien ne se redessine.
+- **le test `hasNewData`** : l’effet écrit `files`, dont il dépend ; il rejoue donc une fois après avoir écrit. Il constate alors que toutes les fiches sont déjà posées, et s’arrête. Sans ce test, il tournerait en boucle ;
+- **le statut du dossier passe devant celui de la fiche**. Après une publication, le finder relit le dossier, mais la fiche gardée en cache peut avoir une minute de retard : si elle l’emportait, le fichier reprendrait son ancien statut à l’écran.
 
 Le « quand » est une colonne que la table des fichiers n’avait pas encore : la **date de dépôt**, celle qu’affiche le finder et que suit le tri par date. Elle n’est pas `createdAt` : pour un fichier repris de l’ancien fournisseur, la ligne est récente, mais le dépôt, lui, date de bien avant ; la reprise y recopie la date d’origine.
 

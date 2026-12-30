@@ -1,6 +1,6 @@
 "use client";
 
-import React, { JSX, useCallback, useEffect, useMemo, useState } from "react";
+import React, { JSX, useEffect, useState } from "react";
 import {
   Group,
   Panel,
@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import type { FileAdapter, FinderNode } from "@akfc/contracts/finder/index.ts";
 import { APP_ROOT } from "@akfc/config/app.ts";
-import { trpc } from "#core/trpc/trpcClient.ts";
 
 import FinderBinRootView from "#features/finder-core/components/FinderBinRootView.tsx";
 import FinderViewModeSwitcher from "#features/finder-core/components/FinderViewModeSwitcher.tsx";
@@ -41,7 +40,6 @@ import StatusFilterBar from "#features/finder-core/components/StatusFilterBar.ts
 // En écrire un second serait la troisième façon de poser une question
 // dans ce projet.
 import ConfirmDialog from "#components/ui/ConfirmDialog.tsx";
-import { statusOf } from "#features/finder-core/utils/statusFolders.ts";
 import ContextMenu, {
   type ContextMenuItem,
 } from "#features/finder-core/components/ContextMenu.tsx";
@@ -49,11 +47,12 @@ import ContextMenu, {
 import { useNodeActions } from "#features/finder-core/hooks/useNodeActions.ts";
 import { useMediaAssetEnrichment } from "#features/finder-core/hooks/useMediaAssetEnrichment.ts";
 import { useFinderSearch } from "#features/finder-core/hooks/useFinderSearch.ts";
+import { useGridContent } from "#features/finder-core/hooks/useGridContent.ts";
+import { useSelectedNodes } from "#features/finder-core/hooks/useSelectedNodes.ts";
 
 import FinderSearchControl from "#features/finder-core/components/FinderSearchControl.tsx";
 import SearchResultsView from "#features/finder-core/components/SearchResultsView.tsx";
 
-import { sortNodes, groupNodes } from "#features/finder-core/utils/sortNodes.ts";
 import type { SortField } from "#features/finder-core/state/useFinderStore.ts";
 
 import {
@@ -72,10 +71,6 @@ import {
   type DragItem,
 } from "#features/finder-core/dnd/payload.ts";
 import StatusRadioGroup from "#features/finder-core/components/StatusRadioGroup.tsx";
-import {
-  buildNodePool,
-  resolveSelectedNodes,
-} from "#features/finder-core/utils/selectionNodes.ts";
 import { isProtectedEntityFolder } from "#features/finder-core/utils/spaceFolderKind.ts";
 
 /**
@@ -84,6 +79,37 @@ import { isProtectedEntityFolder } from "#features/finder-core/utils/spaceFolder
  * via devtools : `localStorage.removeItem('akfc:finder:layout')`.
  */
 const LAYOUT_STORAGE_KEY = "akfc:finder:layout";
+
+/** null si rien n'est enregistré, ou si c'est illisible (serveur, mode privé strict, JSON corrompu). */
+function readSavedLayout(): Layout | null {
+  try {
+    const saved = localStorage.getItem(LAYOUT_STORAGE_KEY);
+    return saved ? (JSON.parse(saved) as Layout) : null;
+  } catch {
+    return null;
+  }
+}
+
+function restoreLayout(group: ReturnType<typeof useGroupRef>["current"], layout: Layout): void {
+  try {
+    group?.setLayout(layout);
+  } catch {
+    // Disposition enregistrée avec d'autres panneaux : on garde celle par défaut.
+  }
+}
+
+/** Garde les largeurs, pas l'état replié : l'aperçu retrouve la sienne quand on le déplie. */
+function saveLayout({ tree, grid, preview }: Layout): void {
+  // En étroit, la grille est seule : rien à retenir, et surtout rien à écraser.
+  if (tree === undefined || preview === undefined) return;
+  const previewWidth = preview || readSavedLayout()?.preview || 0;
+  const layout = { tree, grid: grid + preview - previewWidth, preview: previewWidth };
+  try {
+    localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(layout));
+  } catch {
+    // Mode privé / quota dépassé : la disposition vaudra pour cette visite seulement.
+  }
+}
 
 /**
  * Replie le panneau d'aperçu au montage.
@@ -147,9 +173,7 @@ export default function Finder({
   readOnly = false,
 }: Props): JSX.Element {
   const {
-    folders,
     files,
-    contentCache,
     currentPath,
     setPath,
     selection,
@@ -169,9 +193,7 @@ export default function Finder({
     // Un objet recréé à chaque lecture : useShallow le compare champ par champ, et le finder ne
     // se redessine que si l'un de ces champs change (pas à chaque frappe dans la recherche).
     useShallow((s) => ({
-      folders: s.folders,
       files: s.files,
-      contentCache: s.contentCache,
       currentPath: s.currentPath,
       setPath: s.setPath,
       selection: s.selection,
@@ -204,7 +226,6 @@ export default function Finder({
   useFinderSearch();
 
   const searchActive = useFinderStore((s) => s.search.query.trim().length > 0);
-  const searchResults = useFinderStore((s) => s.search.results);
 
   const { deleteNodes, deleteLabel } = useNodeActions();
 
@@ -212,74 +233,10 @@ export default function Finder({
   const pendingDelete = useFinderStore((s) => s.pendingDelete);
   const clearPendingDelete = useFinderStore((s) => s.clearPendingDelete);
 
-  const statusFilter = useFinderStore((s) => s.statusFilter);
-
-  // Filtre optionnel : on ne retire QUE des fichiers (les dossiers restent
-  // pour la navigation). Absent ⇒ aucun retrait. cf. prop `fileFilter`.
-  //
-  // Le filtre de STATUT s'applique par-dessus, et seulement ici. Il n'est
-  // jamais transmis à `FinderTree` — contrairement à `fileFilter`, qui pilote
-  // `pruneTreeFiles` et vit dans les deps du useEffect de construction de
-  // l'arbre. L'arbre reste donc stable quand on change de lentille : sinon on
-  // ne saurait plus si un dossier a disparu parce qu'il est filtré ou parce
-  // qu'il n'existe plus.
-  //
-  // Les dossiers ne sont jamais retirés non plus : un dossier n'a pas de
-  // statut (il contient des contenus des deux), et le vider de ses fichiers
-  // filtrés ne le rend pas moins navigable.
-  const visibleFiles = useMemo(() => {
-    const kept = fileFilter ? files.filter(fileFilter) : files;
-    if (statusFilter === 'all') return kept;
-    return kept.filter((file) => statusOf(file) === statusFilter);
-  }, [files, fileFilter, statusFilter]);
-
-  // Nesting des espaces AUSSI en grille (l'arbre le fait via B-2). Inerte
-  // pour un membre (groupSpaceHierarchy = [] hors admin ; son adaptateur
-  // gère déjà l'imbrication).
-  const { data: groupSpaceHierarchy } =
-    trpc.storage.groupSpaceHierarchy.useQuery();
-  const displayFolders = useMemo(() => {
-    // Finder MEMBRE (readOnly) : l'imbrication est déjà faite par son
-    // adaptateur — ne pas ré-injecter ici (sinon doublons). Transform
-    // réservé au finder admin.
-    if (readOnly) return folders;
-    const spaces = groupSpaceHierarchy ?? [];
-    if (spaces.length === 0) return folders;
-    const groupsContainerPath = `${APP_ROOT}/collaborative-group-spaces`;
-    const pathByGroupId = new Map(spaces.map((sp) => [sp.groupId, sp.path]));
-    const allSpacePaths = new Set(spaces.map((sp) => sp.path));
-    if (currentPath === groupsContainerPath) {
-      return folders.filter((f) => {
-        if (!allSpacePaths.has(f.path)) return true;
-        const sp = spaces.find((x) => x.path === f.path);
-        return !sp?.parentGroupId || !pathByGroupId.has(sp.parentGroupId);
-      });
-    }
-    const childSpaces = spaces.filter(
-      (sp) =>
-        sp.parentGroupId &&
-        pathByGroupId.get(sp.parentGroupId) === currentPath,
-    );
-    if (childSpaces.length === 0) return folders;
-    const childNodes: FinderNode[] = childSpaces.map((sp) => ({
-      id: sp.path,
-      name: sp.name,
-      path: sp.path,
-      type: "folder",
-      hasChildren: true,
-    }));
-    return [...folders, ...childNodes];
-  }, [folders, currentPath, groupSpaceHierarchy, readOnly]);
-
-  const sortedAllItems = useMemo(
-    () => sortNodes([...displayFolders, ...visibleFiles], sort),
-    [displayFolders, visibleFiles, sort],
-  );
-
-  const groups = useMemo(
-    () => groupNodes(sortedAllItems, sort.primary),
-    [sortedAllItems, sort.primary],
-  );
+  const [sortMenuPos, setSortMenuPos] = useState<{
+    x: number;
+    y: number;
+  } | null>(null);
 
   const previewPanelRef = usePanelRef();
 
@@ -318,34 +275,30 @@ export default function Finder({
   }
 
   const groupRef = useGroupRef();
+  // Lue au premier rendu, pas dans l'effet : à leur montage, les panneaux enregistrent leur
+  // disposition par défaut, et écraseraient celle-ci avant qu'on la lise.
+  const [savedLayout] = useState(readSavedLayout);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(LAYOUT_STORAGE_KEY);
-      if (saved && groupRef.current) {
-        const layout = JSON.parse(saved) as Layout;
-        groupRef.current.setLayout(layout);
-      }
-    } catch {
-      // Si JSON corrompu ou localStorage indisponible (mode privé strict),
-      // on garde silencieusement le layout par défaut. Pas d'effet visible.
-    }
+    // En étroit, l'arbre et l'aperçu ne sont pas des panneaux : rien à restaurer. Et au chargement
+    // de la page, `isWide` est faux le temps que le navigateur réponde : l'effet rejoue quand les
+    // panneaux arrivent.
+    if (!isWide) return;
 
-    // ─── L'aperçu démarre replié ────────────────────────────────────────
-    //
-    // APRÈS `setLayout`, jamais avant : le layout restauré rouvrirait le
-    // panneau qu'on vient de replier.
-    //
-    // Le layout reste restauré parce qu'il porte aussi la largeur du
-    // panneau de l'arbre, réglée par l'utilisateur. Seul l'aperçu est
-    // forcé — sa largeur, elle, survit dans le layout et sera restituée
-    // au premier déploiement.
-    //
-    // `collapse()` déclenche `onResize`, qui aligne `isPreviewCollapsed` :
-    // pas de synchronisation à faire ici.
-    collapsePreviewOnMount(previewPanelRef.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    // L'image suivante : quand la fenêtre s'élargit, la librairie n'a pas encore enregistré les
+    // panneaux qui viennent d'apparaître, et lève une erreur si on les interroge.
+    const frame = requestAnimationFrame(() => {
+      if (savedLayout) restoreLayout(groupRef.current, savedLayout);
+
+      // APRÈS `setLayout`, jamais avant : la disposition restaurée rouvrirait l'aperçu qu'on vient
+      // de replier.
+      //
+      // `collapse()` déclenche `onResize`, qui aligne `isPreviewCollapsed` : rien à synchroniser ici.
+      collapsePreviewOnMount(previewPanelRef.current);
+    });
+    return () => cancelAnimationFrame(frame);
+    // Les deux refs ne changent jamais : seul le passage en large relance l'effet.
+  }, [isWide, savedLayout, groupRef, previewPanelRef]);
 
   // ─── Échap quitte le mode sélection ──────────────────────────────────
   //
@@ -383,35 +336,16 @@ export default function Finder({
   // Clic dans le vide : `target === currentTarget` signifie que le clic n'a
   // traversé aucun enfant. Pas de `stopPropagation` à semer dans les tuiles,
   // et aucun risque de casser une sélection en cours.
-  const handleVoidClick = useCallback(
-    (e: React.MouseEvent<HTMLElement>) => {
-      if (!multiSelectActive) return;
-      if (e.target !== e.currentTarget) return;
-      exitMultiSelect();
-    },
-    [multiSelectActive, exitMultiSelect],
-  );
+  const handleVoidClick = (e: React.MouseEvent<HTMLElement>) => {
+    if (!multiSelectActive) return;
+    if (e.target !== e.currentTarget) return;
+    exitMultiSelect();
+  };
 
-  const handleLayoutChange = useCallback((layout: Layout) => {
-    try {
-      localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(layout));
-    } catch {
-      // Mode privé / quota dépassé — on laisse passer.
-    }
-  }, []);
-
-  // Pool global : la sélection peut contenir des items cochés depuis l'arbre
-  // ou la recherche, hors du dossier grid courant. cf. selectionNodes.ts.
-  const nodePool = useMemo(
-    () => buildNodePool({ folders, files, contentCache, searchResults }),
-    [folders, files, contentCache, searchResults],
-  );
-
-  const selectedNodes = useMemo(
-    () => resolveSelectedNodes(selection.roots, nodePool),
-    [selection.roots, nodePool],
-  );
-
+  // Les calculs coûteux vivent dans des hooks à part, que le React Compiler garde en mémoire
+  // (cf. useGridContent).
+  const { displayFolders, sortedItems, groups } = useGridContent({ fileFilter, readOnly });
+  const { selectedNodes, allNodes } = useSelectedNodes();
   const selectedCount = selectedNodes.length;
 
   // Id du fichier sélectionné seul (null si dossier, aucun, ou multi-sélection).
@@ -425,16 +359,12 @@ export default function Finder({
   // (≥1280, où l'aperçu est une colonne). En dessous, l'aperçu est une feuille
   // qu'on n'ouvre pas d'office à chaque sélection (trop intrusif).
   useEffect(() => {
-    if (isWide && selectedFileId) {
-      previewPanelRef.current?.expand();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedFileId, isWide]);
-
-  const allNodes: FinderNode[] = useMemo(
-    () => Array.from(nodePool.values()),
-    [nodePool],
-  );
+    if (!isWide || !selectedFileId) return;
+    // L'image suivante, comme pour la disposition : si la fenêtre vient de s'élargir, l'aperçu se
+    // replie d'abord, puis s'ouvre sur le fichier déjà sélectionné.
+    const frame = requestAnimationFrame(() => previewPanelRef.current?.expand());
+    return () => cancelAnimationFrame(frame);
+  }, [selectedFileId, isWide, previewPanelRef]);
 
   /**
    * 🔹 Gestion du clic — comportement dépendant du mode.
@@ -469,7 +399,7 @@ export default function Finder({
         // La plage suit l'ordre AFFICHÉ (trié, filtré par statut) : le contenu
         // brut du dossier contient aussi les fichiers masqués par le filtre,
         // qu'une plage sélectionnerait sans qu'on les voie.
-        const ids = sortedAllItems.map((i) => i.id);
+        const ids = sortedItems.map((i) => i.id);
         const start = ids.indexOf(selection.anchorId);
         const end = ids.indexOf(node.id);
 
@@ -543,11 +473,6 @@ export default function Finder({
   }
 
   const showInitialLoadingOverlay = loading && allNodes.length === 0;
-
-  const [sortMenuPos, setSortMenuPos] = useState<{
-    x: number;
-    y: number;
-  } | null>(null);
 
   function buildSortMenuItems(): ContextMenuItem[] {
     const fields: Array<{
@@ -845,7 +770,7 @@ export default function Finder({
       <Group
         groupRef={groupRef}
         orientation="horizontal"
-        onLayoutChange={handleLayoutChange}
+        onLayoutChange={saveLayout}
         className="flex-1 min-h-0"
       >
         {/* 🌳 TREE — masqué sous 1280.

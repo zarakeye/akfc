@@ -1,7 +1,5 @@
 'use client';
 
-import { useCallback } from 'react';
-
 import { trpc } from '#core/trpc/trpcClient.ts';
 import { APP_ROOT } from '@akfc/config/app.ts';
 
@@ -134,220 +132,194 @@ export function useNodeActions(): {
   const inBin =
     currentPath === BIN_PATH || currentPath.startsWith(`${BIN_PATH}/`);
 
-  const deleteLabel = useCallback(
-    (count: number, nodes?: FinderNode[]): string => {
-      // Si on a des nodes en référence, on détecte par leur path (cohérent
-      // avec ce que deleteNodes fait). Sinon on retombe sur inBin global.
-      const targetInBin =
-        nodes && nodes.length > 0
-          ? nodes[0].path === BIN_PATH ||
-            nodes[0].path.startsWith(`${BIN_PATH}/`)
-          : inBin;
+  const deleteLabel = (count: number, nodes?: FinderNode[]): string => {
+    // Si on a des nodes en référence, on détecte par leur path (cohérent
+    // avec ce que deleteNodes fait). Sinon on retombe sur inBin global.
+    const targetInBin =
+      nodes && nodes.length > 0
+        ? nodes[0].path === BIN_PATH ||
+          nodes[0].path.startsWith(`${BIN_PATH}/`)
+        : inBin;
 
-      if (targetInBin) {
-        if (count <= 1) return 'Supprimer définitivement';
-        return `Supprimer la sélection (${count})`;
-      }
-      // Hors bin : on "supprime" en mettant à la corbeille
-      if (count <= 1) return 'Mettre à la corbeille';
-      return `Mettre la sélection à la corbeille (${count})`;
-    },
-    [inBin],
-  );
+    if (targetInBin) {
+      if (count <= 1) return 'Supprimer définitivement';
+      return `Supprimer la sélection (${count})`;
+    }
+    // Hors bin : on "supprime" en mettant à la corbeille
+    if (count <= 1) return 'Mettre à la corbeille';
+    return `Mettre la sélection à la corbeille (${count})`;
+  };
 
-  const deleteNodes = useCallback(
-    async (nodes: FinderNode[]) => {
-      if (nodes.length === 0) return;
+  const deleteNodes = async (nodes: FinderNode[]) => {
+    if (nodes.length === 0) return;
 
-      // ─── Détection contextuelle par les paths des nodes ───────────────
+    // ─── Détection contextuelle par les paths des nodes ───────────────
+    //
+    // ⚠️ NE PAS utiliser `inBin` ici (qui est calculé sur `currentPath`,
+    // c-à-d où se trouve la GridView principale). Un right-click sur un
+    // node TreeView du bin alors que la GridView est sur `courses/` doit
+    // dispatcher vers `purge`, pas vers `trashToBin`.
+    //
+    // Convention : on détecte par le **premier node** de la sélection.
+    // En pratique, une sélection est toujours homogène (tous dans le bin
+    // ou tous hors bin) parce qu'on sélectionne dans une même vue. Le cas
+    // mixed est une sélection cross-context construite manuellement, rare
+    // et probablement déjà brisée par d'autres invariants UI.
+    const firstNodeInBin =
+      nodes[0].path === BIN_PATH ||
+      nodes[0].path.startsWith(`${BIN_PATH}/`);
+
+    if (firstNodeInBin) {
+      // ─── Bin → trash.purge (path-based, tolérant) ────────────────
       //
-      // ⚠️ NE PAS utiliser `inBin` ici (qui est calculé sur `currentPath`,
-      // c-à-d où se trouve la GridView principale). Un right-click sur un
-      // node TreeView du bin alors que la GridView est sur `courses/` doit
-      // dispatcher vers `purge`, pas vers `trashToBin`.
+      // On envoie les **paths complets** des nodes (pas d'extraction
+      // d'uuid). Le backend dérive lui-même les wrapper paths et
+      // dédoublonne. Couvre :
+      //   - Les TrashEntry connues (flow standard, deleteForever logic)
+      //   - Les vestiges sans TrashEntry (suppression physique)
       //
-      // Convention : on détecte par le **premier node** de la sélection.
-      // En pratique, une sélection est toujours homogène (tous dans le bin
-      // ou tous hors bin) parce qu'on sélectionne dans une même vue. Le cas
-      // mixed est une sélection cross-context construite manuellement, rare
-      // et probablement déjà brisée par d'autres invariants UI.
-      const firstNodeInBin =
-        nodes[0].path === BIN_PATH ||
-        nodes[0].path.startsWith(`${BIN_PATH}/`);
+      // Plus aucune erreur "missing TrashEntry ids" même avec un mix de
+      // TrashEntry valides et de vestiges dans la sélection.
+      const paths = nodes.map((n) => n.path);
 
-      if (firstNodeInBin) {
-        // ─── Bin → trash.purge (path-based, tolérant) ────────────────
-        //
-        // On envoie les **paths complets** des nodes (pas d'extraction
-        // d'uuid). Le backend dérive lui-même les wrapper paths et
-        // dédoublonne. Couvre :
-        //   - Les TrashEntry connues (flow standard, deleteForever logic)
-        //   - Les vestiges sans TrashEntry (suppression physique)
-        //
-        // Plus aucune erreur "missing TrashEntry ids" même avec un mix de
-        // TrashEntry valides et de vestiges dans la sélection.
-        const paths = nodes.map((n) => n.path);
-
-        try {
-          await purgeMutation.mutateAsync({
-            appRoot: APP_ROOT,
-            paths,
-          });
-        } catch (err) {
-          // Refus du serveur (effacement partiel d'un élément jeté, par exemple) : on l'affiche
-          // dans le bandeau d'erreur du finder plutôt que de le perdre dans la console.
-          setActionError(err instanceof Error ? err.message : "La suppression a échoué.");
-          return;
-        }
-
-        // Invalidation supplémentaire pour la vue plate du bin (qui utilise
-        // une React Query séparée du contentCache du finder).
-        utils.trash.listBin.invalidate();
-      } else {
-        // ─── Hors bin → trashToBin ──────────────────────────────────────
-        // « Ce dossier, sauf ce qu'on a décoché dedans » : le serveur découpe.
-        const excluded = exclusionsUnder(nodes, useFinderStore.getState().selection);
-        const sources =
-          excluded.length > 0
-            ? [{ kind: 'selection' as const, roots: nodes.map((n) => n.path), excluded }]
-            : nodes.map((n) => ({
-                kind: n.type === 'folder' ? ('folder' as const) : ('file' as const),
-                fullPath: n.path,
-              }));
-        try {
-          await trashToBinMutation.mutateAsync({
-            appRoot: APP_ROOT,
-            sources,
-          });
-        } catch (err) {
-          setActionError(err instanceof Error ? err.message : "La mise à la corbeille a échoué.");
-          return;
-        }
-        utils.storage.getAttentionCounts.invalidate();
-      }
-
-      reloadFolderContent();
-      exitMultiSelect();
-    },
-    [
-      // `inBin` n'est plus listé : on lit `nodes[0].path` qui n'est pas
-      // une dépendance React (vient de l'argument runtime).
-      trashToBinMutation,
-      purgeMutation,
-      utils.trash.listBin,
-      utils.storage.getAttentionCounts,
-      reloadFolderContent,
-      exitMultiSelect,
-      setActionError,
-    ],
-  );
-
-  const effectiveNodesFor = useCallback(
-    (focusedNode: FinderNode): FinderNode[] => {
-      // Visé alors qu'il fait partie de la sélection (coché, ou sous un dossier
-      // coché) : l'action vaut pour toute la sélection.
-      if (multiSelectActive && isPathSelected(focusedNode.path, selection)) {
-        // Multi-select avec focusedNode dedans → toute la sélection.
-        //
-        // ⚠️ La sélection est partagée Grid + Tree (même `selection.roots`).
-        // On reconstitue donc depuis le POOL GLOBAL (dossier courant + tout
-        // le contentCache préchauffé par la TreeView + résultats de
-        // recherche), pas depuis le seul dossier grid courant — sinon un
-        // item coché dans l'arbre serait compté mais introuvable, et l'action
-        // s'appliquerait à un sous-ensemble (voire à rien).
-        const pool = buildNodePool({
-          folders,
-          files,
-          contentCache,
-          searchResults,
+      try {
+        await purgeMutation.mutateAsync({
+          appRoot: APP_ROOT,
+          paths,
         });
-        return resolveSelectedNodes(selection.roots, pool);
+      } catch (err) {
+        // Refus du serveur (effacement partiel d'un élément jeté, par exemple) : on l'affiche
+        // dans le bandeau d'erreur du finder plutôt que de le perdre dans la console.
+        setActionError(err instanceof Error ? err.message : "La suppression a échoué.");
+        return;
       }
-      return [focusedNode];
-    },
-    [multiSelectActive, selection, folders, files, contentCache, searchResults],
-  );
+
+      // Invalidation supplémentaire pour la vue plate du bin (qui utilise
+      // une React Query séparée du contentCache du finder).
+      utils.trash.listBin.invalidate();
+    } else {
+      // ─── Hors bin → trashToBin ──────────────────────────────────────
+      // « Ce dossier, sauf ce qu'on a décoché dedans » : le serveur découpe.
+      const excluded = exclusionsUnder(nodes, useFinderStore.getState().selection);
+      const sources =
+        excluded.length > 0
+          ? [{ kind: 'selection' as const, roots: nodes.map((n) => n.path), excluded }]
+          : nodes.map((n) => ({
+              kind: n.type === 'folder' ? ('folder' as const) : ('file' as const),
+              fullPath: n.path,
+            }));
+      try {
+        await trashToBinMutation.mutateAsync({
+          appRoot: APP_ROOT,
+          sources,
+        });
+      } catch (err) {
+        setActionError(err instanceof Error ? err.message : "La mise à la corbeille a échoué.");
+        return;
+      }
+      utils.storage.getAttentionCounts.invalidate();
+    }
+
+    reloadFolderContent();
+    exitMultiSelect();
+  };
+
+  const effectiveNodesFor = (focusedNode: FinderNode): FinderNode[] => {
+    // Visé alors qu'il fait partie de la sélection (coché, ou sous un dossier
+    // coché) : l'action vaut pour toute la sélection.
+    if (multiSelectActive && isPathSelected(focusedNode.path, selection)) {
+      // Multi-select avec focusedNode dedans → toute la sélection.
+      //
+      // ⚠️ La sélection est partagée Grid + Tree (même `selection.roots`).
+      // On reconstitue donc depuis le POOL GLOBAL (dossier courant + tout
+      // le contentCache préchauffé par la TreeView + résultats de
+      // recherche), pas depuis le seul dossier grid courant — sinon un
+      // item coché dans l'arbre serait compté mais introuvable, et l'action
+      // s'appliquerait à un sous-ensemble (voire à rien).
+      const pool = buildNodePool({
+        folders,
+        files,
+        contentCache,
+        searchResults,
+      });
+      return resolveSelectedNodes(selection.roots, pool);
+    }
+    return [focusedNode];
+  };
 
   /**
    * Renomme un node. Retourne `null` si tout s'est bien passé, sinon le
    * message d'erreur à afficher (collision de nom, nom invalide…) — le
    * projet n'a pas de système de toast, l'appelant l'affiche inline.
    */
-  const renameNode = useCallback(
-    async (node: FinderNode, newBaseName: string): Promise<string | null> => {
-      const clean = newBaseName.trim();
-      if (!clean) return 'Le nom ne peut pas être vide.';
-      if (clean === baseNameOf(node.name, node.meta?.format)) return null;
+  const renameNode = async (node: FinderNode, newBaseName: string): Promise<string | null> => {
+    const clean = newBaseName.trim();
+    if (!clean) return 'Le nom ne peut pas être vide.';
+    if (clean === baseNameOf(node.name, node.meta?.format)) return null;
 
-      // Dossier-entité : on n'édite QUE le libellé d'affichage — le chemin
-      // est immuable (garde serveur R1). Aucun déplacement du binaire. Clé =
-      // node.path, celui que la résolution du listing (R3) va relire.
-      if (
-        node.type === 'folder' &&
-        (isProtectedEntityFolder(node.path) ||
-          (contentRootPaths ?? []).includes(node.path))
-      ) {
-        try {
-          await setFolderLabelMutation.mutateAsync({
-            path: node.path,
-            displayName: clean,
-          });
-          reloadFolderContent();
-          return null;
-        } catch (err) {
-          return err instanceof Error ? err.message : 'Le renommage a échoué.';
-        }
-      }
-
+    // Dossier-entité : on n'édite QUE le libellé d'affichage — le chemin
+    // est immuable (garde serveur R1). Aucun déplacement du binaire. Clé =
+    // node.path, celui que la résolution du listing (R3) va relire.
+    if (
+      node.type === 'folder' &&
+      (isProtectedEntityFolder(node.path) ||
+        (contentRootPaths ?? []).includes(node.path))
+    ) {
       try {
-        await renameMutation.mutateAsync({
+        await setFolderLabelMutation.mutateAsync({
           path: node.path,
-          type: node.type === 'folder' ? 'folder' : 'file',
-          newBaseName: clean,
+          displayName: clean,
         });
         reloadFolderContent();
         return null;
       } catch (err) {
         return err instanceof Error ? err.message : 'Le renommage a échoué.';
       }
-    },
-    [renameMutation, setFolderLabelMutation, reloadFolderContent, contentRootPaths],
-  );
+    }
+
+    // Avant le `try` : le React Compiler ne sait pas traiter une condition à l'intérieur.
+    const type = node.type === 'folder' ? 'folder' : 'file';
+    try {
+      await renameMutation.mutateAsync({
+        path: node.path,
+        type,
+        newBaseName: clean,
+      });
+      reloadFolderContent();
+      return null;
+    } catch (err) {
+      return err instanceof Error ? err.message : 'Le renommage a échoué.';
+    }
+  };
 
   /**
    * Déplacement par la fenêtre « Déplacer… » : le même chemin que le
    * glisser-déposer, `adapter.moveItems`, avec les exclusions de la sélection.
    * L'adapter de la bibliothèque en fait une intention pour `storage.move`.
    */
-  const moveNodes = useCallback(
-    async (
-      nodes: FinderNode[],
-      destination: string,
-    ): Promise<string | null> => {
-      if (nodes.length === 0) return null;
+  const moveNodes = async (nodes: FinderNode[], destination: string): Promise<string | null> => {
+    if (nodes.length === 0) return null;
 
-      const { selection, boundAdapter } = useFinderStore.getState();
-      if (!boundAdapter?.moveItems) return 'Ce dossier ne permet pas de déplacer.';
+    const { selection, boundAdapter } = useFinderStore.getState();
+    if (!boundAdapter?.moveItems) return 'Ce dossier ne permet pas de déplacer.';
 
-      try {
-        await boundAdapter.moveItems({
-          items: nodes.map((n) => ({ id: n.id, path: n.path, type: n.type })),
-          target: { type: 'folder', path: destination },
-          excluded: exclusionsUnder(nodes, selection),
-        });
-        reloadFolderContent();
-        // Comme après une suppression : les éléments cochés ont changé de
-        // chemin, la sélection les désignerait à leur ancienne place.
-        exitMultiSelect();
-        return null;
-      } catch (err) {
-        return err instanceof Error
-          ? err.message
-          : 'Le déplacement a échoué.';
-      }
-    },
-    [reloadFolderContent, exitMultiSelect],
-  );
+    try {
+      await boundAdapter.moveItems({
+        items: nodes.map((n) => ({ id: n.id, path: n.path, type: n.type })),
+        target: { type: 'folder', path: destination },
+        excluded: exclusionsUnder(nodes, selection),
+      });
+      reloadFolderContent();
+      // Comme après une suppression : les éléments cochés ont changé de
+      // chemin, la sélection les désignerait à leur ancienne place.
+      exitMultiSelect();
+      return null;
+    } catch (err) {
+      return err instanceof Error
+        ? err.message
+        : 'Le déplacement a échoué.';
+    }
+  };
 
   return {
     deleteNodes,

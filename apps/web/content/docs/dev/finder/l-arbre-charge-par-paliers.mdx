@@ -47,10 +47,9 @@ Un administrateur qui a élargi l’arbre pour lire de longs noms de dossiers ne
   language="tsx"
   filepath="apps/web/src/features/finder-core/components/Finder.tsx"
   filename="Finder.tsx"
-  snippetStart="const saved = localStorage.getItem(LAYOUT_STORAGE_KEY);"
-  snippetLead="2"
-  snippetLines="26"
-  snippetHighlight="5,25"
+  snippetStart="    if (!isWide) return;"
+  snippetEnd="    return () => cancelAnimationFrame(frame);"
+  snippetHighlight="6,12"
   snippetTitle="La disposition restaurée, puis l’aperçu replié"
   fullFileTitle="Voir le fichier complet"
 />
@@ -60,7 +59,11 @@ Deux temps, et leur ordre compte :
 1. **la disposition sauvegardée est restaurée** (`setLayout`) : largeur de l’arbre comprise ;
 2. **l’aperçu est replié**, après. Dans l’autre ordre, la disposition restaurée le rouvrirait aussitôt.
 
-L’aperçu démarre donc replié à chaque ouverture, même si la dernière disposition le montrait ouvert. Il ne sert que sur demande, et un écran qui s’ouvre gagne à commencer simple. Sa largeur, elle, reste dans la disposition, et revient au premier dépliage.
+L’aperçu démarre donc replié à chaque ouverture, même si la dernière disposition le montrait ouvert. Il ne sert que sur demande, et un écran qui s’ouvre gagne à commencer simple. Sa largeur, elle, reste dans la disposition, et revient au premier dépliage : `saveLayout` n’enregistre jamais un aperçu à zéro, il garde la dernière largeur connue.
+
+<Callout type="warning">
+**Lire avant d’être écrasé.** À leur montage, les panneaux annoncent leur disposition par défaut, et `saveLayout` l’enregistre. Lue dans l’effet, la disposition de l’utilisateur serait donc déjà perdue. Elle est lue plus tôt, au premier rendu, dans un `useState(readSavedLayout)`.
+</Callout>
 
 👉 une préférence de largeur, oui
 👉 une préférence d’ouverture, non

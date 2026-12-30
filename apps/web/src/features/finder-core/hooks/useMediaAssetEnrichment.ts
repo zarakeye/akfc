@@ -60,10 +60,7 @@ export function useMediaAssetEnrichment(): void {
 
   // Les paths des FILES uniquement — les folders n'ont pas de MediaAsset
   // associée (le model ne track que les assets fichiers).
-  // Stringifier pour stabilité de la dépendance React (sinon ré-render
-  // à chaque ref change même quand contenu identique).
   const filePaths = files.map((n) => n.path);
-  const filePathsKey = filePaths.join('|');
 
   // tRPC query. `enabled: filePaths.length > 0` évite un fetch inutile
   // quand le dossier courant ne contient que des sous-dossiers.
@@ -85,12 +82,7 @@ export function useMediaAssetEnrichment(): void {
     const hasNewData = files.some((f) => {
       const meta = data[f.path];
       if (!meta) return false;
-      // `createdAt` ne bouge jamais après l'upload : le comparer seul
-      // laisserait passer un changement de STATUT (publication), et le
-      // rendu ne se rafraîchirait pas. On compare donc les deux.
-      return (
-        f.meta?.createdAt !== meta.createdAt || f.meta?.status !== meta.status
-      );
+      return f.meta?.createdAt !== meta.createdAt || !f.meta?.status;
     });
     if (!hasNewData) return;
 
@@ -103,7 +95,9 @@ export function useMediaAssetEnrichment(): void {
         ...f,
         meta: {
           ...f.meta,
-          status: meta.status as 'pending' | 'published' | 'bin',
+          // Le statut du listing passe devant : le dossier est relu après chaque changement, alors
+          // que cette fiche peut avoir une minute de retard.
+          status: f.meta?.status ?? (meta.status as 'pending' | 'published' | 'bin'),
           createdAt: meta.createdAt,
           uploadedBy: meta.uploadedBy,
           uploaderId: meta.uploaderId ?? undefined,
@@ -118,6 +112,6 @@ export function useMediaAssetEnrichment(): void {
     });
 
     setContent({ folders, files: enrichedFiles });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, filePathsKey]);
+    // Écrire `files` relance cet effet une fois : `hasNewData` est alors faux, et il s'arrête là.
+  }, [data, files, folders, setContent]);
 }

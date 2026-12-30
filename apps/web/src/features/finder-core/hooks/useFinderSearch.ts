@@ -156,7 +156,8 @@ export function useFinderSearch(): void {
         debounceRef.current = null;
       }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Les actions du store et `trpcUtils` ne changent jamais : seuls la requête, les options, le
+    // dossier et le rôle relancent la recherche.
   }, [
     query,
     flags.caseSensitive,
@@ -164,6 +165,10 @@ export function useFinderSearch(): void {
     flags.useRegex,
     currentPath,
     isAdmin,
+    setSearchResults,
+    setSearchLoading,
+    setSearchError,
+    trpcUtils,
   ]);
 }
 
