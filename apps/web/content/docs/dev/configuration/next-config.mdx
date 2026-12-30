@@ -89,6 +89,14 @@ Au build, il analyse chaque composant et chaque hook, puis les réécrit pour qu
 
 On n'écrit donc plus ces trois fonctions, à une exception près. Le Compiler choisit seul ce qu'il garde, et il lui arrive de laisser de côté une valeur coûteuse. Un `useMemo` se garde quand on a **vérifié** ce cas. La recherche de cette documentation en est un : sans lui, l'index de toutes les pages serait reconstruit à chaque touche frappée. `useEffect`, lui, n'est pas concerné : il ne mémorise rien, il synchronise le composant avec l'extérieur (une requête, un canvas, la taille d'un élément).
 
+Pour que le Compiler travaille, encore faut-il qu'il sache lire le composant. Trois écritures suffisent à lui faire sauter un composant **entier**, sans un mot :
+
+- un commentaire `eslint-disable` sur une règle de React : il ne fait plus confiance au code ;
+- un `try … finally`, ou un `try` sans `catch` ;
+- dans un `try`, une condition écrite en expression (`a ? b : c`, `a?.b`, `a ?? b`), une boucle `for … of` ou un `throw`.
+
+Le remède est chaque fois le même : sortir ce passage dans une petite fonction, ou l'écrire avant ou après le `try`. Il y a aussi un cas plus discret : dans un très grand composant, il peut compiler et pourtant ne pas garder un calcul pris entre des effets. Placé dans un petit hook à part, le calcul est gardé ; c'est ce qu'a appris la grille du finder <Cf vers="dev/finder/la-grille-le-tri-la-recherche" section="Ne pas retrier à chaque rendu" />.
+
 Au moment de l'activation, sur la même machine, la compilation de `next build` est passée de 61 à 83 secondes, et 33 des fichiers JavaScript envoyés au navigateur contenaient le code de mémorisation ajouté par le Compiler. Une vingtaine de secondes de build en plus, contre des rendus évités à chaque interaction.
 
 <Callout type="warning">

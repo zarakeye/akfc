@@ -307,12 +307,12 @@ Côté navigateur, la séquence est écrite une seule fois, et tous les formulai
   filename="uploadToR2.ts"
   snippetStart="export async function uploadToR2<Registered>(params: {"
   snippetEnd="(fin du bloc)"
-  snippetHighlight="23,34,45"
+  snippetHighlight="23,33,39"
   snippetTitle="uploadToR2"
   fullFileTitle="Voir le fichier complet"
 />
 
-Trois détails comptent. Le **même** type sert à la demande, au `Content-Type` du PUT et à l’enregistrement : le stockage refuserait un PUT dont le type diffère de celui signé, et cette fonction rend l’écart impossible. Le **chemin** renvoyé par le serveur est retransmis tel quel. Et une erreur du stockage est traduite en message lisible, sans recopier le corps XML de sa réponse.
+Trois détails comptent. Le **même** type sert à la demande, au `Content-Type` du PUT et à l’enregistrement : le stockage refuserait un PUT dont le type diffère de celui signé, et cette fonction rend l’écart impossible. Le **chemin** renvoyé par le serveur est retransmis tel quel. Et `putToSignedUrl`, qui fait le PUT, traduit une erreur du stockage en message lisible, sans recopier le corps XML de sa réponse.
 
 Le formulaire de la bibliothèque envoie ses fichiers **en parallèle** (`Promise.all`), et chaque envoi rend son propre résultat, succès ou erreur : un fichier refusé n’empêche pas les autres d’aboutir, et l’erreur s’affiche sur la vignette concernée. Celui de l’espace personnel les envoie **un par un**, parce que le quota se vérifie à chaque demande, et qu’un refus doit arriver avant d’envoyer le suivant.
 

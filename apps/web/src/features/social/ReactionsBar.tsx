@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { SmilePlus } from "lucide-react";
 import type { ReactionTarget } from "@prisma/client";
 
@@ -26,6 +26,9 @@ const MAX_TOOLTIP_USERS = 8;
 type ReactionGroup = Awaited<
   ReturnType<typeof trpcClient.reaction.getByTarget.query>
 >[number];
+
+const fetchReactions = (targetType: ReactionTarget, targetId: number) =>
+  trpcClient.reaction.getByTarget.query({ targetType, targetId });
 
 /* ─────────────────────────────────────────────────────────────────────── */
 /*  Composant principal                                                    */
@@ -70,39 +73,33 @@ export function ReactionsBar({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
 
-  const fetchReactions = useCallback(
-    () => trpcClient.reaction.getByTarget.query({ targetType, targetId }),
-    [targetType, targetId],
-  );
-
-  // `refresh` (avec setState) sert aux mutations, hors effet.
-  const refresh = useCallback(async () => {
-    setReactions(await fetchReactions());
-  }, [fetchReactions]);
+  const [error, setError] = useState<string | null>(null);
 
   // Chargement initial : le setState vit dans le `.then` (asynchrone),
   // donc pas de setState synchrone dans le corps de l'effet.
   useEffect(() => {
     if (initialReactions != null && !(revalidateOnMount && canReact)) return;
     let cancelled = false;
-    void fetchReactions().then((data) => {
+    void fetchReactions(targetType, targetId).then((data) => {
       if (!cancelled) setReactions(data);
     });
     return () => {
       cancelled = true;
     };
-  }, [initialReactions, fetchReactions, revalidateOnMount, canReact]);
+  }, [initialReactions, targetType, targetId, revalidateOnMount, canReact]);
 
   const handleToggle = async (emoji: string) => {
     if (!canReact || pending) return;
     setPending(emoji);
+    setError(null);
     try {
       await trpcClient.reaction.toggle.mutate({ targetType, targetId, emoji });
-      await refresh();
-    } finally {
-      setPending(null);
-      setPickerOpen(false);
+      setReactions(await fetchReactions(targetType, targetId));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "La réaction n’a pas été enregistrée.");
     }
+    setPending(null);
+    setPickerOpen(false);
   };
 
   const visible =
@@ -160,6 +157,8 @@ export function ReactionsBar({
           )}
         </div>
       )}
+
+      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
     </div>
   );
 }

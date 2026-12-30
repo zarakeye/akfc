@@ -83,17 +83,20 @@ function ExistingPoll({
   onDeleted: () => Promise<void>;
 }): JSX.Element {
   const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const { confirm, dialog: confirmDialog } = useConfirm();
 
   const handleDelete = async () => {
     if (!(await confirm({ title: "Supprimer ce sondage ?", description: "Tous ses votes sont supprimés avec lui." }))) return;
     setDeleting(true);
+    setError(null);
     try {
       await trpcClient.poll.delete.mutate({ id: poll.id });
       await onDeleted();
-    } finally {
-      setDeleting(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
     }
+    setDeleting(false);
   };
 
   return (
@@ -111,6 +114,7 @@ function ExistingPoll({
           Supprimer
         </button>
       </div>
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
       <ul className="flex flex-col gap-1 text-sm">
         {poll.options.map((o) => (
@@ -171,20 +175,20 @@ function CreatePollForm({
     }
     setError(null);
     setSubmitting(true);
+    const closesAt = closesAtValue === "" ? null : new Date(closesAtValue);
     try {
       await trpcClient.poll.create.mutate({
         postId,
         question: question.trim(),
         multiple,
-        closesAt: closesAtValue === "" ? null : new Date(closesAtValue),
+        closesAt,
         options: cleanOptions,
       });
       await onCreated();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setSubmitting(false);
     }
+    setSubmitting(false);
   };
 
   return (

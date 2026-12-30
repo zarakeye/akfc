@@ -1,6 +1,6 @@
 'use client';
 
-import { JSX, useCallback, useEffect, useRef, useState } from 'react';
+import { JSX, useEffect, useRef, useState } from 'react';
 import { useDropzone, type Accept } from 'react-dropzone';
 import { HEIC_ACCEPT, countHeic, heicFailureMessage, heicProgressMessage, toBrowserImages } from '#features/media/heic/browserImages.ts';
 
@@ -64,9 +64,14 @@ type Banner = { kind: 'success' | 'error' | 'info'; text: string };
 /** À envoyer : en attente, ou en erreur (relancé avec les autres). */
 const isToSend = (it: UploadItem): boolean => it.status === 'pending' || it.status === 'error';
 
-type UploadOutcome =
-  | { ok: true; itemId: string; path: string }
-  | { ok: false; itemId: string; error: string };
+/** Le bilan d'un envoi, en une phrase. */
+function summaryBanner(sent: number, skipped: number, failed: number): Banner {
+  const parts: string[] = [];
+  if (sent > 0) parts.push(`${sent} ajoutée(s)`);
+  if (skipped > 0) parts.push(`${skipped} déjà présente(s), ignorée(s)`);
+  if (failed > 0) parts.push(`${failed} en erreur`);
+  return { kind: failed > 0 ? 'error' : 'success', text: parts.join(' · ') || 'Rien à envoyer.' };
+}
 
 /* -------------------------------------------------------------------------- */
 /*                                COMPOSANT                                    */
@@ -102,49 +107,43 @@ export default function PersoPhotoUploader(): JSX.Element {
   const pendingCount = items.filter(isToSend).length;
 
   /* ---- Ajout de fichiers (borné par le quota restant + limite de lot) ---- */
-  const addAccepted = useCallback(
-    (accepted: File[]) => {
-      setItems((prev) => {
-        const pendingNow = prev.filter(isToSend).length;
-        const slots = Math.min(
-          Math.max(0, remaining - pendingNow),
-          MAX_FILES_PER_BATCH - pendingNow,
-        );
-        const toAdd = accepted.slice(0, slots).map<UploadItem>((file) => ({
-          id: crypto.randomUUID(),
-          file,
-          previewUrl: URL.createObjectURL(file),
-          status: 'pending',
-        }));
+  const addAccepted = (accepted: File[]) => {
+    setItems((prev) => {
+      const pendingNow = prev.filter(isToSend).length;
+      const slots = Math.min(
+        Math.max(0, remaining - pendingNow),
+        MAX_FILES_PER_BATCH - pendingNow,
+      );
+      const toAdd = accepted.slice(0, slots).map<UploadItem>((file) => ({
+        id: crypto.randomUUID(),
+        file,
+        previewUrl: URL.createObjectURL(file),
+        status: 'pending',
+      }));
 
-        if (accepted.length > toAdd.length) {
-          setBanner({
-            kind: 'info',
-            text: `Quota ou limite de lot atteint : ${toAdd.length} sur ${accepted.length} photo(s) ajoutée(s).`,
-          });
-        } else {
-          setBanner(null);
-        }
+      if (accepted.length > toAdd.length) {
+        setBanner({
+          kind: 'info',
+          text: `Quota ou limite de lot atteint : ${toAdd.length} sur ${accepted.length} photo(s) ajoutée(s).`,
+        });
+      } else {
+        setBanner(null);
+      }
 
-        return [...prev, ...toAdd];
-      });
-    },
-    [remaining],
-  );
+      return [...prev, ...toAdd];
+    });
+  };
 
   // Photos HEIC (iPhone) : converties en JPEG avant d'entrer dans la liste.
-  const onDrop = useCallback(
-    (accepted: File[]) => {
-      const n = countHeic(accepted);
-      if (n === 0) return addAccepted(accepted);
-      setBanner({ kind: 'info', text: heicProgressMessage(n) });
-      void toBrowserImages(accepted).then(({ files, failed }) => {
-        addAccepted(files);
-        if (failed.length > 0) setBanner({ kind: 'error', text: heicFailureMessage(failed) });
-      });
-    },
-    [addAccepted],
-  );
+  const onDrop = (accepted: File[]) => {
+    const n = countHeic(accepted);
+    if (n === 0) return addAccepted(accepted);
+    setBanner({ kind: 'info', text: heicProgressMessage(n) });
+    void toBrowserImages(accepted).then(({ files, failed }) => {
+      addAccepted(files);
+      if (failed.length > 0) setBanner({ kind: 'error', text: heicFailureMessage(failed) });
+    });
+  };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     accept: ACCEPTED_IMAGE_TYPES,
@@ -173,6 +172,43 @@ export default function PersoPhotoUploader(): JSX.Element {
     });
   };
 
+  /** Envoie un lot, et dit ce que chaque photo est devenue. */
+  const sendPhotos = async (toUpload: UploadItem[]) => {
+    // Un fichier déjà présent est ignoré (jamais d'écrasement silencieux en perso).
+    const destination = { kind: 'perso' as const };
+    const { existing, duplicateIndexes } = await utils.storage.checkR2Conflicts.fetch({
+      destination,
+      fileNames: toUpload.map((it) => it.file.name),
+    });
+    const existingNames = new Set(existing);
+    const skipped = new Set(toUpload.filter((it) => existingNames.has(it.file.name)).map((it) => it.id));
+    // Même clé qu'un autre fichier du lot : il serait refusé après l'autre. On le dit tout de suite.
+    const failures = new Map(
+      duplicateIndexes.map((i) => [
+        toUpload[i].id,
+        `« ${toUpload[i].file.name} » porte le même nom qu'une autre photo de cet envoi. Renommez-la.`,
+      ]),
+    );
+
+    // Un par un : le quota se vérifie à chaque demande d'envoi.
+    const sent = new Set<string>();
+    for (const it of toUpload) {
+      if (skipped.has(it.id) || failures.has(it.id)) continue;
+      try {
+        await uploadToR2({
+          file: it.file,
+          destination,
+          create: createR2Mutation.mutateAsync,
+          register: registerR2Mutation.mutateAsync,
+        });
+        sent.add(it.id);
+      } catch (err) {
+        failures.set(it.id, err instanceof Error ? err.message : 'Envoi échoué');
+      }
+    }
+    return { skipped, sent, failures };
+  };
+
   /* ---- Upload : autorisation → PUT du navigateur → register ---- */
   const upload = async () => {
     // Les fichiers en erreur repartent aussi (une autorisation expirée, une coupure) ; ceux qui
@@ -190,71 +226,16 @@ export default function PersoPhotoUploader(): JSX.Element {
     );
 
     try {
-      // Envoi sur R2 : un fichier déjà présent est ignoré (jamais d'écrasement silencieux en perso).
-      const destination = { kind: 'perso' as const };
-      const { existing, duplicateIndexes } = await utils.storage.checkR2Conflicts.fetch({
-        destination,
-        fileNames: toUpload.map((it) => it.file.name),
-      });
-      const existingNames = new Set(existing);
-      const skippedIds = new Set(toUpload.filter((it) => existingNames.has(it.file.name)).map((it) => it.id));
-      // Même clé qu'un autre fichier du lot : il serait refusé après l'autre. On le dit tout de suite.
-      const duplicateIds = new Set(duplicateIndexes.map((i) => toUpload[i].id));
-      const actuallyUpload = toUpload.filter((it) => !skippedIds.has(it.id) && !duplicateIds.has(it.id));
-
-      // Un par un : le quota se vérifie à chaque demande d'envoi.
-      const outcomes: UploadOutcome[] = [];
-      for (const it of actuallyUpload) {
-        try {
-          const registered = await uploadToR2({
-            file: it.file,
-            destination,
-            create: createR2Mutation.mutateAsync,
-            register: registerR2Mutation.mutateAsync,
-          });
-          outcomes.push({ ok: true, itemId: it.id, path: registered.path });
-        } catch (err) {
-          outcomes.push({ ok: false, itemId: it.id, error: err instanceof Error ? err.message : 'Envoi échoué' });
-        }
-      }
-      const successes = outcomes.filter(
-        (o): o is Extract<UploadOutcome, { ok: true }> => o.ok,
-      );
-
-      // MAJ des statuts locaux
-      const okIds = new Set(successes.map((s) => s.itemId));
-      const failById = new Map<string, UploadOutcome>([
-        ...outcomes.filter((o) => !o.ok).map((o): [string, UploadOutcome] => [o.itemId, o]),
-        ...toUpload
-          .filter((it) => duplicateIds.has(it.id))
-          .map((it): [string, UploadOutcome] => [
-            it.id,
-            { ok: false, itemId: it.id, error: `« ${it.file.name} » porte le même nom qu'une autre photo de cet envoi. Renommez-la.` },
-          ]),
-      ]);
+      const { skipped, sent, failures } = await sendPhotos(toUpload);
       setItems((prev) =>
         prev.map((it) => {
-          if (skippedIds.has(it.id)) return { ...it, status: 'skipped' };
-          if (okIds.has(it.id)) return { ...it, status: 'done' };
-          const fail = failById.get(it.id);
-          if (fail && !fail.ok) {
-            return { ...it, status: 'error', error: fail.error };
-          }
-          return it;
+          if (skipped.has(it.id)) return { ...it, status: 'skipped' };
+          if (sent.has(it.id)) return { ...it, status: 'done' };
+          const error = failures.get(it.id);
+          return error ? { ...it, status: 'error', error } : it;
         }),
       );
-
-      // Bilan
-      const parts: string[] = [];
-      if (okIds.size > 0) parts.push(`${okIds.size} ajoutée(s)`);
-      if (skippedIds.size > 0) {
-        parts.push(`${skippedIds.size} déjà présente(s), ignorée(s)`);
-      }
-      if (failById.size > 0) parts.push(`${failById.size} en erreur`);
-      setBanner({
-        kind: failById.size > 0 ? 'error' : 'success',
-        text: parts.join(' · ') || 'Rien à envoyer.',
-      });
+      setBanner(summaryBanner(sent.size, skipped.size, failures.size));
 
       await utils.storage.getPersoPhotoQuota.invalidate();
       // Un dépôt perso alimente `pending` et `persoPending`.
@@ -272,9 +253,8 @@ export default function PersoPhotoUploader(): JSX.Element {
             : it,
         ),
       );
-    } finally {
-      setIsUploading(false);
     }
+    setIsUploading(false);
   };
 
   /* ------------------------------- Render -------------------------------- */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type JSX } from "react";
+import { useEffect, useRef, useState, type JSX } from "react";
 import { useDropzone } from "react-dropzone";
 
 import { demoSampleFile, useDemoMode } from "#features/demo/demoMode.ts";
@@ -10,6 +10,7 @@ import { Camera, Check, ImageUp, Loader2, Trash2, Video, X } from "lucide-react"
 import { trpc } from "#core/trpc/trpcClient.ts";
 import { useAvatarVersionStore } from "#lib/stores/useAvatarVersionStore.ts";
 import { useSessionStore } from "#lib/stores/useSessionStore.ts";
+import { putToSignedUrl } from "#features/media/uploadToR2.ts";
 import { avatarUrlFor } from "#features/social/userDisplay.ts";
 import Cropper from "#features/gallery-crop/components/Cropper.tsx";
 import type { PictureItem } from "#features/gallery-crop/types/picture.types.ts";
@@ -73,10 +74,7 @@ export function AvatarUploader({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // URL publique d'avatar (route proxy, vignette AVIF).
-  const currentUrl = useMemo(
-    () => (data?.avatar && userId ? avatarUrlFor(userId, version) : null),
-    [data?.avatar, userId, version],
-  );
+  const currentUrl = data?.avatar && userId ? avatarUrlFor(userId, version) : null;
 
   // Les URL `blob:` sont libérées par les gestes qui les abandonnent (dropPending, handleCrop,
   // handleSettled), et au démontage. Pas à chaque changement : à la confirmation, la proposition
@@ -185,6 +183,14 @@ export function AvatarUploader({
     setPendingOriginal(original);
   };
 
+  /** Répercute partout le nouvel avatar, ou son absence. */
+  const showAvatar = async (avatar: string | null) => {
+    await utils.avatar.getMine.invalidate();
+    setSessionAvatar(avatar);
+    if (userId) bumpAvatar(userId);
+    onChanged?.(avatar);
+  };
+
   const confirmPending = async () => {
     if (!pendingFile) return;
     setBusy(true);
@@ -194,18 +200,9 @@ export function AvatarUploader({
         mimeType: pendingFile.type,
         bytes: pendingFile.size,
       });
-      const res = await fetch(auth.uploadUrl, {
-        method: "PUT",
-        headers: { "Content-Type": pendingFile.type },
-        body: pendingFile,
-      });
-      if (!res.ok) throw new Error(`Envoi refusé (HTTP ${res.status})`);
-
+      await putToSignedUrl(auth.uploadUrl, pendingFile, pendingFile.type);
       const registered = await registerUpload.mutateAsync({ path: auth.path });
-      await utils.avatar.getMine.invalidate();
-      setSessionAvatar(registered.avatar);
-      if (userId) bumpAvatar(userId);
-      onChanged?.(registered.avatar);
+      await showAvatar(registered.avatar);
 
       setSettlingUrl(pendingUrl);
       setPendingFile(null);
@@ -213,13 +210,12 @@ export function AvatarUploader({
       setPendingRecipe(null); // recette consommée
       setPendingOriginal(null);
       setAwaitingImage(true);
-      setBusy(false);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Échec de l'upload de l'avatar.",
       );
-      setBusy(false);
     }
+    setBusy(false);
   };
 
   const cancelPending = () => {
@@ -239,15 +235,11 @@ export function AvatarUploader({
     setError(null);
     try {
       await remove.mutateAsync();
-      await utils.avatar.getMine.invalidate();
-      setSessionAvatar(null);
-      if (userId) bumpAvatar(userId);
-      onChanged?.(null);
+      await showAvatar(null);
     } catch {
       setError("Suppression impossible.");
-    } finally {
-      setBusy(false);
     }
+    setBusy(false);
   };
 
   const inConfirm = pendingUrl !== null;

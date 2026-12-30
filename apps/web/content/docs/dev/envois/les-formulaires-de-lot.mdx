@@ -159,9 +159,9 @@ L’espace personnel d’un membre a un quota d’images, en attente et validée
   language="tsx"
   filepath="apps/web/src/features/media/PersoPhotoUploader.tsx"
   filename="PersoPhotoUploader.tsx"
-  snippetStart="const addAccepted = useCallback("
+  snippetStart="const addAccepted = (accepted: File[]) => {"
   snippetEnd="setBanner(null);"
-  snippetHighlight="5,6,7,9"
+  snippetHighlight="4,5,6,8"
   snippetTitle="Ne prendre que ce qui tient"
   fullFileTitle="Voir le fichier complet"
 />
@@ -192,14 +192,14 @@ Chaque fichier arrivé quitte désormais la liste aussitôt :
   language="tsx"
   filepath="apps/web/src/features/common-repository/CommonRepositoryUpload.tsx"
   filename="CommonRepositoryUpload.tsx"
-  snippetStart="const handleSubmit = async () => {"
+  snippetStart="const sendAll = async (onSent: () => void) => {"
   snippetEnd="(fin du bloc)"
-  snippetHighlight="18,21,42"
+  snippetHighlight="3,4,6"
   snippetTitle="Ce qui est arrivé ne reste pas"
   fullFileTitle="Voir le fichier complet"
 />
 
-Après une erreur, il ne reste que les fichiers qui n’ont pas abouti, et le message dit combien sont partis avant (« 2 fichier(s) déposé(s), puis : … »).
+Après une erreur, il ne reste que les fichiers qui n’ont pas abouti, et le message dit combien sont partis avant : `onSent` les compte au passage (« 2 fichier(s) déposé(s), puis : … »).
 
 <Callout type="warning">
 **Une règle pour tout formulaire de lot.** Un essai ne renvoie jamais ce qui est arrivé. Soit l’état de chaque fichier est gardé (la bibliothèque), soit ce qui est arrivé sort de la liste (le dépôt). Sans cela, la sécurité du serveur, qui refuse d’écraser, se retourne contre l’utilisateur.

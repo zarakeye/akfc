@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, type JSX } from "react";
+import { useState, type JSX } from "react";
 import {
   EditorContent,
   useEditor,
@@ -109,7 +109,7 @@ export function CommentEditor({
   const [linkDraft, setLinkDraft] = useState<string | null>(null);
   const expanded = !compact || focused || !state.isEmpty || linkDraft !== null;
 
-  const handleLink = useCallback(() => {
+  const handleLink = () => {
     if (!editor) return;
     if (editor.isActive("link")) {
       editor.chain().focus().unsetLink().run();
@@ -117,7 +117,7 @@ export function CommentEditor({
     }
     // Un champ s'ouvre sous la barre d'outils ; la sélection du texte reste mémorisée par l'éditeur.
     setLinkDraft("https://");
-  }, [editor]);
+  };
 
   const applyLink = (): void => {
     const trimmed = (linkDraft ?? "").trim();
@@ -144,9 +144,8 @@ export function CommentEditor({
       editor.commands.clearContent(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setSubmitting(false);
     }
+    setSubmitting(false);
   };
 
   const toolbarButton = (

@@ -10,13 +10,13 @@ import {
   statusOf,
   type LifecycleStatus,
 } from '#features/finder-core/utils/statusFolders.ts';
-import { useStatusChange } from '#features/finder-core/hooks/useStatusChange.ts';
+import { useStatusChange, type ChoosableStatus } from '#features/finder-core/hooks/useStatusChange.ts';
 
 // ⚠️ `value` reste 'published' : c'est la valeur du contrat et de la base.
 // Seul le LIBELLÉ change. Un admin valide un média — il le rend utilisable
 // dans une page — mais ne le publie pas : la mise en ligne dépend de la page
 // qui le référence, et de sa propre date de publication.
-const STATUS_OPTIONS: { value: LifecycleStatus; label: string }[] = [
+const STATUS_OPTIONS: { value: ChoosableStatus; label: string }[] = [
   { value: 'pending', label: 'En attente' },
   { value: 'published', label: 'Validé' },
 ];
@@ -77,7 +77,7 @@ export default function StatusRadioGroup({
                 onChange={() => {
                   // Pas de mutation si on re-clique le statut courant.
                   if (opt.value !== currentStatus) {
-                    void setStatus(selectedNodes, opt.value);
+                    setStatus(selectedNodes, opt.value);
                   }
                 }}
                 className="sr-only"

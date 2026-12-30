@@ -1,6 +1,6 @@
 "use client";
 
-import { JSX, useMemo, useState } from "react";
+import { JSX, useState } from "react";
 import { countHeic, heicFailureMessage, heicProgressMessage, toBrowserImages } from "#features/media/heic/browserImages.ts";
 import { trpc } from "#core/trpc/trpcClient.ts";
 import Cropper from "#features/gallery-crop/components/Cropper.tsx";
@@ -59,25 +59,20 @@ export function CommonRepositoryUpload(): JSX.Element {
   });
 
   // Options du select entité selon le type.
-  const entityOptions = useMemo<{ id: number; label: string }[]>(() => {
-    if (destKind === "discipline")
-      return (disciplines.data ?? []).map((d) => ({ id: d.id, label: d.name }));
-    if (destKind === "seminar")
-      return (stages.data ?? []).map((s) => ({ id: s.id, label: s.label }));
-    if (destKind === "event")
-      return (events.data ?? []).map((e) => ({ id: e.id, label: e.label }));
-    return [];
-  }, [destKind, disciplines.data, stages.data, events.data]);
+  let entityOptions: { id: number; label: string }[] = [];
+  if (destKind === "discipline")
+    entityOptions = (disciplines.data ?? []).map((d) => ({ id: d.id, label: d.name }));
+  if (destKind === "seminar") entityOptions = stages.data ?? [];
+  if (destKind === "event") entityOptions = events.data ?? [];
 
   // categoryId de la discipline choisie (nécessaire pour existing-discipline).
-  const categoryIdOfDiscipline = useMemo<number | null>(() => {
-    if (destKind !== "discipline" || entityId === "") return null;
-    const d = (disciplines.data ?? []).find((x) => x.id === entityId);
-    return d?.categoryId ?? null;
-  }, [destKind, entityId, disciplines.data]);
+  const categoryIdOfDiscipline =
+    destKind === "discipline"
+      ? (disciplines.data?.find((d) => d.id === entityId)?.categoryId ?? null)
+      : null;
 
   // Construit la destination d'upload selon le choix.
-  const destination = useMemo(() => {
+  function buildDestination() {
     if (destKind === "discipline" && entityId !== "" && categoryIdOfDiscipline)
       return {
         kind: "existing-discipline" as const,
@@ -92,7 +87,8 @@ export function CommonRepositoryUpload(): JSX.Element {
       kind: "common_repository" as const,
       containerName: containerName.trim() || undefined,
     };
-  }, [destKind, entityId, categoryIdOfDiscipline, containerName]);
+  }
+  const destination = buildDestination();
 
   const isCommon = destination.kind === "common_repository";
   // Une entité est requise mais pas encore choisie ?
@@ -150,6 +146,32 @@ export function CommonRepositoryUpload(): JSX.Element {
     });
   };
 
+  /**
+   * Un par un, et chaque fichier arrivé quitte aussitôt la liste : si l'envoi s'arrête en route,
+   * il ne reste que ceux qui n'ont pas abouti, et « Déposer » ne renvoie pas les autres (le
+   * serveur les refuserait : un membre ne remplace pas un fichier déjà déposé).
+   */
+  const sendAll = async (onSent: () => void) => {
+    for (const it of items) {
+      await uploadR2(it);
+      onSent();
+      URL.revokeObjectURL(it.previewUrl);
+      setItems((prev) => prev.filter((x) => x.id !== it.id));
+    }
+  };
+
+  // Libellé humain seulement pour le Dépôt commun (les entités ont leur nom).
+  const saveContainerLabel = async () => {
+    const typed = containerName.trim();
+    if (!isCommon || !typed) return;
+    try {
+      await setLabel.mutateAsync({ subject: typed, label: typed });
+      await refetchContainers();
+    } catch {
+      /* le libellé est cosmétique : on n'échoue pas le dépôt pour ça. */
+    }
+  };
+
   const handleSubmit = async () => {
     if (items.length === 0) {
       setMessage("Choisis au moins un fichier.");
@@ -161,30 +183,12 @@ export function CommonRepositoryUpload(): JSX.Element {
     }
     setState("uploading");
     setMessage(null);
-    // Un par un, et chaque fichier arrivé quitte aussitôt la liste : si l'envoi s'arrête en route,
-    // il ne reste que ceux qui n'ont pas abouti, et « Déposer » ne renvoie pas les autres (le
-    // serveur les refuserait : un membre ne remplace pas un fichier déjà déposé).
     let sent = 0;
     try {
-      for (const it of items) {
-        await uploadR2(it);
+      await sendAll(() => {
         sent += 1;
-        URL.revokeObjectURL(it.previewUrl);
-        setItems((prev) => prev.filter((x) => x.id !== it.id));
-      }
-
-      // Libellé humain seulement pour le Dépôt commun (les entités ont leur nom).
-      if (isCommon) {
-        const typed = containerName.trim();
-        if (typed) {
-          try {
-            await setLabel.mutateAsync({ subject: typed, label: typed });
-            await refetchContainers();
-          } catch {
-            /* le libellé est cosmétique : on n'échoue pas le dépôt pour ça. */
-          }
-        }
-      }
+      });
+      await saveContainerLabel();
       setState("done");
       setMessage(`${sent} fichier(s) déposé(s).`);
       setContainerName("");

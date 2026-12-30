@@ -1,5 +1,18 @@
 import type { UploadDestination } from "@akfc/contracts/storage/upload-destination.schema.ts";
 
+/** Dépose un fichier à l'adresse signée par le serveur : le navigateur l'envoie droit au stockage. */
+export async function putToSignedUrl(uploadUrl: string, file: File, mimeType: string): Promise<void> {
+  const res = await fetch(uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": mimeType },
+    body: file,
+  });
+  if (!res.ok) {
+    // 403 : autorisation expirée (cinq minutes) ou type différent de celui signé.
+    throw new Error(`Le stockage a refusé l'envoi de « ${file.name} » (HTTP ${res.status}). Relancez-le.`);
+  }
+}
+
 /**
  * Les trois temps d'un envoi vers le stockage, pour un fichier :
  *   1. demander au serveur une URL d'envoi signée (storage.createR2Upload) ;
@@ -43,15 +56,7 @@ export async function uploadToR2<Registered>(params: {
     allowOverwrite,
   });
 
-  const res = await fetch(auth.uploadUrl, {
-    method: "PUT",
-    headers: { "Content-Type": mimeType },
-    body: file,
-  });
-  if (!res.ok) {
-    // 403 : autorisation expirée (cinq minutes) ou type différent de celui signé.
-    throw new Error(`Le stockage a refusé l'envoi de « ${file.name} » (HTTP ${res.status}). Relancez-le.`);
-  }
+  await putToSignedUrl(auth.uploadUrl, file, mimeType);
 
   // Le chemin renvoyé par le serveur est retransmis tel quel : jamais recalculé ici.
   return register({

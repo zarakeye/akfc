@@ -92,7 +92,7 @@ L’avatar envoie lui aussi son fichier **directement** au stockage, avec une UR
 
 <DocsTable columnsJson='["", "Famille commune", "Avatar"]' rowsJson='[["Procédures", "storage.createR2Upload, storage.registerR2Upload", "avatar.createUpload, avatar.register"], ["Ce que reçoit la signature", "Une destination, un nom, un type, une taille.", "Un type et une taille. Le membre est lu dans la session."], ["Ce que reçoit l’enregistrement", "Le chemin, la taille et le type attendus, la destination, le nom.", "Le chemin seul."], ["Clé calculée", "Un dossier de la bibliothèque et un nom nettoyé.", "Une clé par membre, écrasée à chaque changement."]]' />
 
-Les trois temps (autoriser, envoyer, enregistrer) sont donc écrits en clair dans `AvatarUploader`. Une fonction générique de plus aurait caché plus qu’elle n’aurait factorisé : ce circuit n’a qu’un appelant.
+Les trois temps (autoriser, envoyer, enregistrer) sont donc écrits en clair dans `AvatarUploader`. Seul le deuxième, identique partout, est partagé : `putToSignedUrl` fait le PUT et traduit un refus du stockage. Une fonction générique de plus aurait caché plus qu’elle n’aurait factorisé : ce circuit n’a qu’un appelant.
 
 <Callout type="insight">
 Factoriser une séquence n’a de sens que si ses appelants partagent un contrat. Quatre formulaires qui parlent de destinations : une fonction. Deux écrans qui ont chacun leurs procédures : deux séquences de dix lignes, lisibles là où elles servent.

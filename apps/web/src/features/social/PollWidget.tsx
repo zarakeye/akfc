@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type JSX } from "react";
+import { useEffect, useState, type JSX } from "react";
 
 import { trpcClient } from "#core/trpc/trpcClient.ts";
 import { useSessionStore } from "#lib/stores/useSessionStore.ts";
@@ -8,6 +8,12 @@ import { useSessionStore } from "#lib/stores/useSessionStore.ts";
 type PollData = NonNullable<
   Awaited<ReturnType<typeof trpcClient.poll.getByPost.query>>
 >;
+
+/** Le sondage d'un post (null s'il n'en a pas), et les options déjà choisies par la personne. */
+async function fetchPoll(postId: number) {
+  const poll = await trpcClient.poll.getByPost.query({ postId });
+  return { poll, myVotes: poll?.myVotes ?? [] };
+}
 
 /**
  * Widget de sondage public, sous un article. Ne rend **rien** si le
@@ -34,24 +40,19 @@ export function PollWidget({ postId }: { postId: number }): JSX.Element | null {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchPoll = useCallback(
-    () => trpcClient.poll.getByPost.query({ postId }),
-    [postId],
-  );
-
   useEffect(() => {
     let cancelled = false;
-    void fetchPoll().then((data) => {
+    void fetchPoll(postId).then(({ poll, myVotes }) => {
       if (!cancelled) {
-        setPoll(data);
-        setSelected(data?.myVotes ?? []);
+        setPoll(poll);
+        setSelected(myVotes);
         setLoaded(true);
       }
     });
     return () => {
       cancelled = true;
     };
-  }, [fetchPoll]);
+  }, [postId]);
 
   if (!loaded || !poll) return null;
 
@@ -82,15 +83,14 @@ export function PollWidget({ postId }: { postId: number }): JSX.Element | null {
         pollId: poll.id,
         optionIds: selected,
       });
-      const fresh = await fetchPoll();
-      setPoll(fresh);
-      setSelected(fresh?.myVotes ?? []);
+      const fresh = await fetchPoll(postId);
+      setPoll(fresh.poll);
+      setSelected(fresh.myVotes);
       setEditingVote(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setSubmitting(false);
     }
+    setSubmitting(false);
   };
 
   return (
