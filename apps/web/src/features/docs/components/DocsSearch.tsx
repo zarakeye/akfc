@@ -137,6 +137,51 @@ function parseQuery(query: string) {
   }
 }
 
+function buildSearchIndex(docs: SearchDoc[]): MiniSearch<SearchDoc> {
+  const miniSearch = new MiniSearch<SearchDoc>({
+    fields: ["title", "content"],
+    storeFields: ["id", "title", "slug", "section", "content"],
+    searchOptions: {
+      boost: { title: 6 },
+      fuzzy: 0.2,
+      prefix: true,
+    },
+    tokenize: (string) => string.split(/[\s\-_/]+/),
+  })
+
+  if (Array.isArray(docs) && docs.length > 0) {
+    miniSearch.addAll(docs)
+  }
+
+  return miniSearch
+}
+
+function searchDocs(searchIndex: MiniSearch<SearchDoc>, query: string) {
+  if (!query.trim()) return []
+
+  const parsed = parseQuery(query)
+
+  const raw = searchIndex.search(parsed.terms || query)
+
+  let filtered = raw
+
+  if (parsed.section) {
+    filtered = filtered.filter((r) =>
+      r.section?.toLowerCase().includes(parsed.section!)
+    )
+  }
+
+  if (parsed.titleOnly) {
+    filtered = filtered.sort((a, b) => {
+      const aScore = a.title.toLowerCase().includes(parsed.terms) ? 1 : 0
+      const bScore = b.title.toLowerCase().includes(parsed.terms) ? 1 : 0
+      return bScore - aScore
+    })
+  }
+
+  return filtered.slice(0, 8)
+}
+
 export default function DocsSearch({
   docs = [],
 }: {
@@ -150,50 +195,10 @@ export default function DocsSearch({
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
   const resultsRef = useRef<HTMLDivElement | null>(null)
 
-  const searchIndex = useMemo(() => {
-    const miniSearch = new MiniSearch<SearchDoc>({
-      fields: ["title", "content"],
-      storeFields: ["id", "title", "slug", "section", "content"],
-      searchOptions: {
-        boost: { title: 6 },
-        fuzzy: 0.2,
-        prefix: true,
-      },
-      tokenize: (string) => string.split(/[\s\-_/]+/),
-    })
-
-    if (Array.isArray(docs) && docs.length > 0) {
-      miniSearch.addAll(docs)
-    }
-
-    return miniSearch
-  }, [docs])
-
-  const results = useMemo(() => {
-    if (!query.trim()) return []
-
-    const parsed = parseQuery(query)
-
-    const raw = searchIndex.search(parsed.terms || query)
-
-    let filtered = raw
-
-    if (parsed.section) {
-      filtered = filtered.filter((r) =>
-        r.section?.toLowerCase().includes(parsed.section!)
-      )
-    }
-
-    if (parsed.titleOnly) {
-      filtered = filtered.sort((a, b) => {
-        const aScore = a.title.toLowerCase().includes(parsed.terms) ? 1 : 0
-        const bScore = b.title.toLowerCase().includes(parsed.terms) ? 1 : 0
-        return bScore - aScore
-      })
-    }
-
-    return filtered.slice(0, 8)
-  }, [query, searchIndex])
+  // Gardé à la main : le React Compiler ne mémoïse pas cette valeur (vérifié sur son résultat), et
+  // reconstruire l'index de toute la doc à chaque frappe se sentirait.
+  const searchIndex = useMemo(() => buildSearchIndex(docs), [docs])
+  const results = searchDocs(searchIndex, query)
 
   const activeIndex =
     selectedIndex === null ? 0 : Math.min(selectedIndex, results.length - 1)

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type JSX } from "react";
+import { useEffect, useState, type JSX } from "react";
 
 import { trpcClient } from "#core/trpc/trpcClient.ts";
 import { useSessionStore } from "#lib/stores/useSessionStore.ts";
@@ -48,30 +48,26 @@ export default function PublicGalleryPage(): JSX.Element {
 
   // Origines présentes dans les galeries (pour peupler le sélecteur — on ne
   // propose que des origines qui ont au moins une galerie).
-  const origins = useMemo(() => {
-    const map = new Map<number, string>();
-    for (const g of galleries ?? []) {
-      if (g.origin) map.set(g.origin.id, g.origin.name);
-    }
-    return [...map.entries()].map(([id, name]) => ({ id, name }));
-  }, [galleries]);
+  const originNames = new Map<number, string>();
+  for (const g of galleries ?? []) {
+    if (g.origin) originNames.set(g.origin.id, g.origin.name);
+  }
+  const origins = [...originNames.entries()].map(([id, name]) => ({ id, name }));
 
   // Galeries non vides, filtrées par origine, projetées pour la vue groupée.
-  const visible: GroupedGallery[] = useMemo(() => {
-    return (galleries ?? [])
-      .filter((g) => g.items.length > 0)
-      .filter((g) => originId === "all" || g.origin?.id === originId)
-      .map((g) => ({
-        id: g.id,
-        title: g.title,
-        date: g.date,
-        visibility: g.visibility,
-        discipline: g.discipline,
-        category: g.category,
-        origin: g.origin,
-        items: g.items,
-      }));
-  }, [galleries, originId]);
+  const visible: GroupedGallery[] = (galleries ?? [])
+    .filter((g) => g.items.length > 0)
+    .filter((g) => originId === "all" || g.origin?.id === originId)
+    .map((g) => ({
+      id: g.id,
+      title: g.title,
+      date: g.date,
+      visibility: g.visibility,
+      discipline: g.discipline,
+      category: g.category,
+      origin: g.origin,
+      items: g.items,
+    }));
 
   return (
     <div className="akfc-page py-12">

@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useState } from "react"
 import { usePathname } from "next/navigation"
 
 import { loadFullCode } from "#features/docs/lib/fullCode.action.ts"
@@ -32,7 +32,7 @@ export function useFullCode(options: Options) {
   const [state, setState] = useState<FullCodeState>({ status: "idle" })
   const { filepath, kind, language, scope, highlight } = options
 
-  const load = useCallback(() => {
+  const load = () => {
     if (state.status === "loading" || state.status === "ready") return
     const request = { pathname, filepath, kind, language, scope, highlight }
     const key = JSON.stringify(request)
@@ -46,7 +46,7 @@ export function useFullCode(options: Options) {
       if (!full) requests.delete(key)
       setState(full ? { status: "ready", full } : { status: "error" })
     })
-  }, [state.status, pathname, filepath, kind, language, scope, highlight])
+  }
 
   return { state, load }
 }

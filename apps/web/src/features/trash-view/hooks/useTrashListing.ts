@@ -1,6 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
 import { trpc } from '#core/trpc/trpcClient.ts';
 import { APP_ROOT } from '@akfc/config/app.ts';
 import type { TrashEntryDTO } from '@akfc/contracts/trash/trash.dto.ts';
@@ -28,7 +27,7 @@ export function useTrashListing(search: string = '', limit = 100): {
     search: search.trim() || undefined,
   });
 
-  const entries = useMemo<TrashEntryDTO[]>(() => data?.items ?? [], [data]);
+  const entries: TrashEntryDTO[] = data?.items ?? [];
 
   return {
     entries,

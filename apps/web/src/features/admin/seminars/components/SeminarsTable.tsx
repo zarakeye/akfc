@@ -1,6 +1,6 @@
 'use client';
 
-import { JSX, useMemo } from 'react';
+import type { JSX } from 'react';
 import { useRouter } from 'next/navigation';
 import { trpc } from '#core/trpc/trpcClient.ts';
 import { Table, type Column } from '@zarakeye/react-table';
@@ -31,17 +31,9 @@ export default function SeminarsTable(): JSX.Element {
   const { data: disciplines } = trpc.discipline.getAll.useQuery();
   const { data: origins } = trpc.origin.getAll.useQuery();
 
-  const disciplineById = useMemo(() => {
-    const map = new Map<number, string>();
-    (disciplines ?? []).forEach((d) => map.set(d.id, d.name));
-    return map;
-  }, [disciplines]);
+  const disciplineById = new Map<number, string>((disciplines ?? []).map((d) => [d.id, d.name]));
 
-  const originById = useMemo(() => {
-    const map = new Map<number, string>();
-    (origins ?? []).forEach((o) => map.set(o.id, o.name));
-    return map;
-  }, [origins]);
+  const originById = new Map<number, string>((origins ?? []).map((o) => [o.id, o.name]));
 
   if (isLoading) return <div>Chargement…</div>;
   if (isError) return <div>Erreur lors du chargement des stages.</div>;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type JSX } from "react";
+import { useState, type JSX } from "react";
 import { ChevronRight, Lock } from "lucide-react";
 
 import { GalleryGrid } from "#features/gallery-public/GalleryGrid.tsx";
@@ -61,6 +61,79 @@ interface DisciplineGroup {
   directGalleries: GroupedGallery[];
 }
 
+/**
+ * La hiérarchie discipline → catégorie → galeries. Un groupe n'existe que s'il contient au moins une
+ * galerie (donc jamais vide).
+ */
+function groupByDiscipline(galleries: GroupedGallery[]): DisciplineGroup[] {
+  // Divers : galeries sans discipline (peu importe la catégorie).
+  const divers: GroupedGallery[] = [];
+  // id de discipline → la discipline, et (clé de catégorie → galeries)
+  const byDiscipline = new Map<
+    number,
+    { discipline: NonNullable<GroupedGallery["discipline"]>; cats: Map<CategoryKey, GroupedGallery[]> }
+  >();
+  // clé de catégorie → libellé affiché
+  const labels = new Map<CategoryKey, string>();
+
+  for (const g of galleries) {
+    const discipline = g.discipline;
+    const catKey = g.category?.key ?? null;
+
+    // Sans discipline → Divers (contenu transverse / vie du club).
+    if (!discipline) {
+      divers.push(g);
+      continue;
+    }
+    // Avec discipline mais sans catégorie de la liste → Divers aussi
+    // (ces galeries n'ont pas de sous-groupe catégorie légitime).
+    if (!catKey) {
+      divers.push(g);
+      continue;
+    }
+    labels.set(catKey, g.category!.type);
+    if (!byDiscipline.has(discipline.id)) byDiscipline.set(discipline.id, { discipline, cats: new Map() });
+    const cats = byDiscipline.get(discipline.id)!.cats;
+    if (!cats.has(catKey)) cats.set(catKey, []);
+    cats.get(catKey)!.push(g);
+  }
+
+  const result: DisciplineGroup[] = [];
+
+  // Disciplines dans l'ordre du menu « Nos disciplines » (disciplineOrder.ts) : famille, puis nom.
+  const ordered = [...byDiscipline.values()].sort((a, b) => compareDisciplines(a.discipline, b.discipline));
+  for (const { discipline, cats } of ordered) {
+    const discKey = `discipline-${discipline.id}`;
+    const catGroups: CategoryGroup[] = [...cats.keys()]
+      .sort((a, b) => CATEGORY_ORDER.indexOf(a) - CATEGORY_ORDER.indexOf(b))
+      .map((catKey) => ({
+        key: `${discKey}::${catKey}`,
+        label: labels.get(catKey)!,
+        galleries: cats.get(catKey)!,
+      }));
+    result.push({
+      key: discKey,
+      label: discipline.name,
+      isDivers: false,
+      categories: catGroups,
+      directGalleries: [],
+    });
+  }
+
+  // Divers en dernier, si non vide.
+  if (divers.length > 0) {
+    result.push({
+      key: DIVERS_LABEL,
+      label: DIVERS_LABEL,
+      isDivers: true,
+      categories: [],
+      directGalleries: divers,
+    });
+  }
+
+  return result;
+}
+
 export function GalleryGroupedView({
   galleries,
   onItemClick,
@@ -72,76 +145,7 @@ export function GalleryGroupedView({
   const [closedCat, setClosedCat] = useState<Set<string>>(new Set());
   const [closedGallery, setClosedGallery] = useState<Set<number>>(new Set());
 
-  // Construction de la hiérarchie discipline → catégorie → galeries. Un
-  // groupe n'existe que s'il contient au moins une galerie (donc jamais vide).
-  const groups = useMemo<DisciplineGroup[]>(() => {
-    // Divers : galeries sans discipline (peu importe la catégorie).
-    const divers: GroupedGallery[] = [];
-    // id de discipline → la discipline, et (clé de catégorie → galeries)
-    const byDiscipline = new Map<
-      number,
-      { discipline: NonNullable<GroupedGallery["discipline"]>; cats: Map<CategoryKey, GroupedGallery[]> }
-    >();
-    // clé de catégorie → libellé affiché
-    const labels = new Map<CategoryKey, string>();
-
-    for (const g of galleries) {
-      const discipline = g.discipline;
-      const catKey = g.category?.key ?? null;
-
-      // Sans discipline → Divers (contenu transverse / vie du club).
-      if (!discipline) {
-        divers.push(g);
-        continue;
-      }
-      // Avec discipline mais sans catégorie de la liste → Divers aussi
-      // (ces galeries n'ont pas de sous-groupe catégorie légitime).
-      if (!catKey) {
-        divers.push(g);
-        continue;
-      }
-      labels.set(catKey, g.category!.type);
-      if (!byDiscipline.has(discipline.id)) byDiscipline.set(discipline.id, { discipline, cats: new Map() });
-      const cats = byDiscipline.get(discipline.id)!.cats;
-      if (!cats.has(catKey)) cats.set(catKey, []);
-      cats.get(catKey)!.push(g);
-    }
-
-    const result: DisciplineGroup[] = [];
-
-    // Disciplines dans l'ordre du menu « Nos disciplines » (disciplineOrder.ts) : famille, puis nom.
-    const ordered = [...byDiscipline.values()].sort((a, b) => compareDisciplines(a.discipline, b.discipline));
-    for (const { discipline, cats } of ordered) {
-      const discKey = `discipline-${discipline.id}`;
-      const catGroups: CategoryGroup[] = [...cats.keys()]
-        .sort((a, b) => CATEGORY_ORDER.indexOf(a) - CATEGORY_ORDER.indexOf(b))
-        .map((catKey) => ({
-          key: `${discKey}::${catKey}`,
-          label: labels.get(catKey)!,
-          galleries: cats.get(catKey)!,
-        }));
-      result.push({
-        key: discKey,
-        label: discipline.name,
-        isDivers: false,
-        categories: catGroups,
-        directGalleries: [],
-      });
-    }
-
-    // Divers en dernier, si non vide.
-    if (divers.length > 0) {
-      result.push({
-        key: DIVERS_LABEL,
-        label: DIVERS_LABEL,
-        isDivers: true,
-        categories: [],
-        directGalleries: divers,
-      });
-    }
-
-    return result;
-  }, [galleries]);
+  const groups = groupByDiscipline(galleries);
 
   const toggle = <T,>(
     set: Set<T>,

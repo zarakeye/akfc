@@ -2,10 +2,8 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type JSX,
@@ -67,43 +65,42 @@ export function EntityExplorer({
   const [selection, setSelection] = useState<Selection>(null);
   // Parcours rejoué : gardé quand on ferme le panneau pour lire la section, repris à la réouverture.
   const [play, setPlay] = useState<{ storyId: string; step: number } | null>(null);
-  // Stable : le panneau s'abonne à Échap une fois, et ne reprend pas le curseur à chaque sélection.
-  const close = useCallback(() => setOpen(false), []);
+  // Le React Compiler la garde stable : le panneau s'abonne à Échap une fois, et ne reprend pas le
+  // curseur à chaque sélection.
+  const close = () => setOpen(false);
 
   /** Ferme le panneau et amène la section de l'étape dans la vue, brièvement soulignée. */
-  const readSection = useCallback((sectionId: string) => {
+  const readSection = (sectionId: string) => {
     setOpen(false);
     scrollToSection(sectionId);
-  }, []);
+  };
 
-  const api = useMemo<ExplorerApi>(() => {
-    const focusModels = graph.models.filter((m) => m.role === "focus");
-    const byName = new Map(graph.models.map((m) => [m.name, m]));
-    return {
-      open: (model, field) => {
-        setOpen(true);
-        if (model) setSelection({ kind: "model", name: model, field });
-      },
-      resolve: (text) => {
-        const t = text.trim();
-        const dotted = /^(\w+)\.(\w+)$/.exec(t);
-        if (dotted) {
-          const m = byName.get(dotted[1]);
-          return m && m.fields.some((f) => f.name === dotted[2]) ? { model: m.name, field: dotted[2] } : null;
-        }
-        if (byName.get(t)?.role === "focus") return { model: t };
-        // Nom de propriété seul : seulement s'il désigne sans ambiguïté une propriété du chapitre.
-        const owners = focusModels.filter((m) => m.focusFields.includes(t));
-        return owners.length === 1 ? { model: owners[0].name, field: t } : null;
-      },
-      stories,
-      openStory: (storyId, step) => {
-        setPlay({ storyId, step });
-        setSelection(null);
-        setOpen(true);
-      },
-    };
-  }, [graph, stories]);
+  const focusModels = graph.models.filter((m) => m.role === "focus");
+  const byName = new Map(graph.models.map((m) => [m.name, m]));
+  const api: ExplorerApi = {
+    open: (model, field) => {
+      setOpen(true);
+      if (model) setSelection({ kind: "model", name: model, field });
+    },
+    resolve: (text) => {
+      const t = text.trim();
+      const dotted = /^(\w+)\.(\w+)$/.exec(t);
+      if (dotted) {
+        const m = byName.get(dotted[1]);
+        return m && m.fields.some((f) => f.name === dotted[2]) ? { model: m.name, field: dotted[2] } : null;
+      }
+      if (byName.get(t)?.role === "focus") return { model: t };
+      // Nom de propriété seul : seulement s'il désigne sans ambiguïté une propriété du chapitre.
+      const owners = focusModels.filter((m) => m.focusFields.includes(t));
+      return owners.length === 1 ? { model: owners[0].name, field: t } : null;
+    },
+    stories,
+    openStory: (storyId, step) => {
+      setPlay({ storyId, step });
+      setSelection(null);
+      setOpen(true);
+    },
+  };
 
   return (
     <ExplorerContext.Provider value={api}>
@@ -699,10 +696,7 @@ function trailTree(effects: StepEffect[]): TrailNode[] {
 function CodeTrail({ step }: { step: StoryStep }): JSX.Element | null {
   const writes = step.effects.filter((e) => e.op !== "read");
   const [withReads, setWithReads] = useState(writes.length === 0);
-  const tree = useMemo(
-    () => trailTree(withReads ? step.effects : step.effects.filter((e) => e.op !== "read")),
-    [withReads, step.effects],
-  );
+  const tree = trailTree(withReads ? step.effects : step.effects.filter((e) => e.op !== "read"));
   if (step.effects.every((e) => e.trails.length === 0)) return null;
   return (
     <details className="rounded-md border bg-muted/30 text-xs">

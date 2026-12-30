@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Clipboard, Check, Expand, Shrink } from "lucide-react"
 
 import FileIcon from "./FileIcon"
@@ -144,14 +144,10 @@ export function CodeWalkthroughClient({
     }, 1500)
   }
 
-  const focusLabel = useMemo(() => {
-    return formatFocusLabel(activeStep?.focus ?? activeStep?.scope)
-  }, [activeStep])
+  const focusLabel = formatFocusLabel(activeStep?.focus ?? activeStep?.scope)
 
-  const guidedExtractLabel = useMemo(() => {
-    if (!focusStartLine || !focusEndLine) return null
-    return `guided extract: lines ${focusStartLine}-${focusEndLine}`
-  }, [focusStartLine, focusEndLine])
+  const guidedExtractLabel =
+    focusStartLine && focusEndLine ? `guided extract: lines ${focusStartLine}-${focusEndLine}` : null
 
   return (
     <TooltipProvider delayDuration={200}>

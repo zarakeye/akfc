@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback } from "react";
 import type { MediaTextBlockV1 } from "@akfc/contracts/page/index.ts";
 
 import type { BlockEditorProps } from "../../BlockDefinition.types";
@@ -28,12 +27,9 @@ export function MediaTextEditor({
   onChange,
   mediaSide,
 }: BlockEditorProps<MediaTextBlockV1>) {
-  const handleContentChange = useCallback(
-    (content: Record<string, unknown>) => {
-      onChange({ ...block, content });
-    },
-    [block, onChange],
-  );
+  const handleContentChange = (content: Record<string, unknown>) => {
+    onChange({ ...block, content });
+  };
 
   return (
     <div className="space-y-4">

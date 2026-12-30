@@ -1,6 +1,6 @@
 'use client';
 
-import { JSX, useMemo } from 'react';
+import type { JSX } from 'react';
 import { useRouter } from 'next/navigation';
 import { trpc } from '#core/trpc/trpcClient.ts';
 import { Table, type Column } from '@zarakeye/react-table';
@@ -36,17 +36,9 @@ export default function DisciplinesTable(): JSX.Element {
   const { data: categories } = trpc.category.getAll.useQuery();
   const { data: families } = trpc.disciplineFamily.getAll.useQuery();
 
-  const categoryById = useMemo(() => {
-    const map = new Map<number, string>();
-    (categories ?? []).forEach((c) => map.set(c.id, c.type));
-    return map;
-  }, [categories]);
+  const categoryById = new Map<number, string>((categories ?? []).map((c) => [c.id, c.type]));
 
-  const familyById = useMemo(() => {
-    const map = new Map<number, string>();
-    (families ?? []).forEach((f) => map.set(f.id, f.name));
-    return map;
-  }, [families]);
+  const familyById = new Map<number, string>((families ?? []).map((f) => [f.id, f.name]));
 
   if (isLoading) return <div>Chargement…</div>;
   if (isError) return <div>Erreur lors du chargement des disciplines.</div>;

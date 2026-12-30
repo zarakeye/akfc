@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, type JSX } from 'react';
+import type { JSX } from 'react';
 import { Loader2 } from 'lucide-react';
 import clsx from 'clsx';
 
@@ -40,12 +40,9 @@ export default function StatusRadioGroup({
 }): JSX.Element | null {
   const { setStatus, isPending, error } = useStatusChange();
 
-  const currentStatus = useMemo<LifecycleStatus | null>(() => {
-    if (selectedNodes.length === 0) return null;
-    // La règle de dérivation vit dans `statusOf` — un seul endroit.
-    const distinct = new Set(selectedNodes.map(statusOf));
-    return distinct.size === 1 ? ([...distinct][0] ?? null) : null;
-  }, [selectedNodes]);
+  // La règle de dérivation vit dans `statusOf` — un seul endroit.
+  const [firstStatus, ...otherStatuses] = new Set(selectedNodes.map(statusOf));
+  const currentStatus: LifecycleStatus | null = otherStatuses.length === 0 ? (firstStatus ?? null) : null;
 
   if (selectedNodes.length === 0) return null;
 

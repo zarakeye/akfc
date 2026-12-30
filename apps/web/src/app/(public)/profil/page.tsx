@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type JSX } from "react";
+import type { JSX } from "react";
 import Link from "next/link";
 import { Pencil } from "lucide-react";
 
@@ -19,18 +19,17 @@ import { ImageConsentSummary } from "#features/image-consent/ImageConsentSummary
 export default function ProfilePage(): JSX.Element {
   const { data, isLoading, error } = trpc.user.getCurrentUserProfile.useQuery();
 
-  const displayUser: DisplayUser | null = useMemo(() => {
-    if (!data) return null;
-    return {
-      id: data.id,
-      firstName: data.firstName,
-      lastName: data.lastName,
-      pseudo: data.pseudo,
-      email: data.email,
-      avatar: data.avatar,
-      image: null,
-    };
-  }, [data]);
+  const displayUser: DisplayUser | null = data
+    ? {
+        id: data.id,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        pseudo: data.pseudo,
+        email: data.email,
+        avatar: data.avatar,
+        image: null,
+      }
+    : null;
 
   if (isLoading) {
     return <div className="akfc-page py-12">Chargement…</div>;

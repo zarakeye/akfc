@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useSyncExternalStore, type JSX } from "react";
+import { useSyncExternalStore, type JSX } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { BookOpen, Check, LogIn, PlayCircle } from "lucide-react";
@@ -218,7 +218,7 @@ export function DemoTours({
   pending: boolean;
 }): JSX.Element {
   const raw = useSyncExternalStore(subscribe, readRaw, () => EMPTY);
-  const state = useMemo(() => parse(raw), [raw]);
+  const state = parse(raw);
 
   const families: { family: DemoTour["family"]; title: string }[] = [
     { family: "fonction", title: "Ce que fait le site" },

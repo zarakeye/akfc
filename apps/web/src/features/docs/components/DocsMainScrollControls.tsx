@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { getDocsScroller, onDocsScroll } from "#features/docs/lib/docsScroller.ts"
 
 function clamp(value: number, min: number, max: number): number {
@@ -32,12 +32,7 @@ export function DocsMainScrollControls() {
 
   // La pastille du pourcentage descend le long de la colonne des flèches, ENTRE elles : de sous la
   // flèche « début » (0 %) à au-dessus de la flèche « fin » (100 %), sans jamais les recouvrir.
-  const bubbleStyle = useMemo(
-    () => ({
-      top: `calc(2.25rem + (100% - 5.75rem) * ${progress / 100})`,
-    }),
-    [progress]
-  )
+  const bubbleStyle = { top: `calc(2.25rem + (100% - 5.75rem) * ${progress / 100})` }
 
   const scrollToTop = () => {
     const container = getDocsScroller()

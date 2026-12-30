@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Plus, X } from "lucide-react";
 import type { inferRouterOutputs } from "@trpc/server";
 
@@ -152,7 +152,7 @@ export function MediaListEditor<TItem extends { mediaId: string }>({
 
   /* ─── Résolution batch des mediaIds en URLs ──────────────────────── */
 
-  const mediaIds = useMemo(() => items.map((i) => i.mediaId), [items]);
+  const mediaIds = items.map((i) => i.mediaId);
 
   const resolveQuery = trpc.media.resolveByIds.useQuery(
     { mediaIds },

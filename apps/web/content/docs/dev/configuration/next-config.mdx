@@ -87,6 +87,8 @@ Le React Compiler n'est pas le compilateur de React : React n'en a pas besoin, l
 
 Au build, il analyse chaque composant et chaque hook, puis les réécrit pour qu'ils gardent en mémoire leurs calculs, leurs fonctions et leur JSX tant que leurs entrées ne changent pas. C'est le travail de `useMemo`, `useCallback` et `React.memo`, fait automatiquement et plus finement. Un composant qui enfreint une règle n'est pas cassé : il est laissé tel quel, sans optimisation. Ces règles sont celles que vérifie `pnpm lint`, et le chapitre « Typecheck et lint » en détaille les motifs.
 
+On n'écrit donc plus ces trois fonctions, à une exception près. Le Compiler choisit seul ce qu'il garde, et il lui arrive de laisser de côté une valeur coûteuse. Un `useMemo` se garde quand on a **vérifié** ce cas. La recherche de cette documentation en est un : sans lui, l'index de toutes les pages serait reconstruit à chaque touche frappée. `useEffect`, lui, n'est pas concerné : il ne mémorise rien, il synchronise le composant avec l'extérieur (une requête, un canvas, la taille d'un élément).
+
 Au moment de l'activation, sur la même machine, la compilation de `next build` est passée de 61 à 83 secondes, et 33 des fichiers JavaScript envoyés au navigateur contenaient le code de mémorisation ajouté par le Compiler. Une vingtaine de secondes de build en plus, contre des rendus évités à chaque interaction.
 
 <Callout type="warning">

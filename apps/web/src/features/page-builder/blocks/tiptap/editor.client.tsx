@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback } from "react";
 import type { TipTapBlockV1 } from "@akfc/contracts/page/index.ts";
 
 import type { BlockEditorProps } from "../../BlockDefinition.types";
@@ -24,12 +23,9 @@ export function TipTapEditor({
   block,
   onChange,
 }: BlockEditorProps<TipTapBlockV1>) {
-  const handleContentChange = useCallback(
-    (content: Record<string, unknown>) => {
-      onChange({ ...block, content });
-    },
-    [block, onChange],
-  );
+  const handleContentChange = (content: Record<string, unknown>) => {
+    onChange({ ...block, content });
+  };
 
   return (
     <BuilderTipTapEditor

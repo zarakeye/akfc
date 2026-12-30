@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type JSX } from "react";
+import type { JSX } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
@@ -16,11 +16,7 @@ export default function CoursesListPage(): JSX.Element {
   const utils = trpc.useUtils();
   const remove = trpc.course.delete.useMutation();
 
-  const disciplineById = useMemo(() => {
-    const map = new Map<number, string>();
-    (disciplines ?? []).forEach((d) => map.set(d.id, d.name));
-    return map;
-  }, [disciplines]);
+  const disciplineById = new Map<number, string>((disciplines ?? []).map((d) => [d.id, d.name]));
 
   return (
     <div>

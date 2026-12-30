@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from "lucide-react";
 
@@ -31,10 +31,10 @@ export function PdfViewer({ src }: { src: string }) {
     return () => ro.disconnect();
   }, []);
 
-  const onLoadSuccess = useCallback(({ numPages: n }: { numPages: number }) => {
+  const onLoadSuccess = ({ numPages: n }: { numPages: number }) => {
     setNumPages(n);
     setPage(1);
-  }, []);
+  };
 
   const btn =
     "rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted disabled:opacity-40 disabled:hover:bg-transparent";

@@ -1,4 +1,4 @@
-import { JSX, useEffect, useMemo, useState } from 'react';
+import { JSX, useEffect, useState } from 'react';
 import Finder from '#features/finder-core/components/Finder.tsx';
 import { Modal } from '#components/ui/Modal.tsx';
 import type { FileAdapter, FinderNode } from '@akfc/contracts/finder/index.ts';
@@ -89,7 +89,7 @@ export function MediaPicker({
   }, [open, clearCart]);
 
   // Liste ordonnée des nodes du panier (Map → tableau, ordre d'insertion).
-  const cartNodes = useMemo(() => Array.from(items.values()), [items]);
+  const cartNodes = Array.from(items.values());
   const cartCount = cartNodes.length;
 
   // Décision d'épinglage : seuls les FICHIERS publiés sont pickables.
