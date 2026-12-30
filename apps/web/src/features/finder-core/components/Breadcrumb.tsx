@@ -48,7 +48,7 @@ type Props = {
  *     courant qu'il visualise déjà, le drop sur la feuille est l'endroit
  *     naturel.
  *   - Le risque "no-op" (drag d'un item DÉJÀ dans le folder cible) est
- *     géré par `isDropEffective` qui avale silencieusement.
+ *     refusé par `isDropAllowed`, badge rouge compris.
  *   - Dispatch des actions :
  *       * Cible = `${APP_ROOT}/bin` → confirmation (`askDelete`), puis `trash.trashToBin`
  *       * Sinon → `adapter.moveItems`
@@ -230,8 +230,8 @@ export default function Breadcrumb({ adapter, rootPath }: Props): JSX.Element {
         // dans le dossier que je vois actuellement".
         //
         // Risque "no-op" (drag d'un item déjà dans currentPath puis drop
-        // sur la feuille) : déjà géré par `isDropEffective` dans handleDrop.
-        // L'event est avalé silencieusement, pas de mutation backend.
+        // sur la feuille) : refusé par `isDropAllowed`. Le segment ne
+        // s'allume pas, et rien ne part au serveur.
         const isCurrentDragOver = dragOverIndex === index;
         const handlers = makeDropHandlers(index, segment.path);
 

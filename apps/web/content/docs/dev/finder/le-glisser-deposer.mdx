@@ -139,13 +139,13 @@ Toutes suivent le même schéma, porté par un seul hook, `useFolderDropTarget(c
   filename="useFolderDropTarget.ts"
   snippetStart="    handlers: {"
   snippetEnd="(fin du bloc)"
-  snippetHighlight="3,4,7,8,13,15,16,22,30"
+  snippetHighlight="3,4,7,8,13,15,16,23,31"
   snippetTitle="Dire oui, et le montrer"
   fullFileTitle="Voir le fichier complet"
 />
 
 1. **`dragenter` et `dragover`** : si ce n’est pas un glisser du finder, on ne fait rien. Sinon, on accepte (`preventDefault`), on arrête la propagation pour que le dossier parent ne s’allume pas aussi, et on règle `dropEffect` et la surbrillance.
-2. **`dragleave`** arrive aussi quand le pointeur passe sur un **enfant** de la cible (une icône, le libellé). On l’ignore tant que l’élément rejoint (`relatedTarget`) est encore dans la cible ; sinon la surbrillance clignoterait.
+2. **`dragleave`** arrive aussi quand le pointeur passe sur un **enfant** de la cible (une icône, le libellé). On l’ignore tant que l’élément rejoint (`relatedTarget`) relève de la même cible ; sinon la surbrillance clignoterait. Dans l’arbre, un sous-dossier est **dans** le bloc de son parent mais forme une autre cible : le parent s’éteint alors.
 3. **`drop`** : la section « Déposer ».
 
 Il reste une difficulté. La surbrillance devrait dire si le dépôt est permis, mais une cible ne peut pas lire le paquet avant le dépôt (règle 2 du navigateur). Le fantôme, lui, a reçu les éléments au départ. Les cibles lui posent donc la question :
@@ -163,13 +163,13 @@ Il reste une difficulté. La surbrillance devrait dire si le dépôt est permis,
 
 La surbrillance et le badge du fantôme appliquent ainsi la même règle, et ne peuvent pas se contredire.
 
-Enfin, chaque cible porte un attribut `data-finder-drop-path` qui contient son chemin. Le fantôme le lit pour savoir ce qu’il survole (section « Le fantôme »).
+Enfin, chaque cible porte un attribut `data-finder-drop-path` qui contient son chemin. Le fantôme le lit pour savoir ce qu’il survole (section « Le fantôme »). L’attribut va sur l’élément qui reçoit les gestionnaires, pas ailleurs : dans l’arbre, c’est tout le bloc du dossier, contenu compris. Survoler un fichier d’un dossier ouvert, c’est viser ce dossier.
 
 ## Qui décide qu’un dépôt est permis
 
-Trois niveaux, du plus rapide au plus sûr.
+Deux niveaux, du plus rapide au plus sûr.
 
-**1. La structure, dans le navigateur.** `isDropAllowed` refuse ce qui n’a pas de sens, quel que soit l’utilisateur :
+**1. L’absurde, dans le navigateur.** `isDropAllowed` refuse ce qui n’a pas de sens, quel que soit l’utilisateur :
 
 <CodeExample
   language="ts"
@@ -177,23 +177,22 @@ Trois niveaux, du plus rapide au plus sûr.
   filename="payload.ts"
   snippetStart="export function isDropAllowed(targetPath: string, items: DragItem[]): boolean {"
   snippetEnd="(fin du bloc)"
-  snippetHighlight="4,6"
-  snippetTitle="Deux règles de structure, aucune de métier"
+  snippetHighlight="4,6,8"
+  snippetTitle="Trois règles, aucune de métier"
   fullFileTitle="Voir le fichier complet"
 />
 
 - pas de dépôt d’un dossier sur lui-même ;
-- pas de dépôt d’un dossier dans l’un de ses sous-dossiers : le dossier se contiendrait lui-même.
+- pas de dépôt d’un dossier dans l’un de ses sous-dossiers : le dossier se contiendrait lui-même ;
+- pas de dépôt là où tout est déjà : rien ne bougerait, et un badge vert promettrait le contraire.
 
-**2. L’utile, dans le navigateur.** `isDropEffective` évite un aller-retour pour rien : déposer des fichiers dans le dossier où ils sont déjà ne change rien. Le dépôt est permis, mais il ne part pas.
-
-**3. Le métier, sur le serveur.** Les droits (un éditeur ne déplace que dans l’espace de son groupe), les dossiers protégés, les dossiers d’entités : tout cela reste au serveur. Il refusera s’il le faut, avec un message. Le refaire dans le navigateur ferait deux versions de la même règle, qui finiraient par diverger.
+**2. Le métier, sur le serveur.** Les droits (un éditeur ne déplace que dans l’espace de son groupe), les dossiers protégés, les dossiers d’entités : tout cela reste au serveur. Il refusera s’il le faut, avec un message. Le refaire dans le navigateur ferait deux versions de la même règle, qui finiraient par diverger.
 
 👉 le navigateur écarte l’absurde et l’inutile ; le serveur garde le reste
 
 ## Déposer
 
-Le dépôt lit le paquet, repasse les deux gardes, puis choisit sa voie selon la cible :
+Le dépôt lit le paquet, repasse la garde, puis choisit sa voie selon la cible :
 
 <CodeExample
   language="ts"
@@ -201,7 +200,7 @@ Le dépôt lit le paquet, repasse les deux gardes, puis choisit sa voie selon la
   filename="useFolderDropTarget.ts"
   snippetStart="export async function dropOnFolder("
   snippetEnd="(fin du bloc)"
-  snippetHighlight="6,10,11,17,18,22,23,29,32"
+  snippetHighlight="6,10,16,17,21,22,28,31"
   snippetTitle="La corbeille après confirmation, ou un déplacement"
   fullFileTitle="Voir le fichier complet"
 />
@@ -209,7 +208,7 @@ Le dépôt lit le paquet, repasse les deux gardes, puis choisit sa voie selon la
 Suivons un dépôt :
 
 1. **Lire et valider** : `getData`, puis `tryParsePayload`. Un paquet invalide s’arrête là.
-2. **Les gardes** : `isDropAllowed`, puis `isDropEffective`. On repasse la première même si la surbrillance l’a déjà appliquée : la surbrillance ne fait qu’afficher, et `dragover` accepte même là où elle reste éteinte. C’est le dépôt qui décide, avec ses propres gardes.
+2. **La garde** : `isDropAllowed`. On la repasse même si la surbrillance l’a déjà appliquée : la surbrillance ne fait qu’afficher, et `dragover` accepte même là où elle reste éteinte. C’est le dépôt qui décide.
 3. **La corbeille.** Déposer sur la corbeille, c’est « supprimer » : le dépôt passe par la même demande que le menu et la barre d’outils (`askDelete`). La même fenêtre de confirmation s’ouvre, puis le même chemin s’applique <Cf vers="dev/finder/agir-sur-les-fichiers" />. Le paquet ne porte que des chemins ; `nodesFromDragItems` en refait des nœuds minimaux, dont le nom est le dernier segment du chemin.
 4. **Un déplacement.** Sinon, le dépôt vérifie que l’adapter sait déplacer (`moveItems`, une capacité facultative) <Cf vers="dev/finder/un-composant-des-adaptateurs" />, puis l’appelle avec la destination et les **exclusions** de la sélection <Cf vers="dev/finder/agir-sur-les-fichiers" />. L’adapter de la bibliothèque en fait une intention pour `storage.move`.
 5. **Après.** Recharger, sortir du mode sélection, ou afficher l’erreur dans le bandeau du finder. Un glisser n’a pas de champ où montrer un refus : c’est le cas que `actionError` couvre.
@@ -295,7 +294,7 @@ Les zones d’envoi des formulaires gèrent leurs fichiers et annulent ce compor
 
 ## Récapitulatif
 
-<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Quelle bibliothèque ?", "Aucune : l’API Drag and Drop du navigateur."], ["Qu’emporte-t-on ?", "La sélection si l’élément saisi en fait partie, sinon lui seul ; chemins, identifiants, types."], ["Comment reconnaître un glisser du finder ?", "Un type MIME à lui, puis une validation du contenu au dépôt."], ["Où peut-on déposer ?", "Sur un dossier de l’arbre ou de la grille, ou sur un segment du fil d’Ariane : un seul hook, un seul dépôt."], ["Comment une cible sait-elle si le dépôt est permis, sans lire le paquet ?", "Elle demande au fantôme, qui a reçu les éléments au départ."], ["Qui décide ?", "La structure et l’utile dans le navigateur ; les droits et le métier sur le serveur."], ["Déposer sur la corbeille ?", "La même confirmation que le menu, puis le même chemin."], ["Glisser publie-t-il ?", "Jamais : seul media.setStatus change un statut."], ["Pourquoi un fantôme impératif ?", "Il bouge à chaque dragover : un rendu React par mouvement serait du travail pour rien."], ["Un fichier du bureau lâché à côté d’une zone d’envoi ?", "Rien : une garde sur window annule l’ouverture du fichier par le navigateur."]]' />
+<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Quelle bibliothèque ?", "Aucune : l’API Drag and Drop du navigateur."], ["Qu’emporte-t-on ?", "La sélection si l’élément saisi en fait partie, sinon lui seul ; chemins, identifiants, types."], ["Comment reconnaître un glisser du finder ?", "Un type MIME à lui, puis une validation du contenu au dépôt."], ["Où peut-on déposer ?", "Sur un dossier de l’arbre ou de la grille, ou sur un segment du fil d’Ariane : un seul hook, un seul dépôt."], ["Comment une cible sait-elle si le dépôt est permis, sans lire le paquet ?", "Elle demande au fantôme, qui a reçu les éléments au départ."], ["Qui décide ?", "L’absurde et l’inutile dans le navigateur ; les droits et le métier sur le serveur."], ["Déposer sur la corbeille ?", "La même confirmation que le menu, puis le même chemin."], ["Glisser publie-t-il ?", "Jamais : seul media.setStatus change un statut."], ["Pourquoi un fantôme impératif ?", "Il bouge à chaque dragover : un rendu React par mouvement serait du travail pour rien."], ["Un fichier du bureau lâché à côté d’une zone d’envoi ?", "Rien : une garde sur window annule l’ouverture du fichier par le navigateur."]]' />
 
 ## Ce que nous devons savoir expliquer
 
@@ -307,7 +306,7 @@ Avant de passer aux autres rôles du finder, nous devrions pouvoir expliquer :
 - pourquoi le paquet voyage sous un type à lui, et pourquoi on le valide quand même ;
 - pourquoi `dragleave` se vérifie avec `relatedTarget` ;
 - pourquoi le dépôt vit dans une fonction à part du hook, et ce que le fil d’Ariane y gagne ;
-- les trois niveaux de décision, et pourquoi les droits restent au serveur ;
+- les deux niveaux de décision, et pourquoi les droits restent au serveur ;
 - pourquoi un dépôt sur la corbeille demande confirmation ;
 - pourquoi le fantôme n’est pas un composant React, et pourquoi il ignore le pointeur ;
 - pourquoi `textContent` et pas `innerHTML` ;

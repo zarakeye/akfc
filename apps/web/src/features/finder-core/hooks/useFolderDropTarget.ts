@@ -8,7 +8,9 @@
  *
  *   1. ne réagir qu'à un glisser du finder (son type MIME) ;
  *   2. s'allumer seulement là où le dépôt est permis : la même règle que le
- *      badge du fantôme (`isDropAllowedForCurrentDrag`) ;
+ *      badge du fantôme (`isDropAllowedForCurrentDrag`). L'élément qui reçoit
+ *      les gestionnaires doit porter `data-finder-drop-path` : c'est là que le
+ *      fantôme lit la cible ;
  *   3. au dépôt, valider le paquet, repasser les gardes, puis :
  *      - sur la corbeille : demander confirmation (`askDelete`), comme le menu ;
  *      - ailleurs : déplacer par l'adapter, avec les exclusions de la sélection.
@@ -27,7 +29,6 @@ import { useFinderStore } from '#features/finder-core/state/useFinderStore.ts';
 import {
   FINDER_DRAG_MIME,
   isDropAllowed,
-  isDropEffective,
   nodesFromDragItems,
   tryParsePayload,
 } from '#features/finder-core/dnd/payload.ts';
@@ -55,7 +56,6 @@ export async function dropOnFolder(
   const items = payload.items;
 
   if (!isDropAllowed(targetPath, items)) return;
-  if (!isDropEffective(targetPath, items)) return;
 
   const store = useFinderStore.getState();
 
@@ -120,9 +120,10 @@ export function useFolderDropTarget(
         if (ok !== isDragOver) setIsDragOver(ok);
       },
       onDragLeave: (e) => {
-        // `dragleave` arrive aussi quand on passe sur un enfant de la cible.
-        const related = e.relatedTarget as Node | null;
-        if (related && e.currentTarget.contains(related)) return;
+        // `dragleave` arrive aussi quand on passe sur un enfant de la cible : on ne s'éteint que si
+        // l'élément rejoint relève d'une autre cible (un sous-dossier de l'arbre), ou d'aucune.
+        const related = e.relatedTarget;
+        if (related instanceof Element && related.closest('[data-finder-drop-path]') === e.currentTarget) return;
         setIsDragOver(false);
       },
       onDrop: (e) => {

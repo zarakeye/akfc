@@ -253,6 +253,9 @@ export default function FinderTreeFolder({
     <div
       className="select-none"
       {...dropHandlers}
+      // Sur le bloc entier, comme les gestionnaires : survoler un fichier du dossier, c'est viser
+      // le dossier. Un sous-dossier porte son propre attribut, et passe devant.
+      data-finder-drop-path={node.path}
     >
       <div
         onClick={handleRowClick}
@@ -284,7 +287,6 @@ export default function FinderTreeFolder({
         onMouseLeave={longPress.onMouseLeave}
         onTouchStart={longPress.onTouchStart}
         onTouchEnd={longPress.onTouchEnd}
-        data-finder-drop-path={node.path}
         // Cible du tuto « Restaurer un élément de la corbeille ».
         data-tour={isBinRoot ? "finder.bin" : undefined}
         className={clsx(

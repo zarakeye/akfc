@@ -130,10 +130,9 @@ export function nodesFromDragItems(items: readonly DragItem[]): FinderNode[] {
  *      item dans son propre path (no-op qui prêterait à confusion).
  *   2. **Pas de drop dans un descendant** : un dossier ne peut pas être
  *      déplacé dans son propre sous-arbre (cycle invalide).
- *
- * Note : la règle "drop dans le parent direct = no-op" est gérée
- * séparément dans `isDropEffective` ci-dessous : c'est un drop techniquement
- * autorisé, mais qu'on évite pour ne pas faire d'aller-retour réseau inutile.
+ *   3. **Pas de drop là où tout est déjà** : si chaque item est déjà dans
+ *      `targetPath`, rien ne bougerait. Le badge vert promettrait un effet
+ *      qui n'arrive pas.
  */
 export function isDropAllowed(targetPath: string, items: DragItem[]): boolean {
   for (const item of items) {
@@ -142,20 +141,6 @@ export function isDropAllowed(targetPath: string, items: DragItem[]): boolean {
     // Pas de drop dans un descendant de soi-même
     if (targetPath.startsWith(item.path + "/")) return false;
   }
-  return true;
-}
-
-/**
- * Détermine si un drop autorisé aurait un effet réel.
- *
- * Si tous les items sont déjà directement dans `targetPath`, le drop ne
- * change rien : on l'évite pour ne pas faire d'aller-retour réseau.
- * À utiliser comme garde côté drop handler **après** `isDropAllowed`.
- */
-export function isDropEffective(
-  targetPath: string,
-  items: DragItem[],
-): boolean {
   return items.some((item) => parentPath(item.path) !== targetPath);
 }
 
