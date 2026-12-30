@@ -97,6 +97,8 @@ Pour que le Compiler travaille, encore faut-il qu'il sache lire le composant. Tr
 
 Le remède est chaque fois le même : sortir ce passage dans une petite fonction, ou l'écrire avant ou après le `try`. Il y a aussi un cas plus discret : dans un très grand composant, il peut compiler et pourtant ne pas garder un calcul pris entre des effets. Placé dans un petit hook à part, le calcul est gardé ; c'est ce qu'a appris la grille du finder <Cf vers="dev/finder/la-grille-le-tri-la-recherche" section="Ne pas retrier à chaque rendu" />.
 
+Pour ne pas découvrir ces cas par hasard, `pnpm check` lance le Compiler sur tout le site et refuse un nouveau composant ignoré sans raison écrite <Cf vers="dev/qualite/les-gardes-maison" section="Les composants que le Compiler saute" />.
+
 Au moment de l'activation, sur la même machine, la compilation de `next build` est passée de 61 à 83 secondes, et 33 des fichiers JavaScript envoyés au navigateur contenaient le code de mémorisation ajouté par le Compiler. Une vingtaine de secondes de build en plus, contre des rendus évités à chaque interaction.
 
 <Callout type="warning">

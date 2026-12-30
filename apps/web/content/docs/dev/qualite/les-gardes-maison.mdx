@@ -14,7 +14,7 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 Certaines erreurs n’appartiennent qu’à ce projet. Elles ont un point commun : **rien ne les signale**. Le code compile, le lint ne dit rien, la page s’affiche — et pourtant quelque chose ne fonctionne plus, ou la documentation ment. Pour chacune, le projet a écrit une **garde maison** (*custom check*) : un script de quelques dizaines de lignes, lancé au début de `pnpm check`, qui cherche cette erreur-là et l’explique en français quand il la trouve.
 
-<DocsTable columnsJson='["Garde", "Erreur silencieuse qu’elle cherche"]' rowsJson='[["check-next-conventions.mjs", "Un fichier de convention de Next (proxy, instrumentation) posé là où Next ne le lit pas : il est ignoré sans avertissement."], ["check-tour-targets.mjs", "Une étape de tutoriel interactif qui vise un élément renommé ou supprimé, un tuto absent du registre, un bouton de fiche ou un parcours qui désigne un tuto inconnu, un tuto sans fiche : le tutoriel se bloque, ou n’apparaît pas."], ["build-procedure-map.mjs", "Une carte des procédures qui ne correspond plus au backend : les parcours de la doc décrivent un code disparu."], ["check-doc-entities.mjs", "Une doc qui cite une entité, une propriété, une procédure ou une section qui n’existe plus."], ["check-doc-snippets.mjs", "Un extrait de code de la documentation dont l’ancre a disparu ou est devenue ambiguë : il montrerait le code d’à côté."], ["check-doc-components.mjs", "Une promesse vers un chapitre ou une section qui n’existe plus, un encadré d’un type inconnu, un terme du glossaire sans définition ou revendiqué deux fois."], ["check-doc-mdx.mjs", "Une page de la doc qui ne se compile plus (balise mal fermée, accolade de trop) : elle ne casse ni le typecheck ni le lint, et ne se voit qu’à son ouverture, en erreur 500."], ["check-theme-colors.mjs", "Une couleur écrite en dur (bg-white, text-gray-600) : correcte en clair, elle reste claire sur le fond sombre, et seul un œil en mode sombre la verrait."], ["check-doc-installs.mjs", "Une dépendance déclarée dans un package.json sans sa commande d’installation dans la doc, ou installée deux fois ; une installation qui ne correspond à aucune déclaration."], ["check-next-unique.mjs", "Deux copies de Next.js dans le lockfile : le backend lirait la requête dans une autre copie que celle du serveur, et n’y trouverait ni cookies ni session."]]' />
+<DocsTable columnsJson='["Garde", "Erreur silencieuse qu’elle cherche"]' rowsJson='[["check-next-conventions.mjs", "Un fichier de convention de Next (proxy, instrumentation) posé là où Next ne le lit pas : il est ignoré sans avertissement."], ["check-tour-targets.mjs", "Une étape de tutoriel interactif qui vise un élément renommé ou supprimé, un tuto absent du registre, un bouton de fiche ou un parcours qui désigne un tuto inconnu, un tuto sans fiche : le tutoriel se bloque, ou n’apparaît pas."], ["build-procedure-map.mjs", "Une carte des procédures qui ne correspond plus au backend : les parcours de la doc décrivent un code disparu."], ["check-doc-entities.mjs", "Une doc qui cite une entité, une propriété, une procédure ou une section qui n’existe plus."], ["check-doc-snippets.mjs", "Un extrait de code de la documentation dont l’ancre a disparu ou est devenue ambiguë : il montrerait le code d’à côté."], ["check-doc-components.mjs", "Une promesse vers un chapitre ou une section qui n’existe plus, un encadré d’un type inconnu, un terme du glossaire sans définition ou revendiqué deux fois."], ["check-doc-mdx.mjs", "Une page de la doc qui ne se compile plus (balise mal fermée, accolade de trop) : elle ne casse ni le typecheck ni le lint, et ne se voit qu’à son ouverture, en erreur 500."], ["check-theme-colors.mjs", "Une couleur écrite en dur (bg-white, text-gray-600) : correcte en clair, elle reste claire sur le fond sombre, et seul un œil en mode sombre la verrait."], ["check-doc-installs.mjs", "Une dépendance déclarée dans un package.json sans sa commande d’installation dans la doc, ou installée deux fois ; une installation qui ne correspond à aucune déclaration."], ["check-next-unique.mjs", "Deux copies de Next.js dans le lockfile : le backend lirait la requête dans une autre copie que celle du serveur, et n’y trouverait ni cookies ni session."], ["check-react-compiler.mjs", "Un composant que le React Compiler ne sait pas lire : il le saute sans un mot, et ce composant refait tout à chaque rendu."]]' />
 
 ## Les fichiers que Next lit en silence 🧭
 
@@ -186,11 +186,33 @@ Le mode sombre repose sur les rôles de couleur du thème : un composant écrit 
   fullFileTitle="Voir le fichier complet"
 />
 
+## Les composants que le Compiler saute
+
+Le React Compiler évite les rendus inutiles, mais il renonce sans bruit devant un composant qu’il ne sait pas lire <Cf vers="dev/configuration/next-config" section="Le React Compiler" />. Le site marche, le lint ne dit rien, et le build non plus. Le composant `Finder`, qui porte toute la bibliothèque, est resté ignoré ainsi jusqu’à ce que nous dressions l’inventaire, à cause de deux commentaires `eslint-disable`.
+
+`check-react-compiler.mjs` lance le Compiler sur chaque fichier, avec le Babel que Next.js embarque, et note ce qu’il ignore. Le résultat est comparé à une liste d’exceptions, rangées par raison :
+
+<CodeExample
+  language="javascript"
+  filepath="scripts/check-react-compiler.mjs"
+  filename="check-react-compiler.mjs"
+  snippetStart="  const skipped = await skippedInAll(files);"
+  snippetLines="4"
+  snippetHighlight="3,4"
+  snippetTitle="Ce qui est nouveau, et ce qui ne sert plus"
+  fullFileTitle="Voir le fichier complet"
+/>
+
+- **Un cas nouveau** fait échouer la garde, avec la ligne en cause. On sort ce passage dans une petite fonction, ou on ajoute le composant à la liste, sous sa raison.
+- **Une exception qui ne sert plus** la fait échouer aussi : le composant est désormais pris en charge, sa ligne est à retirer.
+
+Un composant qui commence par `"use no memo"` n’est pas dans la liste : il a déjà écrit son choix. La garde ne voit pas tout : un calcul oublié dans un composant bien compilé lui échappe, et ne se trouve qu’en lisant le code produit.
+
 ## Écrire une garde
 
 Les gardes suivent le même modèle. Il sert de recette quand une nouvelle erreur silencieuse apparaît — et la réponse à une erreur silencieuse rencontrée une fois, c’est une garde de plus.
 
-<DocsTable columnsJson='["Règle", "Pourquoi"]' rowsJson='[["Une garde, une erreur", "Un script qui vérifie une chose se lit en une minute ; on sait quand il se trompe."], ["Lire le code comme du texte quand c’est possible", "Une expression régulière ou une lecture ligne à ligne suffit souvent (data-tour, model X {). Le vérificateur de types est réservé à ce qui l’exige (suivre un appel)."], ["Un message qui dit quoi faire", "Le fichier, ce qui manque, et la correction : « déplace-le », « lance pnpm docs:procedures »."], ["Échouer par le code de sortie", "process.exit(1) : pnpm check s’arrête, et le commit n’a pas lieu."], ["Un bilan en cas de succès", "Ce qui a été vérifié, et combien : une garde muette pourrait ne pas avoir tourné."], ["Rapide", "Quelques secondes au plus : elle passe avant le typecheck, à chaque commit."]]' />
+<DocsTable columnsJson='["Règle", "Pourquoi"]' rowsJson='[["Une garde, une erreur", "Un script qui vérifie une chose se lit en une minute ; on sait quand il se trompe."], ["Lire le code comme du texte quand c’est possible", "Une expression régulière ou une lecture ligne à ligne suffit souvent (data-tour, model X {). Le vérificateur de types est réservé à ce qui l’exige (suivre un appel)."], ["Un message qui dit quoi faire", "Le fichier, ce qui manque, et la correction : « déplace-le », « lance pnpm docs:procedures »."], ["Échouer par le code de sortie", "process.exit(1) : pnpm check s’arrête, et le commit n’a pas lieu."], ["Un bilan en cas de succès", "Ce qui a été vérifié, et combien : une garde muette pourrait ne pas avoir tourné."], ["Rapide", "Quelques secondes au plus : elle passe avant le typecheck, à chaque commit. La plus lente, check-react-compiler, compile tout le site : elle se partage entre les cœurs du processeur, et passe en dernier."]]' />
 
 <Callout type="tip">
 Toutes ces gardes sont **statiques** : elles lisent des fichiers. Une erreur qui ne se voit qu’à l’exécution — une page qui répond mal, une règle de droits mal appliquée — demande d’exécuter le code, ce que font les tests.
