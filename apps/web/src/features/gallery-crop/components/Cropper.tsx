@@ -68,6 +68,10 @@ function drawCrop(
   ctx.restore();
 }
 
+/**
+ * A component that provides an interface for cropping images with zoom and rotation controls.
+ * It allows users to select a crop area, adjust zoom and rotation, and preview the cropped image.
+ */
 interface SliderFieldProps {
   label: string;
   ctrl: Ctrl;
@@ -166,6 +170,9 @@ function SliderField({
 /**
  * The Cropper component provides an interface for cropping images with zoom and rotation controls.
  * It allows users to select a crop area, adjust zoom and rotation, and preview the cropped image.
+ * 
+ * @param {CropperProps} props - The props for the Cropper component.
+ * @returns {JSX.Element} The rendered Cropper component.
  */
 export default function Cropper({
   picture,

@@ -2,6 +2,7 @@ import { PictureItem } from "#features/gallery-crop/types/picture.types.ts";
 
 export type Shape = "rect" | "circle";
 
+/** Grille de cropper : position et taille du rectangle de crop. */
 export type CropGrid = {
   x: number;
   y: number;
@@ -25,6 +26,7 @@ export type CropRecipe = {
   shape: Shape;
 };
 
+/** Résultat du cropper : le fichier produit et la recette pour rouvrir le cropper. */
 export type CropResult = {
   pictureId: string;
   croppedFile: File;
@@ -32,6 +34,7 @@ export type CropResult = {
   recipe?: CropRecipe;
 };
 
+/** Valeurs de transformation du viewport (zoom, rotation, dimensions). */
 export type CropperProps = {
   picture: PictureItem;
   onCancel: () => void;
@@ -56,6 +59,7 @@ export type CropperProps = {
   maxOutputSide?: number;
 };
 
+/** Valeurs de transformation du viewport (zoom, rotation, dimensions). */
 export type ViewportTransform = {
   zoom: number;
   rotation: number;
