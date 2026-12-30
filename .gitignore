@@ -73,3 +73,6 @@ demo-pack.tar.gz
 demo-data/
 # Noms réels → noms fictifs pour les bios de la démo : reste sur le Mac
 scripts/demo/names.local.json
+
+# Scripts .sh :
+apply-*.sh
