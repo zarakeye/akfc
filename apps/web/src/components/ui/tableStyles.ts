@@ -1,10 +1,10 @@
-import type { TableProps } from "react-ts-tab-lib";
+import type { TableProps } from "@zarakeye/react-table";
 
 // La bibliothèque n'exporte pas ce type sous son nom : on le lit sur les props du tableau.
 type StyleClassNames = NonNullable<TableProps<Record<string, unknown>>["styleClassNames"]>;
 
 /**
- * Habillage commun des tableaux `react-ts-tab-lib`, sur les rôles du thème.
+ * Habillage commun des tableaux `@zarakeye/react-table`, sur les rôles du thème.
  *
  * Les classes par défaut de la bibliothèque sont générées grâce au `@source` de globals.css.
  * On garde son en-tête (bandeau gris foncé arrondi, texte blanc), lisible en clair comme en

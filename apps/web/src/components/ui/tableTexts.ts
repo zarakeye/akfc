@@ -1,7 +1,7 @@
-import type { TextContentType } from "react-ts-tab-lib";
+import type { TextContentType } from "@zarakeye/react-table";
 
 /**
- * Textes français communs aux tableaux `react-ts-tab-lib`, qui sont en anglais par défaut.
+ * Textes français communs aux tableaux `@zarakeye/react-table`, qui sont en anglais par défaut.
  * Les libellés des boutons de pagination ne se voient pas : ils sont lus par les lecteurs d'écran.
  */
 export const TABLE_TEXTS: TextContentType = {

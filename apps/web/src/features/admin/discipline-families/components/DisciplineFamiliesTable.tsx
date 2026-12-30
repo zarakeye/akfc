@@ -3,7 +3,7 @@
 import { JSX } from 'react';
 import { useRouter } from 'next/navigation';
 import { trpc } from '#core/trpc/trpcClient.ts';
-import { Table, type Column } from 'react-ts-tab-lib';
+import { Table, type Column } from '@zarakeye/react-table';
 import { TABLE_STYLES } from '#components/ui/tableStyles.ts';
 import { TABLE_TEXTS } from '#components/ui/tableTexts.ts';
 import type { DisciplineFamily } from '@prisma/client';
@@ -15,7 +15,7 @@ type FamilyRow = DisciplineFamily & { supprimer: number };
  * DisciplineFamiliesTable
  *
  * Liste les familles de disciplines via `trpc.disciplineFamily.getAll.useQuery()`,
- * rendues avec `react-ts-tab-lib`. Mêmes conventions que CategoriesTable.
+ * rendues avec `@zarakeye/react-table`. Mêmes conventions que CategoriesTable.
  */
 export default function DisciplineFamiliesTable(): JSX.Element {
   const router = useRouter();

@@ -3,7 +3,7 @@
 import { JSX, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { trpc } from '#core/trpc/trpcClient.ts';
-import { Table, type Column } from 'react-ts-tab-lib';
+import { Table, type Column } from '@zarakeye/react-table';
 import { TABLE_STYLES } from '#components/ui/tableStyles.ts';
 import { TABLE_TEXTS } from '#components/ui/tableTexts.ts';
 import { deleteColumn } from "#features/admin/common/delete/index.ts";

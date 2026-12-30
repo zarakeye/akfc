@@ -1,6 +1,6 @@
 'use client';
 
-import { Table, type Column } from 'react-ts-tab-lib';
+import { Table, type Column } from '@zarakeye/react-table';
 import { TABLE_STYLES } from "#components/ui/tableStyles.ts";
 import { TABLE_TEXTS } from "#components/ui/tableTexts.ts";
 

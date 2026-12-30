@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { trpc } from "#core/trpc/trpcClient.ts";
-import { Table, type Column } from "react-ts-tab-lib";
+import { Table, type Column } from "@zarakeye/react-table";
 import { TABLE_STYLES } from "#components/ui/tableStyles.ts";
 import { TABLE_TEXTS } from "#components/ui/tableTexts.ts";
 import { CATEGORY_KEYS, CATEGORY_KEY_LABELS } from "@akfc/contracts/categories/categoryKey.ts";

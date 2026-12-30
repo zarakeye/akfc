@@ -1,9 +1,9 @@
-import type { Column } from "react-ts-tab-lib";
+import type { Column } from "@zarakeye/react-table";
 
 import { DeleteRowButton } from "./DeleteRowButton";
 
 /**
- * Colonne « Supprimer » pour les tableaux `react-ts-tab-lib`.
+ * Colonne « Supprimer » pour les tableaux `@zarakeye/react-table`.
  *
  * La bibliothèque ne passe à `render` que la VALEUR de la cellule, pas la ligne : chaque ligne
  * porte donc une propriété `supprimer` égale à son identifiant, et la colonne retrouve la ligne
