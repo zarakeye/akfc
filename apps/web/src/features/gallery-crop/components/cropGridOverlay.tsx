@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { JSX, useEffect, useRef } from 'react';
 import type { CropGrid, Shape } from '#features/gallery-crop/types/cropper.types.ts';
 
 type Props = {
@@ -10,7 +10,18 @@ type Props = {
   shape?: Shape;
 };
 
-export default function CropGridOverlay({ grid, setGrid, workspaceRef, shape = 'rect' }: Props) {
+/**
+ * A component that renders a crop grid overlay on top of an image.
+ * The grid can be dragged around within the bounds of the workspace.
+ *
+ * @param {Props} props - The props for the CropGridOverlay component.
+ * @param {CropGrid} props.grid - The current state of the crop grid (position and size).
+ * @param {React.Dispatch<React.SetStateAction<CropGrid>>} props.setGrid - A function to update the crop grid state.
+ * @param {React.RefObject<HTMLDivElement | null>} props.workspaceRef - A ref to the workspace element containing the image.
+ * @param {Shape} [props.shape='rect'] - The shape of the crop grid ('rect' or 'circle').
+ * @returns {JSX.Element} The rendered CropGridOverlay component.
+ */
+export default function CropGridOverlay({ grid, setGrid, workspaceRef, shape = 'rect' }: Props): JSX.Element {
   const gridRef = useRef<HTMLDivElement | null>(null);
   const dragStart = useRef<{ mouseX: number; mouseY: number; gridX: number; gridY: number } | null>(null);
 

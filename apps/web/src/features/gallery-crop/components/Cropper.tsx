@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { JSX, useCallback, useEffect, useRef, useState } from "react";
 import { Circle, Square, Sun, Moon, Undo2, RotateCcw } from "lucide-react";
 import type {
   CropperProps,
@@ -20,6 +20,13 @@ const ROT = { min: -180, max: 180, step: 1 };
 
 type Ctrl = ReturnType<typeof useTransformWithUndo<number>>;
 
+/**
+ * Draws the cropped image onto the provided canvas based on the specified crop grid, zoom, rotation, and workspace size.
+ * @param {HTMLCanvasElement} canvas - The canvas element to draw on.
+ * @param {HTMLImageElement} img - The image element to crop.
+ * @param {CropGrid} grid - The crop grid state (position and size).
+ * @param {number} zoom - The zoom level.
+ */ 
 function drawCrop(
   canvas: HTMLCanvasElement,
   img: HTMLImageElement,
@@ -61,13 +68,35 @@ function drawCrop(
   ctx.restore();
 }
 
-/** Curseur + champ éditable + Undo + Reset (avatar). Vertical ou horizontal. */
+interface SliderFieldProps {
+  label: string;
+  ctrl: Ctrl;
+  min: number;
+  max: number;
+  step: number;
+  decimals: number;
+  unit?: string;
+  vertical: boolean;
+  dark: boolean;
+}
+
+/** Curseur + champ éditable + Undo + Reset (avatar). Vertical ou horizontal.
+ *
+ * @param label - Le libellé du curseur.
+ * @param ctrl - Le contrôleur de valeur (zoom ou rotation).
+ * @param min - La valeur minimale.
+ * @param max - La valeur maximale.
+ * @param step - Le pas de variation.
+ * @param decimals - Le nombre de décimales à afficher.
+ * @param unit - L'unité de mesure.
+ * @param vertical - Indique si le curseur est vertical.
+ * @param dark - Indique si le champ est en mode sombre.
+ * 
+ * @returns {JSX.Element} Le composant SliderField.
+ */
 function SliderField({
   label, ctrl, min, max, step, decimals, unit, vertical, dark,
-}: {
-  label: string; ctrl: Ctrl; min: number; max: number; step: number;
-  decimals: number; unit?: string; vertical: boolean; dark: boolean;
-}) {
+}: SliderFieldProps): JSX.Element {
   // Le champ affiche la valeur du curseur, sauf pendant la saisie : `draft` garde alors le texte
   // tapé. Pas d'effet qui recopie la valeur dans un état (règle react-hooks/set-state-in-effect) :
   // l'affichage se DÉDUIT de `draft ?? valeur`, et valider ou annuler la saisie remet `draft` à null.
@@ -96,6 +125,8 @@ function SliderField({
         : { accentColor: "#059669", cursor: "pointer" }}
     />
   );
+
+  // Le champ éditable est un `<input type="number">` pour la saisie au clavier, avec un bouton Undo et un bouton Reset.
   const field = (
     <div className="flex items-center gap-1">
       <input
@@ -108,12 +139,14 @@ function SliderField({
       {unit && <span className={`text-xs ${dark ? "text-muted-foreground" : "text-muted-foreground"}`}>{unit}</span>}
     </div>
   );
+
   const actions = (
     <div className="flex gap-1">
       <button type="button" onClick={ctrl.undo} title="Défaire" className={`inline-flex items-center rounded-md px-2 py-1 text-xs transition-colors ${btn}`}><Undo2 className="h-3.5 w-3.5" /></button>
       <button type="button" onClick={ctrl.reset} title="Réinitialiser" className={`inline-flex items-center rounded-md px-2 py-1 text-xs transition-colors ${btn}`}><RotateCcw className="h-3.5 w-3.5" /></button>
     </div>
   );
+
   if (vertical) {
     return (
       <div className="flex flex-col items-center gap-2">
@@ -130,6 +163,10 @@ function SliderField({
   );
 }
 
+/**
+ * The Cropper component provides an interface for cropping images with zoom and rotation controls.
+ * It allows users to select a crop area, adjust zoom and rotation, and preview the cropped image.
+ */
 export default function Cropper({
   picture,
   onCrop,
@@ -141,7 +178,7 @@ export default function Cropper({
   initialTransform,
   outputTypes = PHOTO_OUTPUT_TYPES,
   maxOutputSide = MAX_OUTPUT_SIDE,
-}: CropperProps) {
+}: CropperProps): JSX.Element {
   // Hook toujours appelé (règles des hooks) ; utilisé seulement si enableTheme.
   const storeTheme = useCropperTheme((s) => s.theme);
   const toggleTheme = useCropperTheme((s) => s.toggle);

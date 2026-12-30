@@ -6,10 +6,30 @@ type UseTransformWithUndoOptions = {
   commitDelay?: number; // ms
 };
 
+type UseTransformWithUndoReturn<T> = {
+  value: T;
+  set: (nextValue: T) => void;
+  undo: () => void;
+  reset: () => void;
+  startInteraction: () => void;
+  endInteraction: () => void;
+};
+
+/**
+ * A hook that manages a value with undo functionality.
+ * It allows you to start an interaction, update the value, and end the interaction.
+ * If the interaction lasts longer than the specified commit delay, the previous value is saved in history.
+ * You can undo the last transformation or reset to the initial value.
+ *
+ * @template T - The type of the value being managed.
+ * @param {T} initialValue - The initial value to manage.
+ * @param {UseTransformWithUndoOptions} [options] - Optional configuration for the hook.
+ * @returns {UseTransformWithUndoReturn<T>} An object containing the current value, functions to set, undo, reset, start and end interactions.
+ */
 export function useTransformWithUndo<T>(
   initialValue: T,
   options: UseTransformWithUndoOptions = {}
-) {
+): UseTransformWithUndoReturn<T> {
   const { commitDelay = 300 } = options;
 
   const [value, setValue] = useState<T>(initialValue);

@@ -1,13 +1,23 @@
 'use client';
 
 import type { CropGrid, Shape } from '#features/gallery-crop/types/cropper.types.ts';
+import { JSX } from 'react/jsx-runtime';
 
 type Props = {
   grid: CropGrid;
   shape?: Shape;
 };
 
-export default function CropMaskOverlay({ grid, shape = 'rect' }: Props) {
+/**
+ * A component that renders a crop mask overlay on top of an image.
+ * The mask darkens the area outside the crop grid, allowing the user to focus on the selected area.
+ *
+ * @param {Props} props - The props for the CropMaskOverlay component.
+ * @param {CropGrid} props.grid - The current state of the crop grid (position and size).
+ * @param {Shape} [props.shape='rect'] - The shape of the crop grid ('rect' or 'circle').
+ * @returns {JSX.Element} The rendered CropMaskOverlay component.
+ */
+export default function CropMaskOverlay({ grid, shape = 'rect' }: Props): JSX.Element {
   return (
     <svg className="absolute inset-0 pointer-events-none" width="100%" height="100%">
       <defs>
