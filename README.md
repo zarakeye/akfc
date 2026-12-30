@@ -1,6 +1,6 @@
 # AKFC
 
-L'application de l'Association Kung Fu Chambéry, le club dont je suis membre : son site public, l'espace de ses membres et son administration. Elle est en production sur [akfc.fr](https://akfc.fr).
+L'application de l'Association Kung Fu Chambéry, club dont je suis membre : son site public, l'espace de ses membres et son administration. Elle est en production sur [akfc.fr](https://akfc.fr).
 
 Je l'ai conçue et construite seul, bénévolement, de la base de données au déploiement.
 
