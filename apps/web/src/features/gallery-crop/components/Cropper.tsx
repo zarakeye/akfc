@@ -348,7 +348,7 @@ export default function Cropper({
         <div className={`flex gap-4 ${responsive && wide ? "flex-row items-start" : "flex-col items-center sm:items-start"} ${responsive && !wide ? "sm:flex-col" : "sm:flex-row"}`}>
           <div
             ref={workspaceRef}
-            className="relative w-full max-w-[500px] aspect-square overflow-hidden bg-checkerboard"
+            className="relative w-full max-w-125 aspect-square overflow-hidden bg-checkerboard"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
