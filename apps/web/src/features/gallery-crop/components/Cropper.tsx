@@ -1,6 +1,6 @@
 "use client";
 
-import { JSX, useCallback, useEffect, useRef, useState } from "react";
+import { JSX, useEffect, useRef, useState } from "react";
 import { Circle, Square, Sun, Moon, Undo2, RotateCcw } from "lucide-react";
 import type {
   CropperProps,
@@ -66,6 +66,15 @@ function drawCrop(
   ctx.translate(-cx, -cy);
   ctx.drawImage(img, imgLeft, imgTop, drawnW, drawnH);
   ctx.restore();
+}
+
+/**
+ * Measures the width of the workspace element.
+ * @param {HTMLDivElement | null} el - The workspace element to measure.
+ * @returns {number} The width of the workspace element, or a default value if the element is null.
+ */
+function measureWorkspace(el: HTMLDivElement | null): number {
+  return el?.getBoundingClientRect().width || WORKSPACE;
 }
 
 /**
@@ -204,10 +213,6 @@ export default function Cropper({
   const [grid, setGrid] = useState<CropGrid>({ x: 150, y: 150, width: 200, height: 200 });
   const [wide, setWide] = useState(true);
 
-  const workspaceSize = useCallback(() => {
-    return workspaceRef.current?.getBoundingClientRect().width || WORKSPACE;
-  }, []);
-
   // Responsive : largeur dispo du panneau.
   useEffect(() => {
     if (!responsive) return;
@@ -219,14 +224,6 @@ export default function Cropper({
     ro.observe(el);
     return () => ro.disconnect();
   }, [responsive]);
-
-  // Seed zoom/rotation depuis la recette (au montage).
-  useEffect(() => {
-    if (!initialTransform) return;
-    zoom.set(initialTransform.zoom);
-    rotation.set(initialTransform.rotation);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // Seed de la GRILLE dès que le workspace a une largeur réelle, via
   // ResizeObserver — indépendant du timing de chargement de l'image (marche
@@ -294,13 +291,13 @@ export default function Cropper({
     const canvas = previewCanvasRef.current;
     const img = imgRef.current;
     if (!canvas || !img) return;
-    drawCrop(canvas, img, grid, zoomValue, rotationValue, workspaceSize(), 120);
-  }, [grid, zoomValue, rotationValue, workspaceSize, imgVersion]);
+    drawCrop(canvas, img, grid, zoomValue, rotationValue, measureWorkspace(workspaceRef.current), 120);
+  }, [grid, zoomValue, rotationValue, imgVersion]);
 
   const handleCrop = async () => {
     const img = imgRef.current;
     if (!img || encoding) return; // un second clic pendant l'encodage ne produit pas un second fichier
-    const ws = workspaceSize();
+    const ws = measureWorkspace(workspaceRef.current);
     // À la résolution de la photo, pas à celle de l'écran (plafonnée par maxOutputSide).
     const side = outputSide({
       gridWidth: grid.width, gridHeight: grid.height,
