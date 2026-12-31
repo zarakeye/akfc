@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { loginAs } from "./helpers";
 import { DISCIPLINES, USERS } from "./data.mjs";
-import { outputSide, renameForType } from "../packages/contracts/src/media/cropOutput";
+import { outputSide, renameForType } from "../apps/web/src/features/gallery-crop/lib/cropOutput";
 
 test.describe("Recadrage : le fichier produit", () => {
   test("rend la résolution de la photo, sans l'agrandir ni dépasser le plafond", () => {
