@@ -38,8 +38,8 @@ export type CropperProps = {
   picture: PictureItem;
   onCancel: () => void;
   onCrop: (result: CropResult) => void;
-  /** Active le thème clair/sombre du cropper (+ toggle lune/soleil). */
-  enableTheme?: boolean;
+  /** Thème à l'ouverture ; le bouton lune/soleil le change ensuite. Défaut "dark". */
+  defaultTheme?: "light" | "dark";
   /** Disposition des curseurs. Défaut "horizontal" (galerie). */
   controls?: "horizontal" | "responsive";
   /** Forme du masque d'affichage. Défaut "rect". */

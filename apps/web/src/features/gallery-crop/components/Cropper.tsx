@@ -9,7 +9,6 @@ import type {
 import CropGridOverlay from "#features/gallery-crop/components/cropGridOverlay.tsx";
 import CropMaskOverlay from "#features/gallery-crop/components/cropMaskOverlay.tsx";
 import { useTransformWithUndo } from "#features/gallery-crop/hooks/useTransformWithUndo.ts";
-import { useCropperTheme } from "#features/gallery-crop/state/useCropperTheme.ts";
 import { MAX_OUTPUT_SIDE, outputSide, PHOTO_OUTPUT_TYPES, renameForType } from "#features/gallery-crop/lib/cropOutput.ts";
 import { encodeCanvas } from "#features/gallery-crop/lib/encodeCanvas.ts";
 
@@ -182,7 +181,7 @@ export default function Cropper({
   picture,
   onCrop,
   onCancel,
-  enableTheme = false,
+  defaultTheme = "dark",
   controls = "horizontal",
   shape = "rect",
   onShapeChange,
@@ -190,10 +189,8 @@ export default function Cropper({
   outputTypes = PHOTO_OUTPUT_TYPES,
   maxOutputSide = MAX_OUTPUT_SIDE,
 }: CropperProps): JSX.Element {
-  // Hook toujours appelé (règles des hooks) ; utilisé seulement si enableTheme.
-  const storeTheme = useCropperTheme((s) => s.theme);
-  const toggleTheme = useCropperTheme((s) => s.toggle);
-  const dark = enableTheme && storeTheme === "dark";
+  const [theme, setTheme] = useState(defaultTheme);
+  const dark = theme === "dark";
   const responsive = controls === "responsive";
 
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -359,25 +356,21 @@ export default function Cropper({
   return (
     <div className={`fixed inset-0 ${overlayCls} flex items-start justify-center z-50 p-4 overflow-auto`}>
       <div ref={panelRef} className={`${panelCls} p-4 rounded shadow w-full sm:w-auto max-w-full max-h-[92dvh] overflow-auto`}>
-        {/* Barre d'outils avatar : formes + toggle thème (opt-in) */}
-        {(onShapeChange || enableTheme) && (
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              {onShapeChange && (
-                <>
-                  <span className="mr-1 text-[11px] uppercase tracking-wide text-muted-foreground">Forme</span>
-                  <button type="button" onClick={() => onShapeChange("circle")} className={tbBtn(shape === "circle")} aria-label="Cercle" aria-pressed={shape === "circle"}><Circle className="h-5 w-5" /></button>
-                  <button type="button" onClick={() => onShapeChange("rect")} className={tbBtn(shape === "rect")} aria-label="Carré" aria-pressed={shape === "rect"} data-tour="cropper.square"><Square className="h-5 w-5" /></button>
-                </>
-              )}
-            </div>
-            {enableTheme && (
-              <button type="button" onClick={toggleTheme} className={tbBtn(false)} title={dark ? "Thème clair" : "Thème sombre"} aria-label="Basculer le thème">
-                {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-              </button>
+        {/* Barre d'outils : formes (avatar) et thème */}
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            {onShapeChange && (
+              <>
+                <span className="mr-1 text-[11px] uppercase tracking-wide text-muted-foreground">Forme</span>
+                <button type="button" onClick={() => onShapeChange("circle")} className={tbBtn(shape === "circle")} aria-label="Cercle" aria-pressed={shape === "circle"}><Circle className="h-5 w-5" /></button>
+                <button type="button" onClick={() => onShapeChange("rect")} className={tbBtn(shape === "rect")} aria-label="Carré" aria-pressed={shape === "rect"} data-tour="cropper.square"><Square className="h-5 w-5" /></button>
+              </>
             )}
           </div>
-        )}
+            <button type="button" onClick={() => setTheme(dark ? "light" : "dark")} className={tbBtn(false)} title={dark ? "Thème clair" : "Thème sombre"} aria-label="Basculer le thème">
+              {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            </button>
+        </div>
 
         {/* Établi + (responsive : curseurs + aperçu) */}
         <div className={`flex gap-4 ${responsive && wide ? "flex-row items-start" : "flex-col items-center sm:items-start"} ${responsive && !wide ? "sm:flex-col" : "sm:flex-row"}`}>
