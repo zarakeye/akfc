@@ -30,11 +30,10 @@ export type CropRecipe = {
 export type CropResult = {
   pictureId: string;
   croppedFile: File;
-  /** Présent seulement si le consommateur exploite la recette (avatar). */
-  recipe?: CropRecipe;
+  recipe: CropRecipe;
 };
 
-/** Valeurs de transformation du viewport (zoom, rotation, dimensions). */
+/** Ce que l'appelant donne au cropper. */
 export type CropperProps = {
   picture: PictureItem;
   onCancel: () => void;
@@ -48,23 +47,9 @@ export type CropperProps = {
   /** Fourni → affiche les boutons cercle/carré. */
   onShapeChange?: (shape: Shape) => void;
   /** Seed initial (rouvrir sur une recette). */
-  initialTransform?: {
-    zoom: number;
-    rotation: number;
-    gridFrac: GridFraction;
-  };
+  initialTransform?: Omit<CropRecipe, "shape">;
   /** Formats essayés, dans l'ordre (le premier que le navigateur sait écrire). Défaut : AVIF, WebP, JPEG. */
   outputTypes?: readonly string[];
   /** Côté le plus long du fichier produit, en pixels. Défaut : 4096. */
   maxOutputSide?: number;
-};
-
-/** Valeurs de transformation du viewport (zoom, rotation, dimensions). */
-export type ViewportTransform = {
-  zoom: number;
-  rotation: number;
-  workspaceWidth: number;
-  workspaceHeight: number;
-  imageWidth: number;
-  imageHeight: number;
 };

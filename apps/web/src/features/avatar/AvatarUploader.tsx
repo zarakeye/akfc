@@ -179,7 +179,7 @@ export function AvatarUploader({
     if (pendingUrl) URL.revokeObjectURL(pendingUrl);
     setPendingFile(croppedFile);
     setPendingUrl(URL.createObjectURL(croppedFile));
-    setPendingRecipe(recipe ?? null);
+    setPendingRecipe(recipe);
     setPendingOriginal(original);
   };
 

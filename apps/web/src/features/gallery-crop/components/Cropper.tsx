@@ -34,7 +34,7 @@ function drawCrop(
   zoom: number,
   rotationDeg: number,
   workspaceSize: number,
-  outSize?: number,
+  outSize: number,
   /** Fond opaque (pour un format sans transparence, JPEG) ; sans lui, les marges restent transparentes. */
   background?: string,
 ): void {
@@ -45,17 +45,18 @@ function drawCrop(
   const drawnH = img.height * containScale;
   const imgLeft = (workspaceSize - drawnW) / 2;
   const imgTop = (workspaceSize - drawnH) / 2;
-  const scaleOut = outSize ? outSize / Math.max(grid.width, grid.height) : 1;
+  const scaleOut = outSize / Math.max(grid.width, grid.height);
   const outW = Math.max(1, Math.round(grid.width * scaleOut));
   const outH = Math.max(1, Math.round(grid.height * scaleOut));
+  // Changer la taille d'un canvas l'efface et remet ses transformations à zéro.
   canvas.width = outW;
   canvas.height = outH;
+  // Superflu en théorie, mais sans lui Chrome ne lisse pas pareil une image retournée à 180°.
   ctx.clearRect(0, 0, outW, outH);
   if (background) {
     ctx.fillStyle = background;
     ctx.fillRect(0, 0, outW, outH);
   }
-  ctx.save();
   ctx.scale(scaleOut, scaleOut);
   ctx.translate(-grid.x, -grid.y);
   const cx = workspaceSize / 2;
@@ -65,7 +66,6 @@ function drawCrop(
   ctx.rotate((rotationDeg * Math.PI) / 180);
   ctx.translate(-cx, -cy);
   ctx.drawImage(img, imgLeft, imgTop, drawnW, drawnH);
-  ctx.restore();
 }
 
 /**
@@ -77,10 +77,6 @@ function measureWorkspace(el: HTMLDivElement | null): number {
   return el?.getBoundingClientRect().width || WORKSPACE;
 }
 
-/**
- * A component that provides an interface for cropping images with zoom and rotation controls.
- * It allows users to select a crop area, adjust zoom and rotation, and preview the cropped image.
- */
 interface SliderFieldProps {
   label: string;
   ctrl: Ctrl;
@@ -120,7 +116,6 @@ function SliderField({
     if (!Number.isNaN(n)) ctrl.set(Math.min(max, Math.max(min, n)));
     setDraft(null);
   };
-  const lbl = dark ? "text-muted-foreground" : "text-muted-foreground";
   const fld = dark
     ? "border-zinc-700 bg-zinc-800 text-zinc-100 focus:border-brand"
     : "border-border bg-card text-foreground focus:border-brand";
@@ -149,7 +144,7 @@ function SliderField({
         onKeyDown={(e) => { if (e.key === "Enter") commitText((e.target as HTMLInputElement).value); }}
         className={`w-16 rounded-md border px-1.5 py-1 text-center text-xs outline-none ${fld}`}
       />
-      {unit && <span className={`text-xs ${dark ? "text-muted-foreground" : "text-muted-foreground"}`}>{unit}</span>}
+      {unit && <span className="text-xs text-muted-foreground">{unit}</span>}
     </div>
   );
 
@@ -163,14 +158,14 @@ function SliderField({
   if (vertical) {
     return (
       <div className="flex flex-col items-center gap-2">
-        <span className={`text-[11px] font-medium uppercase tracking-wide ${lbl}`}>{label}</span>
+        <span className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</span>
         {range}{field}{actions}
       </div>
     );
   }
   return (
     <div className="flex items-center gap-2">
-      <span className={`w-16 shrink-0 text-xs font-medium ${lbl}`}>{label}</span>
+      <span className="w-16 shrink-0 text-xs font-medium text-muted-foreground">{label}</span>
       {range}{field}{actions}
     </div>
   );
@@ -337,7 +332,6 @@ export default function Cropper({
   // ---- thème ----
   const overlayCls = dark ? "bg-black/80" : "bg-black/70";
   const panelCls = dark ? "bg-zinc-900 text-zinc-100" : "bg-card";
-  const muted = dark ? "text-muted-foreground" : "text-muted-foreground";
   const surface = dark ? "bg-zinc-900" : "bg-card";
   const border = dark ? "border-zinc-700" : "border-border";
   const cancelCls = dark ? "text-zinc-300 hover:bg-zinc-800" : "text-foreground hover:bg-muted";
@@ -354,24 +348,24 @@ export default function Cropper({
 
   const previewBox = (
     <div className="flex flex-col items-center gap-2">
-      {responsive && <span className={`text-[11px] uppercase tracking-wide ${muted}`}>Aperçu</span>}
+      {responsive && <span className="text-[11px] uppercase tracking-wide text-muted-foreground">Aperçu</span>}
       <canvas
         ref={previewCanvasRef}
-        className={`h-28 w-28 object-contain border ${responsive ? `${border} ${surface} overflow-hidden ${rounded}` : "w-32 h-32"}`}
+        className={`object-contain border ${responsive ? `h-28 w-28 ${border} ${surface} overflow-hidden ${rounded}` : "h-32 w-32"}`}
       />
     </div>
   );
 
   return (
     <div className={`fixed inset-0 ${overlayCls} flex items-start justify-center z-50 p-4 overflow-auto`}>
-      <div ref={panelRef} className={`${panelCls} p-4 rounded shadow gap-4 w-full sm:w-auto max-w-full max-h-[92dvh] overflow-auto`}>
+      <div ref={panelRef} className={`${panelCls} p-4 rounded shadow w-full sm:w-auto max-w-full max-h-[92dvh] overflow-auto`}>
         {/* Barre d'outils avatar : formes + toggle thème (opt-in) */}
         {(onShapeChange || enableTheme) && (
           <div className="mb-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               {onShapeChange && (
                 <>
-                  <span className={`mr-1 text-[11px] uppercase tracking-wide ${muted}`}>Forme</span>
+                  <span className="mr-1 text-[11px] uppercase tracking-wide text-muted-foreground">Forme</span>
                   <button type="button" onClick={() => onShapeChange("circle")} className={tbBtn(shape === "circle")} aria-label="Cercle" aria-pressed={shape === "circle"}><Circle className="h-5 w-5" /></button>
                   <button type="button" onClick={() => onShapeChange("rect")} className={tbBtn(shape === "rect")} aria-label="Carré" aria-pressed={shape === "rect"} data-tour="cropper.square"><Square className="h-5 w-5" /></button>
                 </>
@@ -425,7 +419,7 @@ export default function Cropper({
           )}
         </div>
 
-        {/* Curseurs GALERIE (horizontal) — code serveur inchangé */}
+        {/* Curseurs GALERIE (horizontal) */}
         {!responsive && (
           <div className="flex flex-wrap gap-4 mt-4">
             <div className="flex items-center gap-2">

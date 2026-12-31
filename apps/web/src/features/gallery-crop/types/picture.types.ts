@@ -1,4 +1,3 @@
-// src/types/picture.ts
 /**
  * Represents a picture item with its associated metadata.
  */

@@ -3,12 +3,9 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export type CropperTheme = "light" | "dark";
-
 interface CropperThemeStore {
-  theme: CropperTheme;
+  theme: "light" | "dark";
   toggle: () => void;
-  setTheme: (theme: CropperTheme) => void;
 }
 
 /**
@@ -22,7 +19,6 @@ export const useCropperTheme = create<CropperThemeStore>()(
       theme: "dark",
       toggle: () =>
         set((s) => ({ theme: s.theme === "dark" ? "light" : "dark" })),
-      setTheme: (theme) => set({ theme }),
     }),
     { name: "akfc-cropper-theme" },
   ),

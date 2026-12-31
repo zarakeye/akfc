@@ -22,7 +22,6 @@ type Props = {
  * @returns {JSX.Element} The rendered CropGridOverlay component.
  */
 export default function CropGridOverlay({ grid, setGrid, workspaceRef, shape = 'rect' }: Props): JSX.Element {
-  const gridRef = useRef<HTMLDivElement | null>(null);
   const dragStart = useRef<{ mouseX: number; mouseY: number; gridX: number; gridY: number } | null>(null);
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -58,7 +57,6 @@ export default function CropGridOverlay({ grid, setGrid, workspaceRef, shape = '
 
   return (
     <div
-      ref={gridRef}
       onPointerDown={onPointerDown}
       className="absolute border-2 border-white/90 pointer-events-auto cursor-move select-none touch-none overflow-hidden"
       style={{
