@@ -9,7 +9,7 @@ import type {
 import CropGridOverlay from "#features/gallery-crop/components/cropGridOverlay.tsx";
 import CropMaskOverlay from "#features/gallery-crop/components/cropMaskOverlay.tsx";
 import { useTransformWithUndo } from "#features/gallery-crop/hooks/useTransformWithUndo.ts";
-import { useCropperTheme } from "#lib/stores/useCropperTheme.ts";
+import { useCropperTheme } from "#features/gallery-crop/state/useCropperTheme.ts";
 import { MAX_OUTPUT_SIDE, outputSide, PHOTO_OUTPUT_TYPES, renameForType } from "#features/gallery-crop/lib/cropOutput.ts";
 import { encodeCanvas } from "#features/gallery-crop/lib/encodeCanvas.ts";
 
