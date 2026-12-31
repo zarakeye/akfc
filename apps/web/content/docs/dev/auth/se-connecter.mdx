@@ -18,7 +18,7 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** Une session est une ligne `Session` en base, reliée au membre ; aucun droit n’y est recopié. Ce qui part vers le navigateur est borné par le contrat `SessionClient`.
 
-Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune s'ajoute au paquet qui l'importe :
+Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune s’ajoute au paquet qui l’importe :
 
 <Installer paquets="bcryptjs jsonwebtoken" dans="backend" />
 <Installer paquets="bcryptjs" dans="racine" />
@@ -266,7 +266,7 @@ Chacune de ces trois opérations est nécessaire. Aucune n’est suffisante seul
 
 ## Ce que nous venons de construire dans le Mouvement 1
 
-Voilà le chemin parcouru depuis l'email tapé dans le formulaire jusqu'au cookie posé :
+Voilà le chemin parcouru depuis l’email tapé dans le formulaire jusqu’au cookie posé :
 
 <ArchitectureDiagram
   steps="Adresse + mot de passe | Validation Zod | Comparaison bcrypt (en temps constant) | Ligne Session | Jeton signé | Cookie posé"
@@ -276,15 +276,15 @@ Chaque étape résout un problème spécifique :
 
 - **Zod** a garanti que les données avaient la bonne forme
 - **la comparaison bcrypt** a vérifié le mot de passe sans jamais le stocker en clair, et sans trahir par sa durée qu’une adresse existe
-- **la création Session DB** a produit un identifiant unique, révocable, avec une date d'expiration
+- **la création Session DB** a produit un identifiant unique, révocable, avec une date d’expiration
 - **la signature JWT** a transformé cet identifiant en un jeton infalsifiable
 - **le cookie** a posé ce jeton dans le navigateur avec tous les flags de sécurité
 
 Mais ce cookie seul ne sert à rien.
 
-Ce qui rend le système vivant, c'est ce qui va se passer **à la requête suivante** : comment le backend va-t-il lire ce cookie, vérifier le JWT, relire la session en base, et injecter cette identité dans le contexte de chaque procédure tRPC ?
+Ce qui rend le système vivant, c’est ce qui va se passer **à la requête suivante** : comment le backend va-t-il lire ce cookie, vérifier le JWT, relire la session en base, et injecter cette identité dans le contexte de chaque procédure tRPC ?
 
-C'est tout l'objet du **Mouvement 2**.
+C’est tout l’objet du **Mouvement 2**.
 
 ## À suivre
 

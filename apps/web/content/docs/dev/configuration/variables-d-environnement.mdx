@@ -1,6 +1,6 @@
 ---
-title: "Les variables d'environnement"
-description: "D'où viennent les réglages qui ne sont pas dans le code : les fichiers .env du développement et qui les lit, l'injection en production, les variables NEXT_PUBLIC_ figées au build, les trois façons dont le code lit une variable, et l'inventaire complet du projet."
+title: "Les variables d’environnement"
+description: "D’où viennent les réglages qui ne sont pas dans le code : les fichiers .env du développement et qui les lit, l’injection en production, les variables NEXT_PUBLIC_ figées au build, les trois façons dont le code lit une variable, et l’inventaire complet du projet."
 section: "Configuration"
 order: 4
 prerequis:
@@ -11,15 +11,15 @@ prerequis:
 import { Callout } from "#features/docs/ui/Callout.tsx"
 import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
-> **Précédemment.** `next.config.ts` règle la forme du build, et ne lit aucune variable d'environnement. Le reste de l'application, si.
+> **Précédemment.** `next.config.ts` règle la forme du build, et ne lit aucune variable d’environnement. Le reste de l’application, si.
 
-L'adresse de la base de données, la clé qui signe les sessions, les identifiants du stockage et du serveur d'e-mails : rien de cela n'est écrit dans le code. Ces valeurs changent d'une machine à l'autre (notre base locale n'est pas celle du serveur), et certaines sont des secrets qui ne doivent jamais entrer dans le dépôt. Le code les lit au moment où il s'exécute, dans `process.env`, un objet que Node remplit avec les **variables d'environnement** (*environment variables*, souvent *env vars*) du processus.
+L’adresse de la base de données, la clé qui signe les sessions, les identifiants du stockage et du serveur d’e-mails : rien de cela n’est écrit dans le code. Ces valeurs changent d’une machine à l’autre (notre base locale n’est pas celle du serveur), et certaines sont des secrets qui ne doivent jamais entrer dans le dépôt. Le code les lit au moment où il s’exécute, dans `process.env`, un objet que Node remplit avec les **variables d’environnement** (*environment variables*, souvent *env vars*) du processus.
 
-Ce chapitre suit le chemin d'une variable, du fichier où on l'écrit jusqu'à la ligne qui la lit, en développement puis en production. C'est sur ce chemin que se cachent les erreurs les plus sournoises : une variable bien définie, mais lue par un programme qui ne regarde pas ce fichier-là.
+Ce chapitre suit le chemin d’une variable, du fichier où on l’écrit jusqu’à la ligne qui la lit, en développement puis en production. C’est sur ce chemin que se cachent les erreurs les plus sournoises : une variable bien définie, mais lue par un programme qui ne regarde pas ce fichier-là.
 
 ## En développement : deux fichiers, trois lecteurs
 
-La mise en route a fait copier le même modèle deux fois. Voici ce qu'il contient, sans les commentaires d'en-tête :
+La mise en route a fait copier le même modèle deux fois. Voici ce qu’il contient, sans les commentaires d’en-tête :
 
 ```bash
 # .env.dev.example (extrait)
@@ -54,7 +54,7 @@ SMTP_PASSWORD="dev"
 SMTP_FROM_NOREPLY="noreply@akfc.localhost"
 ```
 
-Ces valeurs ne sont pas des secrets : elles désignent les conteneurs de `docker-compose.dev.yml`, qui n'écoutent que sur notre machine (`127.0.0.1`). C'est pour cela que ce fichier-là peut être versionné.
+Ces valeurs ne sont pas des secrets : elles désignent les conteneurs de `docker-compose.dev.yml`, qui n’écoutent que sur notre machine (`127.0.0.1`). C’est pour cela que ce fichier-là peut être versionné.
 
 Pourquoi deux copies ? Parce que trois programmes lisent ces variables, et chacun cherche son fichier à un endroit différent.
 
@@ -73,15 +73,15 @@ export default defineConfig({
   },
 ```
 
-`dotenv/config` lit le fichier `.env` du dossier courant et recopie chaque ligne dans `process.env`, sans écraser une variable déjà définie. Next.js fait de même avec plusieurs fichiers, dans un ordre de priorité : une variable déjà présente dans l'environnement du terminal l'emporte sur tout, puis viennent `.env.local`, `.env.development` (ou `.env.production` au build), et enfin `.env`. Le projet n'utilise que `.env.local`.
+`dotenv/config` lit le fichier `.env` du dossier courant et recopie chaque ligne dans `process.env`, sans écraser une variable déjà définie. Next.js fait de même avec plusieurs fichiers, dans un ordre de priorité : une variable déjà présente dans l’environnement du terminal l’emporte sur tout, puis viennent `.env.local`, `.env.development` (ou `.env.production` au build), et enfin `.env`. Le projet n’utilise que `.env.local`.
 
 <Callout type="warning">
-**Une variable ajoutée à un seul des deux fichiers ne sera vue que par la moitié des programmes.** Une nouvelle variable lue par l'application va dans `apps/web/.env.local` ; si la CLI Prisma ou le seed en a besoin, aussi dans le `.env` de la racine. Et Next.js ne relit pas ses fichiers `.env` en cours de route : après une modification, on relance `pnpm dev`.
+**Une variable ajoutée à un seul des deux fichiers ne sera vue que par la moitié des programmes.** Une nouvelle variable lue par l’application va dans `apps/web/.env.local` ; si la CLI Prisma ou le seed en a besoin, aussi dans le `.env` de la racine. Et Next.js ne relit pas ses fichiers `.env` en cours de route : après une modification, on relance `pnpm dev`.
 </Callout>
 
-## Jamais dans le dépôt, jamais dans l'image
+## Jamais dans le dépôt, jamais dans l’image
 
-Les vraies valeurs de production (mot de passe de la base, clé de signature des sessions, clés du stockage R2) sont des secrets. Deux fichiers les tiennent à l'écart :
+Les vraies valeurs de production (mot de passe de la base, clé de signature des sessions, clés du stockage R2) sont des secrets. Deux fichiers les tiennent à l’écart :
 
 ```bash
 # .gitignore (extrait)
@@ -104,23 +104,23 @@ Les vraies valeurs de production (mot de passe de la base, clé de signature des
 !.env.example
 ```
 
-Le `.gitignore` empêche de committer un fichier `.env`, à l'exception des deux modèles. Le `.dockerignore` empêche de le copier dans l'image Docker, pour la raison que donne le commentaire : une image est faite de couches empilées, et un fichier copié dans une couche y reste lisible même si une couche suivante le supprime. Quiconque obtient l'image obtiendrait les secrets.
+Le `.gitignore` empêche de committer un fichier `.env`, à l’exception des deux modèles. Le `.dockerignore` empêche de le copier dans l’image Docker, pour la raison que donne le commentaire : une image est faite de couches empilées, et un fichier copié dans une couche y reste lisible même si une couche suivante le supprime. Quiconque obtient l’image obtiendrait les secrets.
 
 ## En production : au démarrage, ou au build
 
 <Promesse vers="dev/infrastructure/mettre-en-production">
-Sur le serveur, l'application tourne dans un conteneur Docker, lancé par un fichier `docker-compose.yml` qui ne quitte jamais le serveur. Le déploiement complet, et ce qui vit uniquement là-bas, a sa partie.
+Sur le serveur, l’application tourne dans un conteneur Docker, lancé par un fichier `docker-compose.yml` qui ne quitte jamais le serveur. Le déploiement complet, et ce qui vit uniquement là-bas, a sa partie.
 </Promesse>
 
-L'image ne contient donc aucune variable secrète. Le serveur les lui donne au moment de lancer le conteneur : le fichier `docker-compose.yml` du serveur désigne, pour le service de l'application, un fichier d'environnement (`env_file:`) qui ne quitte jamais le serveur. Le code lit ces valeurs au démarrage et à chaque requête, exactement comme en développement.
+L’image ne contient donc aucune variable secrète. Le serveur les lui donne au moment de lancer le conteneur : le fichier `docker-compose.yml` du serveur désigne, pour le service de l’application, un fichier d’environnement (`env_file:`) qui ne quitte jamais le serveur. Le code lit ces valeurs au démarrage et à chaque requête, exactement comme en développement.
 
 Une famille de variables échappe à cette règle : celles dont le nom commence par `NEXT_PUBLIC_`.
 
 ### NEXT_PUBLIC_ : recopiées dans le code au build
 
-Le code qui s'exécute dans le navigateur n'a pas de `process.env` : le navigateur n'a pas accès à l'environnement du serveur. Pour qu'un composant puisse lire une valeur de configuration, Next.js la **recopie en dur dans le code compilé**, au moment du build : chaque `process.env.NEXT_PUBLIC_APP_SHORT_NAME` est remplacé par `"AKFC"`. Seules les variables préfixées `NEXT_PUBLIC_` sont traitées ainsi ; les autres ne quittent jamais le serveur. C'est le préfixe qui protège les secrets : une variable sans lui ne peut pas finir dans le navigateur, même par erreur.
+Le code qui s’exécute dans le navigateur n’a pas de `process.env` : le navigateur n’a pas accès à l’environnement du serveur. Pour qu’un composant puisse lire une valeur de configuration, Next.js la **recopie en dur dans le code compilé**, au moment du build : chaque `process.env.NEXT_PUBLIC_APP_SHORT_NAME` est remplacé par `"AKFC"`. Seules les variables préfixées `NEXT_PUBLIC_` sont traitées ainsi ; les autres ne quittent jamais le serveur. C’est le préfixe qui protège les secrets : une variable sans lui ne peut pas finir dans le navigateur, même par erreur.
 
-La conséquence : une variable `NEXT_PUBLIC_` doit exister **pendant `next build`**, dans l'étape de construction de l'image, et pas seulement au démarrage du conteneur. Le Dockerfile la reçoit comme argument de build :
+La conséquence : une variable `NEXT_PUBLIC_` doit exister **pendant `next build`**, dans l’étape de construction de l’image, et pas seulement au démarrage du conteneur. Le Dockerfile la reçoit comme argument de build :
 
 <CodeExample
   language="dockerfile"
@@ -134,13 +134,13 @@ La conséquence : une variable `NEXT_PUBLIC_` doit exister **pendant `next build
   fullFileTitle="Voir le fichier complet"
 />
 
-`ARG` déclare une valeur que `docker compose build` peut fournir (la section `build: args:` du compose), avec ici une valeur par défaut ; `ENV` la rend visible de la commande suivante, le build. Changer cette valeur impose donc de **reconstruire l'image** : redémarrer le conteneur ne suffit pas.
+`ARG` déclare une valeur que `docker compose build` peut fournir (la section `build: args:` du compose), avec ici une valeur par défaut ; `ENV` la rend visible de la commande suivante, le build. Changer cette valeur impose donc de **reconstruire l’image** : redémarrer le conteneur ne suffit pas.
 
 <Callout type="info">
-**La recopie vaut aussi pour le code serveur.** Une vérification sur le code compilé l'a montré : une `NEXT_PUBLIC_` définie au moment du build est remplacée partout où Next.js compile, y compris dans le backend (les e-mails, par exemple). Une `NEXT_PUBLIC_` **absente** au build, au contraire, reste une lecture de `process.env` côté serveur, et vaut `undefined` côté navigateur. C'est pourquoi l'adresse du site ne repose pas sur une `NEXT_PUBLIC_` : selon qu'elle est présente ou non au build, la même ligne serait figée ou lue au lancement.
+**La recopie vaut aussi pour le code serveur.** Une vérification sur le code compilé l’a montré : une `NEXT_PUBLIC_` définie au moment du build est remplacée partout où Next.js compile, y compris dans le backend (les e-mails, par exemple). Une `NEXT_PUBLIC_` **absente** au build, au contraire, reste une lecture de `process.env` côté serveur, et vaut `undefined` côté navigateur. C’est pourquoi l’adresse du site ne repose pas sur une `NEXT_PUBLIC_` : selon qu’elle est présente ou non au build, la même ligne serait figée ou lue au lancement.
 </Callout>
 
-L'adresse du site doit pouvoir changer sans reconstruire : la même image sert `akfc.fr` et chaque démo, à son adresse. Elle se lit donc dans **`SITE_URL`**, une variable serveur, lue au lancement :
+L’adresse du site doit pouvoir changer sans reconstruire : la même image sert `akfc.fr` et chaque démo, à son adresse. Elle se lit donc dans **`SITE_URL`**, une variable serveur, lue au lancement :
 
 ```ts
 // apps/web/src/config/siteUrl.ts (extrait)
@@ -150,13 +150,13 @@ export const SITE_URL: string = (
 ).replace(/\/+$/, "");
 ```
 
-`runtimeEnv.SITE_URL` n'a pas la forme `process.env.…` que Next remplace au build : c'est une vraie lecture, au lancement. `NEXT_PUBLIC_SITE_URL` reste un recours pour le développement et les tests, qui la fixent au build. Sans l'une ni l'autre, c'est le domaine de production. Les liens des e-mails suivent la même règle (`siteBaseUrl`, dans le mailer).
+`runtimeEnv.SITE_URL` n’a pas la forme `process.env.…` que Next remplace au build : c’est une vraie lecture, au lancement. `NEXT_PUBLIC_SITE_URL` reste un recours pour le développement et les tests, qui la fixent au build. Sans l’une ni l’autre, c’est le domaine de production. Les liens des e-mails suivent la même règle (`siteBaseUrl`, dans le mailer).
 
-👉 une valeur qui change d'une instance à l'autre se lit au lancement, jamais au build
+👉 une valeur qui change d’une instance à l’autre se lit au lancement, jamais au build
 
 ### Deux noms pour une même valeur
 
-Le stockage des fichiers est rangé sous un dossier racine, nommé d'après le club. Deux morceaux de code ont besoin de ce nom, de part et d'autre de la frontière :
+Le stockage des fichiers est rangé sous un dossier racine, nommé d’après le club. Deux morceaux de code ont besoin de ce nom, de part et d’autre de la frontière :
 
 <CodeExample
   language="ts"
@@ -174,13 +174,13 @@ Le stockage des fichiers est rangé sous un dossier racine, nommé d'après le c
   const APP_ROOT = process.env.APP_SHORT_NAME || "AKFC";
 ```
 
-`packages/config/app.ts` est lu par l'explorateur de fichiers, dans le navigateur : il lui faut une `NEXT_PUBLIC_`, figée au build. `instrumentation.ts` crée les dossiers racines au démarrage du serveur, et lit `APP_SHORT_NAME`, injectée au lancement du conteneur. Deux variables, deux moments, deux fichiers de configuration différents sur le serveur (les arguments de build et le fichier d'environnement) : si l'une manque ou diffère, le serveur crée une racine pendant que l'explorateur en cherche une autre. C'est arrivé en production, quand les arguments de build avaient disparu du compose : sans argument, le Dockerfile donnait une chaîne **vide**, et l'explorateur tombait sur son repli d'alors, `my_app`, une racine que le serveur ne crée pas. Depuis, l'argument de build a une valeur par défaut, et les deux replis valent `AKFC` : un oubli n'éloigne plus l'explorateur des fichiers (plus loin, partie « Infrastructure et déploiement »). Les deux variables restent à régler à la même valeur quand le club change de racine.
+`packages/config/app.ts` est lu par l’explorateur de fichiers, dans le navigateur : il lui faut une `NEXT_PUBLIC_`, figée au build. `instrumentation.ts` crée les dossiers racines au démarrage du serveur, et lit `APP_SHORT_NAME`, injectée au lancement du conteneur. Deux variables, deux moments, deux fichiers de configuration différents sur le serveur (les arguments de build et le fichier d’environnement) : si l’une manque ou diffère, le serveur crée une racine pendant que l’explorateur en cherche une autre. C’est arrivé en production, quand les arguments de build avaient disparu du compose : sans argument, le Dockerfile donnait une chaîne **vide**, et l’explorateur tombait sur son repli d’alors, `my_app`, une racine que le serveur ne crée pas. Depuis, l’argument de build a une valeur par défaut, et les deux replis valent `AKFC` : un oubli n’éloigne plus l’explorateur des fichiers (plus loin, partie « Infrastructure et déploiement »). Les deux variables restent à régler à la même valeur quand le club change de racine.
 
 ## Trois façons de lire une variable
 
 Le code du projet lit ses variables de trois façons, selon ce que coûte leur absence.
 
-**Obligatoire : échouer tout de suite.** Sans ses identifiants, le stockage ne peut rien faire. Plutôt que de laisser partir une requête vouée à l'échec avec une erreur obscure du SDK, le client R2 vérifie chaque variable et lève une erreur qui dit laquelle manque :
+**Obligatoire : échouer tout de suite.** Sans ses identifiants, le stockage ne peut rien faire. Plutôt que de laisser partir une requête vouée à l’échec avec une erreur obscure du SDK, le client R2 vérifie chaque variable et lève une erreur qui dit laquelle manque :
 
 ```ts
 // packages/backend/src/modules/storage/adapters/r2/client.ts (extrait)
@@ -197,7 +197,7 @@ function readEnv(name: string): string {
 }
 ```
 
-**Facultative, avec une valeur par défaut.** `??` (ou `||`) donne une valeur de secours : `SITE_URL` vaut `https://akfc.fr` sans variable, le récapitulatif des demandes part à 8 h sans `TICKET_RECAP_HOUR`. La différence entre les deux opérateurs compte : `??` ne remplace que `undefined` ou `null`, `||` remplace aussi une chaîne vide, ce qui est souvent ce qu'on veut pour une variable écrite `TICKET_RECAP_HOUR=` dans un fichier.
+**Facultative, avec une valeur par défaut.** `??` (ou `||`) donne une valeur de secours : `SITE_URL` vaut `https://akfc.fr` sans variable, le récapitulatif des demandes part à 8 h sans `TICKET_RECAP_HOUR`. La différence entre les deux opérateurs compte : `??` ne remplace que `undefined` ou `null`, `||` remplace aussi une chaîne vide, ce qui est souvent ce qu’on veut pour une variable écrite `TICKET_RECAP_HOUR=` dans un fichier.
 
 **Une fonction activée par sa présence.** La relève des réponses aux demandes par IMAP (le protocole qui lit une boîte de réception) ne démarre que si son serveur est configuré :
 
@@ -211,11 +211,11 @@ function readEnv(name: string): string {
   if (!user || !password) return null;
 ```
 
-Sans `TICKET_IMAP_HOST`, la fonction renvoie `null` et la relève reste éteinte, ce que les logs de démarrage signalent. Les identifiants retombent sur ceux du SMTP (le protocole d’envoi des e-mails), puisque c'est en général la même boîte. Les tâches planifiées suivent la logique inverse, avec un interrupteur : `TICKET_RECAP_DISABLED=1`, `RETENTION_PURGE_DISABLED=1` ou `MEDIA_TAG_DIGEST_DISABLED=1` les coupent, par exemple sur une copie de la base où l'on ne veut ni envoyer de récapitulatif ni purger de données.
+Sans `TICKET_IMAP_HOST`, la fonction renvoie `null` et la relève reste éteinte, ce que les logs de démarrage signalent. Les identifiants retombent sur ceux du SMTP (le protocole d’envoi des e-mails), puisque c’est en général la même boîte. Les tâches planifiées suivent la logique inverse, avec un interrupteur : `TICKET_RECAP_DISABLED=1`, `RETENTION_PURGE_DISABLED=1` ou `MEDIA_TAG_DIGEST_DISABLED=1` les coupent, par exemple sur une copie de la base où l’on ne veut ni envoyer de récapitulatif ni purger de données.
 
-## NODE_ENV, la variable qu'on ne règle pas
+## NODE_ENV, la variable qu’on ne règle pas
 
-`NODE_ENV` vaut `development` sous `pnpm dev`, `production` sous `pnpm build` et `pnpm start` : Next.js la fixe lui-même, et le Dockerfile la répète pour l'image. Elle ne s'écrit dans aucun fichier `.env`. Le code s'en sert pour ce qui doit différer entre la machine du développeur et le serveur :
+`NODE_ENV` vaut `development` sous `pnpm dev`, `production` sous `pnpm build` et `pnpm start` : Next.js la fixe lui-même, et le Dockerfile la répète pour l’image. Elle ne s’écrit dans aucun fichier `.env`. Le code s’en sert pour ce qui doit différer entre la machine du développeur et le serveur :
 
 ```ts
 // packages/backend/src/lib/session/session.server.ts (extrait)
@@ -228,16 +228,16 @@ Sans `TICKET_IMAP_HOST`, la fonction renvoie `null` et la relève reste éteinte
   });
 ```
 
-`secure: true` réserve le cookie de session aux connexions HTTPS. En production, c'est indispensable ; en développement, sur `http://localhost`, le navigateur refuserait de le renvoyer et la connexion serait impossible. Le même principe garde un seul client Prisma en mémoire pendant le développement (le rechargement à chaud recréerait sinon un client à chaque modification), et, quand aucun serveur d'e-mails n'est configuré, fait écrire dans la console le lien qu'aurait contenu l'e-mail plutôt que d'échouer.
+`secure: true` réserve le cookie de session aux connexions HTTPS. En production, c’est indispensable ; en développement, sur `http://localhost`, le navigateur refuserait de le renvoyer et la connexion serait impossible. Le même principe garde un seul client Prisma en mémoire pendant le développement (le rechargement à chaud recréerait sinon un client à chaque modification), et, quand aucun serveur d’e-mails n’est configuré, fait écrire dans la console le lien qu’aurait contenu l’e-mail plutôt que d’échouer.
 
-## L'inventaire
+## L’inventaire
 
 <DocsTable columnsJson='["Variable", "Lue par", "Requise ?", "Rôle"]' rowsJson='[["DATABASE_URL, DIRECT_DATABASE_URL", "Prisma (application et CLI)", "Oui", "Adresse de la base ; la seconde contourne le regroupeur de connexions pour les migrations."], ["PRISMA_CLIENT_ENGINE_TYPE", "Prisma", "Non", "Moteur du client Prisma (library)."], ["JWT_SECRET", "proxy.ts, sessions", "Oui", "Signe et vérifie le jeton de session."], ["R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET", "Client de stockage", "Oui (erreur explicite)", "Le stockage compatible S3 : R2 en production, SeaweedFS en développement."], ["R2_FORCE_PATH_STYLE, R2_PUBLIC_ENDPOINT", "Client de stockage", "Non", "Adresses « path-style » du stockage local ; adresse vue par le navigateur pour les URL signées."], ["APP_SHORT_NAME, NEXT_PUBLIC_APP_SHORT_NAME", "instrumentation.ts ; explorateur de fichiers", "Oui, identiques", "Dossier racine du stockage, côté serveur et côté navigateur."], ["APP_FULL_NAME, APP_SUPPORT_EMAIL", "E-mails", "Non", "Valeurs de secours si les réglages du site sont vides."], ["SITE_URL (lue au lancement), puis NEXT_PUBLIC_SITE_URL, NEXTAUTH_URL", "SEO, liens des e-mails", "Non", "Adresse publique du site (défaut https://akfc.fr)."], ["DEMO_MODE", "robots.txt, métadonnées", "Non", "1 pour une instance de démonstration : rien n’y est indexé."], ["SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM_NOREPLY", "Envoi des e-mails", "Oui", "Le serveur d’envoi (Mailpit en développement)."], ["SMTP_REPLY_TO, TICKET_ARCHIVE_BCC", "E-mails, demandes", "Non", "Adresse de réponse ; copie cachée des réponses du site."], ["TICKET_IMAP_*", "Relève des demandes", "Non (active si TICKET_IMAP_HOST)", "Lecture des réponses par e-mail."], ["TICKET_RECAP_HOUR, TICKET_RECAP_DISABLED, RETENTION_PURGE_DISABLED, MEDIA_TAG_DIGEST_DISABLED", "Tâches planifiées", "Non", "Heure du récapitulatif ; interrupteurs (dont les e-mails aux personnes taguées)."], ["NODE_ENV, NEXT_RUNTIME", "Partout ; instrumentation.ts", "Fixées par Next.js", "Mode de fonctionnement ; environnement d’exécution (Node ou Edge)."]]' />
 
-`.env.example`, à la racine, reprend cette liste avec un commentaire par variable et des valeurs bidon. Toute nouvelle variable y entre en même temps que le code qui la lit : c'est la seule documentation que lira celui qui installera le projet ailleurs.
+`.env.example`, à la racine, reprend cette liste avec un commentaire par variable et des valeurs bidon. Toute nouvelle variable y entre en même temps que le code qui la lit : c’est la seule documentation que lira celui qui installera le projet ailleurs.
 
 <Callout type="info">
-**Ce qui a été retiré.** En dressant cet inventaire, trois variables présentes dans les modèles se sont révélées lues nulle part : `APP_URL`, `R2_ACCOUNT_ID` (seulement citée dans un message d'erreur) et `NEXT_PUBLIC_APP_FULL_NAME` (déclarée comme argument de build, jamais lue). Elles ont été retirées des modèles, du compose de la sandbox et du Dockerfile. Une variable qu'on définit sans qu'elle serve n'est pas inoffensive : on la croit active, et on cherche au mauvais endroit le jour où quelque chose ne marche pas.
+**Ce qui a été retiré.** En dressant cet inventaire, trois variables présentes dans les modèles se sont révélées lues nulle part : `APP_URL`, `R2_ACCOUNT_ID` (seulement citée dans un message d’erreur) et `NEXT_PUBLIC_APP_FULL_NAME` (déclarée comme argument de build, jamais lue). Elles ont été retirées des modèles, du compose de la sandbox et du Dockerfile. Une variable qu’on définit sans qu’elle serve n’est pas inoffensive : on la croit active, et on cherche au mauvais endroit le jour où quelque chose ne marche pas.
 </Callout>
 
 ## Récapitulatif
@@ -246,8 +246,8 @@ Sans `TICKET_IMAP_HOST`, la fonction renvoie `null` et la relève reste éteinte
 
 ## À suivre
 
-La partie « Configuration » s'achève : nous savons d'où viennent les paquets, les types, le build et les réglages. Une question reste en suspens depuis la mise en route : pourquoi la base, le stockage et la boîte mail tournent-ils dans Docker, et que devient le site quand il quitte la machine du développeur ?
+La partie « Configuration » s’achève : nous savons d’où viennent les paquets, les types, le build et les réglages. Une question reste en suspens depuis la mise en route : pourquoi la base, le stockage et la boîte mail tournent-ils dans Docker, et que devient le site quand il quitte la machine du développeur ?
 
 <Callout type="tip">
-**Partie suivante : Docker, en local et sur le serveur.** Ce que Docker règle, l'infrastructure de la machine du développeur, l'image de production, et un modèle d'infrastructure de serveur.
+**Partie suivante : Docker, en local et sur le serveur.** Ce que Docker règle, l’infrastructure de la machine du développeur, l’image de production, et un modèle d’infrastructure de serveur.
 </Callout>

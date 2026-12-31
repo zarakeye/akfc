@@ -16,7 +16,7 @@ Nous sortons de **tRPC** avec un backend structuré.
 
 Nous savons fabriquer une procédure. Nous savons la protéger. Nous savons valider son entrée, gérer ses erreurs, contrôler sa sortie.
 
-Et pourtant, à chaque fois que nous écrivons `protectedProcedure`, ou que nous lisons `ctx.sessionClient.user.id` dans un service, nous nous appuyons sur quelque chose que nous n'avons pas encore vraiment construit.
+Et pourtant, à chaque fois que nous écrivons `protectedProcedure`, ou que nous lisons `ctx.sessionClient.user.id` dans un service, nous nous appuyons sur quelque chose que nous n’avons pas encore vraiment construit.
 
 Une question silencieuse traverse tout le système :
 
@@ -30,14 +30,14 @@ Mais elle contient en réalité plusieurs sous-questions, et chacune appelle une
 
 - Qui es-tu ? (identification)
 - Comment je te reconnais à la prochaine requête ? (persistance)
-- Comment je sais que tu n'as pas changé d'avis ? (révocabilité)
-- Comment je m'assure que tu es bien toi, et pas quelqu'un qui se fait passer pour toi ? (intégrité)
+- Comment je sais que tu n’as pas changé d’avis ? (révocabilité)
+- Comment je m’assure que tu es bien toi, et pas quelqu’un qui se fait passer pour toi ? (intégrité)
 
 ---
 
-🧠 L'authentification, c'est l'ensemble des mécanismes qui répondent à ces questions.
+🧠 L’authentification, c’est l’ensemble des mécanismes qui répondent à ces questions.
 
-Et c'est précisément parce qu'elle répond à plusieurs questions distinctes qu'elle ne peut **jamais** se résumer à un seul fichier.
+Et c’est précisément parce qu’elle répond à plusieurs questions distinctes qu’elle ne peut **jamais** se résumer à un seul fichier.
 
 ---
 
@@ -136,7 +136,7 @@ Si une seule étape de la vérification échoue (signature fausse, date dépass�
 
 ## Une chaîne, pas une fonction
 
-Dans beaucoup de projets juniors, l'auth est perçue comme un endpoint unique : `POST /login`. On envoie des identifiants, on reçoit un token, c'est terminé.
+Dans beaucoup de projets juniors, l’auth est perçue comme un endpoint unique : `POST /login`. On envoie des identifiants, on reçoit un token, c’est terminé.
 
 Cette vision est dangereuse.
 
@@ -144,9 +144,9 @@ Parce que ce qui se passe **après** le login est tout aussi important que le lo
 
 ---
 
-👉 L'authentification est une **chaîne de responsabilités**.
+👉 L’authentification est une **chaîne de responsabilités**.
 
-Et chaque maillon doit être correctement compris pour que l'ensemble tienne.
+Et chaque maillon doit être correctement compris pour que l’ensemble tienne.
 
 ---
 
@@ -189,19 +189,19 @@ Dans ce premier mouvement, nous allons poser **toutes les fondations** de l’au
 
 ## Les deux problèmes que toute authentification doit résoudre
 
-Avant d'ouvrir le moindre fichier, il faut bien sentir les deux problèmes distincts que toute authentification cherche à résoudre.
+Avant d’ouvrir le moindre fichier, il faut bien sentir les deux problèmes distincts que toute authentification cherche à résoudre.
 
 ---
 
-## 🧠 Problème 1 — L'identification
+## 🧠 Problème 1 — L’identification
 
 > "Qui es-tu ?"
 
-C'est ce que fait le **login**.
+C’est ce que fait le **login**.
 
-L'utilisateur fournit deux preuves : son email (ce qu'il prétend être) et son mot de passe (ce qu'il sait). Le backend vérifie que ces deux preuves correspondent à un compte existant.
+L’utilisateur fournit deux preuves : son email (ce qu’il prétend être) et son mot de passe (ce qu’il sait). Le backend vérifie que ces deux preuves correspondent à un compte existant.
 
-Si oui, l'utilisateur est identifié.
+Si oui, l’utilisateur est identifié.
 
 ---
 
@@ -209,11 +209,11 @@ Si oui, l'utilisateur est identifié.
 
 > "Comment je te reconnais à la prochaine requête ?"
 
-C'est ici que le piège se referme sur les développeurs débutants.
+C’est ici que le piège se referme sur les développeurs débutants.
 
 Parce que HTTP est **sans état**, nous l’avons vu : le serveur ne se souvient de rien d’une requête à l’autre.
 
-Si nous nous arrêtions au login, l'utilisateur devrait fournir email + mot de passe à chaque clic. Inacceptable.
+Si nous nous arrêtions au login, l’utilisateur devrait fournir email + mot de passe à chaque clic. Inacceptable.
 
 ---
 
@@ -221,28 +221,28 @@ Si nous nous arrêtions au login, l'utilisateur devrait fournir email + mot de p
 
 ---
 
-## L'analogie du club
+## L’analogie du club
 
 Imaginons un club privé.
 
-À l'entrée, le portier nous demande notre carte d'adhérent (login). Il vérifie notre identité, puis nous tamponne la main avec une encre invisible (création de session).
+À l’entrée, le portier nous demande notre carte d’adhérent (login). Il vérifie notre identité, puis nous tamponne la main avec une encre invisible (création de session).
 
 Tant que le tampon est lisible sous la lampe UV, nous pouvons entrer et sortir librement. Le portier passe simplement notre main sous la lampe à chaque visite (vérification de session).
 
-Si le tampon s'efface (expiration), il faut repasser par la case identification.
+Si le tampon s’efface (expiration), il faut repasser par la case identification.
 
-Et si le club décide que nous ne sommes plus le bienvenu, il peut nous **bannir** — notre tampon ne sera plus reconnu, même s'il est encore visible (révocation).
+Et si le club décide que nous ne sommes plus le bienvenu, il peut nous **bannir** — notre tampon ne sera plus reconnu, même s’il est encore visible (révocation).
 
 ---
 
-👉 Login + session + révocation : c'est exactement le triptyque que nous allons construire.
+👉 Login + session + révocation : c’est exactement le triptyque que nous allons construire.
 
 ---
 
 <Callout type="info">
 Identification et persistance sont deux problèmes distincts.
 
-L'un répond à "qui es-tu ?". L'autre répond à "comment je te reconnais ensuite ?".
+L’un répond à "qui es-tu ?". L’autre répond à "comment je te reconnais ensuite ?".
 
 Confondre les deux mène à des systèmes fragiles.
 </Callout>
@@ -265,19 +265,19 @@ Pour résoudre ces deux problèmes, le projet utilise trois mécanismes qui joue
 
 ---
 
-Cette combinaison n'est pas accidentelle. C'est un choix architectural précis.
+Cette combinaison n’est pas accidentelle. C’est un choix architectural précis.
 
 ---
 
-## 🔭 Pour aller plus loin — pourquoi l'hybride JWT + Session DB ?
+## 🔭 Pour aller plus loin — pourquoi l’hybride JWT + Session DB ?
 
-Il existe trois grandes stratégies pour gérer la persistance d'une session :
+Il existe trois grandes stratégies pour gérer la persistance d’une session :
 
 **Stratégie 1 — JWT pur (stateless)**  
-Toute l'information vit dans le JWT lui-même. Le backend ne stocke rien. À chaque requête, il vérifie la signature et fait confiance au contenu.
+Toute l’information vit dans le JWT lui-même. Le backend ne stocke rien. À chaque requête, il vérifie la signature et fait confiance au contenu.
 
 - Avantage : très scalable, pas de lookup DB
-- Inconvénient majeur : **impossible de révoquer un JWT avant son expiration**. Si l'utilisateur clique "logout", ou si l'admin veut bannir un compte, le JWT reste valide jusqu'à sa date d'expiration
+- Inconvénient majeur : **impossible de révoquer un JWT avant son expiration**. Si l’utilisateur clique "logout", ou si l’admin veut bannir un compte, le JWT reste valide jusqu’à sa date d’expiration
 
 **Stratégie 2 — Session DB pure**  
 Le serveur génère un identifiant aléatoire, le stocke en base, et le renvoie au client (souvent dans un cookie). À chaque requête, il fait un lookup DB.
@@ -292,7 +292,7 @@ On combine les deux. Le JWT contient seulement un `sessionId`, signé. La sessio
 - Avantage 2 : présence en base → révocable instantanément en supprimant la ligne `Session`
 - Avantage 3 : on peut faire expirer côté serveur indépendamment du JWT
 
-C'est le compromis le plus robuste pour un backend qui veut à la fois la solidité cryptographique et le contrôle serveur.
+C’est le compromis le plus robuste pour un backend qui veut à la fois la solidité cryptographique et le contrôle serveur.
 
 ---
 

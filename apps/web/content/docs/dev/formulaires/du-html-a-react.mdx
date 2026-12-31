@@ -97,8 +97,8 @@ Il transforme, valide, transporte et transmet des informations entre deux systè
 
 Mais surtout :
 
-👉 une frontière entre **l’intention utilisateur** d'un côté,  
-👉 et de l'autre **le modèle Prisma**
+👉 une frontière entre **l’intention utilisateur** d’un côté,  
+👉 et de l’autre **le modèle Prisma**
 
 Et c’est ici que beaucoup de projets échouent.
 
@@ -161,7 +161,7 @@ Et ce modèle… nous l’avons déjà :
 
 Avec les Server Actions, quelque chose change profondément.
 
-Nous ne simulons plus un envoi serveur avec un `fetch` : habitude prise en React jusqu'ici.
+Nous ne simulons plus un envoi serveur avec un `fetch` : habitude prise en React jusqu’ici.
 
 👉 *Nous reconnectons directement le formulaire au serveur*.  
 👉 Mais cela ne supprime pas le problème, *cela le rend visible*
@@ -227,7 +227,7 @@ Et ce modèle… est défini par Prisma.
 Tout l’enjeu est de faire en sorte que cette transition ne casse pas la cohérence du système.
 </Callout>
 
-## 🔍 Revenons en arrière pour comprendre ce que nous avons cassé avec l'arrivée de React
+## 🔍 Revenons en arrière pour comprendre ce que nous avons cassé avec l’arrivée de React
 
 Avant d’aller plus loin, il est utile de faire un détour.
 
@@ -238,7 +238,7 @@ Mais parce que beaucoup de problèmes actuels viennent du fait que nous ne compr
 
 À l’époque du HTML pur, un formulaire était un mécanisme simple et puissant.
 
-L’utilisateur remplissait des champs, puis le navigateur envoyait directement les données au serveur via une requête HTTP à l'adresse entrée dans l'attribut `action` du formulaire.  
+L’utilisateur remplissait des champs, puis le navigateur envoyait directement les données au serveur via une requête HTTP à l’adresse entrée dans l’attribut `action` du formulaire.  
 Le serveur traitait la demande et renvoyait une nouvelle page.
 
 Tout était clair :

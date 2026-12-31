@@ -1,6 +1,6 @@
 ---
 title: "Le routage : dossiers, groupes et layouts"
-description: "Comment une URL devient une page, pourquoi le site, le panneau de contrôle et la documentation ont chacun leur enveloppe, et comment l'accès au panneau de contrôle est contrôlé à trois niveaux ?"
+description: "Comment une URL devient une page, pourquoi le site, le panneau de contrôle et la documentation ont chacun leur enveloppe, et comment l’accès au panneau de contrôle est contrôlé à trois niveaux ?"
 section: "Fondations front"
 order: 1
 prerequis:
@@ -15,27 +15,27 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 ## Un dossier, une route
 
-Dans l'App Router de Next.js, l'arborescence de `apps/web/src/app` **est** la carte du site. Il n'existe aucune liste de routes à maintenir : chaque dossier crée un segment d'URL, et quelques fichiers aux noms réservés disent ce que ce segment fait. Ajouter une page revient à créer un dossier et un fichier ; la retrouver, à lire son adresse.
+Dans l’App Router de Next.js, l’arborescence de `apps/web/src/app` **est** la carte du site. Il n’existe aucune liste de routes à maintenir : chaque dossier crée un segment d’URL, et quelques fichiers aux noms réservés disent ce que ce segment fait. Ajouter une page revient à créer un dossier et un fichier ; la retrouver, à lire son adresse.
 
-Trois sortes de conventions se partagent ce rôle : le **nom d'un dossier** décide de l'adresse, le **nom d'un fichier** de ce qu'il fait, et ce qu'un fichier **exporte** de la façon dont Next le rend.
+Trois sortes de conventions se partagent ce rôle : le **nom d’un dossier** décide de l’adresse, le **nom d’un fichier** de ce qu’il fait, et ce qu’un fichier **exporte** de la façon dont Next le rend.
 
 ### Les noms de dossiers
 
-Chaque exemple suit le même chemin : le fichier dans `app/`, l'adresse à laquelle il répond, et ce que le code reçoit dans `params`.
+Chaque exemple suit le même chemin : le fichier dans `app/`, l’adresse à laquelle il répond, et ce que le code reçoit dans `params`.
 
 <DocsTable columnsJson='["Forme du dossier","Ce qu’elle fait","Exemple : fichier → adresse → params"]' rowsJson='[["agenda","Un segment fixe de l’adresse.","(public)/agenda/page.tsx → /agenda → rien"],["[slug], [id]","Un segment variable : sa valeur arrive dans params, sous le nom écrit entre crochets.","(public)/disciplines/[slug]/page.tsx → /disciplines/tchoy-lee-fut → { slug: \"tchoy-lee-fut\" } ; (admin)/dashboard/users/[id]/page.tsx → /dashboard/users/<identifiant> → { id: \"<identifiant>\" }"],["[...path]","Attrape tout le reste du chemin, segment par segment, dans un tableau. Il en faut au moins un : /docs seul ne passe pas par docs/[...slug], d’où un docs/page.tsx à côté.","api/media/r2/[...path]/route.ts → /api/media/r2/AKFC/courses/salut.jpg → { path: [\"AKFC\", \"courses\", \"salut.jpg\"] } ; docs/[...slug]/page.tsx → /docs/dev/front/routage → { slug: [\"dev\", \"front\", \"routage\"] }"],["(public), (admin)","Un groupe : range des routes et leur donne un layout commun, sans apparaître dans l’adresse (section suivante).","(admin)/dashboard/users/page.tsx → /dashboard/users → rien"]]' />
 
-`params` est une **promesse** : une page l'attend (`const { slug } = await params`) avant de s'en servir. `api` n'a rien de spécial : c'est un dossier fixe comme `agenda`, que le projet réserve aux fichiers `route.ts`.
+`params` est une **promesse** : une page l’attend (`const { slug } = await params`) avant de s’en servir. `api` n’a rien de spécial : c’est un dossier fixe comme `agenda`, que le projet réserve aux fichiers `route.ts`.
 
 ### Les fichiers réservés
 
-Next ne lit, dans un dossier de `app/`, que les fichiers dont le nom est réservé. Le projet en utilise six ; deux autres, courants, n'existent pas dans le dépôt, et leur absence a des effets qu'il vaut mieux connaître.
+Next ne lit, dans un dossier de `app/`, que les fichiers dont le nom est réservé. Le projet en utilise six ; deux autres, courants, n’existent pas dans le dépôt, et leur absence a des effets qu’il vaut mieux connaître.
 
 <DocsTable columnsJson='["Fichier","Rôle","Dans le projet"]' rowsJson='[["page.tsx","Rend une page : sans lui, le segment n’est pas une adresse visitable.","87 pages. (public)/agenda/page.tsx répond à /agenda."],["layout.tsx","Enveloppe toutes les pages en dessous ; il n’est pas re-rendu quand on navigue entre elles.","6 layouts : la racine, (public), (admin), dashboard, docs et gallery. (public)/layout.tsx porte le header, le ruban des flashs info et le footer."],["route.ts","Un point d’accès HTTP : il exporte des fonctions GET, POST… au lieu d’un composant, et renvoie une réponse brute.","13 routes. api/trpc/[trpc]/route.ts reçoit tous les appels tRPC ; api/calendar/events/[id]/route.ts renvoie un fichier .ics."],["sitemap.ts, robots.ts","Du code qui produit un fichier, à une adresse fixée par Next.","/sitemap.xml et /robots.txt, calculés depuis la base."],["favicon.ico","Posé dans app/, il devient l’icône de l’onglet, sans balise à écrire.","app/favicon.ico."],["loading.tsx","Affiché pendant que la page se prépare côté serveur.","Absent. À la navigation, la page précédente reste affichée jusqu’à ce que la suivante soit prête ; seule la barre de chargement du navigateur bouge."],["error.tsx","Rattrape une erreur pendant le rendu, et propose de réessayer, sans quitter le layout.","Absent. Une erreur remplace toute la page par la page d’erreur par défaut de Next, en anglais, sans header ni footer."],["not-found.tsx","Affiché pour une adresse inconnue, ou quand une page appelle notFound(). Next répond alors avec le code 404 et demande aux moteurs de ne pas indexer la page.","Deux : app/not-found.tsx pour le site public et les adresses inconnues, (admin)/dashboard/not-found.tsx pour le panneau de contrôle. Les deux affichent le même contenu, PageIntrouvable ; seul le lien de retour change."]]' />
 
 Les deux absents ne sont pas une décision : ce sont les réglages par défaut, jamais remplacés.
 
-`not-found.tsx` montre bien comment Next choisit le fichier : il prend le plus proche **au-dessus** de la page qui appelle `notFound()`, et le rend dans les layouts de ce niveau. Une fiche de membre introuvable dans le dashboard tombe sur `(admin)/dashboard/not-found.tsx`, et garde le header et la barre latérale du panneau de contrôle. Une adresse inconnue, elle, n'appartient à aucun dossier : seul `app/not-found.tsx` la reçoit, enveloppé du seul layout racine, sans header ni footer. Pour que le visiteur ne perde pas le site, ce fichier appelle lui-même le layout public :
+`not-found.tsx` montre bien comment Next choisit le fichier : il prend le plus proche **au-dessus** de la page qui appelle `notFound()`, et le rend dans les layouts de ce niveau. Une fiche de membre introuvable dans le dashboard tombe sur `(admin)/dashboard/not-found.tsx`, et garde le header et la barre latérale du panneau de contrôle. Une adresse inconnue, elle, n’appartient à aucun dossier : seul `app/not-found.tsx` la reçoit, enveloppé du seul layout racine, sans header ni footer. Pour que le visiteur ne perde pas le site, ce fichier appelle lui-même le layout public :
 
 ```tsx
 // apps/web/src/app/not-found.tsx (extrait)
@@ -49,19 +49,19 @@ export default async function NotFound(): Promise<JSX.Element> {
 }
 ```
 
-La ligne `await connection()` compte. Next **pré-rend** la page 404 pendant `next build`, une fois pour toutes. Or le layout public lit la base (le logo, les flashs info) : pendant la construction de l'image Docker, où la base n'est pas joignable, le build échouerait. `connection()`, de `next/server`, dit à Next d'attendre une vraie requête : la page est rendue à chaque visite, avec le logo et les flashs du moment.
+La ligne `await connection()` compte. Next **pré-rend** la page 404 pendant `next build`, une fois pour toutes. Or le layout public lit la base (le logo, les flashs info) : pendant la construction de l’image Docker, où la base n’est pas joignable, le build échouerait. `connection()`, de `next/server`, dit à Next d’attendre une vraie requête : la page est rendue à chaque visite, avec le logo et les flashs du moment.
 
-Une discipline publique introuvable remonte au même fichier : `(public)` n'a pas de `not-found.tsx` à lui.
+Une discipline publique introuvable remonte au même fichier : `(public)` n’a pas de `not-found.tsx` à lui.
 
-Tout autre fichier d'un dossier de `app/` est un module ordinaire, que Next ignore. `providers.tsx`, à la racine et dans `dashboard/`, n'a rien de réservé malgré son nom : c'est un composant client, importé par le layout voisin.
+Tout autre fichier d’un dossier de `app/` est un module ordinaire, que Next ignore. `providers.tsx`, à la racine et dans `dashboard/`, n’a rien de réservé malgré son nom : c’est un composant client, importé par le layout voisin.
 
-### Ce qu'une page exporte
+### Ce qu’une page exporte
 
 Le fichier `page.tsx` peut exporter, en plus de son composant, quelques noms que Next lit lui-même :
 
 <DocsTable columnsJson='["Export","Ce que Next en fait","Dans le projet"]' rowsJson='[["default","Le composant de la page. Il peut être async : il s’exécute sur le serveur, lit la base, et reçoit params.","Toutes les pages. Celle d’une discipline lit la discipline par son slug (section « Les pages et l’API »)."],["metadata","Un objet fixe : titre, description, indexation, aperçu de partage.","11 fichiers, dont (public)/agenda/page.tsx et le layout de la documentation."],["generateMetadata","Les mêmes informations, calculées à partir de params et de la base.","8 pages. La fiche d’une discipline prend son nom pour titre, et demande aux moteurs de ne pas l’indexer si elle n’est pas publiée."],["dynamic = \"force-dynamic\"","Rend la page à chaque requête, jamais pendant la construction : son contenu vient de la base, qui change sans nouveau déploiement, et qui n’est pas joignable quand l’image est construite.","Le layout racine (donc tout le site), le sitemap, les pages légales, la page RGPD, la route tRPC."]]' />
 
-Un dernier outil n'est pas un export mais une fonction : `notFound()`, de `next/navigation`. Appelée dans une page, elle interrompt le rendu et affiche la 404. 19 pages s'en servent, dont celle d'une discipline, quand le slug n'existe pas ou que la discipline n'est pas encore publiée.
+Un dernier outil n’est pas un export mais une fonction : `notFound()`, de `next/navigation`. Appelée dans une page, elle interrompt le rendu et affiche la 404. 19 pages s’en servent, dont celle d’une discipline, quand le slug n’existe pas ou que la discipline n’est pas encore publiée.
 
 ### Le premier niveau de app/
 
@@ -90,20 +90,20 @@ Le projet abrite trois mondes aux mises en page opposées.
 
 Le **site public** est fait de pages longues dont le document entier défile. Un visiteur arrive souvent par un moteur de recherche : la page doit être complète dès le premier octet reçu.
 
-Le **panneau de contrôle** (*dashboard*, ou *admin panel* ; `/dashboard`) est une application : il occupe exactement la hauteur de l'écran, avec un header fixe, une barre latérale, et une zone de contenu qui défile seule.
+Le **panneau de contrôle** (*dashboard*, ou *admin panel* ; `/dashboard`) est une application : il occupe exactement la hauteur de l’écran, avec un header fixe, une barre latérale, et une zone de contenu qui défile seule.
 
 La **documentation** a sa propre barre latérale et pas de header du site.
 
-Chacun a donc besoin de son propre layout. Un dossier `public/` les séparerait, mais ajouterait `/public` à chaque adresse. Un **groupe de routes** (*route group*), dossier entre parenthèses, range des pages et porte son propre layout **sans apparaître dans l'URL** :
+Chacun a donc besoin de son propre layout. Un dossier `public/` les séparerait, mais ajouterait `/public` à chaque adresse. Un **groupe de routes** (*route group*), dossier entre parenthèses, range des pages et porte son propre layout **sans apparaître dans l’URL** :
 
 - `app/(public)/disciplines/[slug]/page.tsx` répond à `/disciplines/tchoy-lee-fut` ;
 - `app/(public)/page.tsx` répond à `/` ;
 - `app/(admin)/dashboard/posts/page.tsx` répond à `/dashboard/posts`.
 
-Les groupes permettent ainsi d'organiser le code par monde, avec une enveloppe par monde, tout en gardant des adresses courtes et lisibles.
+Les groupes permettent ainsi d’organiser le code par monde, avec une enveloppe par monde, tout en gardant des adresses courtes et lisibles.
 
 <Callout type="warning">
-Un nom entre parenthèses n'existe que dans les fichiers. Partout où l'on raisonne en URL (le `matcher` du proxy, `robots.txt`, un lien, une redirection), on écrit le chemin **sans** le groupe : `/dashboard`, jamais `/(admin)/dashboard`. Un `matcher` écrit `/(admin)/:path*` ne correspondrait à aucune adresse, et le proxy ne s'exécuterait jamais.
+Un nom entre parenthèses n’existe que dans les fichiers. Partout où l’on raisonne en URL (le `matcher` du proxy, `robots.txt`, un lien, une redirection), on écrit le chemin **sans** le groupe : `/dashboard`, jamais `/(admin)/dashboard`. Un `matcher` écrit `/(admin)/:path*` ne correspondrait à aucune adresse, et le proxy ne s’exécuterait jamais.
 </Callout>
 
 ## Trois niveaux de contrôle
@@ -118,7 +118,7 @@ Quand un membre se connecte, le serveur lui confie un **cookie de session** : un
 
 ### Le proxy : écarter les visiteurs sans session
 
-`apps/web/src/proxy.ts` s'exécute avant les pages. Son `matcher` déclare les adresses qu'il surveille, écrites en URL réelles :
+`apps/web/src/proxy.ts` s’exécute avant les pages. Son `matcher` déclare les adresses qu’il surveille, écrites en URL réelles :
 
 ```ts
 // apps/web/src/proxy.ts (extrait)
@@ -149,9 +149,9 @@ try {
 }
 ```
 
-Il ne consulte pas la base, volontairement : il s'exécute à chaque requête et doit répondre instantanément. Il renvoie donc à l'accueil tout visiteur sans jeton valide, mais ne connaît ni les rôles ni l'état de la session en base. Ce n'est pas son travail.
+Il ne consulte pas la base, volontairement : il s’exécute à chaque requête et doit répondre instantanément. Il renvoie donc à l’accueil tout visiteur sans jeton valide, mais ne connaît ni les rôles ni l’état de la session en base. Ce n’est pas son travail.
 
-Les trois dernières entrées du `matcher` concernent les **bancs d'essai** du développement (`test-finder`, `test-picker`, `simpleEditor`), des pages qui montent un composant seul le temps de le mettre au point :
+Les trois dernières entrées du `matcher` concernent les **bancs d’essai** du développement (`test-finder`, `test-picker`, `simpleEditor`), des pages qui montent un composant seul le temps de le mettre au point :
 
 ```ts
 // apps/web/src/proxy.ts (extrait)
@@ -168,11 +168,11 @@ export async function proxy(req: NextRequest) {
 }
 ```
 
-Ils restent disponibles en développement et répondent 404 en production, comme une adresse inexistante. Ajouter un banc d'essai demande deux lignes : une entrée dans `DEV_ONLY`, une dans le `matcher`.
+Ils restent disponibles en développement et répondent 404 en production, comme une adresse inexistante. Ajouter un banc d’essai demande deux lignes : une entrée dans `DEV_ONLY`, une dans le `matcher`.
 
 ### Le layout serveur : vérifier les rôles
 
-Le dossier `(admin)` porte un layout serveur, `app/(admin)/layout.tsx`. Il s'exécute avant tout rendu du panneau de contrôle et a le droit de lire la base :
+Le dossier `(admin)` porte un layout serveur, `app/(admin)/layout.tsx`. Il s’exécute avant tout rendu du panneau de contrôle et a le droit de lire la base :
 
 ```tsx
 // apps/web/src/app/(admin)/layout.tsx (extrait)
@@ -191,11 +191,11 @@ export default async function AdminZoneLayout({ children }: { children: ReactNod
 }
 ```
 
-Il laisse passer deux profils : les administrateurs, et les membres qui traitent les demandes d'au moins une catégorie de tickets (leur boîte de réception est dans le panneau de contrôle). `handledCategoryIds` est la fonction du module des tickets : la règle « qui traite quoi » n'est écrite qu'une fois dans le projet. Tout autre membre est renvoyé à l'accueil avant qu'une seule ligne du panneau de contrôle ne soit rendue.
+Il laisse passer deux profils : les administrateurs, et les membres qui traitent les demandes d’au moins une catégorie de tickets (leur boîte de réception est dans le panneau de contrôle). `handledCategoryIds` est la fonction du module des tickets : la règle « qui traite quoi » n’est écrite qu’une fois dans le projet. Tout autre membre est renvoyé à l’accueil avant qu’une seule ligne du panneau de contrôle ne soit rendue.
 
 ### tRPC : protéger les données
 
-Chaque procédure d'administration passe par le middleware `isAdmin`, qui relit la session et refuse toute requête non autorisée :
+Chaque procédure d’administration passe par le middleware `isAdmin`, qui relit la session et refuse toute requête non autorisée :
 
 ```ts
 // packages/backend/src/trpc/middleware.ts
@@ -211,17 +211,17 @@ export const isAdmin = t.middleware(({ ctx, next }) => {
 });
 ```
 
-C'est lui qui a le dernier mot : même une requête qui contournerait l'interface n'obtiendrait aucune donnée.
+C’est lui qui a le dernier mot : même une requête qui contournerait l’interface n’obtiendrait aucune donnée.
 
 <Callout type="info">
-**Défense en profondeur** : le proxy écarte les visiteurs sans session, le layout serveur vérifie les rôles avant d'afficher l'interface, tRPC protège les données. Chaque niveau reste correct même si le précédent cédait.
+**Défense en profondeur** : le proxy écarte les visiteurs sans session, le layout serveur vérifie les rôles avant d’afficher l’interface, tRPC protège les données. Chaque niveau reste correct même si le précédent cédait.
 </Callout>
 
 Pourquoi la vérification des rôles vit-elle dans un layout à part, au-dessus de celui du panneau de contrôle ? La réponse tient à la nature de chaque layout.
 
 ## Le layout racine
 
-`app/layout.tsx` enveloppe tout : le site, le panneau de contrôle, la documentation. Chaque ligne qu'on y ajoute s'exécute pour chaque page. Il ne contient donc que l'universel, et il s'exécute côté serveur.
+`app/layout.tsx` enveloppe tout : le site, le panneau de contrôle, la documentation. Chaque ligne qu’on y ajoute s’exécute pour chaque page. Il ne contient donc que l’universel, et il s’exécute côté serveur.
 
 Il lit dans la base le titre et la description du site, réglés par les administrateurs :
 
@@ -236,15 +236,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 ```
 
-Le `.catch(() => null)` permet au site de rester affichable avec un titre par défaut si la base est indisponible : une balise `<title>` ne doit jamais provoquer une page d'erreur.
+Le `.catch(() => null)` permet au site de rester affichable avec un titre par défaut si la base est indisponible : une balise `<title>` ne doit jamais provoquer une page d’erreur.
 
-Il injecte aussi le **style réglable** du site, des variables CSS lues en base et sérialisées en `html:root{…}`. Ce sélecteur est plus spécifique que `:root` : la surcharge l'emporte quel que soit l'ordre dans lequel Next assemble les feuilles. Il pose la classe `dark` si le cookie du visiteur le demande, ce qui permet d'envoyer directement le bon thème sans changement de couleur au chargement. Il monte les fournisseurs communs : tRPC, React Query, le moteur des tutoriels. Et il lit la session du visiteur, pour une raison détaillée plus bas.
+Il injecte aussi le **style réglable** du site, des variables CSS lues en base et sérialisées en `html:root{…}`. Ce sélecteur est plus spécifique que `:root` : la surcharge l’emporte quel que soit l’ordre dans lequel Next assemble les feuilles. Il pose la classe `dark` si le cookie du visiteur le demande, ce qui permet d’envoyer directement le bon thème sans changement de couleur au chargement. Il monte les fournisseurs communs : tRPC, React Query, le moteur des tutoriels. Et il lit la session du visiteur, pour une raison détaillée plus bas.
 
 Comme il dépend de la base et des cookies à chaque requête, il déclare `export const dynamic = 'force-dynamic'` : son rendu est calculé à chaque visite.
 
 ## Le layout du site public
 
-`app/(public)/layout.tsx` est un composant serveur. Il lit la base **avant** d'envoyer la page :
+`app/(public)/layout.tsx` est un composant serveur. Il lit la base **avant** d’envoyer la page :
 
 ```tsx
 // apps/web/src/app/(public)/layout.tsx (extrait)
@@ -274,19 +274,19 @@ export default async function PublicLayout({ children }: { children: React.React
 }
 ```
 
-Le ruban des flashs info arrive ainsi dans le HTML initial : la page s'affiche complète, sans bandeau qui apparaîtrait ensuite en poussant le contenu vers le bas. Le logo suit la même règle : lu côté serveur, passé au `Header` comme **valeur initiale**, présent dès la première image. Le header le relit ensuite dans le navigateur, si bien qu'un nouveau logo déposé dans les Réglages apparaît sans recharger.
+Le ruban des flashs info arrive ainsi dans le HTML initial : la page s’affiche complète, sans bandeau qui apparaîtrait ensuite en poussant le contenu vers le bas. Le logo suit la même règle : lu côté serveur, passé au `Header` comme **valeur initiale**, présent dès la première image. Le header le relit ensuite dans le navigateur, si bien qu’un nouveau logo déposé dans les Réglages apparaît sans recharger.
 
-La mise en page laisse défiler le document. `min-h-dvh` garde le footer en bas d'une page courte. Le header est collant ; le ruban, placé sous le bloc collant, défile avec la page au lieu d'occuper de la hauteur en permanence.
+La mise en page laisse défiler le document. `min-h-dvh` garde le footer en bas d’une page courte. Le header est collant ; le ruban, placé sous le bloc collant, défile avec la page au lieu d’occuper de la hauteur en permanence.
 
 <Callout type="tip">
-Le principe : **ce que le serveur peut savoir avant d'envoyer la page, il le met dans la page**. Le navigateur n'a pas à redemander ce que le serveur connaissait déjà.
+Le principe : **ce que le serveur peut savoir avant d’envoyer la page, il le met dans la page**. Le navigateur n’a pas à redemander ce que le serveur connaissait déjà.
 </Callout>
 
 ## Le layout du panneau de contrôle
 
-`app/(admin)/dashboard/layout.tsx` commence par `'use client'`. Il gère un état (l'ouverture du tiroir de navigation sur téléphone) et réagit au clavier, ce qu'un composant serveur ne sait pas faire. Un composant client, en revanche, ne lit pas la base : c'est pourquoi la vérification des rôles se fait un niveau au-dessus, dans le layout serveur de `(admin)`. **Le serveur décide, le client affiche.**
+`app/(admin)/dashboard/layout.tsx` commence par `'use client'`. Il gère un état (l’ouverture du tiroir de navigation sur téléphone) et réagit au clavier, ce qu’un composant serveur ne sait pas faire. Un composant client, en revanche, ne lit pas la base : c’est pourquoi la vérification des rôles se fait un niveau au-dessus, dans le layout serveur de `(admin)`. **Le serveur décide, le client affiche.**
 
-La mise en page est celle d'une application : hauteur fixe, `h-dvh`, et c'est la zone de contenu qui défile :
+La mise en page est celle d’une application : hauteur fixe, `h-dvh`, et c’est la zone de contenu qui défile :
 
 ```tsx
 // apps/web/src/app/(admin)/dashboard/layout.tsx (extrait)
@@ -295,11 +295,11 @@ La mise en page est celle d'une application : hauteur fixe, `h-dvh`, et c'est la
 </main>
 ```
 
-`min-h-0` autorise l'élément flex à être plus petit que son contenu : une liste de 300 membres défile dans le `<main>`, et le header comme la barre latérale restent en place. La bibliothèque de fichiers, qui gère son propre défilement comme un explorateur de fichiers, se borne elle-même (`h-full overflow-hidden`). La règle : **le cas général défile, le cas spécial se borne.**
+`min-h-0` autorise l’élément flex à être plus petit que son contenu : une liste de 300 membres défile dans le `<main>`, et le header comme la barre latérale restent en place. La bibliothèque de fichiers, qui gère son propre défilement comme un explorateur de fichiers, se borne elle-même (`h-full overflow-hidden`). La règle : **le cas général défile, le cas spécial se borne.**
 
 ### Fermer le tiroir à la navigation
 
-Sur téléphone, quand l'administrateur choisit une page, le tiroir doit se fermer. Le layout ajuste l'état **pendant** le rendu :
+Sur téléphone, quand l’administrateur choisit une page, le tiroir doit se fermer. Le layout ajuste l’état **pendant** le rendu :
 
 ```tsx
 // apps/web/src/app/(admin)/dashboard/layout.tsx (extrait)
@@ -310,15 +310,15 @@ if (pathname !== lastPath) {
 }
 ```
 
-Quand React rencontre un `setState` en plein rendu, il recommence aussitôt le rendu avec le nouvel état, avant d'afficher quoi que ce soit. La nouvelle page apparaît directement tiroir fermé. Un `useEffect`, qui s'exécute après l'affichage, montrerait d'abord la page tiroir ouvert, puis la redessinerait.
+Quand React rencontre un `setState` en plein rendu, il recommence aussitôt le rendu avec le nouvel état, avant d’afficher quoi que ce soit. La nouvelle page apparaît directement tiroir fermé. Un `useEffect`, qui s’exécute après l’affichage, montrerait d’abord la page tiroir ouvert, puis la redessinerait.
 
-## Les pages et l'API
+## Les pages et l’API
 
 Les deux groupes ne sont pas faits de la même matière :
 
 <DocsTable columnsJson='["Groupe","Pages","Dont « use client »","Pourquoi"]' rowsJson='[["(public)","19","5","Lecture seule, référencement, premier affichage complet. Les 5 pages client sont réservées aux membres connectés."],["(admin)/dashboard","58","28","Formulaires, mutations, listes à rafraîchir. Les autres sont de minces pages serveur qui montent un composant client."]]' />
 
-Une page publique lit la base elle-même. Celle d'une discipline :
+Une page publique lit la base elle-même. Celle d’une discipline :
 
 ```tsx
 // apps/web/src/app/(public)/disciplines/[slug]/page.tsx (extrait)
@@ -339,7 +339,7 @@ export default async function PublicDisciplinePage({
 }
 ```
 
-`params` est une **promesse** depuis Next 15, ce qui permet à Next de commencer le rendu avant d'avoir résolu les paramètres ; il faut donc l'attendre avec `await`. Un brouillon répond **404**, exactement comme une page inexistante : rien ne révèle qu'une discipline est en préparation.
+`params` est une **promesse** depuis Next 15, ce qui permet à Next de commencer le rendu avant d’avoir résolu les paramètres ; il faut donc l’attendre avec `await`. Un brouillon répond **404**, exactement comme une page inexistante : rien ne révèle qu’une discipline est en préparation.
 
 Toutes les procédures tRPC passent par un unique fichier de route :
 
@@ -356,7 +356,7 @@ const handler = async (req: NextRequest): Promise<Response> => {
 export { handler as GET, handler as POST }
 ```
 
-Le segment `[trpc]` reçoit le nom de la procédure (`post.create`, `discipline.getAll`…) et l'aiguille vers le bon routeur de `packages/backend`. Le front n'écrit jamais d'URL : il appelle des fonctions typées. La partie consacrée à l'API détaillera ce mécanisme.
+Le segment `[trpc]` reçoit le nom de la procédure (`post.create`, `discipline.getAll`…) et l’aiguille vers le bon routeur de `packages/backend`. Le front n’écrit jamais d’URL : il appelle des fonctions typées. La partie consacrée à l’API détaillera ce mécanisme.
 
 ## La session dès le premier affichage
 
@@ -389,20 +389,20 @@ export function useCurrentUser() {
 }
 ```
 
-Tant que le store n'est pas prêt (sur le serveur et au premier rendu dans le navigateur), la valeur du serveur fait foi : le HTML et le premier rendu client sont identiques, et le header affiche d'emblée le bon état, connecté ou non. `SessionLoader` remplit ensuite le store avec cette même session, sans nouvelle requête, et le store prend le relais pour suivre les connexions et déconnexions.
+Tant que le store n’est pas prêt (sur le serveur et au premier rendu dans le navigateur), la valeur du serveur fait foi : le HTML et le premier rendu client sont identiques, et le header affiche d’emblée le bon état, connecté ou non. `SessionLoader` remplit ensuite le store avec cette même session, sans nouvelle requête, et le store prend le relais pour suivre les connexions et déconnexions.
 
 <Callout type="tip">
-Pour savoir qui est connecté dans un composant, on appelle `useCurrentUser()`, pas le store directement : c'est lui qui garantit un premier affichage juste.
+Pour savoir qui est connecté dans un composant, on appelle `useCurrentUser()`, pas le store directement : c’est lui qui garantit un premier affichage juste.
 </Callout>
 
 ## À suivre
 
-Trois décisions de ce chapitre reposent sur la même distinction. Le proxy ne vérifie pas les rôles parce qu'il n'a pas accès à la base. La vérification des rôles vit au-dessus du panneau de contrôle parce que celui-ci est un composant client. Le header lit une session fournie par le serveur parce que le store client y est vide.
+Trois décisions de ce chapitre reposent sur la même distinction. Le proxy ne vérifie pas les rôles parce qu’il n’a pas accès à la base. La vérification des rôles vit au-dessus du panneau de contrôle parce que celui-ci est un composant client. Le header lit une session fournie par le serveur parce que le store client y est vide.
 
-D'un côté, du code qui s'exécute sur le serveur, lit la base et connaît le visiteur. De l'autre, du code qui s'exécute dans le navigateur, réagit aux clics, et ne sait que ce qu'on lui transmet. Cette frontière traverse chaque fichier du projet, et elle se déclare d'un seul mot en première ligne : `'use client'`.
+D’un côté, du code qui s’exécute sur le serveur, lit la base et connaît le visiteur. De l’autre, du code qui s’exécute dans le navigateur, réagit aux clics, et ne sait que ce qu’on lui transmet. Cette frontière traverse chaque fichier du projet, et elle se déclare d’un seul mot en première ligne : `'use client'`.
 
-Ce mot a des conséquences que l'on ne soupçonne pas en le tapant. Tout ce qu'un composant serveur transmet à un composant client est sérialisé dans la page : un objet complet passé en propriété, avec un champ de trop, se retrouve lisible par quiconque affiche la source.
+Ce mot a des conséquences que l’on ne soupçonne pas en le tapant. Tout ce qu’un composant serveur transmet à un composant client est sérialisé dans la page : un objet complet passé en propriété, avec un champ de trop, se retrouve lisible par quiconque affiche la source.
 
 <Callout type="tip">
-**Chapitre suivant : la frontière serveur / client.** Ce que `'use client'` change réellement, ce qui peut franchir la frontière et sous quelle forme, comment un composant serveur peut contenir un composant client, et comment le projet s'assure qu'aucune donnée sensible ne la traverse.
+**Chapitre suivant : la frontière serveur / client.** Ce que `'use client'` change réellement, ce qui peut franchir la frontière et sous quelle forme, comment un composant serveur peut contenir un composant client, et comment le projet s’assure qu’aucune donnée sensible ne la traverse.
 </Callout>

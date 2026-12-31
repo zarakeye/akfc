@@ -125,9 +125,7 @@
   "terme": "variable d’environnement",
   "variantes": [
    "variable d’environnement",
-   "variables d’environnement",
-   "variable d'environnement",
-   "variables d'environnement"
+   "variables d’environnement"
   ],
   "definition": "Une valeur donnée au programme par son environnement (un fichier `.env`, le serveur), et non écrite dans le code : l’adresse de la base, un secret, l’adresse du site.",
   "anglais": {
@@ -253,7 +251,7 @@
   },
   "definiEn": {
    "vers": "dev/front/frontiere-serveur-client",
-   "section": "L'hydratation : le même rendu des deux côtés"
+   "section": "L’hydratation : le même rendu des deux côtés"
   }
  },
  {
@@ -272,7 +270,7 @@
   },
   "definiEn": {
    "vers": "dev/front/frontiere-serveur-client",
-   "section": "L'hydratation : le même rendu des deux côtés"
+   "section": "L’hydratation : le même rendu des deux côtés"
   }
  },
  {
@@ -499,8 +497,7 @@
   "terme": "contrainte d’unicité",
   "variantes": [
    "contrainte d’unicité",
-   "contraintes d’unicité",
-   "contrainte d'unicité"
+   "contraintes d’unicité"
   ],
   "definition": "Une règle de la base (`@unique`) qui interdit que deux lignes aient la même valeur dans une colonne. C’est la base qui la vérifie, quel que soit le code.",
   "anglais": {
@@ -729,7 +726,7 @@
   },
   "definiEn": {
    "vers": "dev/front/styles",
-   "section": "L'enregistrement : une ligne en base, réservée aux administrateurs"
+   "section": "L’enregistrement : une ligne en base, réservée aux administrateurs"
   },
   "approfondiEn": {
    "vers": "dev/api/fabriquer-une-procedure"
@@ -769,7 +766,7 @@
   },
   "definiEn": {
    "vers": "dev/demarrer/avant-de-commencer",
-   "section": "Le trajet d'une action"
+   "section": "Le trajet d’une action"
   },
   "approfondiEn": {
    "vers": "dev/api/pourquoi-trpc"
@@ -789,7 +786,7 @@
   },
   "definiEn": {
    "vers": "dev/demarrer/avant-de-commencer",
-   "section": "Le trajet d'une action"
+   "section": "Le trajet d’une action"
   },
   "approfondiEn": {
    "vers": "dev/auth/la-session-dans-le-backend",
@@ -810,7 +807,7 @@
   },
   "definiEn": {
    "vers": "dev/demarrer/avant-de-commencer",
-   "section": "Le trajet d'une action"
+   "section": "Le trajet d’une action"
   },
   "approfondiEn": {
    "vers": "dev/api/le-circuit-complet",
@@ -1616,7 +1613,7 @@
   },
   "approfondiEn": {
    "vers": "dev/interface/referencement",
-   "section": "Les métadonnées d'une page"
+   "section": "Les métadonnées d’une page"
   }
  },
  {
@@ -2188,8 +2185,7 @@
   "terme": "droit à l’image",
   "variantes": [
    "droit à l’image",
-   "droits à l’image",
-   "droit à l'image"
+   "droits à l’image"
   ],
   "definition": "L’accord écrit d’une personne reconnaissable pour la diffusion de son image, usage par usage (galerie des membres, site public, réseaux sociaux…), signé par un parent pour un mineur.",
   "anglais": {
@@ -2264,8 +2260,7 @@
   "id": "droit-acces",
   "terme": "droit d’accès",
   "variantes": [
-   "droit d’accès",
-   "droit d'accès"
+   "droit d’accès"
   ],
   "definition": "Le droit, donné par le RGPD, d’obtenir toutes les données qu’un site garde sur soi ; ici, un fichier JSON téléchargé depuis son profil.",
   "anglais": {
@@ -3042,7 +3037,7 @@
   },
   "definiEn": {
    "vers": "dev/demarrer/avant-de-commencer",
-   "section": "Les deux moitiés de l'application"
+   "section": "Les deux moitiés de l’application"
   },
   "courant": true
  },
@@ -3061,7 +3056,7 @@
   },
   "definiEn": {
    "vers": "dev/demarrer/avant-de-commencer",
-   "section": "Les deux moitiés de l'application"
+   "section": "Les deux moitiés de l’application"
   },
   "courant": true
  },
@@ -3079,7 +3074,7 @@
   },
   "definiEn": {
    "vers": "dev/demarrer/avant-de-commencer",
-   "section": "Les deux moitiés de l'application"
+   "section": "Les deux moitiés de l’application"
   },
   "courant": true
  },
@@ -3097,7 +3092,7 @@
   },
   "definiEn": {
    "vers": "dev/demarrer/avant-de-commencer",
-   "section": "Les deux moitiés de l'application"
+   "section": "Les deux moitiés de l’application"
   },
   "courant": true
  },
@@ -3115,7 +3110,7 @@
   },
   "definiEn": {
    "vers": "dev/demarrer/avant-de-commencer",
-   "section": "Les deux moitiés de l'application"
+   "section": "Les deux moitiés de l’application"
   },
   "courant": true
  },
@@ -3211,7 +3206,7 @@
   },
   "definiEn": {
    "vers": "dev/demarrer/avant-de-commencer",
-   "section": "Où l'application tourne"
+   "section": "Où l’application tourne"
   },
   "courant": true
  },
@@ -3229,7 +3224,7 @@
   },
   "definiEn": {
    "vers": "dev/demarrer/avant-de-commencer",
-   "section": "Où l'application tourne"
+   "section": "Où l’application tourne"
   },
   "courant": true
  },
@@ -3439,9 +3434,7 @@
   "terme": "test d’intégration",
   "variantes": [
    "test d’intégration",
-   "tests d’intégration",
-   "test d'intégration",
-   "tests d'intégration"
+   "tests d’intégration"
   ],
   "definition": "Un test qui vérifie un morceau de code avec une vraie dépendance, le plus souvent la base de données : il construit des données, appelle le code, et lit le résultat.",
   "anglais": {

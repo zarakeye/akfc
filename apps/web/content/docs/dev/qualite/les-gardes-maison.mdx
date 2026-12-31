@@ -163,11 +163,11 @@ Une dépendance ajoutée au code sans chapitre pour la présenter fait donc éch
 
 ## Une seule copie de Next.js
 
-pnpm n'installe pas toujours un paquet une seule fois. Quand un paquet a des **dépendances pairs** (*peer dependencies*, des paquets qu'il attend de son hôte au lieu de les embarquer), pnpm en installe **une copie par combinaison** de ces pairs. Next.js en a plusieurs, directes ou héritées de ses propres dépendances : React, Playwright, Sass, `@babel/core`, `@types/node`…
+pnpm n’installe pas toujours un paquet une seule fois. Quand un paquet a des **dépendances pairs** (*peer dependencies*, des paquets qu’il attend de son hôte au lieu de les embarquer), pnpm en installe **une copie par combinaison** de ces pairs. Next.js en a plusieurs, directes ou héritées de ses propres dépendances : React, Playwright, Sass, `@babel/core`, `@types/node`…
 
-Deux paquets du dépôt importent `next` : `@akfc/web`, évidemment, et `@akfc/backend`, qui lit les cookies et les en-têtes par `next/headers`. S'ils ne voient pas les mêmes pairs, chacun reçoit **sa** copie. Tout compile. Mais `next/headers` lit la requête en cours dans un stockage propre à **sa** copie de Next : le backend, lancé par la copie du site, interroge l'autre, vide, et la session disparaît.
+Deux paquets du dépôt importent `next` : `@akfc/web`, évidemment, et `@akfc/backend`, qui lit les cookies et les en-têtes par `next/headers`. S’ils ne voient pas les mêmes pairs, chacun reçoit **sa** copie. Tout compile. Mais `next/headers` lit la requête en cours dans un stockage propre à **sa** copie de Next : le backend, lancé par la copie du site, interroge l’autre, vide, et la session disparaît.
 
-C'est arrivé lors de la mise à jour vers Next 16.4 : `@akfc/web` ne déclarait pas `@types/node`, pnpm lui en a choisi une version récente, différente de celle de la racine, et le lockfile a eu deux copies de `next`. Le correctif tient en une ligne : `@akfc/web` déclare le même `@types/node` que la racine. La garde `check-next-unique.mjs` compte les copies de `next` dans la partie `snapshots:` du lockfile, et échoue s'il y en a plus d'une.
+C’est arrivé lors de la mise à jour vers Next 16.4 : `@akfc/web` ne déclarait pas `@types/node`, pnpm lui en a choisi une version récente, différente de celle de la racine, et le lockfile a eu deux copies de `next`. Le correctif tient en une ligne : `@akfc/web` déclare le même `@types/node` que la racine. La garde `check-next-unique.mjs` compte les copies de `next` dans la partie `snapshots:` du lockfile, et échoue s’il y en a plus d’une.
 
 ## Les couleurs qui suivent le thème
 

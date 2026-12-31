@@ -12,6 +12,21 @@ export interface SearchDoc {
   content: string
 }
 
+/**
+ * « l’établi », avec l'une ou l'autre apostrophe, se cherche comme « établi ». Pour que « aujourd’hui »
+ * se trouve aussi des deux façons, l'apostrophe qui reste est toujours la droite.
+ */
+function withoutElision(text: string): string {
+  return text
+    .replaceAll("’", "'")
+    .replace(/(^|[^\p{L}])(?:[cdjlmnst]|(?:jus|lors|puis)?qu)'(?=\p{L})/giu, "$1")
+}
+
+/** Les mots de la recherche, à retrouver tels quels dans le texte affiché. */
+function queryTerms(query: string): string[] {
+  return withoutElision(query).split(/\s+/).filter(Boolean)
+}
+
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 }
@@ -27,10 +42,7 @@ function getSnippet(content: string, query: string, radius = 80): string {
       : cleanContent
   }
 
-  const terms = cleanQuery
-    .split(/\s+/)
-    .map((term) => term.trim())
-    .filter(Boolean)
+  const terms = queryTerms(cleanQuery)
 
   if (!terms.length) {
     return cleanContent.length > radius * 2
@@ -71,11 +83,7 @@ function getSnippet(content: string, query: string, radius = 80): string {
 }
 
 function highlightSnippet(snippet: string, query: string): string {
-  const terms = query
-    .split(/\s+/)
-    .map((term) => term.trim())
-    .filter(Boolean)
-    .sort((a, b) => b.length - a.length)
+  const terms = queryTerms(query).sort((a, b) => b.length - a.length)
 
   if (!terms.length) return snippet
 
@@ -86,10 +94,7 @@ function highlightSnippet(snippet: string, query: string): string {
 }
 
 function highlightTitle(title: string, query: string): string {
-  const terms = query
-    .split(/\s+/)
-    .map((t) => t.trim())
-    .filter(Boolean)
+  const terms = queryTerms(query)
 
   if (!terms.length) return title
 
@@ -146,7 +151,7 @@ function buildSearchIndex(docs: SearchDoc[]): MiniSearch<SearchDoc> {
       fuzzy: 0.2,
       prefix: true,
     },
-    tokenize: (string) => string.split(/[\s\-_/]+/),
+    tokenize: (text) => withoutElision(text).split(/[\s\-_/]+/),
   })
 
   if (Array.isArray(docs) && docs.length > 0) {

@@ -13,11 +13,11 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** Le site a tous ses contenus publics : des pages et des actualités faites de blocs, des disciplines, des stages et des événements, et les fichiers qu’ils montrent. Reste ce que le monde extérieur en voit, avant même d’ouvrir une page.
 
-Les pages publiques ont deux lecteurs de plus que les visiteurs : les moteurs de recherche, qui décident de ce qu'ils indexent et de la façon de le présenter, et les réseaux sociaux ou les messageries, qui affichent un aperçu quand on partage un lien. Les deux lisent les **métadonnées** de la page (titre, description, image), et les moteurs consultent en plus deux fichiers à la racine du site : `robots.txt` et `sitemap.xml`. Next.js produit tout cela à partir de code, dans le même projet que les pages.
+Les pages publiques ont deux lecteurs de plus que les visiteurs : les moteurs de recherche, qui décident de ce qu’ils indexent et de la façon de le présenter, et les réseaux sociaux ou les messageries, qui affichent un aperçu quand on partage un lien. Les deux lisent les **métadonnées** de la page (titre, description, image), et les moteurs consultent en plus deux fichiers à la racine du site : `robots.txt` et `sitemap.xml`. Next.js produit tout cela à partir de code, dans le même projet que les pages.
 
 ## Une seule adresse du site
 
-Les métadonnées, le plan du site et le `robots.txt` ont besoin d'URL absolues (`https://akfc.fr/gallery`, jamais `/gallery`). Elles partent toutes d'une seule constante :
+Les métadonnées, le plan du site et le `robots.txt` ont besoin d’URL absolues (`https://akfc.fr/gallery`, jamais `/gallery`). Elles partent toutes d’une seule constante :
 
 <CodeExample
   language="ts"
@@ -30,13 +30,13 @@ Les métadonnées, le plan du site et le `robots.txt` ont besoin d'URL absolues 
   fullFileTitle="Voir le fichier complet"
 />
 
-Une préproduction, un autre domaine ou une démo se règlent par la variable d'environnement `SITE_URL`, lue au lancement : sans toucher au code, ni reconstruire l'image <Cf vers="dev/configuration/variables-d-environnement" />. Le slash final est retiré pour que `${SITE_URL}/gallery` ne produise jamais deux slashs.
+Une préproduction, un autre domaine ou une démo se règlent par la variable d’environnement `SITE_URL`, lue au lancement : sans toucher au code, ni reconstruire l’image <Cf vers="dev/configuration/variables-d-environnement" />. Le slash final est retiré pour que `${SITE_URL}/gallery` ne produise jamais deux slashs.
 
-Une instance de démonstration se déclare par `DEMO_MODE=1`. Elle ne doit apparaître dans aucun moteur de recherche : son `robots.txt` interdit tout, sans plan du site, et le layout marque toutes ses pages `noindex`. Une page publiée n'écrit rien dans `robots` et hérite donc de ce `noindex`. Une page non publiée l'avait déjà.
+Une instance de démonstration se déclare par `DEMO_MODE=1`. Elle ne doit apparaître dans aucun moteur de recherche : son `robots.txt` interdit tout, sans plan du site, et le layout marque toutes ses pages `noindex`. Une page publiée n’écrit rien dans `robots` et hérite donc de ce `noindex`. Une page non publiée l’avait déjà.
 
 ## Les métadonnées par défaut, depuis les Réglages
 
-Le layout racine déclare les métadonnées dont héritent toutes les pages. Elles sont lues dans les Réglages du site, comme le reste de l'identité du club :
+Le layout racine déclare les métadonnées dont héritent toutes les pages. Elles sont lues dans les Réglages du site, comme le reste de l’identité du club :
 
 <CodeExample
   language="tsx"
@@ -51,13 +51,13 @@ Le layout racine déclare les métadonnées dont héritent toutes les pages. Ell
 
 Trois mécanismes de Next.js y travaillent :
 
-- **`metadataBase`** rend absolues les URL relatives des métadonnées : une page écrit `alternates: { canonical: "/events/stage-ete" }`, et l'en-tête produit contient l'adresse complète.
-- **`title.template`** compose le titre de chaque page : une page qui déclare `title: "Galeries"` s'affiche « Galeries · AKFC » dans l'onglet et dans les résultats. L'accueil y échappe avec `title: { absolute: … }`, pour un titre complet qui décrit le club.
-- **`openGraph`** et **`twitter`** décrivent l'aperçu d'un lien partagé. Sans image propre, une page hérite de `og-default.png` (1 200 × 630 pixels, le format attendu par les réseaux).
+- **`metadataBase`** rend absolues les URL relatives des métadonnées : une page écrit `alternates: { canonical: "/events/stage-ete" }`, et l’en-tête produit contient l’adresse complète.
+- **`title.template`** compose le titre de chaque page : une page qui déclare `title: "Galeries"` s’affiche « Galeries · AKFC » dans l’onglet et dans les résultats. L’accueil y échappe avec `title: { absolute: … }`, pour un titre complet qui décrit le club.
+- **`openGraph`** et **`twitter`** décrivent l’aperçu d’un lien partagé. Sans image propre, une page hérite de `og-default.png` (1 200 × 630 pixels, le format attendu par les réseaux).
 
-## Les métadonnées d'une page
+## Les métadonnées d’une page
 
-Une page fixe simple exporte un objet `metadata` (`{ title: "Nos instructeurs" }`). Une page dont le contenu vient de la base exporte une fonction `generateMetadata`, qui lit ce qu'il faut pour se décrire. Pour un évènement, un stage ou une discipline, elle commence par la même question que la page : le contenu est-il **publié** ?
+Une page fixe simple exporte un objet `metadata` (`{ title: "Nos instructeurs" }`). Une page dont le contenu vient de la base exporte une fonction `generateMetadata`, qui lit ce qu’il faut pour se décrire. Pour un évènement, un stage ou une discipline, elle commence par la même question que la page : le contenu est-il **publié** ?
 
 <CodeWalkthrough
   language="tsx"
@@ -69,11 +69,11 @@ Une page fixe simple exporte un objet `metadata` (`{ title: "Nos instructeurs" }
   stepsJson='[{"title": "Lire le strict nécessaire", "body": "Le libellé et la date de publication : rien de plus pour décider et se décrire. `.catch(() => null)` : une erreur de base ne fait pas tomber la page pour une métadonnée.", "scope": "7-9", "focus": "8-8"}, {"title": "Publié, ou rien", "body": "La même règle que la page : une date de publication passée. Un brouillon ou un contenu programmé reçoit `noindex`, même si quelqu’un a trouvé son adresse — et même si un administrateur le voit en aperçu.", "scope": "11-18", "focus": "17-17"}, {"title": "Se décrire", "body": "Un titre (composé par le modèle du layout), une description, une adresse canonique et un aperçu de type article.", "scope": "19-29", "focus": "27-27"}]'
 />
 
-Un brouillon (sans date de publication) ou un contenu programmé (date future) ne doit pas apparaître dans les moteurs, même si quelqu'un en a trouvé l'adresse. La page elle-même répond « introuvable » à un visiteur (un administrateur la voit en aperçu, avec le badge « Page non publiée ») ; la consigne `noindex` est une seconde garantie, posée par les métadonnées, qui vaut pour tous : un robot n’est jamais connecté. Un contenu publié reçoit son titre, une description, une adresse **canonique** (l'adresse de référence, si la page est accessible par plusieurs chemins) et un aperçu de type `article`.
+Un brouillon (sans date de publication) ou un contenu programmé (date future) ne doit pas apparaître dans les moteurs, même si quelqu’un en a trouvé l’adresse. La page elle-même répond « introuvable » à un visiteur (un administrateur la voit en aperçu, avec le badge « Page non publiée ») ; la consigne `noindex` est une seconde garantie, posée par les métadonnées, qui vaut pour tous : un robot n’est jamais connecté. Un contenu publié reçoit son titre, une description, une adresse **canonique** (l’adresse de référence, si la page est accessible par plusieurs chemins) et un aperçu de type `article`.
 
 ### Les pages « en construction »
 
-Les pages éditoriales (accueil, association, contacts) peuvent être dépubliées depuis le panneau de contrôle <Cf vers="dev/auth/les-droits-par-les-groupes" section="Les pages en construction" />. Le visiteur voit alors un message « Page en construction », **à la même adresse** que la vraie page. Pour un moteur, c'est une page comme une autre : sans consigne, il pourrait l'indexer, et « Page en construction » s'afficherait dans les résultats sous le nom du club. Chacune de ces pages ajoute donc la consigne tant qu'elle n'est pas publiée :
+Les pages éditoriales (accueil, association, contacts) peuvent être dépubliées depuis le panneau de contrôle <Cf vers="dev/auth/les-droits-par-les-groupes" section="Les pages en construction" />. Le visiteur voit alors un message « Page en construction », **à la même adresse** que la vraie page. Pour un moteur, c’est une page comme une autre : sans consigne, il pourrait l’indexer, et « Page en construction » s’afficherait dans les résultats sous le nom du club. Chacune de ces pages ajoute donc la consigne tant qu’elle n’est pas publiée :
 
 <CodeExample
   language="ts"
@@ -97,7 +97,7 @@ Les pages éditoriales (accueil, association, contacts) peuvent être dépublié
   fullFileTitle="Voir le fichier complet"
 />
 
-La règle ne dépend pas de la session : un administrateur voit la vraie page, mais un robot n'est jamais connecté. Une fois la page publiée, `editorialRobots` ne renvoie rien, et la page hérite de l'indexation par défaut du layout.
+La règle ne dépend pas de la session : un administrateur voit la vraie page, mais un robot n’est jamais connecté. Une fois la page publiée, `editorialRobots` ne renvoie rien, et la page hérite de l’indexation par défaut du layout.
 
 ## Le plan du site, généré depuis la base
 
@@ -127,11 +127,11 @@ Une valeur qui dépend du temps (`new Date()`, `Date.now()`) ne se calcule pas a
 
 Les pages éditoriales du plan viennent du registre partagé (`PAGE_REGISTRY`), le même que le centre de contrôle des pages et que la route publique des fichiers : une page ajoutée au registre entre dans le plan du site sans autre modification.
 
-Le plan du site et les consignes `noindex` disent donc la même chose de deux façons : ce qui est listé est publié, ce qui n'est pas publié demande à ne pas être indexé.
+Le plan du site et les consignes `noindex` disent donc la même chose de deux façons : ce qui est listé est publié, ce qui n’est pas publié demande à ne pas être indexé.
 
-## Le robots.txt : ce que les robots n'explorent pas
+## Le robots.txt : ce que les robots n’explorent pas
 
-`app/robots.ts` produit le `robots.txt`. Il autorise tout le site, sauf les espaces privés ou techniques, et indique l'adresse du plan du site :
+`app/robots.ts` produit le `robots.txt`. Il autorise tout le site, sauf les espaces privés ou techniques, et indique l’adresse du plan du site :
 
 <CodeWalkthrough
   language="ts"
@@ -144,12 +144,12 @@ Le plan du site et les consignes `noindex` disent donc la même chose de deux fa
 />
 
 <Callout type="warning">
-`robots.txt` est une consigne d'**exploration**, pas une protection. Un robot poli ne visite pas ces adresses ; un robot malveillant les visite quand même. Ces pages sont protégées par la session <Cf vers="dev/auth/le-navigateur-et-le-proxy" /> ; le `robots.txt` évite seulement que des robots honnêtes perdent leur temps sur des pages de connexion. À l'inverse, il ne suffit pas pour empêcher une indexation : une adresse interdite d'exploration mais citée ailleurs peut apparaître dans les résultats, sans contenu. C'est pourquoi les pages publiques non publiées portent un `noindex`, et ne sont pas ajoutées au `robots.txt` : pour lire la consigne `noindex`, le robot doit pouvoir explorer la page.
+`robots.txt` est une consigne d’**exploration**, pas une protection. Un robot poli ne visite pas ces adresses ; un robot malveillant les visite quand même. Ces pages sont protégées par la session <Cf vers="dev/auth/le-navigateur-et-le-proxy" /> ; le `robots.txt` évite seulement que des robots honnêtes perdent leur temps sur des pages de connexion. À l’inverse, il ne suffit pas pour empêcher une indexation : une adresse interdite d’exploration mais citée ailleurs peut apparaître dans les résultats, sans contenu. C’est pourquoi les pages publiques non publiées portent un `noindex`, et ne sont pas ajoutées au `robots.txt` : pour lire la consigne `noindex`, le robot doit pouvoir explorer la page.
 </Callout>
 
 ## Ce qui ne doit pas être lu par les robots
 
-Certaines données publiques attirent les robots collecteurs, qui parcourent le web à la recherche d'adresses e-mail à démarcher. La page des instructeurs est publique, mais l'adresse du club de chaque instructeur n'y est affichée qu'aux membres connectés : la page lit la session pour le savoir. Les adresses personnelles, elles, ne sont jamais affichées <Cf vers="dev/front/frontiere-serveur-client" />.
+Certaines données publiques attirent les robots collecteurs, qui parcourent le web à la recherche d’adresses e-mail à démarcher. La page des instructeurs est publique, mais l’adresse du club de chaque instructeur n’y est affichée qu’aux membres connectés : la page lit la session pour le savoir. Les adresses personnelles, elles, ne sont jamais affichées <Cf vers="dev/front/frontiere-serveur-client" />.
 
 ## Récapitulatif
 

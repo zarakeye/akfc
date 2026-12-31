@@ -51,11 +51,11 @@ COPY --from=builder --chown=nextjs:nodejs /app/apps/web/public ./apps/web/public
 COPY --from=builder --chown=nextjs:nodejs /opt/sharp ./node_modules/sharp
 ```
 
-Le dossier `static` (les fichiers JavaScript et CSS envoyés au navigateur) et `public` ne font pas partie du dossier autonome : Next.js part du principe qu'ils peuvent être servis par un CDN. Le Dockerfile les recopie à côté. La dernière ligne concerne `sharp`, nous y revenons plus bas.
+Le dossier `static` (les fichiers JavaScript et CSS envoyés au navigateur) et `public` ne font pas partie du dossier autonome : Next.js part du principe qu’ils peuvent être servis par un CDN. Le Dockerfile les recopie à côté. La dernière ligne concerne `sharp`, nous y revenons plus bas.
 
 ### Tracer depuis la racine du dépôt
 
-Ce suivi des imports s'appelle le **traçage**. Il part par défaut du dossier de l'application, `apps/web`, et ne regarde jamais au-dessus. Or le backend et les contrats vivent dans `packages/`, un niveau plus haut.
+Ce suivi des imports s’appelle le **traçage**. Il part par défaut du dossier de l’application, `apps/web`, et ne regarde jamais au-dessus. Or le backend et les contrats vivent dans `packages/`, un niveau plus haut.
 
 ```ts
 // apps/web/next.config.ts (extrait)
@@ -70,11 +70,11 @@ Ce suivi des imports s'appelle le **traçage**. Il part par défaut du dossier d
   outputFileTracingRoot: path.join(process.cwd(), "../../"),
 ```
 
-`process.cwd()` est le dossier depuis lequel la commande est lancée. `pnpm --filter web build` l'exécute dans `apps/web`, donc `../../` désigne la racine du dépôt. Le chemin est calculé ainsi parce que `next.config.ts` est compilé en CommonJS, où `import.meta.url` (la façon moderne de connaître l'emplacement d'un fichier) n'existe pas.
+`process.cwd()` est le dossier depuis lequel la commande est lancée. `pnpm --filter web build` l’exécute dans `apps/web`, donc `../../` désigne la racine du dépôt. Le chemin est calculé ainsi parce que `next.config.ts` est compilé en CommonJS, où `import.meta.url` (la façon moderne de connaître l’emplacement d’un fichier) n’existe pas.
 
 ### Ce que le traçage ne voit pas
 
-Le traceur lit le code sans l'exécuter. Il suit un `import` écrit en toutes lettres, mais deux sortes de fichiers lui échappent.
+Le traceur lit le code sans l’exécuter. Il suit un `import` écrit en toutes lettres, mais deux sortes de fichiers lui échappent.
 
 ```ts
 // apps/web/next.config.ts (extrait)
@@ -100,12 +100,12 @@ Le traceur lit le code sans l'exécuter. Il suit un `import` écrit en toutes le
   },
 ```
 
-Les **imports dynamiques** d'abord. Au démarrage, `instrumentation.ts` charge les services du backend avec `await import(...)`, pour qu'ils ne soient lus que côté serveur Node. Le traceur ne les suit pas toujours. Les **fichiers qui ne sont pas du code** ensuite : le schéma Prisma et ses migrations, lus sur le disque, jamais importés. Sans eux, l'image démarre puis échoue au premier besoin. `outputFileTracingIncludes` force leur copie ; la clé `"**"` signifie « pour toutes les pages et routes ».
+Les **imports dynamiques** d’abord. Au démarrage, `instrumentation.ts` charge les services du backend avec `await import(...)`, pour qu’ils ne soient lus que côté serveur Node. Le traceur ne les suit pas toujours. Les **fichiers qui ne sont pas du code** ensuite : le schéma Prisma et ses migrations, lus sur le disque, jamais importés. Sans eux, l’image démarre puis échoue au premier besoin. `outputFileTracingIncludes` force leur copie ; la clé `"**"` signifie « pour toutes les pages et routes ».
 
-Les quatre dernières lignes visent `sharp`, la bibliothèque qui produit les déclinaisons d'images. Elle s'appuie sur des binaires natifs, chargés par un `require` calculé à l'exécution selon la machine. Le Dockerfile prend une seconde précaution : il recopie `sharp` et ses dépendances à plat dans `/opt/sharp`, vérifie qu'il se charge (`node -e "require('/opt/sharp')"`), et le pose dans l'image (la ligne `/opt/sharp` vue plus haut). Si `sharp` ne se charge pas, c'est le build qui échoue, pas l'envoi d'une photo en production.
+Les quatre dernières lignes visent `sharp`, la bibliothèque qui produit les déclinaisons d’images. Elle s’appuie sur des binaires natifs, chargés par un `require` calculé à l’exécution selon la machine. Le Dockerfile prend une seconde précaution : il recopie `sharp` et ses dépendances à plat dans `/opt/sharp`, vérifie qu’il se charge (`node -e "require('/opt/sharp')"`), et le pose dans l’image (la ligne `/opt/sharp` vue plus haut). Si `sharp` ne se charge pas, c’est le build qui échoue, pas l’envoi d’une photo en production.
 
 <Callout type="warning">
-**Le symptôme d'un fichier non tracé est trompeur.** Tout fonctionne avec `pnpm dev`, qui lit directement le dépôt. Le build réussit aussi. C'est l'image Docker qui échoue, au démarrage ou à la première requête concernée, avec « Cannot find module » ou « Code file not found ». Devant ce message en production seulement, la première question est : ce fichier est-il atteint par un import écrit en toutes lettres ?
+**Le symptôme d’un fichier non tracé est trompeur.** Tout fonctionne avec `pnpm dev`, qui lit directement le dépôt. Le build réussit aussi. C’est l’image Docker qui échoue, au démarrage ou à la première requête concernée, avec « Cannot find module » ou « Code file not found ». Devant ce message en production seulement, la première question est : ce fichier est-il atteint par un import écrit en toutes lettres ?
 </Callout>
 
 
@@ -124,7 +124,7 @@ Avant de construire, Docker envoie au moteur le **contexte** : le dossier du dé
   fullFileTitle="Voir le fichier complet"
 />
 
-Aucun `.env` n’entre dans l’image : les secrets sont donnés au **conteneur**, au démarrage, par le serveur <Cf vers="dev/configuration/variables-d-environnement" section="Jamais dans le dépôt, jamais dans l'image" />. Une image peut être partagée, poussée sur un registre (un entrepôt d’images en ligne, comme Docker Hub), inspectée couche par couche ; elle ne contient rien qu’on ne puisse montrer.
+Aucun `.env` n’entre dans l’image : les secrets sont donnés au **conteneur**, au démarrage, par le serveur <Cf vers="dev/configuration/variables-d-environnement" section="Jamais dans le dépôt, jamais dans l’image" />. Une image peut être partagée, poussée sur un registre (un entrepôt d’images en ligne, comme Docker Hub), inspectée couche par couche ; elle ne contient rien qu’on ne puisse montrer.
 
 Dans un `.dockerignore`, un motif sans `**/` ne vise que la racine du dépôt. `.env.*` excluait donc le `.env` de la racine, mais laissait passer `apps/web/.env.local`, où vivent les variables de l’application en développement. Le fichier exclut maintenant les deux formes, à la racine et dans tous les sous-dossiers.
 

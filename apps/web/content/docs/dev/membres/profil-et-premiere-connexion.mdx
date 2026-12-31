@@ -13,19 +13,19 @@ stories:
   - title: Le club crée un compte
     actor: Administrateur
     steps:
-      - label: L'administrateur crée le compte (statut, majorité, cours) ; le serveur génère le mot de passe
+      - label: L’administrateur crée le compte (statut, majorité, cours) ; le serveur génère le mot de passe
         call: user.create
         section: Un compte créé par le club
       - label: Le mot de passe part au seul membre ; la boîte du club reçoit un avis sans mot de passe
         call: sendWelcomeEmail
-        section: Un mot de passe qui ne va qu'au membre
+        section: Un mot de passe qui ne va qu’au membre
   - title: Le membre se connecte pour la première fois
     actor: Nouveau membre
     steps:
       - label: Il se connecte ; une session est ouverte
         call: auth.login
         section: La première connexion
-      - label: Ramené sur son profil, il l'enregistre ; isFirstLogin passe à faux
+      - label: Ramené sur son profil, il l’enregistre ; isFirstLogin passe à faux
         call: updateMeFormAction
         section: Le profil, scellé sur son titulaire
       - label: Le formulaire relit la session avant de quitter la page
@@ -48,7 +48,7 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** Le site public est en ligne : ses contenus, leurs fichiers, ses pages légales, construit par une image Docker et vérifié à chaque push. Les membres, eux, ont leur propre espace sur le site.
 
-Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune s'ajoute au paquet qui l'importe :
+Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune s’ajoute au paquet qui l’importe :
 
 <Installer paquets="generate-password" dans="backend" />
 

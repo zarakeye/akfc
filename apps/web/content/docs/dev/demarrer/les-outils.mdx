@@ -1,6 +1,6 @@
 ---
 title: "Les outils"
-description: "Ce que chaque outil apporte au projet, puis son installation sur macOS, Linux ou Windows : Git, Node.js par nvm, pnpm par corepack, Docker, l'éditeur VS Code et un client de base de données."
+description: "Ce que chaque outil apporte au projet, puis son installation sur macOS, Linux ou Windows : Git, Node.js par nvm, pnpm par corepack, Docker, l’éditeur VS Code et un client de base de données."
 section: "Démarrer"
 order: 1
 prerequis:
@@ -12,7 +12,7 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** Une seule application sert la vitrine du club et son outil de gestion, rangée en paquets dans un monorepo. Le développement ne touche jamais aux données de production.
 
-Avant la première ligne de code, il faut une poignée d'outils sur la machine. Aucun n'est là par habitude : chacun répond à un besoin précis du projet, et ce chapitre dit lequel avant de dire comment l'installer.
+Avant la première ligne de code, il faut une poignée d’outils sur la machine. Aucun n’est là par habitude : chacun répond à un besoin précis du projet, et ce chapitre dit lequel avant de dire comment l’installer.
 
 ## Ce que chaque outil apporte
 
@@ -20,27 +20,27 @@ Avant la première ligne de code, il faut une poignée d'outils sur la machine. 
 
 ### Pourquoi Docker
 
-Le site a besoin, dès sa première page, d'une base PostgreSQL, d'un stockage de fichiers compatible S3 et d'un serveur d'e-mails. Les installer directement sur la machine, c'est trois logiciels à configurer, à mettre à jour, et qui resteraient là d'un projet à l'autre. Docker les fait tourner dans des **conteneurs** : chacun part d'une image figée, à une version écrite dans le dépôt (`docker-compose.dev.yml`), démarre en une commande et disparaît en une autre, sans rien laisser sur le système.
+Le site a besoin, dès sa première page, d’une base PostgreSQL, d’un stockage de fichiers compatible S3 et d’un serveur d’e-mails. Les installer directement sur la machine, c’est trois logiciels à configurer, à mettre à jour, et qui resteraient là d’un projet à l’autre. Docker les fait tourner dans des **conteneurs** : chacun part d’une image figée, à une version écrite dans le dépôt (`docker-compose.dev.yml`), démarre en une commande et disparaît en une autre, sans rien laisser sur le système.
 
-Docker sert ensuite une seconde fois : l'application elle-même est empaquetée dans une **image** pour partir en production.
+Docker sert ensuite une seconde fois : l’application elle-même est empaquetée dans une **image** pour partir en production.
 
 <Promesse vers="dev/docker/pourquoi-docker" section="Quatre usages dans le projet 🐳">
-Docker sert en fait à quatre choses dans le projet : les services de développement, les tests, l'image de production et la sandbox. Pour installer les outils, il suffit de savoir qu'il fait tourner des logiciels à une version écrite dans le dépôt, isolés du reste de la machine.
+Docker sert en fait à quatre choses dans le projet : les services de développement, les tests, l’image de production et la sandbox. Pour installer les outils, il suffit de savoir qu’il fait tourner des logiciels à une version écrite dans le dépôt, isolés du reste de la machine.
 </Promesse>
 
-Les commandes qui diffèrent d'un système à l'autre sont présentées par onglets ; le système choisi est retenu pour toute la documentation.
+Les commandes qui diffèrent d’un système à l’autre sont présentées par onglets ; le système choisi est retenu pour toute la documentation.
 
 ### Windows : travailler dans WSL 2
 
-Le projet ne se développe pas dans PowerShell ni dans l'invite de commandes de Windows. Sous Windows, nous travaillons dans **WSL 2** (Windows Subsystem for Linux) : un vrai Linux, Ubuntu, qui tourne à côté de Windows. Tous les outils s'installent dans ce Linux, le dépôt y est cloné, et les commandes de cette documentation s'y tapent telles qu'elles sont données pour Linux.
+Le projet ne se développe pas dans PowerShell ni dans l’invite de commandes de Windows. Sous Windows, nous travaillons dans **WSL 2** (Windows Subsystem for Linux) : un vrai Linux, Ubuntu, qui tourne à côté de Windows. Tous les outils s’installent dans ce Linux, le dépôt y est cloné, et les commandes de cette documentation s’y tapent telles qu’elles sont données pour Linux.
 
-WSL s'installe une seule fois, depuis une invite de commandes Windows ouverte en administrateur ; c'est la seule commande Windows de ce chapitre :
+WSL s’installe une seule fois, depuis une invite de commandes Windows ouverte en administrateur ; c’est la seule commande Windows de ce chapitre :
 
 ```bash
 wsl --install
 ```
 
-Après le redémarrage, Ubuntu s'ouvre et demande un nom d'utilisateur et un mot de passe Linux. À partir de là, tout se passe dans son terminal.
+Après le redémarrage, Ubuntu s’ouvre et demande un nom d’utilisateur et un mot de passe Linux. À partir de là, tout se passe dans son terminal.
 
 <Callout type="warning">
 Dans WSL, le dépôt se clone dans le dossier personnel Linux (`~/akfc`), pas sous `/mnt/c/…` : les fichiers de Windows vus depuis Linux sont plusieurs fois plus lents, et `pnpm install` comme le rechargement de Next.js en souffriraient.
@@ -48,12 +48,12 @@ Dans WSL, le dépôt se clone dans le dossier personnel Linux (`~/akfc`), pas so
 
 ### Git
 
-Git garde l'historique du dépôt. Chaque étape enregistrée s'appelle un **commit** : un instantané de tous les fichiers, avec un message qui dit ce qui a changé et pourquoi.
+Git garde l’historique du dépôt. Chaque étape enregistrée s’appelle un **commit** : un instantané de tous les fichiers, avec un message qui dit ce qui a changé et pourquoi.
 
 <OsTabs>
 <Os name="mac">
 
-macOS fournit Git avec les outils de développement d'Apple. La première commande `git` propose de les installer ; on peut aussi les demander directement :
+macOS fournit Git avec les outils de développement d’Apple. La première commande `git` propose de les installer ; on peut aussi les demander directement :
 
 ```bash
 xcode-select --install
@@ -76,24 +76,24 @@ git --version
 
 ### Node.js, par nvm
 
-**Node.js** exécute du JavaScript hors du navigateur. C'est lui qui fait tourner Next.js, les scripts du projet et la plupart des outils.
+**Node.js** exécute du JavaScript hors du navigateur. C’est lui qui fait tourner Next.js, les scripts du projet et la plupart des outils.
 
-Node.js ne s'installe pas depuis le site de Node, mais avec **nvm** (Node Version Manager). nvm installe une version de Node dans le dossier personnel, sans droits d'administrateur, et passe d'une version à l'autre d'un dossier à l'autre. La version du projet est écrite dans le fichier `.nvmrc` de la racine, qui ne contient qu'une ligne : `22`.
+Node.js ne s’installe pas depuis le site de Node, mais avec **nvm** (Node Version Manager). nvm installe une version de Node dans le dossier personnel, sans droits d’administrateur, et passe d’une version à l’autre d’un dossier à l’autre. La version du projet est écrite dans le fichier `.nvmrc` de la racine, qui ne contient qu’une ligne : `22`.
 
-nvm s'installe de la même façon sur macOS, Linux et WSL. Le script d'installation ajoute nvm au fichier de démarrage du terminal (`~/.zshrc` sur macOS, `~/.bashrc` sur Linux) : il faut ensuite **ouvrir un nouveau terminal**.
+nvm s’installe de la même façon sur macOS, Linux et WSL. Le script d’installation ajoute nvm au fichier de démarrage du terminal (`~/.zshrc` sur macOS, `~/.bashrc` sur Linux) : il faut ensuite **ouvrir un nouveau terminal**.
 
 ```bash
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.8/install.sh | bash
 ```
 
-Puis, dans un nouveau terminal, à la racine du dépôt une fois cloné (`nvm install` lit `.nvmrc`), ou n'importe où en précisant la version :
+Puis, dans un nouveau terminal, à la racine du dépôt une fois cloné (`nvm install` lit `.nvmrc`), ou n’importe où en précisant la version :
 
 ```bash
 nvm install 22
 node --version
 ```
 
-`node --version` doit afficher `v22.…`. La même version est utilisée par l'image de production : `.nvmrc` et `NODE_VERSION` dans le `Dockerfile` doivent changer ensemble.
+`node --version` doit afficher `v22.…`. La même version est utilisée par l’image de production : `.nvmrc` et `NODE_VERSION` dans le `Dockerfile` doivent changer ensemble.
 
 ### Docker
 
@@ -106,7 +106,7 @@ Sur macOS, Docker tourne dans **Docker Desktop**, une application qui démarre u
 brew install --cask docker-desktop
 ```
 
-Sans Homebrew, on télécharge Docker Desktop sur docker.com (version Apple Silicon ou Intel selon le Mac). Il faut ensuite **lancer l'application une fois** et accepter ses conditions : tant qu'elle ne tourne pas, la commande `docker` ne répond pas.
+Sans Homebrew, on télécharge Docker Desktop sur docker.com (version Apple Silicon ou Intel selon le Mac). Il faut ensuite **lancer l’application une fois** et accepter ses conditions : tant qu’elle ne tourne pas, la commande `docker` ne répond pas.
 
 ```bash
 docker version
@@ -116,7 +116,7 @@ docker compose version
 </Os>
 <Os name="linux">
 
-Sur Linux, on installe **Docker Engine**, sans interface graphique. Le script officiel de Docker ajoute son dépôt de paquets et l'installe :
+Sur Linux, on installe **Docker Engine**, sans interface graphique. Le script officiel de Docker ajoute son dépôt de paquets et l’installe :
 
 ```bash
 curl -fsSL https://get.docker.com -o get-docker.sh
@@ -134,7 +134,7 @@ docker compose version
 </Os>
 <Os name="windows">
 
-Sous Windows, on installe **Docker Desktop pour Windows** (docker.com). Dans ses réglages : **General** → « Use the WSL 2 based engine » coché, puis **Resources → WSL integration** → activer l'intégration avec Ubuntu.
+Sous Windows, on installe **Docker Desktop pour Windows** (docker.com). Dans ses réglages : **General** → « Use the WSL 2 based engine » coché, puis **Resources → WSL integration** → activer l’intégration avec Ubuntu.
 
 Docker Desktop doit être lancé. Les commandes `docker` se tapent ensuite dans le terminal Ubuntu, comme sous Linux :
 
@@ -146,26 +146,26 @@ docker compose version
 </Os>
 </OsTabs>
 
-`docker compose` (avec une espace) est le module Compose v2, fourni avec Docker Desktop et avec Docker Engine. L'ancienne commande `docker-compose` (avec un tiret) n'est plus utilisée par le projet.
+`docker compose` (avec une espace) est le module Compose v2, fourni avec Docker Desktop et avec Docker Engine. L’ancienne commande `docker-compose` (avec un tiret) n’est plus utilisée par le projet.
 
 ### pnpm, par corepack
 
 **pnpm** est le gestionnaire de paquets du projet. Il télécharge les dépendances, relie entre eux les paquets du monorepo et lance les scripts du `package.json`.
 
-pnpm ne s'installe pas à la main. Node.js 22 fournit **corepack**, un outil qui procure le bon gestionnaire de paquets à chaque projet. On l'active **une fois par machine**, avant la toute première installation :
+pnpm ne s’installe pas à la main. Node.js 22 fournit **corepack**, un outil qui procure le bon gestionnaire de paquets à chaque projet. On l’active **une fois par machine**, avant la toute première installation :
 
 ```bash
 corepack enable
 ```
 
-Cette commande n'est écrite dans aucun fichier du dépôt pour le poste de développement, et `pnpm install` ne peut pas la lancer lui-même : tant qu'elle n'a pas été tapée, la commande `pnpm` n'existe pas. Elle installe, à côté de `node`, un petit lanceur nommé `pnpm`.
+Cette commande n’est écrite dans aucun fichier du dépôt pour le poste de développement, et `pnpm install` ne peut pas la lancer lui-même : tant qu’elle n’a pas été tapée, la commande `pnpm` n’existe pas. Elle installe, à côté de `node`, un petit lanceur nommé `pnpm`.
 
 <Callout type="info">
-À partir de Node.js 25, corepack n'est plus fourni avec Node. Le projet est sur Node 22, qui le fournit encore ; sur une version plus récente, on l'installe d'abord à part avec `npm install -g corepack`, puis `corepack enable` s'utilise de la même façon.
+À partir de Node.js 25, corepack n’est plus fourni avec Node. Le projet est sur Node 22, qui le fournit encore ; sur une version plus récente, on l’installe d’abord à part avec `npm install -g corepack`, puis `corepack enable` s’utilise de la même façon.
 </Callout>
 
 <Callout type="warning">
-Depuis sa version 12, pnpm n'est plus un programme JavaScript mais un exécutable, et un corepack antérieur à la 0.34.5 ne sait pas le lancer (« Cannot find module … pnpm.cjs »). `corepack --version` dit où l'on en est ; `npm install -g corepack@0.34.5` le met à jour. Si l'erreur persiste, c'est que le premier téléchargement, incomplet, est resté dans le cache : on supprime le dossier que le message cite.
+Depuis sa version 12, pnpm n’est plus un programme JavaScript mais un exécutable, et un corepack antérieur à la 0.34.5 ne sait pas le lancer (« Cannot find module … pnpm.cjs »). `corepack --version` dit où l’on en est ; `npm install -g corepack@0.34.5` le met à jour. Si l’erreur persiste, c’est que le premier téléchargement, incomplet, est resté dans le cache : on supprime le dossier que le message cite.
 </Callout>
 
 Ce lanceur, à chaque appel, lit le champ `packageManager` du `package.json` le plus proche :
@@ -175,11 +175,11 @@ Ce lanceur, à chaque appel, lit le champ `packageManager` du `package.json` le 
 "packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0"
 ```
 
-La première fois, il télécharge cette version exacte de pnpm, vérifie qu'elle correspond au hash qui suit `+sha512.`, puis l'exécute ; les fois suivantes, il la reprend dans son cache. Le champ ne s'écrit pas à la main : `corepack use pnpm@<version>` le remplit, hash compris. C'est ainsi qu'on change de version de pnpm pour tout le monde : un commit qui modifie cette ligne.
+La première fois, il télécharge cette version exacte de pnpm, vérifie qu’elle correspond au hash qui suit `+sha512.`, puis l’exécute ; les fois suivantes, il la reprend dans son cache. Le champ ne s’écrit pas à la main : `corepack use pnpm@<version>` le remplit, hash compris. C’est ainsi qu’on change de version de pnpm pour tout le monde : un commit qui modifie cette ligne.
 
-Ce suffixe est un **hash** (en français, une *empreinte*) : une courte valeur calculée à partir d'un contenu, ici le programme pnpm téléchargé. Le même contenu donne toujours le même hash, la moindre différence en donne un autre, et on ne peut pas remonter du hash au contenu. Corepack recalcule le hash de ce qu'il a téléchargé et le compare à celui-ci : s'ils diffèrent, le fichier a été abîmé ou remplacé. Le mot reviendra souvent, pour d'autres usages <Cf vers="dev/auth/pourquoi-une-chaine" section="Un hash n’est pas un chiffrement" />.
+Ce suffixe est un **hash** (en français, une *empreinte*) : une courte valeur calculée à partir d’un contenu, ici le programme pnpm téléchargé. Le même contenu donne toujours le même hash, la moindre différence en donne un autre, et on ne peut pas remonter du hash au contenu. Corepack recalcule le hash de ce qu’il a téléchargé et le compare à celui-ci : s’ils diffèrent, le fichier a été abîmé ou remplacé. Le mot reviendra souvent, pour d’autres usages <Cf vers="dev/auth/pourquoi-une-chaine" section="Un hash n’est pas un chiffrement" />.
 
-L'image de production procède de la même façon, au tout début de sa construction :
+L’image de production procède de la même façon, au tout début de sa construction :
 
 ```dockerfile
 # Dockerfile (extrait)
@@ -188,9 +188,9 @@ RUN npm install -g corepack@0.34.5 && corepack enable
 
 Épingler la version garantit que tous les développeurs et le serveur produisent le même `pnpm-lock.yaml` pour les mêmes dépendances, et donc installent exactement les mêmes paquets.
 
-### L'éditeur : VS Code
+### L’éditeur : VS Code
 
-N'importe quel éditeur convient, mais le projet est réglé pour **VS Code**. Le dossier `.vscode/` du dépôt n'y fixe qu'un réglage : `typescript.tsdk`, qui fait vérifier le code par le TypeScript installé dans le dépôt (celui de `pnpm typecheck`) plutôt que par celui fourni avec VS Code ; l'éditeur et la vérification disent alors la même chose. Quatre extensions valent d'être installées, depuis le panneau Extensions :
+N’importe quel éditeur convient, mais le projet est réglé pour **VS Code**. Le dossier `.vscode/` du dépôt n’y fixe qu’un réglage : `typescript.tsdk`, qui fait vérifier le code par le TypeScript installé dans le dépôt (celui de `pnpm typecheck`) plutôt que par celui fourni avec VS Code ; l’éditeur et la vérification disent alors la même chose. Quatre extensions valent d’être installées, depuis le panneau Extensions :
 
 <DocsTable columnsJson='["Extension", "Ce qu’elle apporte"]' rowsJson='[["ESLint (Microsoft)", "Les erreurs du lint soulignées pendant la frappe, avec les mêmes règles que pnpm lint."], ["Prisma (Prisma)", "La coloration et la vérification de prisma/schema.prisma, et le formatage à l’enregistrement."], ["Tailwind CSS IntelliSense (Tailwind Labs)", "L’autocomplétion des classes et l’aperçu de leur effet au survol."], ["MDX (unified)", "La coloration des pages de cette documentation."]]' />
 
@@ -203,7 +203,7 @@ Pour regarder la base de développement autrement que par le site, deux possibil
 - `pnpm prisma studio`, fourni avec Prisma : une page web qui montre chaque modèle et ses lignes ;
 - **pgAdmin**, un client complet pour PostgreSQL (pgadmin.org), qui montre aussi les index, les contraintes et lance des requêtes SQL.
 
-pgAdmin se connecte à la base de développement une fois celle-ci démarrée <Cf vers="dev/demarrer/mise-en-route" section="La base, le stockage et la boîte mail" /> : hôte `127.0.0.1`, port `5435`, utilisateur `akfc`, mot de passe `akfc-dev`, base `akfc_db`. Ces identifiants n'existent que sur la machine.
+pgAdmin se connecte à la base de développement une fois celle-ci démarrée <Cf vers="dev/demarrer/mise-en-route" section="La base, le stockage et la boîte mail" /> : hôte `127.0.0.1`, port `5435`, utilisateur `akfc`, mot de passe `akfc-dev`, base `akfc_db`. Ces identifiants n’existent que sur la machine.
 
 <Callout type="warning">
 pgAdmin ne se branche jamais sur la base de production. La règle de « Avant de commencer » vaut pour les outils comme pour le code.
@@ -211,8 +211,8 @@ pgAdmin ne se branche jamais sur la base de production. La règle de « Avant de
 
 ## À suivre
 
-Les outils sont en place. Avant de cloner le projet tel qu'il est, voyons comment il est né : les commandes qui créent un monorepo Next.js avec Prisma à partir d'un dossier vide, et ce que chacune laisse derrière elle.
+Les outils sont en place. Avant de cloner le projet tel qu’il est, voyons comment il est né : les commandes qui créent un monorepo Next.js avec Prisma à partir d’un dossier vide, et ce que chacune laisse derrière elle.
 
 <Callout type="tip">
-**Chapitre suivant : créer le projet.** create-next-app, un workspace pnpm, deux paquets, Prisma, et l'arborescence brute qu'ils produisent.
+**Chapitre suivant : créer le projet.** create-next-app, un workspace pnpm, deux paquets, Prisma, et l’arborescence brute qu’ils produisent.
 </Callout>

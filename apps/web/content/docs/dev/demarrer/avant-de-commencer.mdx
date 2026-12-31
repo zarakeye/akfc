@@ -11,79 +11,79 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 ## Une vitrine et un outil dans la même application
 
-L'Association Kung Fu Chambéry enseigne plusieurs arts martiaux dans les locaux de la MJC de Chambéry. Son application répond à deux besoins.
+L’Association Kung Fu Chambéry enseigne plusieurs arts martiaux dans les locaux de la MJC de Chambéry. Son application répond à deux besoins.
 
 Le premier est une **vitrine** : un visiteur arrive sur `akfc.fr` et veut savoir quelles disciplines sont enseignées, à quelle heure, par qui, et quand aura lieu le prochain stage.
 
 Le second est un **outil** : les administrateurs publient des actualités, rangent des photos, tiennent la liste des membres, leur transmettent des documents et répondent à leurs demandes ; les membres consultent leurs documents et partagent des fichiers dans les espaces de leurs groupes.
 
-Les deux vivent dans **une seule application**, qui partage la base, les médias et l'authentification. Ce choix permet qu'une photo validée dans la bibliothèque apparaisse dans une galerie publique sans être copiée, qu'un compte serve aussi bien sur le site que dans le panneau de contrôle, et qu'une correction de modèle profite aux deux côtés à la fois.
+Les deux vivent dans **une seule application**, qui partage la base, les médias et l’authentification. Ce choix permet qu’une photo validée dans la bibliothèque apparaisse dans une galerie publique sans être copiée, qu’un compte serve aussi bien sur le site que dans le panneau de contrôle, et qu’une correction de modèle profite aux deux côtés à la fois.
 
 Il a une conséquence que nous retrouverons dans chaque partie : dans une même arborescence cohabitent des pages que tout internet peut lire et des pages qui contiennent des données personnelles. Savoir où passe la frontière entre les deux, et qui la garde, est une compétence centrale sur ce projet.
 
 <Callout type="info">
-L'idée directrice : **une seule source de vérité**, servie à deux publics. Chaque fois qu'une donnée existe en double dans le projet, c'est une exception, et un commentaire la justifie.
+L’idée directrice : **une seule source de vérité**, servie à deux publics. Chaque fois qu’une donnée existe en double dans le projet, c’est une exception, et un commentaire la justifie.
 </Callout>
 
 ## Comment lire cette documentation
 
-Cette documentation s'adresse d'abord à un développeur qui débute. Elle ne suppose pas que nous maîtrisons déjà les sujets qu'elle traite : chaque notion est définie au moment où elle sert pour la première fois, avec ce qu'elle est **dans ce projet**.
+Cette documentation s’adresse d’abord à un développeur qui débute. Elle ne suppose pas que nous maîtrisons déjà les sujets qu’elle traite : chaque notion est définie au moment où elle sert pour la première fois, avec ce qu’elle est **dans ce projet**.
 
-Ses parties suivent l'ordre dans lequel on **construirait** le projet, pas celui de ses dossiers. On ne bâtit pas tout à la fois : on installe le socle, on ouvre une vitrine publique, on permet d'écrire des données, on reconnaît qui se connecte, on administre le contenu et ses fichiers, on met en ligne, puis on accueille les membres. Un même sujet peut donc revenir plusieurs fois, quand le projet en a de nouveau besoin : « Qualité (1) » vérifie le code dès qu'on en écrit, « Qualité (2) » ajoute les tests quand un besoin que la relecture ne peut pas couvrir apparaît. Ces **reprises** sont voulues : elles montrent dans quel ordre les décisions se prennent.
+Ses parties suivent l’ordre dans lequel on **construirait** le projet, pas celui de ses dossiers. On ne bâtit pas tout à la fois : on installe le socle, on ouvre une vitrine publique, on permet d’écrire des données, on reconnaît qui se connecte, on administre le contenu et ses fichiers, on met en ligne, puis on accueille les membres. Un même sujet peut donc revenir plusieurs fois, quand le projet en a de nouveau besoin : « Qualité (1) » vérifie le code dès qu’on en écrit, « Qualité (2) » ajoute les tests quand un besoin que la relecture ne peut pas couvrir apparaît. Ces **reprises** sont voulues : elles montrent dans quel ordre les décisions se prennent.
 
-Pour ne pas affronter trente et une parties d'un coup, elles sont regroupées en neuf **étapes** de 2 à 5 heures, chacune autour d'une question : [l'étape 1, « L'atelier »](/docs/dev/etapes/l-atelier), commence ici. Dans la barre latérale, chaque étape se déplie d'un clic. C'est un itinéraire conseillé, pas une obligation : l'introduction présente les autres façons de lire.
+Pour ne pas affronter trente et une parties d’un coup, elles sont regroupées en neuf **étapes** de 2 à 5 heures, chacune autour d’une question : [l’étape 1, « L’atelier »](/docs/dev/etapes/l-atelier), commence ici. Dans la barre latérale, chaque étape se déplie d’un clic. C’est un itinéraire conseillé, pas une obligation : l’introduction présente les autres façons de lire.
 
-Il arrive qu'une partie ait besoin d'un sujet traité plus loin. Quand quelques lignes suffisent pour suivre, elle les donne, dans un encadré comme celui-ci, avec le chapitre qui l'approfondit :
+Il arrive qu’une partie ait besoin d’un sujet traité plus loin. Quand quelques lignes suffisent pour suivre, elle les donne, dans un encadré comme celui-ci, avec le chapitre qui l’approfondit :
 
 <Promesse vers="dev/api/pourquoi-trpc">
-**tRPC** permet au navigateur d'appeler une fonction du serveur par son nom, avec des types vérifiés des deux côtés, sans écrire d'adresse d'API à la main. C'est tout ce qu'il faut savoir pour lire la suite de ce chapitre.
+**tRPC** permet au navigateur d’appeler une fonction du serveur par son nom, avec des types vérifiés des deux côtés, sans écrire d’adresse d’API à la main. C’est tout ce qu’il faut savoir pour lire la suite de ce chapitre.
 </Promesse>
 
-Le numéro du chapitre visé est calculé : il reste juste quand la documentation évolue. Et un chapitre ne s'interrompt pour traiter d'abord un autre sujet que lorsque c'est indispensable pour le comprendre ; il le dit alors explicitement.
+Le numéro du chapitre visé est calculé : il reste juste quand la documentation évolue. Et un chapitre ne s’interrompt pour traiter d’abord un autre sujet que lorsque c’est indispensable pour le comprendre ; il le dit alors explicitement.
 
 Les mots techniques, eux, sont définis une fois, là où ils servent pour la première fois, puis réunis dans le **glossaire**, en fin de documentation. Partout ailleurs, un terme du glossaire est souligné en pointillés (les mots les plus courants, une fois par section seulement) : le survoler (ou le toucher une fois) affiche sa définition courte, son équivalent anglais et le chapitre qui le définit ; cliquer dessus ouvre son entrée, qui liste toutes les pages qui l’emploient, et la pastille « Reprendre la lecture » ramène ensuite exactement là où l’on lisait. Elle fait de même après un renvoi « cf. » vers un autre chapitre.
 
-Rien n'oblige pourtant à lire dans l'ordre. Chaque partie s'ouvre sur un **plan** : une page sans numéro qui expose la réflexion derrière son découpage, et cite chacun de ses chapitres. En tête de chaque chapitre, l'encadré « Avant ce chapitre » dit ce qu'il faut avoir lu pour le suivre, chaîne complète comprise. Dans le texte, enfin, un « (cf. …) » renvoie à un autre chapitre, plus haut ou plus loin. Celui qui vient pour un seul sujet sait ainsi d'où partir.
+Rien n’oblige pourtant à lire dans l’ordre. Chaque partie s’ouvre sur un **plan** : une page sans numéro qui expose la réflexion derrière son découpage, et cite chacun de ses chapitres. En tête de chaque chapitre, l’encadré « Avant ce chapitre » dit ce qu’il faut avoir lu pour le suivre, chaîne complète comprise. Dans le texte, enfin, un « (cf. …) » renvoie à un autre chapitre, plus haut ou plus loin. Celui qui vient pour un seul sujet sait ainsi d’où partir.
 
-Chaque chapitre part d'un besoin concret, présente le choix retenu et ce qu'il permet, puis montre le code qui l'implémente. Les encadrés résument ce qu'il faut retenir ; la fin de chaque chapitre annonce la question que traite le suivant.
+Chaque chapitre part d’un besoin concret, présente le choix retenu et ce qu’il permet, puis montre le code qui l’implémente. Les encadrés résument ce qu’il faut retenir ; la fin de chaque chapitre annonce la question que traite le suivant.
 
 Le code montré est celui du dépôt. Quand un extrait est raccourci, il le dit.
 
 <Callout type="tip">
-Gardons le dépôt ouvert à côté. Chaque chemin cité s'ouvre dans l'éditeur : c'est la meilleure façon de vérifier que nous avons compris.
+Gardons le dépôt ouvert à côté. Chaque chemin cité s’ouvre dans l’éditeur : c’est la meilleure façon de vérifier que nous avons compris.
 </Callout>
 
 ## Les mots qui reviendront partout
 
-Certains mots reviennent à chaque page de cette documentation, comme dans toute discussion entre développeurs. Nous les définissons ici une fois pour toutes, afin de ne plus buter dessus ensuite. Dans la suite, un survol (ou un appui au doigt) sur ces mots en rappelle la définition, et la carte qui s'ouvre mène à leur entrée du glossaire. Pour ne pas charger le texte, seule leur première apparition dans chaque section est soulignée.
+Certains mots reviennent à chaque page de cette documentation, comme dans toute discussion entre développeurs. Nous les définissons ici une fois pour toutes, afin de ne plus buter dessus ensuite. Dans la suite, un survol (ou un appui au doigt) sur ces mots en rappelle la définition, et la carte qui s’ouvre mène à leur entrée du glossaire. Pour ne pas charger le texte, seule leur première apparition dans chaque section est soulignée.
 
 ### Qui demande, qui répond
 
-Tout part d'un échange : le **client** demande, le **serveur** (*server*) répond. Quand un visiteur ouvre l'agenda, son navigateur est le client. Le serveur est le programme Next.js qui tourne chez l'hébergeur, et le mot désigne aussi la machine qui le fait tourner. « Côté client » veut donc dire « dans le navigateur », et « côté serveur » « sur la machine ». « Client » désigne aussi tout programme qui en interroge un autre : le client tRPC appelle le backend, le client Prisma interroge la base, et pgAdmin est un client de base de données.
+Tout part d’un échange : le **client** demande, le **serveur** (*server*) répond. Quand un visiteur ouvre l’agenda, son navigateur est le client. Le serveur est le programme Next.js qui tourne chez l’hébergeur, et le mot désigne aussi la machine qui le fait tourner. « Côté client » veut donc dire « dans le navigateur », et « côté serveur » « sur la machine ». « Client » désigne aussi tout programme qui en interroge un autre : le client tRPC appelle le backend, le client Prisma interroge la base, et pgAdmin est un client de base de données.
 
-Client et serveur se parlent en **HTTP**, le protocole du web. Le navigateur envoie une **requête** (*request*) : une méthode (`GET` pour lire, `POST` pour envoyer), une adresse, des en-têtes et parfois un corps. Le serveur renvoie une réponse : un code (200 si tout va bien, 404 si la page n'existe pas), des en-têtes, et un corps qui contient une page HTML ou des données. Le mot « requête » sert aussi pour la base : une requête SQL (*query*) lit ou écrit des lignes.
+Client et serveur se parlent en **HTTP**, le protocole du web. Le navigateur envoie une **requête** (*request*) : une méthode (`GET` pour lire, `POST` pour envoyer), une adresse, des en-têtes et parfois un corps. Le serveur renvoie une réponse : un code (200 si tout va bien, 404 si la page n’existe pas), des en-têtes, et un corps qui contient une page HTML ou des données. Le mot « requête » sert aussi pour la base : une requête SQL (*query*) lit ou écrit des lignes.
 
-L'adresse complète de ce que l'on demande est une **URL** : `https://akfc.fr/agenda`. Une **route** associe une adresse à ce qui y répond. Dans `apps/web/src/app`, les dossiers dessinent les routes : `(public)/agenda/page.tsx` répond à `/agenda`, et le dossier entre parenthèses n'entre pas dans l'adresse. Une route peut aussi répondre par des données au lieu d'une page : `/api/trpc` reçoit tous les appels tRPC.
+L’adresse complète de ce que l’on demande est une **URL** : `https://akfc.fr/agenda`. Une **route** associe une adresse à ce qui y répond. Dans `apps/web/src/app`, les dossiers dessinent les routes : `(public)/agenda/page.tsx` répond à `/agenda`, et le dossier entre parenthèses n’entre pas dans l’adresse. Une route peut aussi répondre par des données au lieu d’une page : `/api/trpc` reçoit tous les appels tRPC.
 
-### Les deux moitiés de l'application
+### Les deux moitiés de l’application
 
-Le **frontend** (le « front ») est ce que l'utilisateur voit et manipule : les pages, les formulaires, les styles. Il vit dans `apps/web`. Le **backend** (le « back ») travaille sans être vu : il vérifie les droits, applique les règles métier, et lit et écrit la base. Il vit dans `packages/backend`. Front et back ne recoupent pas exactement client et serveur : Next.js exécute une partie du front sur le serveur, avant d'envoyer la page.
+Le **frontend** (le « front ») est ce que l’utilisateur voit et manipule : les pages, les formulaires, les styles. Il vit dans `apps/web`. Le **backend** (le « back ») travaille sans être vu : il vérifie les droits, applique les règles métier, et lit et écrit la base. Il vit dans `packages/backend`. Front et back ne recoupent pas exactement client et serveur : Next.js exécute une partie du front sur le serveur, avant d’envoyer la page.
 
-Le front est fait de **composants** (*components*). Un composant est un morceau d'interface React, une fonction qui renvoie du JSX : un bouton, une carte d'actualité ou un formulaire. Une page n'est qu'un composant qui en assemble d'autres.
+Le front est fait de **composants** (*components*). Un composant est un morceau d’interface React, une fonction qui renvoie du JSX : un bouton, une carte d’actualité ou un formulaire. Une page n’est qu’un composant qui en assemble d’autres.
 
-Le back est rangé en modules. En JavaScript, un **module** est un fichier qui exporte des valeurs (`export`) et en importe d'autres (`import`). Le backend emploie aussi le mot pour un dossier par domaine métier : `packages/backend/src/modules/avatar` regroupe tout ce qui touche aux photos de profil. On y trouve un **service**, `avatar.service.ts` : une fonction qui porte une opération métier, mise à part pour que le routeur reste mince. Le mot a deux autres sens dans cette documentation. C'est aussi un des programmes que Docker Compose démarre : `docker-compose.dev.yml` en déclare trois, la base, le stockage et la boîte mail. Enfin, un « service tiers » est un service hébergé par quelqu'un d'autre.
+Le back est rangé en modules. En JavaScript, un **module** est un fichier qui exporte des valeurs (`export`) et en importe d’autres (`import`). Le backend emploie aussi le mot pour un dossier par domaine métier : `packages/backend/src/modules/avatar` regroupe tout ce qui touche aux photos de profil. On y trouve un **service**, `avatar.service.ts` : une fonction qui porte une opération métier, mise à part pour que le routeur reste mince. Le mot a deux autres sens dans cette documentation. C’est aussi un des programmes que Docker Compose démarre : `docker-compose.dev.yml` en déclare trois, la base, le stockage et la boîte mail. Enfin, un « service tiers » est un service hébergé par quelqu’un d’autre.
 
 ### Le projet et ses morceaux
 
-Le **dépôt** (*repository*, souvent abrégé *repo* ; on dit aussi *dépôt Git*) est le dossier qui contient tout le projet, avec l'historique de chacune de ses modifications. Le mot n'a rien à voir avec les fichiers qu'un membre dépose dans un espace collaboratif.
+Le **dépôt** (*repository*, souvent abrégé *repo* ; on dit aussi *dépôt Git*) est le dossier qui contient tout le projet, avec l’historique de chacune de ses modifications. Le mot n’a rien à voir avec les fichiers qu’un membre dépose dans un espace collaboratif.
 
-Un **paquet** (*package*) est un ensemble de code qui porte un nom et qui a son propre `package.json`. Certains viennent d'internet, comme `react` ou `zod`, et pnpm les range dans `node_modules`. D'autres sont les nôtres, dans `packages/` : `@akfc/backend`, `@akfc/contracts`. Un paquet dont un autre a besoin est une **dépendance** (*dependency*), déclarée dans le `package.json` de celui qui l'utilise : sous `dependencies` s'il en a besoin pour tourner, sous `devDependencies` s'il n'en a besoin que pour être développé ou construit.
+Un **paquet** (*package*) est un ensemble de code qui porte un nom et qui a son propre `package.json`. Certains viennent d’internet, comme `react` ou `zod`, et pnpm les range dans `node_modules`. D’autres sont les nôtres, dans `packages/` : `@akfc/backend`, `@akfc/contracts`. Un paquet dont un autre a besoin est une **dépendance** (*dependency*), déclarée dans le `package.json` de celui qui l’utilise : sous `dependencies` s’il en a besoin pour tourner, sous `devDependencies` s’il n’en a besoin que pour être développé ou construit.
 
 Un **script** est soit une commande nommée du `package.json` (`pnpm check` lance toutes les vérifications du projet), soit un petit programme lancé pour une tâche précise, comme les fichiers du dossier `scripts/`.
 
-### Où l'application tourne
+### Où l’application tourne
 
-Un **environnement** (*environment*) est une installation complète de l'application, avec ses réglages, sa base et ses fichiers. Le projet en a trois, que la dernière section de ce chapitre décrit : le développement sur notre machine, la sandbox de démonstration et la **production**. La production est l'environnement réel : `akfc.fr`, avec les vrais membres et leurs vraies données. Ce qui casse en production, le club le voit.
+Un **environnement** (*environment*) est une installation complète de l’application, avec ses réglages, sa base et ses fichiers. Le projet en a trois, que la dernière section de ce chapitre décrit : le développement sur notre machine, la sandbox de démonstration et la **production**. La production est l’environnement réel : `akfc.fr`, avec les vrais membres et leurs vraies données. Ce qui casse en production, le club le voit.
 
 ## La carte du dépôt
 
@@ -112,33 +112,33 @@ package.json                   # les scripts du projet et l'outillage
 pnpm-workspace.yaml            # la liste des paquets du monorepo
 " />
 
-Une règle découpe ce territoire : **`apps/web` affiche, `packages/backend` décide**. Le front ne parle jamais à la base ; il appelle une procédure tRPC, et c'est le backend qui vérifie les droits, valide l'entrée, lit ou écrit. Les types qui circulent entre les deux vivent dans `packages/contracts`. Ce découpage permet qu'un changement d'un côté casse la compilation de l'autre, et donc qu'une incompatibilité soit détectée sur notre machine plutôt que devant un membre.
+Une règle découpe ce territoire : **`apps/web` affiche, `packages/backend` décide**. Le front ne parle jamais à la base ; il appelle une procédure tRPC, et c’est le backend qui vérifie les droits, valide l’entrée, lit ou écrit. Les types qui circulent entre les deux vivent dans `packages/contracts`. Ce découpage permet qu’un changement d’un côté casse la compilation de l’autre, et donc qu’une incompatibilité soit détectée sur notre machine plutôt que devant un membre.
 
 ## La pile technique
 
 <DocsTable columnsJson='["Couche","Outil","Ce qu’il apporte au projet"]' rowsJson='[["Application","Next.js 16 (App Router), React 19","Pages rendues côté serveur pour le site public, composants interactifs pour le panneau de contrôle, dans une seule application."],["Langage","TypeScript 5.9","Un seul langage typé du schéma de base jusqu’au composant : une incompatibilité se voit à la compilation."],["API","tRPC 11, Zod 4","Des appels de fonctions typés entre front et back, sans URL ni contrat à maintenir à la main ; validation des entrées."],["Données","Prisma 6, PostgreSQL","Un client généré depuis le schéma, des migrations versionnées, des transactions."],["Fichiers","Stockage compatible S3 (Cloudflare R2, SeaweedFS en local)","Des fichiers envoyés directement par le navigateur, avec une autorisation signée par le backend."],["État client","React Query 5, Zustand 5","Cache des requêtes et invalidation après mutation ; petit état partagé (la session)."],["Interface","Tailwind CSS 4, Tiptap 3","Styles par classes utilitaires et thème clair / sombre ; éditeur de texte riche."],["Outillage","pnpm 10 (monorepo), Docker","Paquets partagés entre applications ; même environnement en local et en production."]]' />
 
-## Le trajet d'une action
+## Le trajet d’une action
 
 Suivons ce qui se passe quand un administrateur publie une actualité. Ce trajet reviendra dans presque chaque partie.
 
-1. Le formulaire vit dans `apps/web`. À l'envoi, il appelle `trpc.post.create` : un appel de fonction typé, pas une URL écrite à la main.
+1. Le formulaire vit dans `apps/web`. À l’envoi, il appelle `trpc.post.create` : un appel de fonction typé, pas une URL écrite à la main.
 2. La requête arrive au routeur `post` de `packages/backend`. Le middleware `isAdmin` vérifie la session ; Zod valide le type du titre et du contenu.
-3. Prisma écrit l'article dans PostgreSQL, dans une transaction qui enregistre aussi les médias qu'il référence.
-4. Le front invalide son cache : la liste des actualités se recharge d'elle-même.
+3. Prisma écrit l’article dans PostgreSQL, dans une transaction qui enregistre aussi les médias qu’il référence.
+4. Le front invalide son cache : la liste des actualités se recharge d’elle-même.
 
-Ce trajet emploie déjà plusieurs mots que la suite définira en détail. Pour le lire aujourd'hui, une phrase chacun suffit :
+Ce trajet emploie déjà plusieurs mots que la suite définira en détail. Pour le lire aujourd’hui, une phrase chacun suffit :
 
 <DocsTable columnsJson='["Mot", "En une phrase"]' rowsJson='[["Procédure tRPC", "Une fonction du serveur que le navigateur appelle par son nom (post.create), comme une fonction locale."], ["Middleware", "Une fonction exécutée avant la procédure, qui peut l’arrêter : isAdmin refuse quiconque n’est pas administrateur."], ["Zod", "Une bibliothèque qui décrit la forme attendue d’une donnée et refuse ce qui ne la respecte pas."], ["Prisma", "La bibliothèque qui traduit nos appels TypeScript en requêtes SQL vers PostgreSQL, avec des types tirés du schéma de la base."], ["Transaction", "Plusieurs écritures en base qui réussissent toutes ensemble, ou dont aucune n’est appliquée."], ["Cache", "Les réponses déjà reçues que le navigateur garde pour ne pas les redemander ; l’invalider, c’est lui dire qu’elles sont périmées."]]' />
 
 <Promesse vers="dev/api/la-carte-du-systeme">
-Le trajet complet d'une procédure, du clic à la base et retour, a sa partie : « API ». Nous y suivrons chacun de ces maillons dans le code.
+Le trajet complet d’une procédure, du clic à la base et retour, a sa partie : « API ». Nous y suivrons chacun de ces maillons dans le code.
 </Promesse>
 
-Les fichiers prennent un autre chemin, détaillé dans la partie « Stockage et médias » <Cf vers="dev/stockage/un-stockage-objet" />. Un fichier lourd ne transite pas par notre API : le backend délivre une autorisation signée, et le navigateur envoie le fichier directement au stockage compatible S3 (Cloudflare R2 en production, SeaweedFS sur notre machine). Le serveur n'a ainsi jamais à tenir un fichier de plusieurs dizaines de mégaoctets en mémoire.
+Les fichiers prennent un autre chemin, détaillé dans la partie « Stockage et médias » <Cf vers="dev/stockage/un-stockage-objet" />. Un fichier lourd ne transite pas par notre API : le backend délivre une autorisation signée, et le navigateur envoie le fichier directement au stockage compatible S3 (Cloudflare R2 en production, SeaweedFS sur notre machine). Le serveur n’a ainsi jamais à tenir un fichier de plusieurs dizaines de mégaoctets en mémoire.
 
 <Callout type="info">
-Deux circuits : les **données** passent par tRPC et Prisma, les **fichiers** vont directement au stockage avec une autorisation signée. Il n'y a pas d'upload dans les routeurs tRPC.
+Deux circuits : les **données** passent par tRPC et Prisma, les **fichiers** vont directement au stockage avec une autorisation signée. Il n’y a pas d’upload dans les routeurs tRPC.
 </Callout>
 
 ## Le vocabulaire du club
@@ -147,7 +147,7 @@ Le code emploie le vocabulaire du club, et certains mots y ont un sens précis.
 
 <DocsTable columnsJson='["Mot dans l’interface","Modèle Prisma","Ce que c’est"]' rowsJson='[["Discipline","Discipline","Un art martial enseigné, au sens conceptuel (ex. Tchoy Lee Fut), indépendant des dates et des lieux."],["Famille","DisciplineFamily","Un regroupement de disciplines proches, utilisé par le menu « Nos disciplines »."],["Catégorie","Category","La plus grosse maille de classement, choisie dans une liste fixe (cours, stage, évènement) ; elle range aussi la médiathèque."],["Origine","Origin","L’origine culturelle d’une discipline, d’un stage ou d’un événement (ex. Chine, Philippines)."],["Cours","Course","Un créneau HEBDOMADAIRE : un jour, une heure, un public. Pas une séance datée."],["Stage","Seminar","Un séminaire ponctuel, avec ses séances datées (SeminarSession)."],["Événement","Event","Un rendez-vous plus léger : repas, portes ouvertes, forum ; ses dates vivent dans ses séances (EventSession)."],["Groupe","MemberGroup","Un ensemble de membres ; s’il est collaboratif, il a un espace de fichiers partagé. Les groupes forment une hiérarchie."],["Document","MemberDocument","Un fichier du club publié aux membres, avec un suivi de lecture par membre."],["Média","MediaAsset","Un fichier de la bibliothèque, avec son statut : en attente, publié, à la corbeille."],["Ticket","Ticket","Une demande adressée au club, numérotée (AKFC-0042), avec son fil de messages."],["Page éditoriale","SitePage, PageVisibility","Une page au contenu libre (À propos, Contacts) qu’un admin publie ou laisse « en construction »."]]' />
 
-Le point le plus souvent mal compris : un **cours** n'a pas de date. C'est « le mardi à 20 h ». Une séance précise n'existe que pour un stage ou un événement.
+Le point le plus souvent mal compris : un **cours** n’a pas de date. C’est « le mardi à 20 h ». Une séance précise n’existe que pour un stage ou un événement.
 
 ## Trois environnements, une règle
 
@@ -155,16 +155,16 @@ Le projet tourne à trois endroits.
 
 La **production** vit sur un serveur Hetzner, dans des conteneurs Docker, et sert `akfc.fr`. Ses données sont celles de vrais membres. La **sandbox recruteurs** est une copie autonome, lancée par `docker-compose.sandbox.yml`, avec des comptes et des contenus de démonstration. Le **développement** se fait sur notre machine, avec sa propre base, son propre stockage et sa propre boîte mail.
 
-Cette séparation est stricte. Elle permet d'essayer une migration, de lancer un script de nettoyage ou de réinitialiser des mots de passe de démonstration sans qu'aucune de ces opérations puisse atteindre un membre réel. Elle permet aussi de détruire et reconstruire l'environnement de développement à volonté.
+Cette séparation est stricte. Elle permet d’essayer une migration, de lancer un script de nettoyage ou de réinitialiser des mots de passe de démonstration sans qu’aucune de ces opérations puisse atteindre un membre réel. Elle permet aussi de détruire et reconstruire l’environnement de développement à volonté.
 
 <Callout type="warning">
-**Le développement ne touche jamais aux données de production.** Notre base locale part de zéro, se remplit de données de démonstration, et peut être détruite à tout moment. Si une commande demande l'adresse du serveur de production, nous sommes au mauvais endroit.
+**Le développement ne touche jamais aux données de production.** Notre base locale part de zéro, se remplit de données de démonstration, et peut être détruite à tout moment. Si une commande demande l’adresse du serveur de production, nous sommes au mauvais endroit.
 </Callout>
 
 ## À suivre
 
-Nous savons ce que fait le projet, comment il est rangé et ce qu'il ne doit jamais toucher. Avant d'en écrire une ligne, il faut les outils qui le font tourner, et comprendre ce que chacun apporte.
+Nous savons ce que fait le projet, comment il est rangé et ce qu’il ne doit jamais toucher. Avant d’en écrire une ligne, il faut les outils qui le font tourner, et comprendre ce que chacun apporte.
 
 <Callout type="tip">
-**Chapitre suivant : les outils.** Git, Node.js et nvm, pnpm et corepack, Docker, l'éditeur et un client de base de données : ce que chacun fait pour le projet, et comment l'installer sur macOS, Linux ou Windows.
+**Chapitre suivant : les outils.** Git, Node.js et nvm, pnpm et corepack, Docker, l’éditeur et un client de base de données : ce que chacun fait pour le projet, et comment l’installer sur macOS, Linux ou Windows.
 </Callout>

@@ -12,13 +12,13 @@ stories:
   - title: Le membre change son avatar
     actor: Membre connecté
     steps:
-      - label: Le navigateur demande une autorisation d'envoi, dans le dossier du membre
+      - label: Le navigateur demande une autorisation d’envoi, dans le dossier du membre
         call: avatar.createUpload
         section: Un envoi direct, autorisé par le serveur
-      - label: Le serveur vérifie le fichier arrivé, l'enregistre comme avatar et efface l'ancien
+      - label: Le serveur vérifie le fichier arrivé, l’enregistre comme avatar et efface l’ancien
         call: avatar.register
         section: Ce que le serveur vérifie
-      - label: Un visiteur voit le portrait à côté d'un nom
+      - label: Un visiteur voit le portrait à côté d’un nom
         call: GET /api/media/public/avatar/[userId]
         section: Une route qui ne sert que des avatars
 ---

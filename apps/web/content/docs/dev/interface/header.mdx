@@ -12,7 +12,7 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** Le domaine du club est en place, et le visiteur en voit les fiches, l’agenda et les horaires. Il reste à lui donner un chemin vers tout cela.
 
-Le header est la seule partie de l'interface présente sur toutes les pages publiques, et la seule qui change selon la personne qui regarde. Un visiteur y trouve la navigation et le formulaire de connexion. Un membre y trouve en plus son menu, ses documents à lire et la cloche de ses espaces. Un administrateur, la cloche de la bibliothèque et le panneau de contrôle. Trois questions organisent le composant `Header` : d'où vient la liste des liens, comment l'afficher sur un écran étroit, et comment savoir dès le premier affichage qui est connecté.
+Le header est la seule partie de l’interface présente sur toutes les pages publiques, et la seule qui change selon la personne qui regarde. Un visiteur y trouve la navigation et le formulaire de connexion. Un membre y trouve en plus son menu, ses documents à lire et la cloche de ses espaces. Un administrateur, la cloche de la bibliothèque et le panneau de contrôle. Trois questions organisent le composant `Header` : d’où vient la liste des liens, comment l’afficher sur un écran étroit, et comment savoir dès le premier affichage qui est connecté.
 
 ## Une liste de liens, deux rendus
 
@@ -29,19 +29,19 @@ La navigation est décrite une seule fois, sous forme de données :
   fullFileTitle="Voir le fichier complet"
 />
 
-Une entrée est un **lien**, un **menu** à sous-liens, ou l'entrée spéciale **`activities`**. Cette dernière n'est pas une liste figée : « Nos disciplines » se construit à partir des familles et des disciplines enregistrées en base. C'est donc un composant (`OurActivitiesMenu`), pas des données. Le type `NavEntry` est une union discriminée par `kind` : le header traite chaque sorte d'entrée dans sa branche, et TypeScript signale une sorte oubliée.
+Une entrée est un **lien**, un **menu** à sous-liens, ou l’entrée spéciale **`activities`**. Cette dernière n’est pas une liste figée : « Nos disciplines » se construit à partir des familles et des disciplines enregistrées en base. C’est donc un composant (`OurActivitiesMenu`), pas des données. Le type `NavEntry` est une union discriminée par `kind` : le header traite chaque sorte d’entrée dans sa branche, et TypeScript signale une sorte oubliée.
 
-Cette liste alimente **deux rendus**. À partir de 1 280 pixels de large (`xl`), une barre horizontale ; en dessous, un bouton « burger » qui ouvre un panneau plein écran. Les deux parcourent `NAV_ENTRIES` : un lien ajouté à la liste apparaît des deux côtés, sans risque de l'oublier dans l'un.
+Cette liste alimente **deux rendus**. À partir de 1 280 pixels de large (`xl`), une barre horizontale ; en dessous, un bouton « burger » qui ouvre un panneau plein écran. Les deux parcourent `NAV_ENTRIES` : un lien ajouté à la liste apparaît des deux côtés, sans risque de l’oublier dans l’un.
 
-La barre est la plus serrée pour un visiteur : le formulaire de connexion y tient à côté du menu. Le texte des rubriques (`NAV_TITLE`) grandit donc par paliers, à 1 280, 1 440 puis 1 800 pixels, et reste toujours sur une ligne. Avant d'allonger un libellé ou d'ajouter une rubrique, vérifier la barre déconnecté, à 1 280 et 1 440 pixels.
+La barre est la plus serrée pour un visiteur : le formulaire de connexion y tient à côté du menu. Le texte des rubriques (`NAV_TITLE`) grandit donc par paliers, à 1 280, 1 440 puis 1 800 pixels, et reste toujours sur une ligne. Avant d’allonger un libellé ou d’ajouter une rubrique, vérifier la barre déconnecté, à 1 280 et 1 440 pixels.
 
 <DocsTable columnsJson='["","Barre (≥ xl)","Panneau (< xl)"]' rowsJson='[["Sous-menus","Ouverts au survol, ou au clavier par leur titre (plus loin, chapitre « L’accessibilité »).","Ouverts à l’appui, par un bouton."],["Connexion et menu du membre","À droite de la barre.","En pied de panneau."],["Cloches","À droite de la barre.","Toujours visibles dans la barre réduite, hors du panneau."],["Fermeture","—","Bouton, touche Échap, appui sur le fond ou sur un lien."]]' />
 
-Le panneau n'existe pas seulement par manque de place. Le survol n'existe pas sur un écran tactile : dans la barre, les sous-menus y étaient inaccessibles. Le panneau les ouvre à l'appui. Les cloches, elles, restent hors du panneau : leur intérêt est d'être vues sans qu'on les cherche.
+Le panneau n’existe pas seulement par manque de place. Le survol n’existe pas sur un écran tactile : dans la barre, les sous-menus y étaient inaccessibles. Le panneau les ouvre à l’appui. Les cloches, elles, restent hors du panneau : leur intérêt est d’être vues sans qu’on les cherche.
 
 ### Fermer le panneau quand on a choisi
 
-Le panneau doit se fermer quand le visiteur touche un lien. Plutôt qu'un gestionnaire sur chaque lien (dont ceux de « Nos disciplines », qui vivent dans un autre composant), un seul gestionnaire écoute le panneau entier :
+Le panneau doit se fermer quand le visiteur touche un lien. Plutôt qu’un gestionnaire sur chaque lien (dont ceux de « Nos disciplines », qui vivent dans un autre composant), un seul gestionnaire écoute le panneau entier :
 
 <CodeExample
   language="tsx"
@@ -55,11 +55,11 @@ Le panneau doit se fermer quand le visiteur touche un lien. Plutôt qu'un gestio
   fullFileTitle="Voir le fichier complet"
 />
 
-C'est la **délégation d'évènements** : un clic remonte du lien jusqu'au panneau, qui regarde s'il est parti d'un lien. Les boutons qui déroulent un sous-menu ne sont pas des liens : ils ne ferment pas le panneau, ce qui est voulu. Un menu ajouté plus tard en profite sans rien recevoir.
+C’est la **délégation d’évènements** : un clic remonte du lien jusqu’au panneau, qui regarde s’il est parti d’un lien. Les boutons qui déroulent un sous-menu ne sont pas des liens : ils ne ferment pas le panneau, ce qui est voulu. Un menu ajouté plus tard en profite sans rien recevoir.
 
-Le commentaire du code explique aussi ce qui a été écarté : un effet qui fermerait le panneau quand l'URL change. Un effet sert à synchroniser React avec un système extérieur ; la vraie question n'était pas « l'URL a changé », mais « le visiteur a touché un lien ». Cet évènement existait déjà.
+Le commentaire du code explique aussi ce qui a été écarté : un effet qui fermerait le panneau quand l’URL change. Un effet sert à synchroniser React avec un système extérieur ; la vraie question n’était pas « l’URL a changé », mais « le visiteur a touché un lien ». Cet évènement existait déjà.
 
-Tant que le panneau est ouvert, le défilement de la page est bloqué (`document.body.style.overflow = "hidden"`), puis rétabli à la fermeture : sinon la page glisse sous le doigt pendant qu'on parcourt le menu.
+Tant que le panneau est ouvert, le défilement de la page est bloqué (`document.body.style.overflow = "hidden"`), puis rétabli à la fermeture : sinon la page glisse sous le doigt pendant qu’on parcourt le menu.
 
 ### La page courante, vue et entendue
 
@@ -100,7 +100,7 @@ Le header est un composant client : il réagit à la connexion et à la déconne
 La **session** est ce qui permet au serveur de reconnaître un membre connecté. Côté navigateur, le projet en garde une copie dans un **store** : un objet partagé par tous les composants, qui les prévient quand il change (Zustand est la bibliothèque qui le fournit). La partie « Authentification et droits » construit la session de bout en bout.
 </Promesse>
 
-Mais ce store est un module partagé : sur le serveur, il est commun à toutes les requêtes, et ne peut donc pas contenir la session d'un visiteur. Il est vide pendant le rendu serveur. Sans précaution, le HTML arrivait avec un header « non connecté », puis basculait une fois la session chargée.
+Mais ce store est un module partagé : sur le serveur, il est commun à toutes les requêtes, et ne peut donc pas contenir la session d’un visiteur. Il est vide pendant le rendu serveur. Sans précaution, le HTML arrivait avec un header « non connecté », puis basculait une fois la session chargée.
 
 Le layout racine lit donc la session côté serveur et la transmet par un contexte React, propre à chaque requête. Le header la lit par `useCurrentUser` :
 
@@ -115,7 +115,7 @@ Le layout racine lit donc la session côté serveur et la transmet par un contex
   fullFileTitle="Voir le fichier complet"
 />
 
-Tant que le store n'est pas initialisé (`idle`), la réponse est celle du serveur ; ensuite, celle du store, qui suit les connexions et déconnexions. Le logo suit la même logique : le layout public lit le logo et le nom du site dans les Réglages, et les passe au header en valeurs initiales. La requête du navigateur ne fait ensuite que les rafraîchir.
+Tant que le store n’est pas initialisé (`idle`), la réponse est celle du serveur ; ensuite, celle du store, qui suit les connexions et déconnexions. Le logo suit la même logique : le layout public lit le logo et le nom du site dans les Réglages, et les passe au header en valeurs initiales. La requête du navigateur ne fait ensuite que les rafraîchir.
 
 ## Des signaux qui ne parlent que pour dire quelque chose
 
@@ -123,7 +123,7 @@ Tant que le store n'est pas initialisé (`idle`), la réponse est celle du serve
 
 <DocsTable columnsJson='["Signal","Pour qui","Ce qu’il compte"]' rowsJson='[["Cloche de la bibliothèque","Administrateurs","Fichiers en attente de validation, corbeille, pages et contenus non publiés. Sans rien à traiter, elle devient une icône de disque dur : le raccourci vers la bibliothèque reste, muet."],["Cloche des espaces","Membres non administrateurs ayant un espace collaboratif","Nouveaux fichiers non lus dans leurs espaces, listés au survol."],["« Mes documents »","Tout membre connecté","Documents non lus, au total et par provenance (plus loin, partie « Membres et collaboration », chapitre « Les documents des membres »)."],["« Demandes reçues »","Qui peut traiter des demandes","Demandes ouvertes (plus loin, partie « Membres et collaboration », chapitre « Les demandes »)."]]' />
 
-Une cloche qui a quelque chose à signaler s'agite brièvement toutes les six secondes. L'animation est désactivée pour les personnes qui ont demandé à leur système de réduire les animations :
+Une cloche qui a quelque chose à signaler s’agite brièvement toutes les six secondes. L’animation est désactivée pour les personnes qui ont demandé à leur système de réduire les animations :
 
 <CodeExample
   language="tsx"
@@ -136,7 +136,7 @@ Une cloche qui a quelque chose à signaler s'agite brièvement toutes les six se
   fullFileTitle="Voir le fichier complet"
 />
 
-Les compteurs viennent de requêtes tRPC (`useQuery`), donc du cache de React Query. Une action qui change un compteur (un dépôt, une validation, une lecture) invalide la requête correspondante, et la cloche se met à jour sans rien savoir de l'action. Une version antérieure faisait un seul appel au montage, rangé dans un `useState` : hors du cache, aucune invalidation ne pouvait l'atteindre, et il fallait recharger la page pour voir un compteur juste.
+Les compteurs viennent de requêtes tRPC (`useQuery`), donc du cache de React Query. Une action qui change un compteur (un dépôt, une validation, une lecture) invalide la requête correspondante, et la cloche se met à jour sans rien savoir de l’action. Une version antérieure faisait un seul appel au montage, rangé dans un `useState` : hors du cache, aucune invalidation ne pouvait l’atteindre, et il fallait recharger la page pour voir un compteur juste.
 
 <Promesse vers="dev/api/le-circuit-complet" section="🖥️ Côté navigateur : deux clients">
 Une requête tRPC appelle une procédure du serveur depuis le navigateur. Sa réponse est gardée dans un **cache** (celui de React Query), partagé par tous les composants qui posent la même question. **Invalider** (*invalidate*) une requête, c’est déclarer sa réponse périmée : chaque composant qui l’affiche la redemande, et se met à jour.
@@ -156,10 +156,10 @@ Le menu du membre réunit ce qui le concerne, selon son rôle :
   stepsJson='[{"title": "Pour tout membre", "body": "Son adresse, pour savoir avec quel compte on est connecté, son profil et son droit à l’image. Choisir un lien ferme le menu : la page change, il ne doit pas rester ouvert par-dessus. C’est `menuProps` (useDisclosure) qui s’en charge, une fois pour tous les liens.", "scope": "2-15", "focus": "2-2"}, {"title": "Selon le rôle", "body": "Déposer des fichiers pour un membre ; le panneau de contrôle pour un administrateur (qui, lui, ajoute ses fichiers directement dans la bibliothèque).", "scope": "16-31", "focus": "16-23"}, {"title": "Selon une capacité", "body": "« Demandes reçues » n’apparaît qu’à qui peut en traiter — une capacité calculée par le serveur, pas un rôle — avec le nombre de demandes ouvertes, et pas de badge à zéro.", "scope": "32-44", "focus": "32-32"}, {"title": "Ses documents, ses photos, et la sortie", "body": "Le lien « Mes documents » porte son propre compteur de non-lus ; « Où j’apparais » montre les photos et vidéos où le club l’a identifié, et ce que son droit à l’image en permet ; la déconnexion termine le menu.", "scope": "45-66", "focus": "46-51"}]'
 />
 
-Tout membre y trouve son profil, son droit à l’image, ses documents, les photos où il apparaît et la déconnexion. Un membre non administrateur peut déposer des fichiers ; un administrateur accède au panneau de contrôle ; « Demandes reçues » n'apparaît qu'à qui peut en traiter. Comme pour les pages, ce menu n'est qu'une commodité : chaque destination vérifie elle-même les droits sur le serveur.
+Tout membre y trouve son profil, son droit à l’image, ses documents, les photos où il apparaît et la déconnexion. Un membre non administrateur peut déposer des fichiers ; un administrateur accède au panneau de contrôle ; « Demandes reçues » n’apparaît qu’à qui peut en traiter. Comme pour les pages, ce menu n’est qu’une commodité : chaque destination vérifie elle-même les droits sur le serveur.
 
 <Callout type="info">
-Le header ne décide d'aucun droit. Il montre ou cache des entrées selon la session, pour que chacun voie ce qui le concerne ; les pages et les procédures qu'elles appellent refusent elles-mêmes ce qui n'est pas permis.
+Le header ne décide d’aucun droit. Il montre ou cache des entrées selon la session, pour que chacun voie ce qui le concerne ; les pages et les procédures qu’elles appellent refusent elles-mêmes ce qui n’est pas permis.
 </Callout>
 
 ## Récapitulatif
@@ -168,7 +168,7 @@ Le header ne décide d'aucun droit. Il montre ou cache des entrées selon la ses
 
 ## À suivre
 
-Le header s'ouvre au survol et se parcourt à la souris ou au doigt. Il reste une façon de naviguer à vérifier : au clavier, et avec un lecteur d'écran.
+Le header s’ouvre au survol et se parcourt à la souris ou au doigt. Il reste une façon de naviguer à vérifier : au clavier, et avec un lecteur d’écran.
 
 <Callout type="tip">
 **Chapitre suivant : l’accessibilité.** Le clavier, les noms donnés aux boutons et aux images, les contrastes, les animations, et ce que le site doit encore corriger.

@@ -13,13 +13,13 @@ entities:
   MemberDocument: [mediaAssetId, audience, publishedById]
   MemberDocumentGroup: [memberDocumentId, groupId]
 stories:
-  - title: Un membre dépose un fichier dans l'espace de son groupe
-    actor: Membre éditeur d'un groupe
+  - title: Un membre dépose un fichier dans l’espace de son groupe
+    actor: Membre éditeur d’un groupe
     steps:
       - label: Le finder des membres liste les espaces auxquels il a accès
         call: storage.myCollaborativeSpaces
         section: Le finder des membres
-      - label: Le serveur autorise l'envoi, après avoir vérifié qu'il est éditeur
+      - label: Le serveur autorise l’envoi, après avoir vérifié qu’il est éditeur
         call: storage.createR2Upload
         section: Les gardes, tout se déduit du chemin
       - label: Le fichier envoyé est enregistré dans la bibliothèque

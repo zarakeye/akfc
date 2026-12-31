@@ -14,7 +14,7 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** Les gardes maison, le typecheck et le lint lisent le code sans l’exécuter ; les tests unitaires exécutent une règle, isolée du reste ; les tests d’intégration la font lire dans une vraie base. Aucun ne voit une règle mal branchée dans une page, ni une page qui répond ce qu’elle ne devrait pas.
 
-Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune s'ajoute au paquet qui l'importe :
+Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune s’ajoute au paquet qui l’importe :
 
 <Installer paquets="@playwright/test @aws-sdk/client-s3" dans="racine" dev />
 
@@ -181,7 +181,7 @@ L’e-mail de réinitialisation part sans faire attendre la réponse du site. Le
 
 ### Un clic qui se perd
 
-Une ligne de tableau peut être **visible** avant que React y ait branché son clic : la page est arrivée du serveur, mais le navigateur n'a pas fini de l'« hydrater ». Le clic part, rien ne se passe, aucune erreur. Sur une machine déjà chaude, ça n'arrive presque jamais ; dans un navigateur tout neuf (Playwright en relance un après un test raté), si. Le test « Ajouter des séances » a échoué ainsi juste après un test raté, alors que le site fonctionnait.
+Une ligne de tableau peut être **visible** avant que React y ait branché son clic : la page est arrivée du serveur, mais le navigateur n’a pas fini de l’« hydrater ». Le clic part, rien ne se passe, aucune erreur. Sur une machine déjà chaude, ça n’arrive presque jamais ; dans un navigateur tout neuf (Playwright en relance un après un test raté), si. Le test « Ajouter des séances » a échoué ainsi juste après un test raté, alors que le site fonctionnait.
 
 <CodeExample
   language="ts"
@@ -195,7 +195,7 @@ Une ligne de tableau peut être **visible** avant que React y ait branché son c
   fullFileTitle="Voir le fichier complet"
 />
 
-Le remède ne consiste pas à attendre plus longtemps au hasard, mais à vérifier ce que le clic devait produire (la nouvelle adresse) et à recommencer s'il s'est perdu, dans une limite de temps. Un test qui ne passe qu'en attendant « assez » finit toujours par échouer un jour sur une machine plus lente.
+Le remède ne consiste pas à attendre plus longtemps au hasard, mais à vérifier ce que le clic devait produire (la nouvelle adresse) et à recommencer s’il s’est perdu, dans une limite de temps. Un test qui ne passe qu’en attendant « assez » finit toujours par échouer un jour sur une machine plus lente.
 
 ## Un test doit pouvoir échouer
 

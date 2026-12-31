@@ -1,25 +1,25 @@
 ---
 title: "Gérer un membre"
-description: "La liste des comptes, la fiche d'un membre, son droit à l'image, son adresse du club et la suppression de son compte."
+description: "La liste des comptes, la fiche d’un membre, son droit à l’image, son adresse du club et la suppression de son compte."
 section: "Membres et demandes"
 order: 2
 ---
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
 
-**À quoi ça sert.** Tenir à jour, après sa création, ce que le club sait d'un membre : sa majorité, son droit à l'image, ses groupes, et, s'il quitte le club, supprimer son compte.
+**À quoi ça sert.** Tenir à jour, après sa création, ce que le club sait d’un membre : sa majorité, son droit à l’image, ses groupes, et, s’il quitte le club, supprimer son compte.
 
 **Avant de commencer.** Être administrateur. Panneau de contrôle → **Membres & accès** → **Utilisateurs**.
 
 ## La liste des comptes
 
-Une ligne par compte : **Email**, **Nom**, **Groupes** (le groupe Administrateurs ressort en couleur), **Majorité** (Majeur, Mineur ou Non renseignée), **Photos** (le droit à l'image : Accordée, Refusée ou Non recueillie) et **Formulaire** (ce qui le prouve : Papier signé, En ligne, En ligne (parent), Attente du parent ou Aucun). La recherche et le tri portent sur toutes les colonnes.
+Une ligne par compte : **Email**, **Nom**, **Groupes** (le groupe Administrateurs ressort en couleur), **Majorité** (Majeur, Mineur ou Non renseignée), **Photos** (le droit à l’image : Accordée, Refusée ou Non recueillie) et **Formulaire** (ce qui le prouve : Papier signé, En ligne, En ligne (parent), Attente du parent ou Aucun). La recherche et le tri portent sur toutes les colonnes.
 
 Les comptes de démonstration (`@akfc.demo`) sont masqués ; un lien au-dessus de la liste les affiche, marqués **Démo**.
 
 ### Trier la majorité
 
-Tant que des comptes ont une majorité **Non renseignée**, un encadré ambre les compte au-dessus de la liste : sans majorité, le membre ne peut pas donner son droit à l'image en ligne. **Trier la majorité** les liste, chacun coché :
+Tant que des comptes ont une majorité **Non renseignée**, un encadré ambre les compte au-dessus de la liste : sans majorité, le membre ne peut pas donner son droit à l’image en ligne. **Trier la majorité** les liste, chacun coché :
 
 1. Décochez les **mineurs** : ils se renseignent sur leur fiche (cliquez sur leur nom), avec leur date de naissance et leur parent référent.
 2. Cliquez sur **Marquer majeurs** : les comptes cochés passent en Majeur.
@@ -27,42 +27,42 @@ Tant que des comptes ont une majorité **Non renseignée**, un encadré ambre le
 Seuls les comptes encore « Non renseignée » changent : un compte déjà marqué mineur ne devient jamais majeur par cette action. Les nouveaux comptes, eux, ne passent jamais par là : leur majorité est demandée à la création.
 
 <Callout type="warning">
-Un droit à l'image « Accordée » avec « Aucun » formulaire n'a pas de valeur de preuve : c'est une réponse notée à la main. Demandez au membre (ou, pour un mineur, à son parent) de donner son autorisation en ligne.
+Un droit à l’image « Accordée » avec « Aucun » formulaire n’a pas de valeur de preuve : c’est une réponse notée à la main. Demandez au membre (ou, pour un mineur, à son parent) de donner son autorisation en ligne.
 </Callout>
 
-## La fiche d'un membre
+## La fiche d’un membre
 
 Un clic sur une ligne ouvre la fiche.
 
-- **Majorité** : pour un administrateur, un instructeur ou un membre du bureau, « Majeur d'office », rien à saisir. Sinon, la date de naissance décide quand elle est connue : la fiche dit seulement qu'elle est **renseignée ✓**, jamais laquelle (seul le membre la voit), et **Remplacer** permet d'en saisir une autre. Sans date, choisissez **Majeur** ou **Mineur**. Pour un mineur, son parent référent : prénom et nom, qualité, e-mail, téléphone. **Passer majeur (justificatif vu)** : le membre a montré qu'il a 18 ans ; il passe majeur sans date de naissance (celle enregistrée est effacée), les coordonnées du parent aussi, et il reçoit un e-mail.
-- **Cours** : pour un simple membre, **Cours suivis**, à cocher puis **Enregistrer les cours**. Pour un instructeur (groupe Instructeurs), **Cours donnés** : cocher un cours fait de lui son instructeur attitré (la ligne dit qui il remplace), le décocher le rend à l'instructeur de sa discipline ; un cours qu'il donne par sa discipline est coché d'office et se règle sur la discipline. Puis **Autres cours suivis** : un instructeur en suit d'autres gratuitement, sans être compté comme élève ; ceux qu'il donne n'y figurent pas.
-- **Droit à l'image**, en une seule section :
-  - ce qui est **en vigueur**, usage par usage (**Oui** / **Non**), qui l'a donné (le membre, son parent, un formulaire papier) et quand ;
+- **Majorité** : pour un administrateur, un instructeur ou un membre du bureau, « Majeur d’office », rien à saisir. Sinon, la date de naissance décide quand elle est connue : la fiche dit seulement qu’elle est **renseignée ✓**, jamais laquelle (seul le membre la voit), et **Remplacer** permet d’en saisir une autre. Sans date, choisissez **Majeur** ou **Mineur**. Pour un mineur, son parent référent : prénom et nom, qualité, e-mail, téléphone. **Passer majeur (justificatif vu)** : le membre a montré qu’il a 18 ans ; il passe majeur sans date de naissance (celle enregistrée est effacée), les coordonnées du parent aussi, et il reçoit un e-mail.
+- **Cours** : pour un simple membre, **Cours suivis**, à cocher puis **Enregistrer les cours**. Pour un instructeur (groupe Instructeurs), **Cours donnés** : cocher un cours fait de lui son instructeur attitré (la ligne dit qui il remplace), le décocher le rend à l’instructeur de sa discipline ; un cours qu’il donne par sa discipline est coché d’office et se règle sur la discipline. Puis **Autres cours suivis** : un instructeur en suit d’autres gratuitement, sans être compté comme élève ; ceux qu’il donne n’y figurent pas.
+- **Droit à l’image**, en une seule section :
+  - ce qui est **en vigueur**, usage par usage (**Oui** / **Non**), qui l’a donné (le membre, son parent, un formulaire papier) et quand ;
   - pour un mineur, la **demande au parent référent** en cours ;
-  - les **formulaires signés**, du plus récent au plus ancien (consultation : rien ne s'y dépose) ;
-  - **Corriger le statut à la main**, replié : seulement s'il n'y a aucun formulaire.
+  - les **formulaires signés**, du plus récent au plus ancien (consultation : rien ne s’y dépose) ;
+  - **Corriger le statut à la main**, replié : seulement s’il n’y a aucun formulaire.
 
 ## Les formulaires
 
-Rien ne se dépose sur la fiche : l'autorisation se donne en ligne, par le membre majeur ou, pour un mineur, par son parent référent, et le récapitulatif PDF de ses choix s'ajoute aux formulaires. Seule compte leur volonté, pas une saisie de l'administrateur. Les formulaires papier déposés autrefois restent consultables. Le membre retrouve les siens dans **Mon droit à l'image**, et les télécharge.
+Rien ne se dépose sur la fiche : l’autorisation se donne en ligne, par le membre majeur ou, pour un mineur, par son parent référent, et le récapitulatif PDF de ses choix s’ajoute aux formulaires. Seule compte leur volonté, pas une saisie de l’administrateur. Les formulaires papier déposés autrefois restent consultables. Le membre retrouve les siens dans **Mon droit à l’image**, et les télécharge.
 
-## L'adresse du club
+## L’adresse du club
 
-**Modifier** ouvre la seule donnée de la fiche que vous saisissez à la place du membre : son **adresse du club** (`prenom@akfc.fr`), quand il en a une. Elle s'affiche aux membres connectés sur la page des instructeurs. Le reste du profil (nom, pseudo, téléphone…) appartient au membre, qui le modifie lui-même.
+**Modifier** ouvre la seule donnée de la fiche que vous saisissez à la place du membre : son **adresse du club** (`prenom@akfc.fr`), quand il en a une. Elle s’affiche aux membres connectés sur la page des instructeurs. Le reste du profil (nom, pseudo, téléphone…) appartient au membre, qui le modifie lui-même.
 
 ## Ses groupes et ses accès
 
-Les groupes d'un membre, et son accès lecteur ou éditeur dans chacun, se règlent depuis la page de chaque groupe : voir [Gérer un groupe](/docs/admin/gerer-un-groupe). C'est l'appartenance au groupe **Administrateurs** qui fait d'un membre un administrateur.
+Les groupes d’un membre, et son accès lecteur ou éditeur dans chacun, se règlent depuis la page de chaque groupe : voir [Gérer un groupe](/docs/admin/gerer-un-groupe). C’est l’appartenance au groupe **Administrateurs** qui fait d’un membre un administrateur.
 
 ## Supprimer un compte
 
 Depuis la liste (dernière colonne) ou depuis **Modifier** → **Supprimer**, après confirmation. La suppression est définitive.
 
 - **Ce qui part avec le compte** : ses sessions, sa photo de profil, ses appartenances aux groupes, ses accusés de lecture, ses réactions et ses votes.
-- **Ce qui reste, sans son nom** : ses commentaires et ses actualités restent en place, signés « Ancien membre » ; les fichiers qu'il a envoyés restent dans la bibliothèque. Un commentaire qui pose problème (son texte le nomme, par exemple) se retire avec **Supprimer**, que tout administrateur voit sous chaque commentaire.
-- **Ce qui est gardé à part** : ses formulaires de droit à l'image signés, détachés du compte, cinq ans : ils prouvent que les photos publiées l'ont été avec son accord.
+- **Ce qui reste, sans son nom** : ses commentaires et ses actualités restent en place, signés « Ancien membre » ; les fichiers qu’il a envoyés restent dans la bibliothèque. Un commentaire qui pose problème (son texte le nomme, par exemple) se retire avec **Supprimer**, que tout administrateur voit sous chaque commentaire.
+- **Ce qui est gardé à part** : ses formulaires de droit à l’image signés, détachés du compte, cinq ans : ils prouvent que les photos publiées l’ont été avec son accord.
 
-La suppression est **refusée** tant que le membre est instructeur principal d'une discipline, animateur principal d'un stage ou organisateur d'un évènement : le message les nomme. Désignez quelqu'un d'autre sur ces fiches, puis recommencez. Vous ne pouvez pas non plus supprimer votre propre compte : un autre administrateur doit le faire.
+La suppression est **refusée** tant que le membre est instructeur principal d’une discipline, animateur principal d’un stage ou organisateur d’un évènement : le message les nomme. Désignez quelqu’un d’autre sur ces fiches, puis recommencez. Vous ne pouvez pas non plus supprimer votre propre compte : un autre administrateur doit le faire.
 
 <Callout type="info">
 Le site ne sait pas quand une adhésion prend fin : il ne supprime jamais un compte de lui-même. Les comptes restés longtemps sans connexion sont listés dans le registre des traitements, pour que vous décidiez.

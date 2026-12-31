@@ -1,6 +1,6 @@
 ---
 title: "Mise en route"
-description: "Installer le projet sur notre machine, de zéro jusqu'à la première connexion au panneau de contrôle, avec une base, un stockage et une boîte mail locaux."
+description: "Installer le projet sur notre machine, de zéro jusqu’à la première connexion au panneau de contrôle, avec une base, un stockage et une boîte mail locaux."
 section: "Démarrer"
 order: 4
 prerequis:
@@ -10,13 +10,13 @@ prerequis:
 import { Callout } from "#features/docs/ui/Callout.tsx"
 import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
-> **Précédemment.** Les outils sont installés, et nous avons vu naître le projet puis prendre sa forme. Ce chapitre part du dépôt tel qu'il est aujourd'hui, pour le faire tourner sur notre machine.
+> **Précédemment.** Les outils sont installés, et nous avons vu naître le projet puis prendre sa forme. Ce chapitre part du dépôt tel qu’il est aujourd’hui, pour le faire tourner sur notre machine.
 
-## Ce dont l'application a besoin
+## Ce dont l’application a besoin
 
-Dès sa première page, l'application lit ses réglages dans une base PostgreSQL, charge son logo depuis un stockage compatible S3, et doit pouvoir envoyer des e-mails (réinitialisation de mot de passe, notifications de tickets).
+Dès sa première page, l’application lit ses réglages dans une base PostgreSQL, charge son logo depuis un stockage compatible S3, et doit pouvoir envoyer des e-mails (réinitialisation de mot de passe, notifications de tickets).
 
-En production, ces services sont réels : PostgreSQL sur le serveur, Cloudflare R2 pour les fichiers, la messagerie OVH pour les e-mails. Sur notre machine, trois conteneurs les remplacent en parlant **exactement les mêmes protocoles**. L'application ne fait pas la différence : seule la configuration change. Le code testé en local est donc celui qui tournera en production, sans branche « si développement » à maintenir.
+En production, ces services sont réels : PostgreSQL sur le serveur, Cloudflare R2 pour les fichiers, la messagerie OVH pour les e-mails. Sur notre machine, trois conteneurs les remplacent en parlant **exactement les mêmes protocoles**. L’application ne fait pas la différence : seule la configuration change. Le code testé en local est donc celui qui tournera en production, sans branche « si développement » à maintenir.
 
 ## Les outils
 
@@ -34,7 +34,7 @@ cd akfc
 pnpm install
 ```
 
-À la fin de l'installation, pnpm exécute le script `postinstall` du `package.json`, s'il existe. Le nôtre lance `prisma generate` :
+À la fin de l’installation, pnpm exécute le script `postinstall` du `package.json`, s’il existe. Le nôtre lance `prisma generate` :
 
 ```json
 // package.json (extrait)
@@ -46,14 +46,14 @@ pnpm install
 ## La base, le stockage et la boîte mail
 
 <Callout type="concept">
-**Quatre mots de Docker.** Une **image** est un modèle figé : un système minimal avec un programme déjà installé (PostgreSQL, par exemple). Un **conteneur** (*container*) est une image **en marche**, isolée du reste de la machine, que l'on démarre et arrête à volonté ; plusieurs conteneurs peuvent naître de la même image. Un **volume** est un espace disque que Docker garde à part : les données y survivent quand le conteneur s'arrête ou est recréé. Un **port** est le numéro par lequel on joint un programme sur une machine : la base écoute sur un port, notre application s'y connecte. Le fichier `docker-compose.dev.yml` décrit, en une fois, les conteneurs à lancer, leurs volumes et leurs ports.
+**Quatre mots de Docker.** Une **image** est un modèle figé : un système minimal avec un programme déjà installé (PostgreSQL, par exemple). Un **conteneur** (*container*) est une image **en marche**, isolée du reste de la machine, que l’on démarre et arrête à volonté ; plusieurs conteneurs peuvent naître de la même image. Un **volume** est un espace disque que Docker garde à part : les données y survivent quand le conteneur s’arrête ou est recréé. Un **port** est le numéro par lequel on joint un programme sur une machine : la base écoute sur un port, notre application s’y connecte. Le fichier `docker-compose.dev.yml` décrit, en une fois, les conteneurs à lancer, leurs volumes et leurs ports.
 </Callout>
 
 ```bash
 pnpm dev:infra
 ```
 
-Comme toutes les commandes `pnpm <nom>` de ce chapitre, c'est un **script** du `package.json` de la racine : un raccourci vers une commande plus longue, le même pour tout le monde.
+Comme toutes les commandes `pnpm <nom>` de ce chapitre, c’est un **script** du `package.json` de la racine : un raccourci vers une commande plus longue, le même pour tout le monde.
 
 ```json
 // package.json (extrait)
@@ -61,29 +61,29 @@ Comme toutes les commandes `pnpm <nom>` de ce chapitre, c'est un **script** du `
 "dev:infra:stop": "docker compose -f docker-compose.dev.yml stop",
 ```
 
-`--wait` ne rend la main que quand la base et le stockage répondent : la commande suivante (une migration, par exemple) ne part pas trop tôt. `--remove-orphans` retire les conteneurs d'un service que le fichier ne décrit plus.
+`--wait` ne rend la main que quand la base et le stockage répondent : la commande suivante (une migration, par exemple) ne part pas trop tôt. `--remove-orphans` retire les conteneurs d’un service que le fichier ne décrit plus.
 
 Docker télécharge les images au premier lancement, puis démarre :
 
 <DocsTable columnsJson='["Service","Rôle","Adresse sur notre machine"]' rowsJson='[["db","PostgreSQL 17, la base de données","127.0.0.1:5435 (utilisateur akfc, mot de passe akfc-dev, base akfc_db)"],["storage","SeaweedFS, un stockage compatible S3 qui joue le rôle de Cloudflare R2 ; crée le bucket akfc-dev à son démarrage","API : 127.0.0.1:9200 (akfc-dev / akfc-dev-secret) · fichiers stockés : http://localhost:9201"],["mail","Mailpit : capture tous les e-mails envoyés par l’application","SMTP : 127.0.0.1:1026 · boîte web : http://localhost:8026"]]' />
 
-Les ports ne sont pas les ports habituels (5432 pour Postgres, 8333 pour SeaweedFS) : ils coexistent ainsi avec un Postgres déjà installé ou avec la sandbox lancée en parallèle. Tout écoute sur `127.0.0.1` seulement, donc rien n'est exposé au réseau.
+Les ports ne sont pas les ports habituels (5432 pour Postgres, 8333 pour SeaweedFS) : ils coexistent ainsi avec un Postgres déjà installé ou avec la sandbox lancée en parallèle. Tout écoute sur `127.0.0.1` seulement, donc rien n’est exposé au réseau.
 
 Les données survivent à un redémarrage, dans des volumes Docker. `pnpm dev:infra:stop` arrête les conteneurs sans rien effacer.
 
 <Callout type="info">
-Jusqu'en novembre 2026, le stockage local était MinIO, qui a retiré ses images de Docker Hub. Une machine qui l'a connu garde son ancien volume, `akfc-dev_akfc-dev-storage` : SeaweedFS ne le lit pas et ne le supprime pas. Les médias envoyés avant le changement n'ont donc plus leur fichier en dev ; on les renvoie depuis la bibliothèque. Quand l'ancien volume ne sert plus : `docker volume rm akfc-dev_akfc-dev-storage`.
+Jusqu’en novembre 2026, le stockage local était MinIO, qui a retiré ses images de Docker Hub. Une machine qui l’a connu garde son ancien volume, `akfc-dev_akfc-dev-storage` : SeaweedFS ne le lit pas et ne le supprime pas. Les médias envoyés avant le changement n’ont donc plus leur fichier en dev ; on les renvoie depuis la bibliothèque. Quand l’ancien volume ne sert plus : `docker volume rm akfc-dev_akfc-dev-storage`.
 </Callout>
 
-**Mailpit** accepte tous les e-mails que l'application lui confie et les affiche dans une page web, sans jamais les transmettre. Nous pouvons donc tester une réinitialisation de mot de passe ou une notification de ticket de bout en bout, en lisant le message réellement produit, sans aucun risque d'écrire à quelqu'un.
+**Mailpit** accepte tous les e-mails que l’application lui confie et les affiche dans une page web, sans jamais les transmettre. Nous pouvons donc tester une réinitialisation de mot de passe ou une notification de ticket de bout en bout, en lisant le message réellement produit, sans aucun risque d’écrire à quelqu’un.
 
 <Callout type="info">
-L'envoi d'e-mails réels n'est pas évité par prudence : il est **impossible** en développement. Ce principe, rendre l'erreur impossible plutôt que compter sur l'attention, revient souvent dans le projet.
+L’envoi d’e-mails réels n’est pas évité par prudence : il est **impossible** en développement. Ce principe, rendre l’erreur impossible plutôt que compter sur l’attention, revient souvent dans le projet.
 </Callout>
 
 ## La configuration : deux fichiers, deux lecteurs
 
-L'application lit les adresses et mots de passe de ces services dans des variables d'environnement. Le dépôt fournit `.env.dev.example`, aligné sur `docker-compose.dev.yml`. Nous le copions à deux endroits :
+L’application lit les adresses et mots de passe de ces services dans des variables d’environnement. Le dépôt fournit `.env.dev.example`, aligné sur `docker-compose.dev.yml`. Nous le copions à deux endroits :
 
 ```bash
 cp .env.dev.example .env
@@ -92,7 +92,7 @@ cp .env.dev.example apps/web/.env.local
 
 Deux programmes différents lisent la configuration, chacun dans son dossier :
 
-- la CLI Prisma (son outil en ligne de commande, `pnpm prisma …`, qui lance les migrations et le seed) se lance à la racine du dépôt ; son fichier `prisma.config.ts` commence par `import 'dotenv/config'` et charge le `.env` **de la racine**, où il trouve l'adresse de la base :
+- la CLI Prisma (son outil en ligne de commande, `pnpm prisma …`, qui lance les migrations et le seed) se lance à la racine du dépôt ; son fichier `prisma.config.ts` commence par `import 'dotenv/config'` et charge le `.env` **de la racine**, où il trouve l’adresse de la base :
 
 ```ts
 // prisma.config.ts (extrait)
@@ -108,19 +108,19 @@ export default defineConfig({
 ```
 
 
-- Next.js s'exécute dans `apps/web` et charge les fichiers `.env*` **de son propre dossier**, `.env.local` en priorité.
+- Next.js s’exécute dans `apps/web` et charge les fichiers `.env*` **de son propre dossier**, `.env.local` en priorité.
 
 <Callout type="warning">
-Aucun de ces deux fichiers n'est versionné : le `.gitignore` les exclut, et seuls les modèles `.env.example` et `.env.dev.example` sont suivis. Un vrai secret n'a rien à faire dans le dépôt, même dans une branche : l'historique Git le garderait pour toujours.
+Aucun de ces deux fichiers n’est versionné : le `.gitignore` les exclut, et seuls les modèles `.env.example` et `.env.dev.example` sont suivis. Un vrai secret n’a rien à faire dans le dépôt, même dans une branche : l’historique Git le garderait pour toujours.
 </Callout>
 
-Le modèle complet, avec un commentaire par variable, est `.env.example`. Celui de développement n'en garde que l'indispensable ; la relève automatique des réponses aux tickets (`TICKET_IMAP_*`), par exemple, reste éteinte tant que sa variable n'est pas définie.
+Le modèle complet, avec un commentaire par variable, est `.env.example`. Celui de développement n’en garde que l’indispensable ; la relève automatique des réponses aux tickets (`TICKET_IMAP_*`), par exemple, reste éteinte tant que sa variable n’est pas définie.
 
 ### Une garde contre la production
 
-Ces deux fichiers sont le seul lien entre notre machine et une base. Il suffit d'y recopier l'adresse du serveur — pour vérifier une donnée, pour aller vite — et tout ce que nous lançons écrit dans la production : `pnpm db:migrate` migre la base des membres hors de l'ordre de déploiement, `pnpm dev` y écrit dès son démarrage (le fichier `instrumentation.ts` garantit dossiers, groupes et segments de stockage), puis à chaque clic dans le site local. Rien ne prévient : l'adresse est valide, la connexion réussit.
+Ces deux fichiers sont le seul lien entre notre machine et une base. Il suffit d’y recopier l’adresse du serveur — pour vérifier une donnée, pour aller vite — et tout ce que nous lançons écrit dans la production : `pnpm db:migrate` migre la base des membres hors de l’ordre de déploiement, `pnpm dev` y écrit dès son démarrage (le fichier `instrumentation.ts` garantit dossiers, groupes et segments de stockage), puis à chaque clic dans le site local. Rien ne prévient : l’adresse est valide, la connexion réussit.
 
-Une garde regarde donc **où mène** l'adresse, avant toute écriture. Elle accepte la machine elle-même (`127.0.0.1`, `localhost`) et les noms sans point (`postgres`, `pgbouncer`) : ce sont des services du réseau Docker, ceux du serveur, de la sandbox ou des tests. Tout le reste — une adresse IP, un nom de domaine — est refusé :
+Une garde regarde donc **où mène** l’adresse, avant toute écriture. Elle accepte la machine elle-même (`127.0.0.1`, `localhost`) et les noms sans point (`postgres`, `pgbouncer`) : ce sont des services du réseau Docker, ceux du serveur, de la sandbox ou des tests. Tout le reste — une adresse IP, un nom de domaine — est refusé :
 
 ```js
 // prisma/db-target.mjs (extrait)
@@ -135,15 +135,15 @@ Elle est appelée à trois endroits, chacun devant une porte vers la base :
 
 <DocsTable columnsJson='["Où","Ce qu’elle protège","Ce qui reste permis"]' rowsJson='[["prisma.config.ts","Toute commande Prisma qui touche la base : migrate, db, studio.","generate, validate et format, qui ne lisent que le schéma : l’installation lance prisma generate."],["apps/web/src/instrumentation.ts, qui appelle lib/devTargetGuard.ts","pnpm dev : la base (DATABASE_URL) et le stockage (R2_ENDPOINT). Le serveur de développement s’arrête aussitôt, avec le message.","La production elle-même : la garde ne s’applique qu’en développement (NODE_ENV=development)."],["package.json, db:seed:dev","Le seed de démonstration, lancé par node et non par la CLI Prisma.","—"]]' />
 
-Le message nomme l'hôte visé, jamais l'adresse complète : elle contient le mot de passe. Pour une opération voulue sur un serveur distant, `AKFC_ALLOW_REMOTE_DB=1` lève le refus, le temps d'une commande, avec un avertissement.
+Le message nomme l’hôte visé, jamais l’adresse complète : elle contient le mot de passe. Pour une opération voulue sur un serveur distant, `AKFC_ALLOW_REMOTE_DB=1` lève le refus, le temps d’une commande, avec un avertissement.
 
 <Callout type="warning">
-La garde est rangée dans `prisma/`, et non dans `scripts/` : l'étape `migrator` du Dockerfile ne copie que `prisma/` et `prisma.config.ts`. Sur le serveur, la migration s'adresse à `postgres:5432`, un nom du réseau Docker : elle passe.
+La garde est rangée dans `prisma/`, et non dans `scripts/` : l’étape `migrator` du Dockerfile ne copie que `prisma/` et `prisma.config.ts`. Sur le serveur, la migration s’adresse à `postgres:5432`, un nom du réseau Docker : elle passe.
 </Callout>
 
 ## Les tables
 
-Les **migrations** de `prisma/migrations` décrivent, dans l'ordre, chaque transformation du schéma depuis le début du projet. Les appliquer toutes reconstruit la base telle qu'elle est en production, sans aucune donnée.
+Les **migrations** de `prisma/migrations` décrivent, dans l’ordre, chaque transformation du schéma depuis le début du projet. Les appliquer toutes reconstruit la base telle qu’elle est en production, sans aucune donnée.
 
 ```bash
 pnpm db:migrate
@@ -154,12 +154,12 @@ pnpm db:migrate
 "db:migrate": "prisma migrate deploy",
 ```
 
-`prisma migrate deploy` applique les migrations manquantes et n'en crée aucune. C'est la commande utilisée en production : notre base se construit exactement de la même façon que celle du serveur.
+`prisma migrate deploy` applique les migrations manquantes et n’en crée aucune. C’est la commande utilisée en production : notre base se construit exactement de la même façon que celle du serveur.
 
-`prisma migrate dev`, elle, compare le schéma à la base et **écrit une nouvelle migration**. Nous l'utiliserons quand nous modifierons le schéma.
+`prisma migrate dev`, elle, compare le schéma à la base et **écrit une nouvelle migration**. Nous l’utiliserons quand nous modifierons le schéma.
 
 <Promesse vers="dev/donnees/ecrire-et-faire-evoluer" section="Faire évoluer la base : les migrations">
-Une **migration** est un fichier SQL qui fait passer la base d'une version du schéma à la suivante. Elles s'appliquent une fois chacune, dans l'ordre : c'est ainsi que notre base, celle des tests et celle du serveur restent identiques.
+Une **migration** est un fichier SQL qui fait passer la base d’une version du schéma à la suivante. Elles s’appliquent une fois chacune, dans l’ordre : c’est ainsi que notre base, celle des tests et celle du serveur restent identiques.
 </Promesse>
 
 ## Les données de démonstration
@@ -175,21 +175,21 @@ pnpm db:seed:dev
 "db:seed:dev": "node --env-file=.env prisma/db-target.mjs && node --env-file=.env prisma/seed.sandbox.mjs",
 ```
 
-Le script n'importe pas `dotenv` : c'est Node lui-même qui charge le `.env` de la racine, grâce à l'option `--env-file`.
+Le script n’importe pas `dotenv` : c’est Node lui-même qui charge le `.env` de la racine, grâce à l’option `--env-file`.
 
 <DocsTable columnsJson='["Compte","Mot de passe","Rôle"]' rowsJson='[["admin@akfc.demo","sandbox-demo","administrateur (membre du groupe Administrateurs)"],["membre@akfc.demo","sandbox-demo","simple membre, majeur : il donne son droit à l’image en ligne"],["mineur@akfc.demo","sandbox-demo","simple membre, mineur, fiche complète : son parent référent est parent@akfc.demo"]]' />
 
 Le parent d’un mineur n’a pas de compte : c’est voulu, il valide par un lien reçu par e-mail. Ses messages, adressés à `parent@akfc.demo`, arrivent dans Mailpit comme les autres. Pour suivre tout le circuit : se connecter en `mineur@akfc.demo`, « Indiquer mes souhaits », puis ouvrir dans Mailpit l’e-mail du parent et son lien, dans une fenêtre de navigation privée.
 
-C'est le script de la sandbox recruteurs, `prisma/seed.sandbox.mjs`. Il est **idempotent** : le relancer ne crée pas de doublons et remet les mots de passe à leur valeur de démonstration. Nous pouvons donc le relancer à tout moment pour retrouver un état connu. C'est la séparation des bases qui rend ce geste sans danger.
+C’est le script de la sandbox recruteurs, `prisma/seed.sandbox.mjs`. Il est **idempotent** : le relancer ne crée pas de doublons et remet les mots de passe à leur valeur de démonstration. Nous pouvons donc le relancer à tout moment pour retrouver un état connu. C’est la séparation des bases qui rend ce geste sans danger.
 
-## Lancer l'application
+## Lancer l’application
 
 ```bash
 pnpm dev
 ```
 
-Le script de la racine ne lance pas Next.js lui-même : il délègue au paquet `web` (`apps/web`), dont le propre `package.json` a son script `dev`. L'option `--filter` de pnpm désigne le paquet visé par son nom.
+Le script de la racine ne lance pas Next.js lui-même : il délègue au paquet `web` (`apps/web`), dont le propre `package.json` a son script `dev`. L’option `--filter` de pnpm désigne le paquet visé par son nom.
 
 ```json
 // package.json (extrait)
@@ -201,16 +201,16 @@ Le script de la racine ne lance pas Next.js lui-même : il délègue au paquet `
 "dev": "next dev",
 ```
 
-L'application répond sur `http://localhost:3000`. Au démarrage, `apps/web/src/instrumentation.ts` crée les dossiers racines de la bibliothèque, s'assure que le groupe Administrateurs existe, prépare l'espace de chaque groupe collaboratif et les catégories de tickets. Une base neuve est ainsi utilisable sans aucune manipulation.
+L’application répond sur `http://localhost:3000`. Au démarrage, `apps/web/src/instrumentation.ts` crée les dossiers racines de la bibliothèque, s’assure que le groupe Administrateurs existe, prépare l’espace de chaque groupe collaboratif et les catégories de tickets. Une base neuve est ainsi utilisable sans aucune manipulation.
 
 Vérifions chaque service séparément :
 
-1. Connectons-nous avec `admin@akfc.demo`. Le menu du compte propose « Dashboard » : la **base** et l'authentification répondent.
+1. Connectons-nous avec `admin@akfc.demo`. Le menu du compte propose « Dashboard » : la **base** et l’authentification répondent.
 2. Ouvrons la bibliothèque du panneau de contrôle et déposons une image. Elle apparaît dans la page des fichiers stockés (`http://localhost:9201`), dossier `buckets/akfc-dev` : le **stockage** répond.
 3. Déconnectons-nous et demandons « Mot de passe oublié » pour `membre@akfc.demo`. Le message arrive dans Mailpit (`http://localhost:8026`) : les **e-mails** fonctionnent.
 
 <Callout type="info">
-Trois services, trois vérifications : si l'une échoue, nous savons immédiatement quel service regarder.
+Trois services, trois vérifications : si l’une échoue, nous savons immédiatement quel service regarder.
 </Callout>
 
 ## En cas de problème
@@ -226,17 +226,17 @@ pnpm db:migrate
 pnpm db:seed:dev
 ```
 
-L'option `-v` supprime les volumes, donc toutes les données de développement, et uniquement celles-là.
+L’option `-v` supprime les volumes, donc toutes les données de développement, et uniquement celles-là.
 
 <Callout type="tip">
-Un environnement complet, isolé et **jetable** : une base que l'on reconstruit en quatre commandes est une base que l'on peut expérimenter sans crainte.
+Un environnement complet, isolé et **jetable** : une base que l’on reconstruit en quatre commandes est une base que l’on peut expérimenter sans crainte.
 </Callout>
 
 ## À suivre
 
-L'application tourne, se connecte, stocke des fichiers et envoie des e-mails. Elle compile.
+L’application tourne, se connecte, stocke des fichiers et envoie des e-mails. Elle compile.
 
-Mais « ça compile » ne garantit pas que tout fonctionne. Certaines erreurs ne produisent aucun message : un fichier de convention que Next ignore parce qu'il n'est pas au bon endroit, une règle de React contournée par du code qui marche aujourd'hui, un attribut supprimé dont dépend un tutoriel.
+Mais « ça compile » ne garantit pas que tout fonctionne. Certaines erreurs ne produisent aucun message : un fichier de convention que Next ignore parce qu’il n’est pas au bon endroit, une règle de React contournée par du code qui marche aujourd’hui, un attribut supprimé dont dépend un tutoriel.
 
 <Callout type="tip">
 **Chapitre suivant : la façon de travailler.** La commande qui vérifie le projet avant chaque commit, ce que le lint voit et que TypeScript ignore, et le contrat qui relie les tutoriels interactifs au code.

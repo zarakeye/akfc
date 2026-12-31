@@ -7,31 +7,31 @@ order: 6
 
 import { Callout } from "#features/docs/ui/Callout.tsx"
 
-**À quoi ça sert.** Retirer un fichier ou un dossier de la bibliothèque sans le perdre tout de suite : il attend dans la corbeille, d'où on le restaure à sa place, ou d'où on l'efface pour de bon.
+**À quoi ça sert.** Retirer un fichier ou un dossier de la bibliothèque sans le perdre tout de suite : il attend dans la corbeille, d’où on le restaure à sa place, ou d’où on l’efface pour de bon.
 
-**Avant de commencer.** Être administrateur. Panneau de contrôle → **Médiathèque** → **Bibliothèque** ; la corbeille est un dossier de l'arborescence.
+**Avant de commencer.** Être administrateur. Panneau de contrôle → **Médiathèque** → **Bibliothèque** ; la corbeille est un dossier de l’arborescence.
 
 ## Envoyer à la corbeille
 
-Sélectionnez un ou plusieurs éléments, puis le bouton **Envoyer à la corbeille** en haut, ou passez par le **clic droit** sur un élément. Une confirmation rappelle qu'on pourra les restaurer.
+Sélectionnez un ou plusieurs éléments, puis le bouton **Envoyer à la corbeille** en haut, ou passez par le **clic droit** sur un élément. Une confirmation rappelle qu’on pourra les restaurer.
 
-La corbeille **refuse** un fichier encore utilisé : affiché dans une page, une galerie ou une actualité, ou mis à disposition des membres. Le message dit où il est utilisé : retirez-le d'abord de ces contenus.
+La corbeille **refuse** un fichier encore utilisé : affiché dans une page, une galerie ou une actualité, ou mis à disposition des membres. Le message dit où il est utilisé : retirez-le d’abord de ces contenus.
 
 ## Qui peut restaurer
 
 - **Un administrateur** restaure tout.
-- **Un éditeur d'un groupe** restaure ce qui a été jeté dans l'espace de ce groupe, **quel que soit celui qui l'a jeté**. Il le fait depuis **Mes espaces**, dans le bloc **Corbeille de mes espaces**. Il ne peut pas jeter lui-même : **Mes espaces** ne modifie rien.
-- Hors des espaces de groupe, chacun ne restaure que ce qu'il a jeté lui-même.
+- **Un éditeur d’un groupe** restaure ce qui a été jeté dans l’espace de ce groupe, **quel que soit celui qui l’a jeté**. Il le fait depuis **Mes espaces**, dans le bloc **Corbeille de mes espaces**. Il ne peut pas jeter lui-même : **Mes espaces** ne modifie rien.
+- Hors des espaces de groupe, chacun ne restaure que ce qu’il a jeté lui-même.
 
 Supprimer définitivement reste aux administrateurs.
 
 ## Restaurer ou effacer
 
-Dans le dossier **Corbeille**, chaque élément jeté a son **nom**, son **chemin d'origine**, sa date (**Jeté le**), qui l'a jeté (**Jeté par**), la date à laquelle il sera effacé (**Effacé le**) et sa **taille**. Un dossier jeté s'ouvre, pour regarder dedans avant de décider.
+Dans le dossier **Corbeille**, chaque élément jeté a son **nom**, son **chemin d’origine**, sa date (**Jeté le**), qui l’a jeté (**Jeté par**), la date à laquelle il sera effacé (**Effacé le**) et sa **taille**. Un dossier jeté s’ouvre, pour regarder dedans avant de décider.
 
-- **Restaurer** remet l'élément à son chemin d'origine, sans confirmation : c'est réversible. Si un autre fichier a pris sa place entre-temps, il n'est pas écrasé : l’élément restauré reçoit un nom suffixé.
-- **Supprimer définitivement** efface l'élément, après confirmation.
-- **Vider la corbeille** efface tout ce qu'elle contient, après confirmation.
+- **Restaurer** remet l’élément à son chemin d’origine, sans confirmation : c’est réversible. Si un autre fichier a pris sa place entre-temps, il n’est pas écrasé : l’élément restauré reçoit un nom suffixé.
+- **Supprimer définitivement** efface l’élément, après confirmation.
+- **Vider la corbeille** efface tout ce qu’elle contient, après confirmation.
 
 <TourStartButton id="admin.corbeille.restaurer" />
 
@@ -45,11 +45,11 @@ Supprimer définitivement est irréversible : le fichier disparaît du stockage,
 
 ## Combien de temps la corbeille garde
 
-Un élément jeté est **effacé définitivement au bout de 90 jours**, pendant la nuit. La date s'affiche dans la colonne **Effacé le**, en rouge quand il reste moins de sept jours.
+Un élément jeté est **effacé définitivement au bout de 90 jours**, pendant la nuit. La date s’affiche dans la colonne **Effacé le**, en rouge quand il reste moins de sept jours.
 
-- **Le préavis** : sept jours avant, la cloche de l'en-tête l'annonce (« dont 2 effacés définitivement d'ici 7 jours »). C'est le moment de restaurer ce qui doit l'être.
-- **La durée se règle** : [Réglages](/docs/admin/les-reglages) → **Informations légales** → **Durées de conservation** → **Corbeille**, de 8 à 3 650 jours. La politique de confidentialité et le [registre RGPD](/docs/admin/le-registre-rgpd) l'annoncent aussitôt.
+- **Le préavis** : sept jours avant, la cloche de l’en-tête l’annonce (« dont 2 effacés définitivement d’ici 7 jours »). C’est le moment de restaurer ce qui doit l’être.
+- **La durée se règle** : [Réglages](/docs/admin/les-reglages) → **Informations légales** → **Durées de conservation** → **Corbeille**, de 8 à 3 650 jours. La politique de confidentialité et le [registre RGPD](/docs/admin/le-registre-rgpd) l’annoncent aussitôt.
 
 <Callout type="info">
-Changer la durée vaut pour tout ce qui est déjà dans la corbeille : passer à 120 jours repousse toutes les dates d'effacement de 30 jours.
+Changer la durée vaut pour tout ce qui est déjà dans la corbeille : passer à 120 jours repousse toutes les dates d’effacement de 30 jours.
 </Callout>

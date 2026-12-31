@@ -37,13 +37,13 @@ stories:
       - label: Il ajoute une séance datée
         call: seminarSession.create
         section: "Le stage : un contenant de séances"
-  - title: Un visiteur consulte l'agenda
+  - title: Un visiteur consulte l’agenda
     actor: Visiteur
     steps:
-      - label: L'agenda réunit stages et événements publiés, triés sur leur prochaine séance
+      - label: L’agenda réunit stages et événements publiés, triés sur leur prochaine séance
         call: page /agenda
         section: "Le stage : un contenant de séances"
-      - label: Il ouvre la fiche d'un stage
+      - label: Il ouvre la fiche d’un stage
         call: page /seminars/[slug]
         section: "Le stage : un contenant de séances"
       - label: Il ajoute le stage à son agenda personnel (fichier .ics)
@@ -71,7 +71,7 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** Le modèle vit dans le code : `prisma generate` en a fait un client typé, et le noyau (membres, sessions, groupes) se lit comme une architecture. Mais ce noyau dit comment le site **connaît** ses membres, pas ce qu’il **montre**. Ce que le site montre d’abord, ce sont les disciplines, les cours, les stages et les événements du club.
 
-Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune s'ajoute au paquet qui l'importe :
+Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune s’ajoute au paquet qui l’importe :
 
 <Installer paquets="@zarakeye/react-table" dans="web" />
 

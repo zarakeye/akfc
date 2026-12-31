@@ -1,6 +1,6 @@
 ---
 title: "Les réglages du site"
-description: "L'identité du site, ses coordonnées et ses informations légales, réglées par les administrateurs dans une ligne unique de la base : ce qui y va et ce qui reste dans l'environnement, la valeur de repli de chaque lecture, et le logo, servi hors du finder."
+description: "L’identité du site, ses coordonnées et ses informations légales, réglées par les administrateurs dans une ligne unique de la base : ce qui y va et ce qui reste dans l’environnement, la valeur de repli de chaque lecture, et le logo, servi hors du finder."
 section: "Contenu éditorial"
 order: 7
 prerequis:
@@ -8,16 +8,16 @@ prerequis:
 entities:
   SiteSettings: [id, shortTitle, longTitle, tagline, logoKey, contactEmail, contactPhones, contactAddress, legalName, legalAddress, legalPhone, legalEmail]
 stories:
-  - title: L'administrateur règle l'identité du site
+  - title: L’administrateur règle l’identité du site
     actor: Administrateur
     steps:
-      - label: Il enregistre les titres et l'accroche ; un upsert crée la ligne au premier enregistrement
+      - label: Il enregistre les titres et l’accroche ; un upsert crée la ligne au premier enregistrement
         call: siteSettings.save
         section: Une seule ligne en base
       - label: Il envoie le logo, rangé hors du finder
         call: siteSettings.uploadLogo
         section: Le logo, hors du finder
-  - title: L'administrateur renseigne les coordonnées
+  - title: L’administrateur renseigne les coordonnées
     actor: Administrateur
     steps:
       - label: Les coordonnées publiques, pour la page « Nous contacter » et le pied de page
@@ -44,25 +44,25 @@ schema:
 import { Callout } from "#features/docs/ui/Callout.tsx"
 import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
-> **Précédemment.** Les pages, les actualités, les fiches et les présentations d'instructeur partagent un même format de blocs, un texte riche assaini, un éditeur et un rendu serveur. Chaque enregistrement recense les fichiers qu'un contenu affiche, et un membre n'y publie que ce qui lui appartient.
+> **Précédemment.** Les pages, les actualités, les fiches et les présentations d’instructeur partagent un même format de blocs, un texte riche assaini, un éditeur et un rendu serveur. Chaque enregistrement recense les fichiers qu’un contenu affiche, et un membre n’y publie que ce qui lui appartient.
 
-Certaines informations ne sont le contenu d'aucune page, mais apparaissent sur toutes : le nom du club dans l'onglet du navigateur, le logo du header, l'accroche et les coordonnées du pied de page, les mentions légales. Elles sont réunies dans les **Réglages du site** (`/dashboard/settings`), que les administrateurs modifient sans toucher au code ni redéployer.
+Certaines informations ne sont le contenu d’aucune page, mais apparaissent sur toutes : le nom du club dans l’onglet du navigateur, le logo du header, l’accroche et les coordonnées du pied de page, les mentions légales. Elles sont réunies dans les **Réglages du site** (`/dashboard/settings`), que les administrateurs modifient sans toucher au code ni redéployer.
 
 ## Les parcours du chapitre
 
-Trois cas d'utilisation traversent ce chapitre : régler l'identité du site, renseigner ses coordonnées, et ce qu'en lit un visiteur. Chaque onglet en déroule les étapes et ce qu'elles lisent ou écrivent en base, relevé dans le code ; chaque étape mène à son explication plus bas, ou à la carte des entités, rejouée à cette étape.
+Trois cas d’utilisation traversent ce chapitre : régler l’identité du site, renseigner ses coordonnées, et ce qu’en lit un visiteur. Chaque onglet en déroule les étapes et ce qu’elles lisent ou écrivent en base, relevé dans le code ; chaque étape mène à son explication plus bas, ou à la carte des entités, rejouée à cette étape.
 
 <Parcours />
 
 ## Une seule ligne en base
 
-Les réglages tiennent dans une table qui n'a qu'une ligne, d'identifiant fixe `"site"`. Elle est née avec la durée de la corbeille, a reçu la clé du logo ; elle reçoit ici l'identité du club et ses coordonnées :
+Les réglages tiennent dans une table qui n’a qu’une ligne, d’identifiant fixe `"site"`. Elle est née avec la durée de la corbeille, a reçu la clé du logo ; elle reçoit ici l’identité du club et ses coordonnées :
 
 <SchemaModel model="SiteSettings" shows="id,logoKey,updatedAt" />
 
-Une ligne avec des colonnes typées, plutôt qu'une table clé / valeur : chaque réglage a son type (texte, entier, JSON), sa valeur par défaut, et le client Prisma les connaît tous. Une faute de frappe dans un nom de réglage est une erreur de compilation, pas une valeur silencieusement absente.
+Une ligne avec des colonnes typées, plutôt qu’une table clé / valeur : chaque réglage a son type (texte, entier, JSON), sa valeur par défaut, et le client Prisma les connaît tous. Une faute de frappe dans un nom de réglage est une erreur de compilation, pas une valeur silencieusement absente.
 
-Chaque écriture est un `upsert` sur cet identifiant. La ligne est donc créée au premier enregistrement, et aucune étape d'installation n'a besoin de la préparer :
+Chaque écriture est un `upsert` sur cet identifiant. La ligne est donc créée au premier enregistrement, et aucune étape d’installation n’a besoin de la préparer :
 
 ```ts
 // packages/backend/src/modules/siteSettings/router.ts (extrait)
@@ -73,23 +73,23 @@ await ctx.prisma.siteSettings.upsert({
 });
 ```
 
-La lecture (`siteSettings.get`) est **publique** : le header, l'onglet et les e-mails en ont besoin, y compris pour un visiteur anonyme. Toutes les écritures sont déclarées `protectedProcedure.use(isAdmin)` : la garde fait partie de leur définition, avant même la lecture de l'entrée.
+La lecture (`siteSettings.get`) est **publique** : le header, l’onglet et les e-mails en ont besoin, y compris pour un visiteur anonyme. Toutes les écritures sont déclarées `protectedProcedure.use(isAdmin)` : la garde fait partie de leur définition, avant même la lecture de l’entrée.
 
-Deux colonnes de cette migration sont des traces, signalées ⚠ dans le schéma : `defaultLocale`, qu'aucun code ne lit, et `logoAssetId`, l'ancien logo pris dans la bibliothèque, lu seulement en repli. Elles y sont : la migration les crée.
+Deux colonnes de cette migration sont des traces, signalées ⚠ dans le schéma : `defaultLocale`, qu’aucun code ne lit, et `logoAssetId`, l’ancien logo pris dans la bibliothèque, lu seulement en repli. Elles y sont : la migration les crée.
 
 <SchemaMigration />
 
-## Ce qui va en base, ce qui reste dans l'environnement
+## Ce qui va en base, ce qui reste dans l’environnement
 
-Toute valeur de configuration ne peut pas devenir un réglage. La frontière suit une question simple : la changer depuis le panneau de contrôle peut-elle casser l'application ?
+Toute valeur de configuration ne peut pas devenir un réglage. La frontière suit une question simple : la changer depuis le panneau de contrôle peut-elle casser l’application ?
 
 <DocsTable columnsJson='["Dans les Réglages (base)","Dans l’environnement (.env)"]' rowsJson='[["Titre court et titre long, accroche","APP_SHORT_NAME : la racine du stockage, sous laquelle vivent tous les fichiers"],["Logo","DATABASE_URL, identifiants SMTP, clés R2"],["Coordonnées publiques (e-mail, téléphones, adresse)","L’adresse publique du site, liée au DNS et aux liens des e-mails"],["Informations légales, durées de conservation","Les variables NEXT_PUBLIC_*, figées au build"]]' />
 
-`APP_SHORT_NAME` montre pourquoi la distinction compte. Cette variable vaut `AKFC`, comme le titre court, mais elle sert de préfixe à la clé de chaque fichier stocké (`AKFC/courses/…`). La changer rendrait tous les fichiers introuvables. Le titre court, lui, n'est qu'un libellé : `shortTitle` vit en base, et les deux valeurs peuvent diverger sans conséquence.
+`APP_SHORT_NAME` montre pourquoi la distinction compte. Cette variable vaut `AKFC`, comme le titre court, mais elle sert de préfixe à la clé de chaque fichier stocké (`AKFC/courses/…`). La changer rendrait tous les fichiers introuvables. Le titre court, lui, n’est qu’un libellé : `shortTitle` vit en base, et les deux valeurs peuvent diverger sans conséquence.
 
 ## Toujours une valeur
 
-Une base neuve n'a pas encore de ligne `site`, et le site doit s'afficher quand même. Chaque lecteur prévoit donc une valeur de repli, et une base injoignable ne fait pas tomber la page :
+Une base neuve n’a pas encore de ligne `site`, et le site doit s’afficher quand même. Chaque lecteur prévoit donc une valeur de repli, et une base injoignable ne fait pas tomber la page :
 
 ```tsx
 // apps/web/src/app/layout.tsx (extrait)
@@ -99,13 +99,13 @@ const settings = await prisma.siteSettings
 const shortTitle = settings?.shortTitle?.trim() || "AKFC";
 ```
 
-`|| "AKFC"` couvre trois cas d'un coup : pas de ligne, colonne vide, et erreur de base (le `catch` rend `null`). Le pied de page, rendu sur toutes les pages, suit la même règle : un réglage absent fait disparaître son bloc, jamais la page.
+`|| "AKFC"` couvre trois cas d’un coup : pas de ligne, colonne vide, et erreur de base (le `catch` rend `null`). Le pied de page, rendu sur toutes les pages, suit la même règle : un réglage absent fait disparaître son bloc, jamais la page.
 
 ## Qui lit quoi
 
 <DocsTable columnsJson='["Réglage","Où il apparaît"]' rowsJson='[["shortTitle","Titre de l’onglet (« Page · AKFC »), header, pied de page, expéditeur et objet des e-mails"],["longTitle","Titre des aperçus de liens (Open Graph), e-mail de bienvenue"],["tagline","Pied de page ; description du site pour les moteurs de recherche et les aperçus"],["contactEmail, contactPhones, contactAddress","Page « Nous contacter » et pied de page"],["legalName, legalRna, legalSiret, hébergeur…","Pages « Mentions légales » et « Politique de confidentialité » ; RNA et SIRET dans le pied de page"],["supportEmail","E-mail de bienvenue, quand aucune adresse de réponse n’est configurée"]]' />
 
-Le titre de l'onglet passe par le gabarit de métadonnées de Next : `` title: { default: shortTitle, template: `%s · ${shortTitle}` } ``. Une page qui déclare `title: "L'association"` s'affiche « L'association · AKFC » sans connaître le nom du club.
+Le titre de l’onglet passe par le gabarit de métadonnées de Next : `` title: { default: shortTitle, template: `%s · ${shortTitle}` } ``. Une page qui déclare `title: "L'association"` s’affiche « L’association · AKFC » sans connaître le nom du club.
 
 Le pied de page lit ses coordonnées dans la même ligne que la page « Nous contacter » :
 
@@ -124,7 +124,7 @@ Une coordonnée modifiée dans les Réglages change donc partout à la fois. Seu
 
 ## Coordonnées publiques et coordonnées légales
 
-Les réglages distinguent deux jeux de coordonnées. Les **coordonnées publiques** (`contactEmail`, `contactPhones`, `contactAddress`) disent comment joindre le club : l'adresse des cours, le téléphone d'un instructeur, un numéro WhatsApp. Les **coordonnées légales** (`legalAddress`, `legalPhone`, `legalEmail`) sont celles de l'association en tant qu'éditeur du site : son siège social, tel qu'il figure dans ses statuts. Les deux peuvent différer, et seules les secondes ont leur place dans les mentions légales.
+Les réglages distinguent deux jeux de coordonnées. Les **coordonnées publiques** (`contactEmail`, `contactPhones`, `contactAddress`) disent comment joindre le club : l’adresse des cours, le téléphone d’un instructeur, un numéro WhatsApp. Les **coordonnées légales** (`legalAddress`, `legalPhone`, `legalEmail`) sont celles de l’association en tant qu’éditeur du site : son siège social, tel qu’il figure dans ses statuts. Les deux peuvent différer, et seules les secondes ont leur place dans les mentions légales.
 
 Les téléphones sont une liste, stockée en JSON et décrite par un schéma Zod partagé entre le formulaire et le backend :
 
@@ -143,18 +143,18 @@ export const sitePhoneSchema = z
   .refine((p) => p.call || p.whatsapp, "Cochez au moins « Appel » ou « WhatsApp »");
 ```
 
-À l'écriture, le schéma refuse une liste invalide. À la lecture, `parseSitePhones` valide chaque numéro séparément et écarte ceux qui ne passent pas : une entrée abîmée ne fait pas disparaître les autres. Les liens d'appel et WhatsApp sont construits au format international (`tel:+33…`, `wa.me/33…`) par `telHref` et `whatsappHref`, quel que soit le format saisi.
+À l’écriture, le schéma refuse une liste invalide. À la lecture, `parseSitePhones` valide chaque numéro séparément et écarte ceux qui ne passent pas : une entrée abîmée ne fait pas disparaître les autres. Les liens d’appel et WhatsApp sont construits au format international (`tel:+33…`, `wa.me/33…`) par `telHref` et `whatsappHref`, quel que soit le format saisi.
 
 ## Le logo, hors du finder
 
-Le logo n'est pas un média de la bibliothèque. Il n'a pas de ligne `MediaAsset` et n'apparaît pas dans le finder. Il occupe une clé réservée du stockage, en dehors de la racine de l'application :
+Le logo n’est pas un média de la bibliothèque. Il n’a pas de ligne `MediaAsset` et n’apparaît pas dans le finder. Il occupe une clé réservée du stockage, en dehors de la racine de l’application :
 
 ```ts
 // packages/backend/src/modules/siteSettings/services/siteLogo.service.ts (extrait)
 export const SITE_LOGO_KEY = "system/logo.svg";
 ```
 
-Ce choix le met à l'abri de tout ce qui gère les médias : il ne peut être ni déplacé, ni mis à la corbeille, ni dépublié par erreur, et la route publique des médias n'a pas à savoir qu'il existe. Le formulaire l'envoie en base64 dans la procédure `uploadLogo` (un SVG de 512 Ko au plus), qui l'écrit sous cette clé et pose `logoKey`. « Rétablir le logo embarqué » efface `logoKey`, et tous les lecteurs retombent sur le fichier embarqué `/AKFC_logo.svg`.
+Ce choix le met à l’abri de tout ce qui gère les médias : il ne peut être ni déplacé, ni mis à la corbeille, ni dépublié par erreur, et la route publique des médias n’a pas à savoir qu’il existe. Le formulaire l’envoie en base64 dans la procédure `uploadLogo` (un SVG de 512 Ko au plus), qui l’écrit sous cette clé et pose `logoKey`. « Rétablir le logo embarqué » efface `logoKey`, et tous les lecteurs retombent sur le fichier embarqué `/AKFC_logo.svg`.
 
 Le logo est servi par la route `/api/media/site-logo`, sous la même origine que le site :
 
@@ -175,12 +175,12 @@ return new NextResponse(svg, {
 });
 ```
 
-Les lecteurs ajoutent `?v=` suivi de la date de dernière modification des réglages. L'URL change avec chaque nouveau logo, et la réponse peut donc être mise en cache sans limite : chaque navigateur ne la demande qu'une fois par version.
+Les lecteurs ajoutent `?v=` suivi de la date de dernière modification des réglages. L’URL change avec chaque nouveau logo, et la réponse peut donc être mise en cache sans limite : chaque navigateur ne la demande qu’une fois par version.
 
-Un SVG est un document qui peut contenir du script. Affiché par une balise `<img>`, il n'en exécute jamais. Ouvert directement à son adresse, il est servi avec une politique de sécurité `sandbox` et `nosniff`, qui empêchent toute exécution et toute réinterprétation du type.
+Un SVG est un document qui peut contenir du script. Affiché par une balise `<img>`, il n’en exécute jamais. Ouvert directement à son adresse, il est servi avec une politique de sécurité `sandbox` et `nosniff`, qui empêchent toute exécution et toute réinterprétation du type.
 
 <Callout type="info">
-Le header est un composant client, mais il reçoit l'URL du logo et le titre court du layout serveur, en valeurs initiales. Le logo est donc présent dès le premier affichage, sans requête supplémentaire ni changement d'image une fois la page chargée.
+Le header est un composant client, mais il reçoit l’URL du logo et le titre court du layout serveur, en valeurs initiales. Le logo est donc présent dès le premier affichage, sans requête supplémentaire ni changement d’image une fois la page chargée.
 </Callout>
 
 ## Récapitulatif

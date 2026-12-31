@@ -1,6 +1,6 @@
 ---
 title: "Next.js et next.config.ts"
-description: "Le fichier qui règle le build : la sortie autonome (détaillée avec l'image Docker), les paquets laissés hors du bundle serveur, le React Compiler, les redirections, les extensions de page et la compilation de cette documentation, Turbopack en développement et webpack au build, et ce qui a été retiré du fichier."
+description: "Le fichier qui règle le build : la sortie autonome (détaillée avec l’image Docker), les paquets laissés hors du bundle serveur, le React Compiler, les redirections, les extensions de page et la compilation de cette documentation, Turbopack en développement et webpack au build, et ce qui a été retiré du fichier."
 section: "Configuration"
 order: 3
 prerequis:
@@ -10,13 +10,13 @@ prerequis:
 import { Callout } from "#features/docs/ui/Callout.tsx"
 import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
-> **Précédemment.** TypeScript vérifie le code avec six `tsconfig`, sans jamais produire de JavaScript. C'est Next.js qui construit l'application, et il a sa propre configuration.
+> **Précédemment.** TypeScript vérifie le code avec six `tsconfig`, sans jamais produire de JavaScript. C’est Next.js qui construit l’application, et il a sa propre configuration.
 
-Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune s'ajoute au paquet qui l'importe :
+Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune s’ajoute au paquet qui l’importe :
 
 <Installer paquets="babel-plugin-react-compiler" dans="web" dev />
 
-`apps/web/next.config.ts` est lu une seule fois, au démarrage de `pnpm dev` ou de `pnpm build`. Une modification n'a donc aucun effet tant que le serveur de développement tourne : il faut l'arrêter et le relancer. Le fichier tient en moins de cent lignes, et chaque réglage répond à une question précise. Nous les prenons dans l'ordre où ils servent : d'abord la forme du build, puis ce qu'il compile, enfin ce qu'il fait des adresses.
+`apps/web/next.config.ts` est lu une seule fois, au démarrage de `pnpm dev` ou de `pnpm build`. Une modification n’a donc aucun effet tant que le serveur de développement tourne : il faut l’arrêter et le relancer. Le fichier tient en moins de cent lignes, et chaque réglage répond à une question précise. Nous les prenons dans l’ordre où ils servent : d’abord la forme du build, puis ce qu’il compile, enfin ce qu’il fait des adresses.
 
 ```ts
 // apps/web/next.config.ts (extrait)
@@ -26,11 +26,11 @@ import path from "node:path"
 const nextConfig: NextConfig = {
 ```
 
-Un seul objet, typé par `NextConfig` : l'éditeur complète les noms d'options et signale une faute de frappe. `path` sert plus bas, pour calculer des chemins à partir du dossier où la commande est lancée.
+Un seul objet, typé par `NextConfig` : l’éditeur complète les noms d’options et signale une faute de frappe. `path` sert plus bas, pour calculer des chemins à partir du dossier où la commande est lancée.
 
 ## La sortie autonome
 
-**Construire** l'application (`next build`), c'est transformer tout notre code en fichiers prêts à être servis, optimisés et vérifiés, une fois pour toutes ; c'est ce qui tourne en production. Par défaut, le résultat, le dossier `.next`, a besoin pour démarrer de tout le `node_modules` du projet. Dans un monorepo, c'est plusieurs centaines de mégaoctets, dont l'essentiel ne sert jamais en production (outils de lint, de test, de build).
+**Construire** l’application (`next build`), c’est transformer tout notre code en fichiers prêts à être servis, optimisés et vérifiés, une fois pour toutes ; c’est ce qui tourne en production. Par défaut, le résultat, le dossier `.next`, a besoin pour démarrer de tout le `node_modules` du projet. Dans un monorepo, c’est plusieurs centaines de mégaoctets, dont l’essentiel ne sert jamais en production (outils de lint, de test, de build).
 
 <CodeExample
   language="ts"
@@ -43,12 +43,12 @@ Un seul objet, typé par `NextConfig` : l'éditeur complète les noms d'options 
   fullFileTitle="Voir le fichier complet"
 />
 
-Avec `output: "standalone"`, Next.js suit chaque `import` depuis les pages et les routes — c'est le **traçage** — et recopie dans `.next/standalone` uniquement les fichiers réellement atteints, avec un petit `server.js` qui les sert. Une seule construction s'en passe : celle des tests de bout en bout (`AKFC_E2E=1`), rangée dans son propre dossier, `.next-e2e`, et présentée avec eux.
+Avec `output: "standalone"`, Next.js suit chaque `import` depuis les pages et les routes — c’est le **traçage** — et recopie dans `.next/standalone` uniquement les fichiers réellement atteints, avec un petit `server.js` qui les sert. Une seule construction s’en passe : celle des tests de bout en bout (`AKFC_E2E=1`), rangée dans son propre dossier, `.next-e2e`, et présentée avec eux.
 
-Ce dossier autonome n'a qu'un destinataire, l'image Docker de production. Deux autres réglages du fichier, `outputFileTracingRoot` et `outputFileTracingIncludes`, corrigent ce que le traçage manque dans un monorepo ; ils se comprennent avec l'image, qui les met à l'épreuve.
+Ce dossier autonome n’a qu’un destinataire, l’image Docker de production. Deux autres réglages du fichier, `outputFileTracingRoot` et `outputFileTracingIncludes`, corrigent ce que le traçage manque dans un monorepo ; ils se comprennent avec l’image, qui les met à l’épreuve.
 
 <Promesse vers="dev/docker/l-image-docker" section="Ce que next.config.ts prépare pour l’image">
-Retenons ici que le traçage lit le code sans l'exécuter : il part de `apps/web` et ne voit ni `packages/`, au-dessus, ni les fichiers chargés autrement que par un `import` écrit en toutes lettres. Les deux réglages lui font remonter à la racine du dépôt et ajoutent ce qu'il ne voit pas.
+Retenons ici que le traçage lit le code sans l’exécuter : il part de `apps/web` et ne voit ni `packages/`, au-dessus, ni les fichiers chargés autrement que par un `import` écrit en toutes lettres. Les deux réglages lui font remonter à la racine du dépôt et ajoutent ce qu’il ne voit pas.
 </Promesse>
 
 ## Les paquets laissés hors du bundle
@@ -66,7 +66,7 @@ Pour le serveur aussi, Next.js regroupe le code en quelques gros fichiers, les *
   serverExternalPackages: ["@prisma/client", "imapflow", "mailparser", "sharp"],
 ```
 
-Un paquet de `serverExternalPackages` n'est pas recopié dans les bundles : il reste un module Node ordinaire, chargé par `require` au moment de l'exécution. Le commentaire explique le cas de Prisma. Le client Prisma est rangé dans `globalThis.prisma` pour n'être créé qu'une fois ; si chaque bundle embarquait sa propre copie du module, chacun créerait son client, avec ses connexions à la base. Le commentaire ne dit rien des trois autres. `sharp` charge ses binaires natifs à l'exécution, ce qu'un bundle ne sait pas reproduire. `imapflow` et `mailparser`, qui lisent les boîtes mail, reposent sur les modules internes de Node (les flux, `stream`) et sur de nombreuses dépendances : les laisser à Node évite de les faire passer par l'assembleur, qui n'apporte rien à du code exclusivement serveur.
+Un paquet de `serverExternalPackages` n’est pas recopié dans les bundles : il reste un module Node ordinaire, chargé par `require` au moment de l’exécution. Le commentaire explique le cas de Prisma. Le client Prisma est rangé dans `globalThis.prisma` pour n’être créé qu’une fois ; si chaque bundle embarquait sa propre copie du module, chacun créerait son client, avec ses connexions à la base. Le commentaire ne dit rien des trois autres. `sharp` charge ses binaires natifs à l’exécution, ce qu’un bundle ne sait pas reproduire. `imapflow` et `mailparser`, qui lisent les boîtes mail, reposent sur les modules internes de Node (les flux, `stream`) et sur de nombreuses dépendances : les laisser à Node évite de les faire passer par l’assembleur, qui n’apporte rien à du code exclusivement serveur.
 
 ## Le React Compiler
 
@@ -83,26 +83,26 @@ Un paquet de `serverExternalPackages` n'est pas recopié dans les bundles : il r
   reactCompiler: true,
 ```
 
-Le React Compiler n'est pas le compilateur de React : React n'en a pas besoin, le JSX (la syntaxe qui écrit des balises comme `<Header />` au milieu du code des composants) est transformé en JavaScript par SWC, l'outil intégré à Next.js. C'est une **étape d'optimisation supplémentaire**, que Next.js n'active pas d'office, pour deux raisons : elle ralentit le build, et elle peut modifier le comportement d'un composant qui contourne les règles de React. Il faut l'option et le paquet `babel-plugin-react-compiler`, déclaré dans les `devDependencies` de `apps/web/package.json`.
+Le React Compiler n’est pas le compilateur de React : React n’en a pas besoin, le JSX (la syntaxe qui écrit des balises comme `<Header />` au milieu du code des composants) est transformé en JavaScript par SWC, l’outil intégré à Next.js. C’est une **étape d’optimisation supplémentaire**, que Next.js n’active pas d’office, pour deux raisons : elle ralentit le build, et elle peut modifier le comportement d’un composant qui contourne les règles de React. Il faut l’option et le paquet `babel-plugin-react-compiler`, déclaré dans les `devDependencies` de `apps/web/package.json`.
 
-Au build, il analyse chaque composant et chaque hook, puis les réécrit pour qu'ils gardent en mémoire leurs calculs, leurs fonctions et leur JSX tant que leurs entrées ne changent pas. C'est le travail de `useMemo`, `useCallback` et `React.memo`, fait automatiquement et plus finement. Un composant qui enfreint une règle n'est pas cassé : il est laissé tel quel, sans optimisation. Ces règles sont celles que vérifie `pnpm lint`, et le chapitre « Typecheck et lint » en détaille les motifs.
+Au build, il analyse chaque composant et chaque hook, puis les réécrit pour qu’ils gardent en mémoire leurs calculs, leurs fonctions et leur JSX tant que leurs entrées ne changent pas. C’est le travail de `useMemo`, `useCallback` et `React.memo`, fait automatiquement et plus finement. Un composant qui enfreint une règle n’est pas cassé : il est laissé tel quel, sans optimisation. Ces règles sont celles que vérifie `pnpm lint`, et le chapitre « Typecheck et lint » en détaille les motifs.
 
-On n'écrit donc plus ces trois fonctions, à une exception près. Le Compiler choisit seul ce qu'il garde, et il lui arrive de laisser de côté une valeur coûteuse. Un `useMemo` se garde quand on a **vérifié** ce cas. La recherche de cette documentation en est un : sans lui, l'index de toutes les pages serait reconstruit à chaque touche frappée. `useEffect`, lui, n'est pas concerné : il ne mémorise rien, il synchronise le composant avec l'extérieur (une requête, un canvas, la taille d'un élément).
+On n’écrit donc plus ces trois fonctions, à une exception près. Le Compiler choisit seul ce qu’il garde, et il lui arrive de laisser de côté une valeur coûteuse. Un `useMemo` se garde quand on a **vérifié** ce cas. La recherche de cette documentation en est un : sans lui, l’index de toutes les pages serait reconstruit à chaque touche frappée. `useEffect`, lui, n’est pas concerné : il ne mémorise rien, il synchronise le composant avec l’extérieur (une requête, un canvas, la taille d’un élément).
 
-Pour que le Compiler travaille, encore faut-il qu'il sache lire le composant. Trois écritures suffisent à lui faire sauter un composant **entier**, sans un mot :
+Pour que le Compiler travaille, encore faut-il qu’il sache lire le composant. Trois écritures suffisent à lui faire sauter un composant **entier**, sans un mot :
 
 - un commentaire `eslint-disable` sur une règle de React : il ne fait plus confiance au code ;
 - un `try … finally`, ou un `try` sans `catch` ;
 - dans un `try`, une condition écrite en expression (`a ? b : c`, `a?.b`, `a ?? b`), une boucle `for … of` ou un `throw`.
 
-Le remède est chaque fois le même : sortir ce passage dans une petite fonction, ou l'écrire avant ou après le `try`. Il y a aussi un cas plus discret : dans un très grand composant, il peut compiler et pourtant ne pas garder un calcul pris entre des effets. Placé dans un petit hook à part, le calcul est gardé ; c'est ce qu'a appris la grille du finder <Cf vers="dev/finder/la-grille-le-tri-la-recherche" section="Ne pas retrier à chaque rendu" />.
+Le remède est chaque fois le même : sortir ce passage dans une petite fonction, ou l’écrire avant ou après le `try`. Il y a aussi un cas plus discret : dans un très grand composant, il peut compiler et pourtant ne pas garder un calcul pris entre des effets. Placé dans un petit hook à part, le calcul est gardé ; c’est ce qu’a appris la grille du finder <Cf vers="dev/finder/la-grille-le-tri-la-recherche" section="Ne pas retrier à chaque rendu" />.
 
 Pour ne pas découvrir ces cas par hasard, `pnpm check` lance le Compiler sur tout le site et refuse un nouveau composant ignoré sans raison écrite <Cf vers="dev/qualite/les-gardes-maison" section="Les composants que le Compiler saute" />.
 
-Au moment de l'activation, sur la même machine, la compilation de `next build` est passée de 61 à 83 secondes, et 33 des fichiers JavaScript envoyés au navigateur contenaient le code de mémorisation ajouté par le Compiler. Une vingtaine de secondes de build en plus, contre des rendus évités à chaque interaction.
+Au moment de l’activation, sur la même machine, la compilation de `next build` est passée de 61 à 83 secondes, et 33 des fichiers JavaScript envoyés au navigateur contenaient le code de mémorisation ajouté par le Compiler. Une vingtaine de secondes de build en plus, contre des rendus évités à chaque interaction.
 
 <Callout type="warning">
-**Le Compiler et react-hook-form ne s'entendent pas.** react-hook-form signale les changements d'un formulaire (modifié ? erreurs ? envoi en cours ?) par un objet espion, `formState`, que le Compiler ne sait pas suivre : le rendu mémorisé ne se relance plus quand on tape. Le formulaire du profil en a fait les frais : son bouton « Enregistrer », activé seulement quand un champ change, restait grisé. Les composants du projet qui lisent `formState` eux-mêmes commencent donc par la directive `"use no memo";`, qui les laisse hors du Compiler. Ceux qui ne passent que par `FormMessage` n’en ont pas besoin : ce composant s’abonne lui-même aux erreurs de son champ. Le test `profil-edition.spec.ts` vérifie que le bouton s'active à la frappe. Le chapitre sur React Hook Form détaille le mécanisme <Cf vers="dev/formulaires/react-hook-form" section="🔔 Comment React Hook Form évite les rendus" />.
+**Le Compiler et react-hook-form ne s’entendent pas.** react-hook-form signale les changements d’un formulaire (modifié ? erreurs ? envoi en cours ?) par un objet espion, `formState`, que le Compiler ne sait pas suivre : le rendu mémorisé ne se relance plus quand on tape. Le formulaire du profil en a fait les frais : son bouton « Enregistrer », activé seulement quand un champ change, restait grisé. Les composants du projet qui lisent `formState` eux-mêmes commencent donc par la directive `"use no memo";`, qui les laisse hors du Compiler. Ceux qui ne passent que par `FormMessage` n’en ont pas besoin : ce composant s’abonne lui-même aux erreurs de son champ. Le test `profil-edition.spec.ts` vérifie que le bouton s’active à la frappe. Le chapitre sur React Hook Form détaille le mécanisme <Cf vers="dev/formulaires/react-hook-form" section="🔔 Comment React Hook Form évite les rendus" />.
 </Callout>
 
 ## Les redirections
@@ -134,11 +134,11 @@ Au moment de l'activation, sur la même machine, la compilation de `next build` 
   },
 ```
 
-`redirects()` renvoie une liste de règles appliquées **avant** toute page : si l'adresse demandée correspond à une `source`, le navigateur reçoit l'ordre d'aller à `destination`. `:slug` est un paramètre : il capture un segment de l'adresse et le recopie dans la destination.
+`redirects()` renvoie une liste de règles appliquées **avant** toute page : si l’adresse demandée correspond à une `source`, le navigateur reçoit l’ordre d’aller à `destination`. `:slug` est un paramètre : il capture un segment de l’adresse et le recopie dans la destination.
 
 <DocsTable columnsJson='["Adresse demandée", "Destination", "Code", "Pourquoi"]' rowsJson='[["/stages", "/agenda", "307 (temporaire)", "La liste des stages a rejoint l’agenda ; une liste dédiée pourrait revenir."], ["/events", "/agenda", "307 (temporaire)", "Même raison pour les évènements."], ["/stages/mon-stage", "/seminars/mon-stage", "308 (permanente)", "La fiche a changé d’adresse pour de bon."], ["/events/mon-evenement", "aucune", "", "Les fiches d’évènement existent toujours à cette adresse."]]' />
 
-La différence entre les deux codes tient au cache du navigateur. Une redirection **permanente** est mémorisée : le navigateur ne redemande plus l'ancienne adresse et va directement à la nouvelle, parfois pendant des mois. Si on la supprime ensuite, les visiteurs qui l'ont déjà en mémoire continuent d'être redirigés. Une redirection **temporaire** est redemandée à chaque fois. D'où la règle du projet : permanente seulement quand le changement est définitif.
+La différence entre les deux codes tient au cache du navigateur. Une redirection **permanente** est mémorisée : le navigateur ne redemande plus l’ancienne adresse et va directement à la nouvelle, parfois pendant des mois. Si on la supprime ensuite, les visiteurs qui l’ont déjà en mémoire continuent d’être redirigés. Une redirection **temporaire** est redemandée à chaque fois. D’où la règle du projet : permanente seulement quand le changement est définitif.
 
 ## Les extensions de page
 
@@ -152,7 +152,7 @@ La différence entre les deux codes tient au cache du navigateur. Une redirectio
   pageExtensions: ["ts", "tsx"],
 ```
 
-Dans `app/`, un fichier ne devient une page, un layout ou une route que si son extension figure dans `pageExtensions`. Par défaut, Next.js accepte aussi `.js` et `.jsx` ; le projet s'en tient au TypeScript.
+Dans `app/`, un fichier ne devient une page, un layout ou une route que si son extension figure dans `pageExtensions`. Par défaut, Next.js accepte aussi `.js` et `.jsx` ; le projet s’en tient au TypeScript.
 
 Les pages de cette documentation sont pourtant des fichiers `.mdx`. Elles ne sont pas dans `app/` mais dans `apps/web/content/docs`, et une seule page Next.js les sert toutes, `app/docs/[...slug]/page.tsx`. À chaque requête, elle lit le fichier `.mdx` correspondant sur le disque et le compile avec `next-mdx-remote` :
 
@@ -171,10 +171,10 @@ Les pages de cette documentation sont pourtant des fichiers `.mdx`. Elles ne son
   })
 ```
 
-`mdxComponents` (défini dans `apps/web/src/mdx-components.tsx`) associe chaque balise à un composant du projet : un titre `##` reçoit son ancre, un bloc de code passe par `MdxCodeFence`, qui le situe dans son fichier d'origine. Comme la compilation a lieu à la demande, une page de documentation modifiée s'affiche à jour sans redémarrer le serveur.
+`mdxComponents` (défini dans `apps/web/src/mdx-components.tsx`) associe chaque balise à un composant du projet : un titre `##` reçoit son ancre, un bloc de code passe par `MdxCodeFence`, qui le situe dans son fichier d’origine. Comme la compilation a lieu à la demande, une page de documentation modifiée s’affiche à jour sans redémarrer le serveur.
 
 <Callout type="info">
-**Pourquoi les tableaux s'écrivent en chaînes JSON.** `next-mdx-remote` supprime par défaut toute expression JavaScript entre accolades dans le MDX (`rows={[...]}` arriverait vide au composant) : c'est une protection prévue pour du contenu écrit par des inconnus. D'où la forme `rowsJson='[...]'` des `DocsTable`, une simple chaîne que le composant décode. Une chaîne d'attribut peut s'étendre sur plusieurs lignes : `compileMDX` la transmet telle quelle.
+**Pourquoi les tableaux s’écrivent en chaînes JSON.** `next-mdx-remote` supprime par défaut toute expression JavaScript entre accolades dans le MDX (`rows={[...]}` arriverait vide au composant) : c’est une protection prévue pour du contenu écrit par des inconnus. D’où la forme `rowsJson='[...]'` des `DocsTable`, une simple chaîne que le composant décode. Une chaîne d’attribut peut s’étendre sur plusieurs lignes : `compileMDX` la transmet telle quelle.
 </Callout>
 
 ## Turbopack en développement, webpack au build
@@ -190,23 +190,23 @@ Les pages de cette documentation sont pourtant des fichiers `.mdx`. Elles ne son
   },
 ```
 
-Next.js dispose de deux outils pour assembler l'application. **Turbopack**, le plus récent, est utilisé par défaut, et `pnpm dev` s'en sert : il recompile très vite une page modifiée. **webpack**, l'outil historique, reste disponible avec `--webpack`, et `pnpm build` le demande explicitement.
+Next.js dispose de deux outils pour assembler l’application. **Turbopack**, le plus récent, est utilisé par défaut, et `pnpm dev` s’en sert : il recompile très vite une page modifiée. **webpack**, l’outil historique, reste disponible avec `--webpack`, et `pnpm build` le demande explicitement.
 
-Ce choix date de la fin août 2026, quand le projet a reçu son premier middleware (le fichier de filtrage des requêtes, devenu depuis `proxy.ts`). Le build de production s'est mis à échouer : `ENOENT … middleware.js.nft.json`. Les fichiers `.nft.json` sont ceux du **traçage** : pour chaque page, route ou middleware, la liste des fichiers à recopier dans le dossier autonome. Turbopack ne produisait pas celui du middleware, et l'assemblage de `.next/standalone` le cherchait. C'était un bug connu de Next.js 16 avec Turbopack, `output: "standalone"` et un middleware, et la documentation de Next.js donnait le contournement : construire avec webpack.
+Ce choix date de la fin août 2026, quand le projet a reçu son premier middleware (le fichier de filtrage des requêtes, devenu depuis `proxy.ts`). Le build de production s’est mis à échouer : `ENOENT … middleware.js.nft.json`. Les fichiers `.nft.json` sont ceux du **traçage** : pour chaque page, route ou middleware, la liste des fichiers à recopier dans le dossier autonome. Turbopack ne produisait pas celui du middleware, et l’assemblage de `.next/standalone` le cherchait. C’était un bug connu de Next.js 16 avec Turbopack, `output: "standalone"` et un middleware, et la documentation de Next.js donnait le contournement : construire avec webpack.
 
 La question a été reposée en octobre, avec Next.js 16.3.7. Le build Turbopack échoue toujours, au même endroit, avec une autre erreur : en traçant, il tente de lire comme un fichier un dossier de `node_modules`, atteint par les motifs de `outputFileTracingIncludes` (`../../packages/backend/**/*`, les dossiers de `sharp`). Avec pnpm, ces dossiers sont des raccourcis (liens symboliques) vers le magasin de paquets, et Turbopack ne les suit pas comme webpack.
 
 <Callout type="warning">
-**Deux outils, deux comportements possibles.** Ce qui fonctionne avec `pnpm dev` (Turbopack) n'est pas garanti avec `pnpm build` (webpack), et inversement. Un problème qui n'apparaît qu'après le build se reproduit en local avec `pnpm build && pnpm start`, sans passer par Docker. Revenir un jour à Turbopack pour le build demande de vérifier le contenu de `.next/standalone`, pas seulement que la commande réussit.
+**Deux outils, deux comportements possibles.** Ce qui fonctionne avec `pnpm dev` (Turbopack) n’est pas garanti avec `pnpm build` (webpack), et inversement. Un problème qui n’apparaît qu’après le build se reproduit en local avec `pnpm build && pnpm start`, sans passer par Docker. Revenir un jour à Turbopack pour le build demande de vérifier le contenu de `.next/standalone`, pas seulement que la commande réussit.
 </Callout>
 
 ## Ce qui a été retiré
 
-Une configuration s'accumule : on ajoute un réglage pour un besoin, le besoin disparaît, le réglage reste. En relisant ce fichier pour écrire ce chapitre, quatre éléments se sont révélés inutiles. Chacun a été vérifié avant d'être retiré.
+Une configuration s’accumule : on ajoute un réglage pour un besoin, le besoin disparaît, le réglage reste. En relisant ce fichier pour écrire ce chapitre, quatre éléments se sont révélés inutiles. Chacun a été vérifié avant d’être retiré.
 
 <DocsTable columnsJson='["Élément retiré", "Ce qu’il faisait", "Pourquoi il ne servait plus"]' rowsJson='[["withMDX (paquet @next/mdx, avec @mdx-js/loader et @mdx-js/react)", "Transformer des fichiers .mdx placés dans app/ en pages, ou permettre d’importer un .mdx comme un composant.", "Aucun .mdx dans app/, aucun import de .mdx : la documentation passe par next-mdx-remote, qui a ses propres dépendances."], ["Le plugin remark-flatten-mdx-attrs (dossier apps/web/mdx)", "Mettre sur une ligne les attributs écrits sur plusieurs lignes, que @next/mdx perdait.", "Il n’était branché que sur @next/mdx ; compileMDX accepte les attributs sur plusieurs lignes."], ["Les extensions md et mdx de pageExtensions", "Faire d’un page.mdx une page.", "Il n’existe aucun fichier .md ou .mdx dans app/."], ["transpilePackages (@workspace/backend, @workspace/contracts)", "Faire compiler par Next.js des paquets chargés depuis node_modules par leur nom.", "Le code n’importe jamais ces paquets par leur nom, seulement par les alias @backend/* et @contracts/*, qui pointent vers les sources : Next.js les compile de toute façon. Le build réussit de la même façon sans."], ["mdx.d.ts, useMDXComponents, apps/README-MDX-DOCS-SETUP.txt", "Le type d’un import .mdx, le point d’entrée attendu par @next/mdx, une ancienne notice d’installation.", "Ils n’accompagnaient que @next/mdx."]]' />
 
-La méthode vaut pour tout fichier de configuration. Pour chaque ligne, une question : **qu'est-ce qui casse si on la retire ?** On cherche qui l'utilise (`git grep`), on la retire, on reconstruit (`pnpm build`), on vérifie les pages concernées. Une ligne qu'on ne sait pas justifier n'est pas forcément inutile : `outputFileTracingIncludes` a l'air superflu tant qu'on ne regarde que `pnpm dev`. Mais une ligne inutile coûte : elle doit être comprise par chaque nouveau lecteur, et elle fait croire à un mécanisme qui n'existe pas.
+La méthode vaut pour tout fichier de configuration. Pour chaque ligne, une question : **qu’est-ce qui casse si on la retire ?** On cherche qui l’utilise (`git grep`), on la retire, on reconstruit (`pnpm build`), on vérifie les pages concernées. Une ligne qu’on ne sait pas justifier n’est pas forcément inutile : `outputFileTracingIncludes` a l’air superflu tant qu’on ne regarde que `pnpm dev`. Mais une ligne inutile coûte : elle doit être comprise par chaque nouveau lecteur, et elle fait croire à un mécanisme qui n’existe pas.
 
 ## Récapitulatif
 
@@ -214,8 +214,8 @@ La méthode vaut pour tout fichier de configuration. Pour chaque ligne, une ques
 
 ## À suivre
 
-`next.config.ts` ne lit aucune variable d'environnement. Le reste de l'application en lit des dizaines, de l'adresse de la base aux clés du stockage d'images. D'où viennent-elles en développement, en production, au build et à l'exécution, et pourquoi certaines commencent-elles par `NEXT_PUBLIC_` ?
+`next.config.ts` ne lit aucune variable d’environnement. Le reste de l’application en lit des dizaines, de l’adresse de la base aux clés du stockage d’images. D’où viennent-elles en développement, en production, au build et à l’exécution, et pourquoi certaines commencent-elles par `NEXT_PUBLIC_` ?
 
 <Callout type="tip">
-**Chapitre suivant : les variables d'environnement.** Les fichiers `.env`, ce que lit chaque environnement, la différence entre une variable du serveur et une variable envoyée au navigateur, et celles qu'il ne faut jamais committer.
+**Chapitre suivant : les variables d’environnement.** Les fichiers `.env`, ce que lit chaque environnement, la différence entre une variable du serveur et une variable envoyée au navigateur, et celles qu’il ne faut jamais committer.
 </Callout>

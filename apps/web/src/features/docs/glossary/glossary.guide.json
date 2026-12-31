@@ -6,7 +6,7 @@
    "espace collaboratif",
    "espaces collaboratifs"
   ],
-  "definition": "Le dossier partagé d'un groupe du club, où ses membres consultent et déposent des fichiers. On le retrouve dans **Mes espaces**.",
+  "definition": "Le dossier partagé d’un groupe du club, où ses membres consultent et déposent des fichiers. On le retrouve dans **Mes espaces**.",
   "definiEn": {
    "vers": "guide/mes-espaces"
   }
@@ -43,7 +43,7 @@
   "variantes": [
    "cloche"
   ],
-  "definition": "L'icône de l'en-tête qui signale les nouveaux documents de vos espaces, avec leur nombre. Elle n'apparaît que si vous avez au moins un espace.",
+  "definition": "L’icône de l’en-tête qui signale les nouveaux documents de vos espaces, avec leur nombre. Elle n’apparaît que si vous avez au moins un espace.",
   "definiEn": {
    "vers": "guide/mes-espaces",
    "section": "La cloche"
@@ -58,7 +58,7 @@
    "tutoriel",
    "tutoriels"
   ],
-  "definition": "Un guidage sur la vraie page du site : l'écran s'assombrit autour de l'élément à utiliser, et une bulle dit quoi faire, étape par étape.",
+  "definition": "Un guidage sur la vraie page du site : l’écran s’assombrit autour de l’élément à utiliser, et une bulle dit quoi faire, étape par étape.",
   "definiEn": {
    "vers": "guide/index"
   }
@@ -70,7 +70,7 @@
    "pseudo",
    "pseudos"
   ],
-  "definition": "Le nom que vous choisissez d'afficher à la place de vos prénom et nom, par exemple sous vos commentaires.",
+  "definition": "Le nom que vous choisissez d’afficher à la place de vos prénom et nom, par exemple sous vos commentaires.",
   "definiEn": {
    "vers": "guide/mon-profil",
    "section": "Ce que montre la page"
@@ -78,10 +78,10 @@
  },
  {
   "id": "droit-a-l-image",
-  "terme": "droit à l'image",
+  "terme": "droit à l’image",
   "variantes": [
-   "droit à l'image",
-   "droits à l'image"
+   "droit à l’image",
+   "droits à l’image"
   ],
   "definition": "Votre accord, usage par usage (espace membres, site public, réseaux…), pour que le club diffuse des photos où vous êtes reconnaissable.",
   "definiEn": {
@@ -109,7 +109,7 @@
    "sondage",
    "sondages"
   ],
-  "definition": "Une question posée sous une actualité, à un ou plusieurs choix. On peut changer son vote tant qu'il n'est pas clos.",
+  "definition": "Une question posée sous une actualité, à un ou plusieurs choix. On peut changer son vote tant qu’il n’est pas clos.",
   "definiEn": {
    "vers": "guide/actualites",
    "section": "Voter à un sondage"
@@ -121,7 +121,7 @@
   "variantes": [
    "Ancien membre"
   ],
-  "definition": "Ce qui s'affiche à la place du nom d'un membre dont le compte a été supprimé : ses commentaires restent, sans son nom.",
+  "definition": "Ce qui s’affiche à la place du nom d’un membre dont le compte a été supprimé : ses commentaires restent, sans son nom.",
   "definiEn": {
    "vers": "guide/actualites",
    "section": "Commenter"
@@ -146,7 +146,7 @@
    "recadrage",
    "recadrer"
   ],
-  "definition": "Le choix de la partie d'une image à garder, avant de l'envoyer : on déplace un cadre, on zoome, on tourne.",
+  "definition": "Le choix de la partie d’une image à garder, avant de l’envoyer : on déplace un cadre, on zoome, on tourne.",
   "definiEn": {
    "vers": "guide/deposer-des-fichiers",
    "section": "Choisir les fichiers"
@@ -158,7 +158,7 @@
   "variantes": [
    "HEIC"
   ],
-  "definition": "Le format des photos d'iPhone. Le site les convertit en JPEG avant l'envoi, pour que tout le monde puisse les voir.",
+  "definition": "Le format des photos d’iPhone. Le site les convertit en JPEG avant l’envoi, pour que tout le monde puisse les voir.",
   "definiEn": {
    "vers": "guide/deposer-des-fichiers",
    "section": "Choisir les fichiers"
@@ -170,7 +170,7 @@
   "variantes": [
    "en attente"
   ],
-  "definition": "L'état d'un fichier envoyé qu'aucun administrateur n'a encore validé : il n'est montré sur aucune page.",
+  "definition": "L’état d’un fichier envoyé qu’aucun administrateur n’a encore validé : il n’est montré sur aucune page.",
   "definiEn": {
    "vers": "guide/deposer-des-fichiers",
    "section": "Déposer"
@@ -197,7 +197,7 @@
    "ancienne version",
    "anciennes versions"
   ],
-  "definition": "Un ancien contenu d'un fichier, gardé quand on le remplace par un fichier du même nom. On le retrouve dans le panneau **Versions** de l'aperçu.",
+  "definition": "Un ancien contenu d’un fichier, gardé quand on le remplace par un fichier du même nom. On le retrouve dans le panneau **Versions** de l’aperçu.",
   "definiEn": {
    "vers": "guide/mes-espaces",
    "section": "Retrouver une version précédente"
@@ -209,7 +209,7 @@
   "variantes": [
    "Nouvelle version"
   ],
-  "definition": "Le badge d'un document que vous aviez lu et qui a été remplacé par une version corrigée : il repasse en non lu.",
+  "definition": "Le badge d’un document que vous aviez lu et qui a été remplacé par une version corrigée : il repasse en non lu.",
   "definiEn": {
    "vers": "guide/mes-documents",
    "section": "Lire un document"

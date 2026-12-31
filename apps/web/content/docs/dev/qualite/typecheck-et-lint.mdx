@@ -1,6 +1,6 @@
 ---
 title: "Le typecheck et le lint"
-description: "Deux vérifications automatiques, deux questions : les types sont-ils cohérents, et le code respecte-t-il les règles de React ? Le lint ramené à zéro et ajouté à pnpm check, et ce que les règles du React Compiler apprennent sur la façon d'écrire un composant."
+description: "Deux vérifications automatiques, deux questions : les types sont-ils cohérents, et le code respecte-t-il les règles de React ? Le lint ramené à zéro et ajouté à pnpm check, et ce que les règles du React Compiler apprennent sur la façon d’écrire un composant."
 section: "Qualité (1) : vérifier avant d’enregistrer"
 order: 2
 prerequis:
@@ -12,7 +12,7 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** `pnpm check` enchaîne des gardes rapides, le typecheck de trois projets et le lint de tout le code écrit à la main ; il ne voit que ce qui se lit sans exécuter.
 
-Une erreur qu'un outil peut trouver ne devrait jamais attendre qu'un humain la croise. Ce chapitre présente les deux vérifications que `pnpm check` lance avant chaque commit : le **typecheck**, qui compare les types de tout le projet, et le **lint**, qui relit le code à la recherche de motifs que l'on sait fautifs. Il raconte aussi comment le lint a été ramené à zéro, parce que chaque correction enseigne une règle de React.
+Une erreur qu’un outil peut trouver ne devrait jamais attendre qu’un humain la croise. Ce chapitre présente les deux vérifications que `pnpm check` lance avant chaque commit : le **typecheck**, qui compare les types de tout le projet, et le **lint**, qui relit le code à la recherche de motifs que l’on sait fautifs. Il raconte aussi comment le lint a été ramené à zéro, parce que chaque correction enseigne une règle de React.
 
 <Callout type="info">
 **Des exemples venus de plus loin.** Les corrections racontées ici touchent des écrans que nous verrons plus tard : le recadrage d’images, les aperçus du constructeur de pages, le bandeau d’actualités. Chacun est présenté en une phrase ; ce qui compte ici est la **règle de React** qu’il illustre, valable pour n’importe quel composant. Les écrans eux-mêmes ont leurs parties.
@@ -22,11 +22,11 @@ Une erreur qu'un outil peut trouver ne devrait jamais attendre qu'un humain la c
 
 <DocsTable columnsJson='["Vérification", "Question posée", "Exemple de ce qu’elle trouve"]' rowsJson='[["Typecheck (tsc)", "Les types sont-ils cohérents d’un bout à l’autre ?", "Une procédure qui renvoie un champ renommé, et un composant qui lit encore l’ancien nom."], ["Lint (ESLint)", "Le code respecte-t-il les règles d’usage du langage et de React ?", "Un état modifié dans un effet, un ref écrit pendant le rendu, une variable jamais lue."]]' />
 
-Le typecheck ne connaît que les types : un composant parfaitement typé peut quand même provoquer un rendu de trop, ou afficher une valeur périmée. Le lint connaît les **règles de React** : celles des hooks, et celles du **React Compiler**, activé dans `next.config.ts`, qui optimise au build les composants qui les respectent. Les deux se complètent ; aucun ne remplace l'autre.
+Le typecheck ne connaît que les types : un composant parfaitement typé peut quand même provoquer un rendu de trop, ou afficher une valeur périmée. Le lint connaît les **règles de React** : celles des hooks, et celles du **React Compiler**, activé dans `next.config.ts`, qui optimise au build les composants qui les respectent. Les deux se complètent ; aucun ne remplace l’autre.
 
 ## Le lint dans pnpm check
 
-Le lint s'exécute à la fin de `pnpm check`, sur `apps/web` puis sur les paquets <Cf vers="dev/qualite/la-chaine-pnpm-check" section="Le lint, de tout le code écrit à la main" />, et n'accepte **aucun** avertissement :
+Le lint s’exécute à la fin de `pnpm check`, sur `apps/web` puis sur les paquets <Cf vers="dev/qualite/la-chaine-pnpm-check" section="Le lint, de tout le code écrit à la main" />, et n’accepte **aucun** avertissement :
 
 <CodeExample
   language="json"
@@ -37,29 +37,29 @@ Le lint s'exécute à la fin de `pnpm check`, sur `apps/web` puis sur les paquet
   fullFileTitle="Voir le fichier complet"
 />
 
-Un avertissement toléré en appelle d'autres : au bout de quelques mois, la liste en compte des dizaines, et plus personne ne la lit. Une règle qui ne convient pas au projet se désactive dans la configuration, avec un commentaire qui dit pourquoi ; elle ne reste pas affichée en jaune. Les fichiers qui ne sont pas notre code, comme le worker minifié de pdf.js servi depuis `public/`, sont exclus de la même façon.
+Un avertissement toléré en appelle d’autres : au bout de quelques mois, la liste en compte des dizaines, et plus personne ne la lit. Une règle qui ne convient pas au projet se désactive dans la configuration, avec un commentaire qui dit pourquoi ; elle ne reste pas affichée en jaune. Les fichiers qui ne sont pas notre code, comme le worker minifié de pdf.js servi depuis `public/`, sont exclus de la même façon.
 
-Avant d'entrer dans `pnpm check`, le lint comptait **22 erreurs et 14 avertissements**. Ils se rangeaient en deux familles.
+Avant d’entrer dans `pnpm check`, le lint comptait **22 erreurs et 14 avertissements**. Ils se rangeaient en deux familles.
 
 <DocsTable columnsJson='["Famille", "Nombre", "Exemples", "Correction"]' rowsJson='[["Mécanique", "20", "Apostrophe droite dans le texte JSX, variable ou import inutilisé, let jamais réassigné", "Sans effet sur le comportement : apostrophe typographique, suppression du code mort."], ["Règles du React Compiler", "16", "État recopié dans un effet, ref écrit pendant le rendu, mémoïsation qu’il ne peut pas garantir", "Réécrire le composant selon le motif que la règle attend."]]' />
 
 ## Ce que le lint révèle : du code mort
 
-La première famille paraît anodine ; elle ne l'est pas toujours. Le formulaire des disciplines acceptait une option `submitLabel`, et les pages de création et d'édition lui passaient « Créer » ou « Enregistrer ». Le lint signalait qu'elle n'était jamais lue : depuis l'arrivée des deux boutons « Enregistrer en brouillon » et « Publier », son libellé était écrit en dur. Une option qui ne fait rien trompe celui qui la lit ; elle a été retirée, avec ses usages.
+La première famille paraît anodine ; elle ne l’est pas toujours. Le formulaire des disciplines acceptait une option `submitLabel`, et les pages de création et d’édition lui passaient « Créer » ou « Enregistrer ». Le lint signalait qu’elle n’était jamais lue : depuis l’arrivée des deux boutons « Enregistrer en brouillon » et « Publier », son libellé était écrit en dur. Une option qui ne fait rien trompe celui qui la lit ; elle a été retirée, avec ses usages.
 
-De même, deux états de l'arborescence du Finder (« chargement », « erreur ») n'étaient jamais modifiés : l'indicateur de chargement qui en dépendait ne pouvait pas s'afficher. Le code qui ne s'exécute jamais ment sur ce que fait le programme.
+De même, deux états de l’arborescence du Finder (« chargement », « erreur ») n’étaient jamais modifiés : l’indicateur de chargement qui en dépendait ne pouvait pas s’afficher. Le code qui ne s’exécute jamais ment sur ce que fait le programme.
 
 ## Les règles du React Compiler
 
-Le React Compiler réécrit chaque composant pour éviter les calculs et les rendus inutiles, sans `useMemo` ni `useCallback` écrits à la main. On dit qu’il **mémoïse** (*memoize* ; le résultat gardé est *memoized*) : il garde un résultat, et le réutilise tant que ce dont il dépend n’a pas changé. Il ne peut le faire que si le composant respecte les règles de React : un rendu ne doit rien modifier hors de lui, un effet sert à se synchroniser avec l'extérieur, pas à recopier des données. Quand un composant s'en écarte, le Compiler **renonce à l'optimiser**, et la règle de lint correspondante le signale. Les seize cas du projet relevaient de six motifs.
+Le React Compiler réécrit chaque composant pour éviter les calculs et les rendus inutiles, sans `useMemo` ni `useCallback` écrits à la main. On dit qu’il **mémoïse** (*memoize* ; le résultat gardé est *memoized*) : il garde un résultat, et le réutilise tant que ce dont il dépend n’a pas changé. Il ne peut le faire que si le composant respecte les règles de React : un rendu ne doit rien modifier hors de lui, un effet sert à se synchroniser avec l’extérieur, pas à recopier des données. Quand un composant s’en écarte, le Compiler **renonce à l’optimiser**, et la règle de lint correspondante le signale. Les seize cas du projet relevaient de six motifs.
 
 <Callout type="info">
-**Les règles d'abord, le Compiler ensuite.** Pendant longtemps, le projet a vérifié les règles du Compiler sans l'exécuter : `next.config.ts` ne contenait pas `reactCompiler: true`, et Next.js ne l'active pas de lui-même. Le lint a d'abord été ramené à zéro, puis le Compiler activé. Si un composant enfreint une règle que le lint n'a pas vue, le Compiler ne le casse pas : il le laisse tel quel, sans optimisation.
+**Les règles d’abord, le Compiler ensuite.** Pendant longtemps, le projet a vérifié les règles du Compiler sans l’exécuter : `next.config.ts` ne contenait pas `reactCompiler: true`, et Next.js ne l’active pas de lui-même. Le lint a d’abord été ramené à zéro, puis le Compiler activé. Si un composant enfreint une règle que le lint n’a pas vue, le Compiler ne le casse pas : il le laisse tel quel, sans optimisation.
 </Callout>
 
 ### Ne pas recopier une donnée dans un état depuis un effet
 
-Les Réglages du site remplissaient leur formulaire avec un `useEffect` : à l'arrivée des données, l'effet recopiait chaque valeur dans un état. Le formulaire s'affichait donc d'abord vide, puis React refaisait un rendu complet. La règle `react-hooks/set-state-in-effect` l'interdit.
+Les Réglages du site remplissaient leur formulaire avec un `useEffect` : à l’arrivée des données, l’effet recopiait chaque valeur dans un état. Le formulaire s’affichait donc d’abord vide, puis React refaisait un rendu complet. La règle `react-hooks/set-state-in-effect` l’interdit.
 
 Le remplissage se fait maintenant **pendant le rendu**, une seule fois, protégé par un drapeau :
 
@@ -73,13 +73,13 @@ Le remplissage se fait maintenant **pendant le rendu**, une seule fois, protég�
   fullFileTitle="Voir le fichier complet"
 />
 
-React accepte qu'un composant modifie son propre état pendant le rendu, à condition qu'une condition l'empêche de recommencer : il refait alors immédiatement le rendu, avant d'afficher quoi que ce soit. Le formulaire apparaît directement rempli.
+React accepte qu’un composant modifie son propre état pendant le rendu, à condition qu’une condition l’empêche de recommencer : il refait alors immédiatement le rendu, avant d’afficher quoi que ce soit. Le formulaire apparaît directement rempli.
 
 ### Déduire « en cours » au lieu de le stocker
 
-Les aperçus des blocs « image et texte » résolvaient leur média dans un effet qui commençait par remettre trois états à zéro (`media`, `loading`, l'erreur d'image), avant de lancer la requête. C'est encore un état modifié dans le corps de l'effet.
+Les aperçus des blocs « image et texte » résolvaient leur média dans un effet qui commençait par remettre trois états à zéro (`media`, `loading`, l’erreur d’image), avant de lancer la requête. C’est encore un état modifié dans le corps de l’effet.
 
-Le hook partagé `useResolvedPreviewMedia` garde un seul état, le **résultat**, étiqueté par la clé du média auquel il répond. L'effet ne le modifie qu'à l'arrivée de la réponse :
+Le hook partagé `useResolvedPreviewMedia` garde un seul état, le **résultat**, étiqueté par la clé du média auquel il répond. L’effet ne le modifie qu’à l’arrivée de la réponse :
 
 <CodeExample
   language="ts"
@@ -91,7 +91,7 @@ Le hook partagé `useResolvedPreviewMedia` garde un seul état, le **résultat**
   fullFileTitle="Voir le fichier complet"
 />
 
-« En cours » n'est plus stocké : il se **déduit**. S'il y a un média et pas encore de résultat pour lui, c'est qu'on l'attend.
+« En cours » n’est plus stocké : il se **déduit**. S’il y a un média et pas encore de résultat pour lui, c’est qu’on l’attend.
 
 <CodeExample
   language="ts"
@@ -103,11 +103,11 @@ Le hook partagé `useResolvedPreviewMedia` garde un seul état, le **résultat**
   fullFileTitle="Voir le fichier complet"
 />
 
-Le même raisonnement règle deux autres problèmes. Une réponse arrivée trop tard pour un ancien média est ignorée d'office, puisque sa clé ne correspond plus. Et la légende, prise dans le bloc à chaque rendu, se met à jour pendant la frappe sans relancer de requête, alors qu'avant elle restait figée jusqu'au changement de média. Les deux aperçus recopiaient la même logique ; ils partagent désormais le hook.
+Le même raisonnement règle deux autres problèmes. Une réponse arrivée trop tard pour un ancien média est ignorée d’office, puisque sa clé ne correspond plus. Et la légende, prise dans le bloc à chaque rendu, se met à jour pendant la frappe sans relancer de requête, alors qu’avant elle restait figée jusqu’au changement de média. Les deux aperçus recopiaient la même logique ; ils partagent désormais le hook.
 
 ### Une saisie en cours : un brouillon, pas une copie
 
-Le recadrage d'image associe à chaque curseur un champ numérique. Un effet recopiait la valeur du curseur dans le texte du champ à chaque changement. Le champ affiche maintenant la valeur du curseur, **sauf** pendant la saisie, où un brouillon prend le relais :
+Le recadrage d’image associe à chaque curseur un champ numérique. Un effet recopiait la valeur du curseur dans le texte du champ à chaque changement. Le champ affiche maintenant la valeur du curseur, **sauf** pendant la saisie, où un brouillon prend le relais :
 
 <CodeExample
   language="tsx"
@@ -121,9 +121,9 @@ Le recadrage d'image associe à chaque curseur un champ numérique. Un effet rec
 
 ### Une source extérieure : useSyncExternalStore
 
-Le bandeau d'actualités compte les nouvelles publiées depuis la dernière ouverture du panneau, date gardée dans le `localStorage` du navigateur (un petit espace que le navigateur réserve à chaque site, et qui survit d'une visite à l'autre). Le serveur ne la connaît pas : il fallait la lire après le montage, et un effet la recopiait dans un état.
+Le bandeau d’actualités compte les nouvelles publiées depuis la dernière ouverture du panneau, date gardée dans le `localStorage` du navigateur (un petit espace que le navigateur réserve à chaque site, et qui survit d’une visite à l’autre). Le serveur ne la connaît pas : il fallait la lire après le montage, et un effet la recopiait dans un état.
 
-React a un hook fait pour lire une source extérieure : `useSyncExternalStore`. Il reçoit une fonction d'abonnement, une fonction de lecture, et la valeur à utiliser côté serveur :
+React a un hook fait pour lire une source extérieure : `useSyncExternalStore`. Il reçoit une fonction d’abonnement, une fonction de lecture, et la valeur à utiliser côté serveur :
 
 <CodeExample
   language="tsx"
@@ -135,11 +135,11 @@ React a un hook fait pour lire une source extérieure : `useSyncExternalStore`. 
   fullFileTitle="Voir le fichier complet"
 />
 
-Côté serveur et pendant l'hydratation, la valeur vaut `null` : pas de badge, donc pas de différence entre le HTML du serveur et le premier rendu du navigateur. Ensuite le navigateur lit sa valeur, et React se réabonne aux changements, y compris ceux faits dans un autre onglet.
+Côté serveur et pendant l’hydratation, la valeur vaut `null` : pas de badge, donc pas de différence entre le HTML du serveur et le premier rendu du navigateur. Ensuite le navigateur lit sa valeur, et React se réabonne aux changements, y compris ceux faits dans un autre onglet.
 
 ### Ne pas écrire un ref pendant le rendu
 
-L'envoi de photos personnelles garde ses aperçus dans un ref, pour les libérer au démontage. Le ref était mis à jour pendant le rendu, ce que la règle `react-hooks/refs` interdit : React peut abandonner un rendu en cours, et le ref garderait alors une valeur qui n'a jamais été affichée. La mise à jour passe dans un effet, qui ne s'exécute qu'après un rendu effectivement affiché :
+L’envoi de photos personnelles garde ses aperçus dans un ref, pour les libérer au démontage. Le ref était mis à jour pendant le rendu, ce que la règle `react-hooks/refs` interdit : React peut abandonner un rendu en cours, et le ref garderait alors une valeur qui n’a jamais été affichée. La mise à jour passe dans un effet, qui ne s’exécute qu’après un rendu effectivement affiché :
 
 <CodeExample
   language="tsx"
@@ -153,11 +153,11 @@ L'envoi de photos personnelles garde ses aperçus dans un ref, pour les libérer
 
 ### Laisser le Compiler mémoïser
 
-Trois mémoïsations écrites à la main (`useMemo`, `useCallback`) empêchaient le Compiler de travailler, parce qu'il ne peut pas garantir que leurs dépendances ne changeraient pas en douce. La plus simple : sur la page « Documents », un `useMemo` dépendait d'un tableau recréé à chaque rendu tant que la requête n'avait pas répondu, et ne mémoïsait donc rien. Il a été retiré : il ne servait à rien, et le Compiler mémoïse lui-même.
+Trois mémoïsations écrites à la main (`useMemo`, `useCallback`) empêchaient le Compiler de travailler, parce qu’il ne peut pas garantir que leurs dépendances ne changeraient pas en douce. La plus simple : sur la page « Documents », un `useMemo` dépendait d’un tableau recréé à chaque rendu tant que la requête n’avait pas répondu, et ne mémoïsait donc rien. Il a été retiré : il ne servait à rien, et le Compiler mémoïse lui-même.
 
-Dans le recadrage, le dessin de l'aperçu était un `useCallback` appelé avant d'être déclaré. Il est devenu un effet qui lit des constantes, et l'arrivée de l'image le relance par un état modifié dans le rappel `onload`, ce qui est permis : seul le corps de l'effet ne doit pas modifier d'état.
+Dans le recadrage, le dessin de l’aperçu était un `useCallback` appelé avant d’être déclaré. Il est devenu un effet qui lit des constantes, et l’arrivée de l’image le relance par un état modifié dans le rappel `onload`, ce qui est permis : seul le corps de l’effet ne doit pas modifier d’état.
 
-Sur la carte des entités, le placement des atomes, coûteux, est désormais gardé dans un cache de module, indexé par graphe et par ensemble d'atomes : la simulation est déterministe, le même ensemble donne toujours la même carte.
+Sur la carte des entités, le placement des atomes, coûteux, est désormais gardé dans un cache de module, indexé par graphe et par ensemble d’atomes : la simulation est déterministe, le même ensemble donne toujours la même carte.
 
 ### Les bibliothèques : useWatch plutôt que watch
 
@@ -174,12 +174,12 @@ Les formulaires de galerie lisaient leurs champs avec `form.watch()` de react-ho
 />
 
 <Callout type="tip">
-Les six motifs disent la même chose : **un état ne doit pas être la copie d'une autre donnée**. Ce qui se calcule à partir des props (les valeurs qu'un composant reçoit de son parent), d'un résultat de requête ou d'une source extérieure se calcule au rendu. Un état garde seulement ce que rien d'autre ne sait : ce que l'utilisateur a tapé, ce qu'une requête a renvoyé.
+Les six motifs disent la même chose : **un état ne doit pas être la copie d’une autre donnée**. Ce qui se calcule à partir des props (les valeurs qu’un composant reçoit de son parent), d’un résultat de requête ou d’une source extérieure se calcule au rendu. Un état garde seulement ce que rien d’autre ne sait : ce que l’utilisateur a tapé, ce qu’une requête a renvoyé.
 </Callout>
 
 ## Un bouton dit son rôle
 
-Toutes les règles du lint ne viennent pas de React. Celle-ci vient du HTML : dans un `<form>`, un `<button>` **sans type** est un bouton d'envoi. Le constructeur de pages a ses propres boutons (ajouter un bloc, choisir une image) ; placé dans le formulaire d'un cours, chacun de ces boutons l'enverrait. Le projet active donc la règle `react/button-has-type`, fournie par la configuration de Next.js mais désactivée par défaut :
+Toutes les règles du lint ne viennent pas de React. Celle-ci vient du HTML : dans un `<form>`, un `<button>` **sans type** est un bouton d’envoi. Le constructeur de pages a ses propres boutons (ajouter un bloc, choisir une image) ; placé dans le formulaire d’un cours, chacun de ces boutons l’enverrait. Le projet active donc la règle `react/button-has-type`, fournie par la configuration de Next.js mais désactivée par défaut :
 
 <CodeExample
   language="js"
@@ -191,7 +191,7 @@ Toutes les règles du lint ne viennent pas de React. Celle-ci vient du HTML : da
   fullFileTitle="Voir le fichier complet"
 />
 
-Elle exige un type écrit sur chaque `<button>` : `type="button"` pour une action, `type="submit"` pour l'envoi. À son activation, elle a signalé vingt boutons sans type, répartis dans onze fichiers ; aucun ne se trouvait dans un formulaire, mais le premier déplacement l'aurait rendu fautif. Deux cas demandent une attention particulière :
+Elle exige un type écrit sur chaque `<button>` : `type="button"` pour une action, `type="submit"` pour l’envoi. À son activation, elle a signalé vingt boutons sans type, répartis dans onze fichiers ; aucun ne se trouvait dans un formulaire, mais le premier déplacement l’aurait rendu fautif. Deux cas demandent une attention particulière :
 
 <DocsTable columnsJson='["Cas", "Ce que voit la règle", "Réponse du projet"]' rowsJson='[["Un type apporté par un objet étalé ({...buttonProps})", "Rien : elle ne lit pas à travers un spread, et signale le bouton.", "Le hook des menus ne fournit plus de type ; le JSX l’écrit, une seule fois, là où la règle le voit."], ["Le composant Button de shadcn/ui", "Un <Comp> qui peut être un bouton ou, avec asChild, l’élément de son enfant (un lien).", "Un type par défaut, button, posé seulement quand le composant rend un vrai bouton. Le bouton d’envoi l’écrit : type=\"submit\"."]]' />
 
@@ -199,7 +199,7 @@ Elle exige un type écrit sur chaque `<button>` : `type="button"` pour une actio
 
 Une erreur du lint donne le fichier, la ligne, et le nom de la règle (`react-hooks/set-state-in-effect`). Le nom suffit pour retrouver la page de documentation de la règle, qui explique le motif attendu ; les règles du Compiler renvoient en plus à la page « You Might Not Need an Effect » de la documentation de React, la lecture la plus utile sur le sujet.
 
-Désactiver une règle sur une ligne (`// eslint-disable-next-line`) reste possible, mais c'est une exception qui se justifie dans un commentaire. Le projet en garde une, connue : les aperçus relancent leur requête quand le **média** change, pas à chaque modification du bloc, ce que la règle des dépendances d'effet ne peut pas deviner.
+Désactiver une règle sur une ligne (`// eslint-disable-next-line`) reste possible, mais c’est une exception qui se justifie dans un commentaire. Le projet en garde une, connue : les aperçus relancent leur requête quand le **média** change, pas à chaque modification du bloc, ce que la règle des dépendances d’effet ne peut pas deviner.
 
 ## Récapitulatif
 

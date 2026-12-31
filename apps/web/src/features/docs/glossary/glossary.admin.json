@@ -16,7 +16,7 @@
   "variantes": [
    "en attente"
   ],
-  "definition": "L'état d'un fichier qui vient d'entrer dans la bibliothèque : il n'apparaît sur aucune page publique tant qu'un administrateur ne l'a pas validé.",
+  "definition": "L’état d’un fichier qui vient d’entrer dans la bibliothèque : il n’apparaît sur aucune page publique tant qu’un administrateur ne l’a pas validé.",
   "definiEn": {
    "vers": "admin/valider-les-medias"
   }
@@ -30,7 +30,7 @@
    "validée",
    "validées"
   ],
-  "definition": "L'état d'un fichier qu'un administrateur a accepté : il peut être placé dans une page ou une galerie.",
+  "definition": "L’état d’un fichier qu’un administrateur a accepté : il peut être placé dans une page ou une galerie.",
   "definiEn": {
    "vers": "admin/valider-les-medias"
   }
@@ -41,7 +41,7 @@
   "variantes": [
    "mode sélection"
   ],
-  "definition": "Le mode de la bibliothèque, ouvert par un appui long sur un fichier, où l'on choisit plusieurs fichiers pour les traiter ensemble.",
+  "definition": "Le mode de la bibliothèque, ouvert par un appui long sur un fichier, où l’on choisit plusieurs fichiers pour les traiter ensemble.",
   "definiEn": {
    "vers": "admin/valider-les-medias",
    "section": "Valider"
@@ -65,7 +65,7 @@
   "variantes": [
    "corbeille"
   ],
-  "definition": "Le dossier où attendent les éléments retirés de la bibliothèque : on les y restaure, ou on les y supprime définitivement. Ils sont effacés d'eux-mêmes au bout de 90 jours (réglable).",
+  "definition": "Le dossier où attendent les éléments retirés de la bibliothèque : on les y restaure, ou on les y supprime définitivement. Ils sont effacés d’eux-mêmes au bout de 90 jours (réglable).",
   "definiEn": {
    "vers": "admin/la-corbeille"
   }
@@ -88,7 +88,7 @@
    "brouillon",
    "brouillons"
   ],
-  "definition": "Un contenu enregistré mais invisible des visiteurs tant que vous ne l'avez pas publié.",
+  "definition": "Un contenu enregistré mais invisible des visiteurs tant que vous ne l’avez pas publié.",
   "definiEn": {
    "vers": "admin/pages-editoriales"
   }
@@ -111,7 +111,7 @@
   "variantes": [
    "constructeur"
   ],
-  "definition": "L'outil qui compose le contenu des pages, des actualités, des disciplines, des stages et des évènements, bloc par bloc.",
+  "definition": "L’outil qui compose le contenu des pages, des actualités, des disciplines, des stages et des évènements, bloc par bloc.",
   "definiEn": {
    "vers": "admin/le-constructeur"
   }
@@ -123,7 +123,7 @@
    "bloc",
    "blocs"
   ],
-  "definition": "Un morceau d'un contenu du constructeur : un texte, une galerie, des documents… Les blocs s'affichent de haut en bas.",
+  "definition": "Un morceau d’un contenu du constructeur : un texte, une galerie, des documents… Les blocs s’affichent de haut en bas.",
   "definiEn": {
    "vers": "admin/le-constructeur",
    "section": "Les blocs"
@@ -135,7 +135,7 @@
   "variantes": [
    "flash info"
   ],
-  "definition": "Un message court qui défile dans le ruban, sous l'en-tête de toutes les pages publiques.",
+  "definition": "Un message court qui défile dans le ruban, sous l’en-tête de toutes les pages publiques.",
   "definiEn": {
    "vers": "admin/creer-un-flash-info"
   }
@@ -146,7 +146,7 @@
   "variantes": [
    "ruban"
   ],
-  "definition": "La bande sous l'en-tête des pages publiques où défilent les flash infos ; un clic l'ouvre en entier.",
+  "definition": "La bande sous l’en-tête des pages publiques où défilent les flash infos ; un clic l’ouvre en entier.",
   "definiEn": {
    "vers": "admin/creer-un-flash-info"
   }
@@ -158,7 +158,7 @@
    "slug",
    "slugs"
   ],
-  "definition": "La fin de l'adresse d'une page (`/disciplines/tai-chi`), remplie d'après le nom. Elle ne change pas quand on renomme, pour que les liens partagés restent valides.",
+  "definition": "La fin de l’adresse d’une page (`/disciplines/tai-chi`), remplie d’après le nom. Elle ne change pas quand on renomme, pour que les liens partagés restent valides.",
   "definiEn": {
    "vers": "admin/creer-une-discipline",
    "section": "Les étapes"
@@ -171,7 +171,7 @@
    "séance",
    "séances"
   ],
-  "definition": "Une date d'un stage ou d'un évènement, avec ses horaires. Sans séance à venir, il n'apparaît pas dans l'agenda.",
+  "definition": "Une date d’un stage ou d’un évènement, avec ses horaires. Sans séance à venir, il n’apparaît pas dans l’agenda.",
   "definiEn": {
    "vers": "admin/ajouter-des-seances"
   }
@@ -187,7 +187,7 @@
    "taguée",
    "tagués"
   ],
-  "definition": "L'indication qu'une personne apparaît sur une photo, posée à la main. Le site compare la photo à son droit à l'image.",
+  "definition": "L’indication qu’une personne apparaît sur une photo, posée à la main. Le site compare la photo à son droit à l’image.",
   "definiEn": {
    "vers": "admin/droit-a-l-image-des-photos"
   }
@@ -199,7 +199,7 @@
    "pastille",
    "pastilles"
   ],
-  "definition": "Le petit signe qui dit, pour un usage, ce que permet le droit à l'image : vert accord, rouge refus, orange pas de réponse, gris personne n'est tagué.",
+  "definition": "Le petit signe qui dit, pour un usage, ce que permet le droit à l’image : vert accord, rouge refus, orange pas de réponse, gris personne n’est tagué.",
   "definiEn": {
    "vers": "admin/droit-a-l-image-des-photos",
    "section": "Lire les pastilles"
@@ -207,12 +207,12 @@
  },
  {
   "id": "droit-a-l-image",
-  "terme": "droit à l'image",
+  "terme": "droit à l’image",
   "variantes": [
-   "droit à l'image",
-   "droits à l'image"
+   "droit à l’image",
+   "droits à l’image"
   ],
-  "definition": "L'accord de chaque membre, usage par usage, pour que le club diffuse des photos où il est reconnaissable ; prouvé par un formulaire signé.",
+  "definition": "L’accord de chaque membre, usage par usage, pour que le club diffuse des photos où il est reconnaissable ; prouvé par un formulaire signé.",
   "definiEn": {
    "vers": "admin/droit-a-l-image-des-photos"
   }
@@ -224,7 +224,7 @@
    "formulaire signé",
    "formulaires signés"
   ],
-  "definition": "Le récapitulatif PDF d'une autorisation de droit à l'image, validée en ligne par le membre majeur ou par le parent d'un mineur (ou, autrefois, un formulaire papier déposé). C'est lui qui prouve l'accord ; rien ne se dépose sur la fiche.",
+  "definition": "Le récapitulatif PDF d’une autorisation de droit à l’image, validée en ligne par le membre majeur ou par le parent d’un mineur (ou, autrefois, un formulaire papier déposé). C’est lui qui prouve l’accord ; rien ne se dépose sur la fiche.",
   "definiEn": {
    "vers": "admin/gerer-un-membre",
    "section": "Les formulaires"
@@ -236,7 +236,7 @@
   "variantes": [
    "parent référent"
   ],
-  "definition": "Pour un membre mineur, le parent qui autorise l'usage de son image ; ses coordonnées viennent du dossier d'inscription.",
+  "definition": "Pour un membre mineur, le parent qui autorise l’usage de son image ; ses coordonnées viennent du dossier d’inscription.",
   "definiEn": {
    "vers": "admin/droit-image-d-un-mineur"
   }
@@ -260,7 +260,7 @@
   "variantes": [
    "groupe Administrateurs"
   ],
-  "definition": "Le groupe dont l'appartenance fait d'un membre un administrateur. Il est la racine de tous les autres groupes.",
+  "definition": "Le groupe dont l’appartenance fait d’un membre un administrateur. Il est la racine de tous les autres groupes.",
   "definiEn": {
    "vers": "admin/creer-un-groupe"
   }
@@ -284,7 +284,7 @@
    "espace collaboratif",
    "espaces collaboratifs"
   ],
-  "definition": "Le dossier partagé d'un groupe, où chaque membre est éditeur (il dépose) ou lecteur (il consulte).",
+  "definition": "Le dossier partagé d’un groupe, où chaque membre est éditeur (il dépose) ou lecteur (il consulte).",
   "definiEn": {
    "vers": "admin/creer-un-groupe",
    "section": "Les étapes"
@@ -297,7 +297,7 @@
    "lecteur",
    "lecteurs"
   ],
-  "definition": "Dans un espace collaboratif, l'accès qui permet de consulter sans déposer.",
+  "definition": "Dans un espace collaboratif, l’accès qui permet de consulter sans déposer.",
   "definiEn": {
    "vers": "admin/gerer-un-groupe",
    "section": "Les membres"
@@ -310,7 +310,7 @@
    "éditeur",
    "éditeurs"
   ],
-  "definition": "Dans un espace collaboratif, l'accès qui permet de déposer des fichiers. Un compte est créé éditeur dans ses groupes.",
+  "definition": "Dans un espace collaboratif, l’accès qui permet de déposer des fichiers. Un compte est créé éditeur dans ses groupes.",
   "definiEn": {
    "vers": "admin/gerer-un-groupe",
    "section": "Les membres"
@@ -322,7 +322,7 @@
   "variantes": [
    "Ancien membre"
   ],
-  "definition": "Ce qui s'affiche à la place de l'auteur d'un commentaire ou d'une actualité dont le compte a été supprimé.",
+  "definition": "Ce qui s’affiche à la place de l’auteur d’un commentaire ou d’une actualité dont le compte a été supprimé.",
   "definiEn": {
    "vers": "admin/gerer-un-membre",
    "section": "Supprimer un compte"
@@ -336,7 +336,7 @@
    "registre des traitements",
    "registre des activités de traitement"
   ],
-  "definition": "Le document que le RGPD demande à l'association : ce qu'elle fait des données personnelles, pourquoi, combien de temps. Le site le génère.",
+  "definition": "Le document que le RGPD demande à l’association : ce qu’elle fait des données personnelles, pourquoi, combien de temps. Le site le génère.",
   "definiEn": {
    "vers": "admin/le-registre-rgpd"
   }
@@ -350,7 +350,7 @@
    "tutoriel",
    "tutoriels"
   ],
-  "definition": "Un guidage sur la vraie page du panneau de contrôle : seul l'élément de l'étape est actif, une bulle dit quoi faire.",
+  "definition": "Un guidage sur la vraie page du panneau de contrôle : seul l’élément de l’étape est actif, une bulle dit quoi faire.",
   "definiEn": {
    "vers": "admin/index"
   }
@@ -362,7 +362,7 @@
    "version",
    "versions"
   ],
-  "definition": "Un ancien contenu d'un fichier, gardé quand on le remplace par un fichier du même nom : les dix dernières, un an au plus.",
+  "definition": "Un ancien contenu d’un fichier, gardé quand on le remplace par un fichier du même nom : les dix dernières, un an au plus.",
   "definiEn": {
    "vers": "admin/les-versions-d-un-fichier"
   }
@@ -373,7 +373,7 @@
   "variantes": [
    "préavis"
   ],
-  "definition": "L'annonce, par la cloche, sept jours avant, des éléments que la corbeille va effacer définitivement.",
+  "definition": "L’annonce, par la cloche, sept jours avant, des éléments que la corbeille va effacer définitivement.",
   "definiEn": {
    "vers": "admin/la-corbeille",
    "section": "Combien de temps la corbeille garde"

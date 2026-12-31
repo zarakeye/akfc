@@ -24,10 +24,10 @@ stories:
   - title: Un membre lit ses documents
     actor: Membre connecté
     steps:
-      - label: Le menu signale ce qu'il n'a pas encore lu, par provenance
+      - label: Le menu signale ce qu’il n’a pas encore lu, par provenance
         call: memberDocument.unreadBreakdownForMe
         section: Ce qui est signalé, et à partir de quand
-      - label: La page « Documents » liste ceux qu'il peut ouvrir
+      - label: La page « Documents » liste ceux qu’il peut ouvrir
         call: memberDocument.listForMe
         section: Concerner, et pouvoir ouvrir
       - label: Il en ouvre un ; un accusé de lecture est créé
@@ -35,7 +35,7 @@ stories:
         section: Lu, non lu
       - label: Le fichier est servi par le site, à lui seul
         call: GET /api/media/member-document/[id]
-        section: Servir le fichier à ceux qui peuvent l'ouvrir
+        section: Servir le fichier à ceux qui peuvent l’ouvrir
 schema:
   migration: documents_des_membres
   adds:
@@ -53,7 +53,7 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** Le membre a son compte, son profil et son avatar, envoyé et vérifié par son propre circuit, hors de la bibliothèque.
 
-Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune s'ajoute au paquet qui l'importe :
+Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune s’ajoute au paquet qui l’importe :
 
 <Installer paquets="react-pdf" dans="web" />
 

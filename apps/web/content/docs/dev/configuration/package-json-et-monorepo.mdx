@@ -12,11 +12,11 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** Nous avons vu naître le dépôt, puis prendre sa forme réglage par réglage ; il est installé et vérifié par `pnpm check`. Cette partie reprend chaque fichier de configuration en détail.
 
-Cette partie passe en revue les fichiers de configuration du dépôt : ce qu'ils règlent, qui les lit, et ce qui casse quand on y touche. Elle commence par le plus central, le `package.json`, et par ce qu'il devient dans un **monorepo** : plusieurs paquets dans un seul dépôt Git.
+Cette partie passe en revue les fichiers de configuration du dépôt : ce qu’ils règlent, qui les lit, et ce qui casse quand on y touche. Elle commence par le plus central, le `package.json`, et par ce qu’il devient dans un **monorepo** : plusieurs paquets dans un seul dépôt Git.
 
 ## Un dépôt, cinq paquets
 
-pnpm sait qu'il gère plusieurs paquets parce qu'un fichier, à la racine, le lui dit :
+pnpm sait qu’il gère plusieurs paquets parce qu’un fichier, à la racine, le lui dit :
 
 ```yaml
 # pnpm-workspace.yaml (extrait)
@@ -25,7 +25,7 @@ packages:
   - packages/*
 ```
 
-Chaque dossier de `apps/` et de `packages/` qui contient un `package.json` est un **paquet** du workspace. `pnpm install`, lancé une fois à la racine, installe les dépendances de tous les paquets d'un coup, et relie chaque paquet à celles qu'il déclare.
+Chaque dossier de `apps/` et de `packages/` qui contient un `package.json` est un **paquet** du workspace. `pnpm install`, lancé une fois à la racine, installe les dépendances de tous les paquets d’un coup, et relie chaque paquet à celles qu’il déclare.
 
 <Arbre racine="akfc/" texte="
 package.json                        # la racine : les scripts, l'outillage, le client Prisma
@@ -37,11 +37,11 @@ packages/contracts/package.json     # @akfc/contracts : types et schémas Zod pa
 packages/finder-core/package.json   # @akfc/finder-core : le moteur du finder
 " />
 
-Le **nom** d'un paquet est celui de son `package.json`, pas celui de son dossier. C'est lui qu'utilise l'option `--filter` : `pnpm --filter web build` lance le script `build` du paquet `@akfc/web`. Un nom à portée (`@akfc/backend`) peut être désigné sans sa portée tant qu'il n'y a pas d'ambiguïté : `pnpm --filter backend typecheck`, que lance `pnpm check`, vise `@akfc/backend`.
+Le **nom** d’un paquet est celui de son `package.json`, pas celui de son dossier. C’est lui qu’utilise l’option `--filter` : `pnpm --filter web build` lance le script `build` du paquet `@akfc/web`. Un nom à portée (`@akfc/backend`) peut être désigné sans sa portée tant qu’il n’y a pas d’ambiguïté : `pnpm --filter backend typecheck`, que lance `pnpm check`, vise `@akfc/backend`.
 
-## Le package.json d'un paquet
+## Le package.json d’un paquet
 
-Le plus court des paquets qui contiennent du code montre tout ce qu'un paquet déclare :
+Le plus court des paquets qui contiennent du code montre tout ce qu’un paquet déclare :
 
 <CodeExample
   language="json"
@@ -56,9 +56,9 @@ Le plus court des paquets qui contiennent du code montre tout ce qu'un paquet d�
 
 <DocsTable columnsJson='["Champ", "Ce qu’il dit"]' rowsJson='[["name", "Le nom du paquet, utilisé par --filter et par les dépendances des autres paquets."], ["private: true", "Le paquet ne sera jamais publié sur le registre npm : pnpm refuse de le publier par erreur."], ["type: module", "Ses fichiers .js sont des modules ES (import / export), pas du CommonJS (require)."], ["imports", "Les raccourcis du paquet POUR LUI-MÊME : « #cart/usePickerCartStore.ts » désigne ./src/cart/usePickerCartStore.ts. Un « # » ne sort jamais du paquet."], ["exports", "Ce que les AUTRES paquets peuvent importer : « @akfc/finder-core/cart/usePickerCartStore.ts » désigne le même fichier."], ["dependencies", "Les paquets dont il a besoin ; ici un autre paquet du workspace, sans lequel « @akfc/contracts/… » ne se résoudrait pas."]]' />
 
-`"workspace:*"` est propre aux workspaces pnpm : la dépendance n'est pas téléchargée du registre, c'est le dossier `packages/contracts` lui-même, relié par un lien symbolique dans `node_modules/@akfc/contracts`. Une modification de `contracts` est donc visible immédiatement par les paquets qui en dépendent, sans publication ni réinstallation.
+`"workspace:*"` est propre aux workspaces pnpm : la dépendance n’est pas téléchargée du registre, c’est le dossier `packages/contracts` lui-même, relié par un lien symbolique dans `node_modules/@akfc/contracts`. Une modification de `contracts` est donc visible immédiatement par les paquets qui en dépendent, sans publication ni réinstallation.
 
-Les paquets ne sont **pas compilés** séparément : il n'y a pas de dossier `dist/`. Leurs fichiers TypeScript sont lus tels quels par Next.js et par `tsc`, comme s'ils faisaient partie de l'application. C'est ce qui permet de modifier le backend et de voir le changement au rechargement suivant.
+Les paquets ne sont **pas compilés** séparément : il n’y a pas de dossier `dist/`. Leurs fichiers TypeScript sont lus tels quels par Next.js et par `tsc`, comme s’ils faisaient partie de l’application. C’est ce qui permet de modifier le backend et de voir le changement au rechargement suivant.
 
 ## Les autres paquets, un par un
 
@@ -76,7 +76,7 @@ Les cinq `package.json` suivent le même modèle ; ce qui suit ne relève que le
   fullFileTitle="Voir le fichier complet"
 />
 
-Pas de champ `scripts` : `contracts` n'a pas de vérification à lui. Ses fichiers sont vérifiés par ceux qui les importent (le web et le backend les incluent dans leur `tsconfig`) <Cf vers="dev/configuration/typescript-et-tsconfig" section="Un fichier, deux configurations" />. Une seule dépendance, `zod`, puisque le paquet ne contient que des types et des schémas.
+Pas de champ `scripts` : `contracts` n’a pas de vérification à lui. Ses fichiers sont vérifiés par ceux qui les importent (le web et le backend les incluent dans leur `tsconfig`) <Cf vers="dev/configuration/typescript-et-tsconfig" section="Un fichier, deux configurations" />. Une seule dépendance, `zod`, puisque le paquet ne contient que des types et des schémas.
 
 ### packages/config
 
@@ -90,7 +90,7 @@ Pas de champ `scripts` : `contracts` n'a pas de vérification à lui. Ses fichie
   fullFileTitle="Voir le fichier complet"
 />
 
-Le seul paquet sans dossier `src` : ses fichiers sont à sa racine, d'où un `exports` vers `./*` plutôt que `./src/*`. Il n'importe rien et n'a donc ni `imports` ni dépendances : `@akfc/web` lit `@akfc/config/app.ts`, et c'est tout.
+Le seul paquet sans dossier `src` : ses fichiers sont à sa racine, d’où un `exports` vers `./*` plutôt que `./src/*`. Il n’importe rien et n’a donc ni `imports` ni dépendances : `@akfc/web` lit `@akfc/config/app.ts`, et c’est tout.
 
 ### packages/backend
 
@@ -104,7 +104,7 @@ Le seul paquet sans dossier `src` : ses fichiers sont à sa racine, d'où un `ex
   fullFileTitle="Voir le fichier complet"
 />
 
-Le backend déclare `next` parmi ses dépendances alors qu'il n'est pas une application Next.js : il lit les cookies et les en-têtes de la requête par `next/headers`. Ses autres dépendances disent ce qu'il fait : le stockage S3, les e-mails (`nodemailer`, et `imapflow` et `mailparser` pour les lire), les images (`sharp`), les PDF (`pdf-lib`), les jetons (`jsonwebtoken`), tRPC côté serveur.
+Le backend déclare `next` parmi ses dépendances alors qu’il n’est pas une application Next.js : il lit les cookies et les en-têtes de la requête par `next/headers`. Ses autres dépendances disent ce qu’il fait : le stockage S3, les e-mails (`nodemailer`, et `imapflow` et `mailparser` pour les lire), les images (`sharp`), les PDF (`pdf-lib`), les jetons (`jsonwebtoken`), tRPC côté serveur.
 
 ### apps/web
 
@@ -120,11 +120,11 @@ Le backend déclare `next` parmi ses dépendances alors qu'il n'est pas une appl
 
 Trois différences avec les paquets :
 
-- **pas d'`exports`** : aucun paquet n'importe l'application ; elle a seulement ses `imports` (`#…`) ;
-- **pas de `type` ni de `version`** : Next.js lit lui-même ses fichiers de configuration (`next.config.ts`, `eslint.config.mjs`, `postcss.config.mjs`), dont l'extension dit déjà le format ;
-- **ses propres scripts** : `next dev`, `next build --webpack`, `next start`, le lint et le typecheck de l'application. Le build passe par webpack et le développement par Turbopack ; la configuration de Next dit pourquoi <Cf vers="dev/configuration/next-config" section="Turbopack en développement, webpack au build" />.
+- **pas d’`exports`** : aucun paquet n’importe l’application ; elle a seulement ses `imports` (`#…`) ;
+- **pas de `type` ni de `version`** : Next.js lit lui-même ses fichiers de configuration (`next.config.ts`, `eslint.config.mjs`, `postcss.config.mjs`), dont l’extension dit déjà le format ;
+- **ses propres scripts** : `next dev`, `next build --webpack`, `next start`, le lint et le typecheck de l’application. Le build passe par webpack et le développement par Turbopack ; la configuration de Next dit pourquoi <Cf vers="dev/configuration/next-config" section="Turbopack en développement, webpack au build" />.
 
-Ses `devDependencies` sont ses outils de construction : Tailwind et son intégration PostCSS, Sass (pour les styles de l'éditeur de texte), le compilateur React, la configuration ESLint de Next.js.
+Ses `devDependencies` sont ses outils de construction : Tailwind et son intégration PostCSS, Sass (pour les styles de l’éditeur de texte), le compilateur React, la configuration ESLint de Next.js.
 
 ## Un seul mécanisme pour se joindre
 
@@ -132,25 +132,25 @@ Un import du projet a trois formes, et une seule règle pour chacune :
 
 <DocsTable columnsJson='["Forme", "Exemple", "Ce qu’elle désigne"]' rowsJson='[["« # » + chemin", "#features/docs/ui/Callout.tsx", "Un fichier du MÊME paquet, depuis son dossier src (champ imports de son package.json)."], ["« @akfc/ » + paquet + chemin", "@akfc/backend/prisma.ts", "Un fichier d’un AUTRE paquet du dépôt, depuis son src (champ exports du paquet visé, et dépendance workspace:* chez l’importeur)."], ["Un nom de paquet npm", "zod, @prisma/client", "Une bibliothèque installée dans node_modules."]]' />
 
-Le chemin nomme le fichier **avec son extension** (`.ts`, `.tsx`) : les champs `imports` et `exports` associent un motif à un chemin, sans deviner d'extension ni chercher un `index`. C'est exigeant, mais sans surprise : l'import dit exactement quel fichier il lit.
+Le chemin nomme le fichier **avec son extension** (`.ts`, `.tsx`) : les champs `imports` et `exports` associent un motif à un chemin, sans deviner d’extension ni chercher un `index`. C’est exigeant, mais sans surprise : l’import dit exactement quel fichier il lit.
 
-Ces deux champs sont un standard de Node, pas une option de TypeScript. TypeScript, Node, webpack (le build) et Turbopack (le serveur de développement) les lisent tous dans le même `package.json`, celui du paquet **qui contient le fichier importeur**. Il n'y a donc plus de liste d'alias à recopier d'un `tsconfig` à l'autre <Cf vers="dev/configuration/typescript-et-tsconfig" section="Pas d'alias : les imports des package.json" />.
+Ces deux champs sont un standard de Node, pas une option de TypeScript. TypeScript, Node, webpack (le build) et Turbopack (le serveur de développement) les lisent tous dans le même `package.json`, celui du paquet **qui contient le fichier importeur**. Il n’y a donc plus de liste d’alias à recopier d’un `tsconfig` à l’autre <Cf vers="dev/configuration/typescript-et-tsconfig" section="Pas d’alias : les imports des package.json" />.
 
 <Callout type="info">
-**Avant**, le projet avait trois mécanismes pour la même chose : une quinzaine d'alias de `tsconfig` (`@features/…`, `@backend/…`, `@/…`, dont deux pour le même dossier et deux qui portaient le nom de vrais paquets npm, `@trpc/…` et `@types/…`), quelques imports par nom de paquet (`@workspace/finder-core/cart`), et les dépendances `workspace:*`. Un script a réécrit les quelque 2 200 imports concernés vers les deux formes ci-dessus.
+**Avant**, le projet avait trois mécanismes pour la même chose : une quinzaine d’alias de `tsconfig` (`@features/…`, `@backend/…`, `@/…`, dont deux pour le même dossier et deux qui portaient le nom de vrais paquets npm, `@trpc/…` et `@types/…`), quelques imports par nom de paquet (`@workspace/finder-core/cart`), et les dépendances `workspace:*`. Un script a réécrit les quelque 2 200 imports concernés vers les deux formes ci-dessus.
 </Callout>
 
 ## Les dépendances : où elles sont déclarées
 
-La règle d'un monorepo : **chaque paquet déclare ce qu'il importe**. `zod` figure ainsi dans trois `package.json` (contracts, backend, web), `@trpc/server` dans deux, `react` dans celui du web seulement. pnpm n'installe pas trois copies : il en garde une dans son magasin et la relie là où elle est déclarée.
+La règle d’un monorepo : **chaque paquet déclare ce qu’il importe**. `zod` figure ainsi dans trois `package.json` (contracts, backend, web), `@trpc/server` dans deux, `react` dans celui du web seulement. pnpm n’installe pas trois copies : il en garde une dans son magasin et la relie là où elle est déclarée.
 
 <DocsTable columnsJson='["Où", "Ce qui y est déclaré"]' rowsJson='[["La racine", "L’outillage du dépôt (TypeScript, ESLint, Prisma, Playwright, les types @types/*) et ce qu’importent ses propres scripts : le client Prisma, généré là pour tout le dépôt, dotenv et bcryptjs (les données de démonstration)."], ["apps/web", "Tout ce que l’application importe (React, Next.js, tRPC côté client, Tiptap, MDX…) et ses outils de construction (Tailwind, Sass, le compilateur React)."], ["packages/backend", "Ce que l’API importe : tRPC côté serveur, le stockage S3, les e-mails, sharp, Zod… et next, dont il lit les en-têtes."], ["packages/contracts", "Zod."], ["packages/finder-core", "Zustand, et les contrats."]]' />
 
-Ce n'était pas le cas au départ : le `package.json` de la racine portait l'essentiel des dépendances, et le code les trouvait grâce à la résolution de Node, qui remonte de dossier en dossier jusqu'à la racine. Rien n'empêchait alors un paquet d'importer une bibliothèque qu'il ne déclarait pas, et 34 dépendances n'étaient plus importées par personne (Material UI, Emotion, bcrypt doublé de bcryptjs, des extensions Tiptap, le paquet `fs` du registre…). Un relevé des imports de chaque paquet a remis chaque dépendance à sa place, et retiré les autres.
+Ce n’était pas le cas au départ : le `package.json` de la racine portait l’essentiel des dépendances, et le code les trouvait grâce à la résolution de Node, qui remonte de dossier en dossier jusqu’à la racine. Rien n’empêchait alors un paquet d’importer une bibliothèque qu’il ne déclarait pas, et 34 dépendances n’étaient plus importées par personne (Material UI, Emotion, bcrypt doublé de bcryptjs, des extensions Tiptap, le paquet `fs` du registre…). Un relevé des imports de chaque paquet a remis chaque dépendance à sa place, et retiré les autres.
 
 ### dependencies et devDependencies
 
-`dependencies` liste ce dont le code a besoin pour tourner, `devDependencies` ce qui ne sert qu'à le développer (types, linters, outils de build). Pour une application privée comme celle-ci, la différence est surtout documentaire : l'image de production installe tout, puis Next.js ne garde dans son build que ce que le code utilise réellement.
+`dependencies` liste ce dont le code a besoin pour tourner, `devDependencies` ce qui ne sert qu’à le développer (types, linters, outils de build). Pour une application privée comme celle-ci, la différence est surtout documentaire : l’image de production installe tout, puis Next.js ne garde dans son build que ce que le code utilise réellement.
 
 ```dockerfile
 # Dockerfile (extrait)
@@ -161,17 +161,17 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
 
 ### Les versions et le fichier de verrouillage
 
-Dans un `package.json`, `"zod": "^4.1.12"` est une **plage** : toute version 4 à partir de 4.1.12. La version réellement installée est écrite, avec son hash, dans `pnpm-lock.yaml`, pour chaque paquet de l'arbre de dépendances. Ce fichier est versionné : tous les développeurs et le serveur installent exactement les mêmes versions.
+Dans un `package.json`, `"zod": "^4.1.12"` est une **plage** : toute version 4 à partir de 4.1.12. La version réellement installée est écrite, avec son hash, dans `pnpm-lock.yaml`, pour chaque paquet de l’arbre de dépendances. Ce fichier est versionné : tous les développeurs et le serveur installent exactement les mêmes versions.
 
-`pnpm install` met le fichier de verrouillage à jour si un `package.json` a changé. `pnpm install --frozen-lockfile`, utilisé par le `Dockerfile`, refuse au contraire de le modifier et échoue si le fichier ne correspond plus aux `package.json` : la production n'installe jamais une version qui n'a pas été vue en développement.
+`pnpm install` met le fichier de verrouillage à jour si un `package.json` a changé. `pnpm install --frozen-lockfile`, utilisé par le `Dockerfile`, refuse au contraire de le modifier et échoue si le fichier ne correspond plus aux `package.json` : la production n’installe jamais une version qui n’a pas été vue en développement.
 
 <Callout type="warning">
-Ajouter une dépendance se fait avec `pnpm --filter <paquet> add <dépendance>` dans le paquet qui l'importe (ou `pnpm add -w <dépendance>` pour l'outillage de la racine), qui met à jour le `package.json` **et** le fichier de verrouillage. Chaque chapitre de cette documentation donne la commande de chaque dépendance au moment où elle sert pour la première fois. Modifier le `package.json` à la main sans relancer `pnpm install` laisse les deux en désaccord, et la construction de l'image échoue.
+Ajouter une dépendance se fait avec `pnpm --filter <paquet> add <dépendance>` dans le paquet qui l’importe (ou `pnpm add -w <dépendance>` pour l’outillage de la racine), qui met à jour le `package.json` **et** le fichier de verrouillage. Chaque chapitre de cette documentation donne la commande de chaque dépendance au moment où elle sert pour la première fois. Modifier le `package.json` à la main sans relancer `pnpm install` laisse les deux en désaccord, et la construction de l’image échoue.
 </Callout>
 
 ### Forcer une version : overrides
 
-Deux bibliothèques peuvent demander deux versions différentes d'une même dépendance. Pour l'éditeur de texte, deux copies de `@tiptap/pm` dans l'arbre cassaient l'éditeur : chacune croyait être la seule. Le réglage `overrides` impose une version unique à tout l'arbre :
+Deux bibliothèques peuvent demander deux versions différentes d’une même dépendance. Pour l’éditeur de texte, deux copies de `@tiptap/pm` dans l’arbre cassaient l’éditeur : chacune croyait être la seule. Le réglage `overrides` impose une version unique à tout l’arbre :
 
 ```yaml
 # pnpm-workspace.yaml (extrait)
@@ -180,11 +180,11 @@ overrides:
   '@tiptap/core': 3.34.0
 ```
 
-Jusqu'à pnpm 10, ces réglages vivaient dans le champ `pnpm` du `package.json`. Depuis la version 11, ce champ n'est plus lu : tout est dans `pnpm-workspace.yaml`.
+Jusqu’à pnpm 10, ces réglages vivaient dans le champ `pnpm` du `package.json`. Depuis la version 11, ce champ n’est plus lu : tout est dans `pnpm-workspace.yaml`.
 
-### Se protéger d'un paquet piégé
+### Se protéger d’un paquet piégé
 
-Installer un paquet, c'est faire entrer le code de quelqu'un d'autre. Deux réglages du même fichier limitent le risque :
+Installer un paquet, c’est faire entrer le code de quelqu’un d’autre. Deux réglages du même fichier limitent le risque :
 
 ```yaml
 # pnpm-workspace.yaml (extrait)
@@ -195,8 +195,8 @@ minimumReleaseAgeExclude:
   - '@zarakeye/*'
 ```
 
-- **`allowBuilds`** : certaines dépendances veulent lancer un script à leur installation, donc exécuter du code sur la machine. pnpm exige une réponse pour chacune, et l'installation échoue tant qu'il en manque une. Ici, toutes sont à `false` : le projet fonctionne sans. À l'ajout d'une dépendance qui en réclame un, `pnpm approve-builds` pose la question.
-- **L'âge minimum** : pnpm n'installe pas une version publiée depuis moins d'un jour, le temps qu'une version piégée soit repérée et retirée. `minimumReleaseAgeExclude` en dispense nos propres bibliothèques, comme `@zarakeye/react-table`.
+- **`allowBuilds`** : certaines dépendances veulent lancer un script à leur installation, donc exécuter du code sur la machine. pnpm exige une réponse pour chacune, et l’installation échoue tant qu’il en manque une. Ici, toutes sont à `false` : le projet fonctionne sans. À l’ajout d’une dépendance qui en réclame un, `pnpm approve-builds` pose la question.
+- **L’âge minimum** : pnpm n’installe pas une version publiée depuis moins d’un jour, le temps qu’une version piégée soit repérée et retirée. `minimumReleaseAgeExclude` en dispense nos propres bibliothèques, comme `@zarakeye/react-table`.
 
 ### Le package.json de la racine et ses scripts
 
@@ -210,13 +210,13 @@ minimumReleaseAgeExclude:
   fullFileTitle="Voir le fichier complet"
 />
 
-La racine n'est pas un paquet comme les autres : elle n'a ni `imports` ni `exports`, aucun code ne l'importe. Elle porte ce qui vaut pour tout le dépôt : `packageManager` (la version de pnpm, lue par corepack), l'outillage, et surtout les **scripts**.
+La racine n’est pas un paquet comme les autres : elle n’a ni `imports` ni `exports`, aucun code ne l’importe. Elle porte ce qui vaut pour tout le dépôt : `packageManager` (la version de pnpm, lue par corepack), l’outillage, et surtout les **scripts**.
 
-Le champ `scripts` donne un nom court aux commandes du projet. `pnpm dev` lance le script `dev` du `package.json` du dossier courant. Voici les seize scripts de la racine, dans l'ordre du fichier :
+Le champ `scripts` donne un nom court aux commandes du projet. `pnpm dev` lance le script `dev` du `package.json` du dossier courant. Voici les seize scripts de la racine, dans l’ordre du fichier :
 
 <DocsTable columnsJson='["Script", "Ce qu’il lance", "Quand s’en servir"]' rowsJson='[["dev", "pnpm --filter web dev : le script dev de @akfc/web, donc next dev (Turbopack).", "Pour développer."], ["clean", "Efface apps/web/.next, apps/web/.next-e2e et node_modules/.cache.", "Quand le serveur de développement montre un état périmé."], ["dev:clean", "pnpm clean, puis pnpm dev.", "Idem, en une commande."], ["dev:infra", "docker compose -f docker-compose.dev.yml up -d --wait --remove-orphans : la base, le stockage et la boîte mail, en arrière-plan, en attendant qu’ils soient prêts.", "Au début d’une séance de travail (partie Docker)."], ["dev:infra:stop", "docker compose … stop : arrête les services sans effacer leurs données.", "En fin de séance."], ["db:migrate", "prisma migrate deploy : applique les migrations pas encore passées.", "Après un pull qui apporte une migration."], ["db:seed:dev", "Vérifie que .env vise bien la base locale (db-target.mjs), puis remplit la base de démonstration.", "Une fois, après la première migration."], ["build", "pnpm --filter web build : next build --webpack.", "Pour vérifier un build de production en local."], ["start", "pnpm --filter web start : next start, sur le build.", "Après build."], ["typecheck", "tsc sur le web, sur le backend, puis sur le tsconfig.json de la racine (Prisma, Playwright, e2e).", "Lancé par check."], ["lint", "ESLint sur le web, puis sur les paquets, e2e et playwright.config.ts, sans aucun avertissement toléré.", "Lancé par check."], ["postinstall", "pnpm prisma generate. Nom réservé : pnpm le lance de lui-même à la fin de chaque installation.", "Jamais à la main."], ["e2e", "Prépare la base et le stockage des tests (e2e/prepare.mjs), puis lance Playwright.", "Voir la carte des vérifications (partie Démarrer)."], ["e2e:report", "Ouvre le rapport du dernier lancement de Playwright.", "Après un échec."], ["e2e:demo", "Les parcours guidés de la démo (e2e/demo/run.mjs), deux fois chacun, à 1440, 1280 et 1024 px, sur une base neuve à chaque largeur. Hors de pnpm e2e et de la CI : plusieurs minutes par largeur.", "Avant de pousser un changement qui touche un parcours, le panneau de la démo ou une page qu’un parcours traverse."], ["docs:procedures", "Régénère la carte des procédures de cette documentation.", "Quand check signale qu’elle a changé."], ["check", "Les gardes maison, puis clean, typecheck et lint.", "Avant chaque commit."]]' />
 
-Les scripts `dev`, `build` et `start` délèguent au paquet `@akfc/web`, qui a les siens (ci-dessus). Deux noms seulement sont réservés : `postinstall` et `preinstall`, que pnpm lance de lui-même autour d'une installation. Les autres ne s'exécutent que lorsqu'on les appelle.
+Les scripts `dev`, `build` et `start` délèguent au paquet `@akfc/web`, qui a les siens (ci-dessus). Deux noms seulement sont réservés : `postinstall` et `preinstall`, que pnpm lance de lui-même autour d’une installation. Les autres ne s’exécutent que lorsqu’on les appelle.
 
 ## Récapitulatif
 
@@ -227,5 +227,5 @@ Les scripts `dev`, `build` et `start` délèguent au paquet `@akfc/web`, qui a l
 Chaque paquet a son `package.json`, et aussi son `tsconfig`. Qui vérifie quoi, avec quelles options, et que se passe-t-il quand un fichier du backend est lu par la configuration du web ?
 
 <Callout type="tip">
-**Chapitre suivant : TypeScript et ses tsconfig.** La configuration commune, l'héritage, des imports résolus par les package.json, et un fichier compilé par deux configurations à la fois.
+**Chapitre suivant : TypeScript et ses tsconfig.** La configuration commune, l’héritage, des imports résolus par les package.json, et un fichier compilé par deux configurations à la fois.
 </Callout>

@@ -21,7 +21,7 @@ stories:
         call: ticket.submit
         section: Déposer une demande
   - title: Le club traite une demande
-    actor: Membre d'un groupe qui traite la catégorie
+    actor: Membre d’un groupe qui traite la catégorie
     steps:
       - label: La demande apparaît dans la boîte des demandes
         call: ticket.inbox
@@ -34,7 +34,7 @@ stories:
         section: "Le délai : fixé une fois pour toutes"
       - label: La personne qui reprend répond depuis le site
         call: ticket.reply
-        section: "Répondre : l'e-mail d'abord"
+        section: "Répondre : l’e-mail d’abord"
       - label: La demande est close
         call: ticket.close
         section: Le modèle
@@ -67,24 +67,24 @@ import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
 > **Précédemment.** Les membres reçoivent les documents du club et partagent leurs fichiers dans les espaces de leurs groupes, avec des droits qui descendent l’arbre des groupes et se lisent dans le chemin de chaque fichier.
 
-Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune s'ajoute au paquet qui l'importe :
+Ce chapitre utilise pour la première fois les dépendances suivantes ; chacune s’ajoute au paquet qui l’importe :
 
 <Installer paquets="imapflow mailparser" dans="backend" />
 <Installer paquets="@types/mailparser" dans="racine" dev />
 
-Un membre a parfois besoin de s'adresser au club : poser une question, signaler un problème sur le site, demander une attestation. Le club a fixé quatre exigences : **un message, un numéro, un responsable, un délai**. Chaque demande est numérotée, quelqu'un en est responsable, et le club s'engage sur un délai de première réponse. Sans que l'adresse personnelle de personne ne circule, ni celle du membre, ni celle de qui lui répond.
+Un membre a parfois besoin de s’adresser au club : poser une question, signaler un problème sur le site, demander une attestation. Le club a fixé quatre exigences : **un message, un numéro, un responsable, un délai**. Chaque demande est numérotée, quelqu’un en est responsable, et le club s’engage sur un délai de première réponse. Sans que l’adresse personnelle de personne ne circule, ni celle du membre, ni celle de qui lui répond.
 
 ## Les parcours du chapitre
 
-Quatre cas d'utilisation traversent ce chapitre. Chaque onglet en déroule les étapes et ce qu'elles écrivent en base, relevé dans le code ; chaque étape mène à son explication plus bas, ou à la carte des entités, rejouée à cette étape.
+Quatre cas d’utilisation traversent ce chapitre. Chaque onglet en déroule les étapes et ce qu’elles écrivent en base, relevé dans le code ; chaque étape mène à son explication plus bas, ou à la carte des entités, rejouée à cette étape.
 
 <Parcours />
 
 ## Le modèle
 
-Une demande (`Ticket`) appartient à une **catégorie** (`TicketCategory`). La catégorie désigne le **groupe** dont les membres traitent ses demandes, et l'**adresse du club** à laquelle elle se rattache. Deux catégories sont créées au démarrage si elles n'existent pas : « Gestion du club », traitée par le groupe Administrateurs (`admin@akfc.fr`), et « Support du site », traitée par le groupe Support (`support@akfc.fr`).
+Une demande (`Ticket`) appartient à une **catégorie** (`TicketCategory`). La catégorie désigne le **groupe** dont les membres traitent ses demandes, et l’**adresse du club** à laquelle elle se rattache. Deux catégories sont créées au démarrage si elles n’existent pas : « Gestion du club », traitée par le groupe Administrateurs (`admin@akfc.fr`), et « Support du site », traitée par le groupe Support (`support@akfc.fr`).
 
-Chaque demande porte un numéro tiré d'une séquence de la base (`number Int @unique @default(autoincrement())`), jamais modifié, et affiché sous une forme lisible :
+Chaque demande porte un numéro tiré d’une séquence de la base (`number Int @unique @default(autoincrement())`), jamais modifié, et affiché sous une forme lisible :
 
 ```ts
 // packages/backend/src/modules/tickets/ticketRef.ts (extrait)
@@ -93,9 +93,9 @@ export function formatTicketRef(number: number): string {
 }
 ```
 
-La demande n° 42 devient **AKFC-0042**. Cette référence figure dans l'objet de chaque e-mail (`[AKFC-0042] …`) : c'est elle qui permet de rattacher une réponse à sa demande.
+La demande n° 42 devient **AKFC-0042**. Cette référence figure dans l’objet de chaque e-mail (`[AKFC-0042] …`) : c’est elle qui permet de rattacher une réponse à sa demande.
 
-Une demande contient ses **messages** (`TicketMessage`), entrants (`IN`, du demandeur) ou sortants (`OUT`, du club), et son **historique** (`TicketEvent`) : création, prise en charge, transfert, messages, clôture, réouverture. Chaque écriture se fait dans une transaction avec son évènement : l'historique ne peut pas manquer une étape.
+Une demande contient ses **messages** (`TicketMessage`), entrants (`IN`, du demandeur) ou sortants (`OUT`, du club), et son **historique** (`TicketEvent`) : création, prise en charge, transfert, messages, clôture, réouverture. Chaque écriture se fait dans une transaction avec son évènement : l’historique ne peut pas manquer une étape.
 
 <DocsTable columnsJson='["Statut","Signification","La balle est chez…"]' rowsJson='[["WAITING","Personne ne s’en occupe encore.","le club"],["IN_PROGRESS","Un responsable s’en occupe.","le club"],["ANSWERED","Le club a répondu.","le demandeur"],["CLOSED","Terminée. Un nouveau message du demandeur la rouvre.","personne"]]' />
 
@@ -111,7 +111,7 @@ Le demandeur est un membre (`requester`), mais son adresse et son nom sont recop
 
 ## Le délai : fixé une fois pour toutes
 
-L'échéance (`dueAt`) est celle de la **première réponse**. Elle est calculée à la création, à partir du délai réglé par les administrateurs (`SiteSettings.ticketResponseDays`, né avec ce chapitre) (sept jours par défaut), et elle n'est **jamais repoussée** : ni par une prise en charge, ni par un transfert.
+L’échéance (`dueAt`) est celle de la **première réponse**. Elle est calculée à la création, à partir du délai réglé par les administrateurs (`SiteSettings.ticketResponseDays`, né avec ce chapitre) (sept jours par défaut), et elle n’est **jamais repoussée** : ni par une prise en charge, ni par un transfert.
 
 ```ts
 // packages/backend/src/modules/tickets/tickets.service.ts (extrait)
@@ -131,9 +131,9 @@ Le délai est une promesse faite au demandeur, pas un compteur interne : se pass
 
 ## Déposer une demande
 
-Le formulaire est réservé aux **membres connectés**. Un visiteur trouve sur la page « Nous contacter » l'adresse du club.
+Le formulaire est réservé aux **membres connectés**. Un visiteur trouve sur la page « Nous contacter » l’adresse du club.
 
-Le formulaire suit le modèle hybride de la partie « Formulaires » <Cf vers="dev/formulaires/le-modele-hybride-face-au-reel" /> : React Hook Form signale les champs manquants avec le schéma partagé `submitTicketSchema`, `useActionState` suit l'envoi, et une server action reçoit le formulaire. Elle ne contient pas la logique : elle valide, prend l'identité du demandeur dans la session, jamais dans le formulaire, puis appelle le service `submitTicket`, le même que la procédure tRPC `ticket.submit` (gardée pour les tests et la future application mobile). Le service porte deux protections contre les abus :
+Le formulaire suit le modèle hybride de la partie « Formulaires » <Cf vers="dev/formulaires/le-modele-hybride-face-au-reel" /> : React Hook Form signale les champs manquants avec le schéma partagé `submitTicketSchema`, `useActionState` suit l’envoi, et une server action reçoit le formulaire. Elle ne contient pas la logique : elle valide, prend l’identité du demandeur dans la session, jamais dans le formulaire, puis appelle le service `submitTicket`, le même que la procédure tRPC `ticket.submit` (gardée pour les tests et la future application mobile). Le service porte deux protections contre les abus :
 
 <CodeExample
   language="ts"
@@ -146,10 +146,10 @@ Le formulaire suit le modèle hybride de la partie « Formulaires » <Cf vers="d
   fullFileTitle="Voir le fichier complet"
 />
 
-- Un **champ piège** (`website`), invisible pour un humain : un robot qui remplit tous les champs le remplit aussi. Il reçoit une réponse normale, et rien n'est créé, ce qui ne lui apprend pas qu'il a été repéré.
+- Un **champ piège** (`website`), invisible pour un humain : un robot qui remplit tous les champs le remplit aussi. Il reçoit une réponse normale, et rien n’est créé, ce qui ne lui apprend pas qu’il a été repéré.
 - Une **limite de fréquence** : cinq demandes par heure au plus, par adresse IP et par adresse e-mail.
 
-La demande est créée avec son premier message et son évènement de création, dans une même transaction. Deux e-mails partent ensuite : un **accusé de réception** au demandeur, avec la référence et l'échéance, et un **avis** à l'adresse de la catégorie. Un échec d'envoi est journalisé sans annuler la demande, qui existe et apparaîtra dans le récapitulatif.
+La demande est créée avec son premier message et son évènement de création, dans une même transaction. Deux e-mails partent ensuite : un **accusé de réception** au demandeur, avec la référence et l’échéance, et un **avis** à l’adresse de la catégorie. Un échec d’envoi est journalisé sans annuler la demande, qui existe et apparaîtra dans le récapitulatif.
 
 ## Qui traite une demande
 
@@ -167,13 +167,13 @@ export async function canHandleCategory(db: Db, userId: string, categoryId: stri
 }
 ```
 
-Contrairement aux espaces collaboratifs, l'appartenance n'est pas héritée de la hiérarchie : être membre d'un groupe parent ne donne pas à traiter les demandes de ses sous-groupes. Traiter une demande, c'est répondre au nom du club ; ce rôle se confie nommément.
+Contrairement aux espaces collaboratifs, l’appartenance n’est pas héritée de la hiérarchie : être membre d’un groupe parent ne donne pas à traiter les demandes de ses sous-groupes. Traiter une demande, c’est répondre au nom du club ; ce rôle se confie nommément.
 
 Toutes les opérations passent par cette vérification : prendre en charge, transférer, répondre, clore, rouvrir. Un **transfert** exige une note pour la personne qui reprend, et cette personne doit elle-même pouvoir traiter la catégorie. Un membre qui traite les demandes voit le nom du demandeur, mais pas son adresse : seuls les administrateurs la voient <Cf vers="dev/front/frontiere-serveur-client" />.
 
-## Répondre : l'e-mail d'abord
+## Répondre : l’e-mail d’abord
 
-La réponse est écrite dans le panneau de contrôle et part par e-mail au demandeur, depuis l'adresse d'envoi du site. Le formulaire de réponse suit le modèle hybride ; sa server action et la procédure `ticket.reply` appellent le même service, `answerTicket`. Le transfert fait de même avec `transferTicket`. L'ordre des opérations est délibéré :
+La réponse est écrite dans le panneau de contrôle et part par e-mail au demandeur, depuis l’adresse d’envoi du site. Le formulaire de réponse suit le modèle hybride ; sa server action et la procédure `ticket.reply` appellent le même service, `answerTicket`. Le transfert fait de même avec `transferTicket`. L’ordre des opérations est délibéré :
 
 ```ts
 // packages/backend/src/modules/tickets/answerTicket.service.ts (extrait)
@@ -198,11 +198,11 @@ try {
 const res = await replyToTicket(db, t.id, userId, text, messageId);
 ```
 
-L'e-mail part **avant** l'enregistrement. S'il échoue, rien n'est enregistré, et celui qui répond le sait aussitôt. L'ordre inverse produirait une demande marquée « répondue » alors que le demandeur n'a rien reçu. Le `Message-ID` de l'e-mail envoyé est gardé avec le message : la réponse du demandeur le citera.
+L’e-mail part **avant** l’enregistrement. S’il échoue, rien n’est enregistré, et celui qui répond le sait aussitôt. L’ordre inverse produirait une demande marquée « répondue » alors que le demandeur n’a rien reçu. Le `Message-ID` de l’e-mail envoyé est gardé avec le message : la réponse du demandeur le citera.
 
 ### La signature : une identité et une qualité
 
-Qui répond le fait au nom du club, pas à titre personnel. La signature dit donc deux choses : **qui** répond, par son pseudo s'il en a un, et **à quel titre**, par le groupe en vertu duquel il a eu connaissance de la demande. Elle ne contient jamais l'adresse e-mail, ni le nom civil :
+Qui répond le fait au nom du club, pas à titre personnel. La signature dit donc deux choses : **qui** répond, par son pseudo s’il en a un, et **à quel titre**, par le groupe en vertu duquel il a eu connaissance de la demande. Elle ne contient jamais l’adresse e-mail, ni le nom civil :
 
 ```ts
 // packages/backend/src/modules/tickets/tickets.service.ts (extrait)
@@ -222,11 +222,11 @@ const pseudo = user.pseudo?.trim();
 return pseudo ? `${pseudo} — ${quality}` : quality;
 ```
 
-La qualité suit la même règle que `canHandleCategory` : le groupe de la catégorie si la personne en est membre directe, sinon le groupe des administrateurs. Un membre du groupe Support signe « Tom — Support », ou « Support » s'il n'a pas de pseudo ; un administrateur qui répond hors de ses groupes signe au nom des Administrateurs. La même signature figure dans l'e-mail et dans le message enregistré (`authorName`), donc aussi dans l'export des données du demandeur.
+La qualité suit la même règle que `canHandleCategory` : le groupe de la catégorie si la personne en est membre directe, sinon le groupe des administrateurs. Un membre du groupe Support signe « Tom — Support », ou « Support » s’il n’a pas de pseudo ; un administrateur qui répond hors de ses groupes signe au nom des Administrateurs. La même signature figure dans l’e-mail et dans le message enregistré (`authorName`), donc aussi dans l’export des données du demandeur.
 
 ## Les réponses par e-mail
 
-Le demandeur répond simplement à l'e-mail reçu. Quand la relève est configurée (`TICKET_IMAP_HOST`), l'adresse de réponse des e-mails de demande est celle de la boîte d'envoi du site, `noreply@`, que le site relit toutes les deux minutes par IMAP ; sans relève, c'est l'adresse de la catégorie. Chaque message relevé est rattaché à sa demande en deux temps :
+Le demandeur répond simplement à l’e-mail reçu. Quand la relève est configurée (`TICKET_IMAP_HOST`), l’adresse de réponse des e-mails de demande est celle de la boîte d’envoi du site, `noreply@`, que le site relit toutes les deux minutes par IMAP ; sans relève, c’est l’adresse de la catégorie. Chaque message relevé est rattaché à sa demande en deux temps :
 
 ```ts
 // packages/backend/src/modules/tickets/inboundEmail.ts (extrait)
@@ -244,21 +244,21 @@ if (number === null) return { kind: "not-ticket" };
 if (mail.autoReply) return { kind: "review", reason: "auto-reply", number };
 ```
 
-D'abord par les en-têtes de réponse (`In-Reply-To`, `References`), qui citent le `Message-ID` d'un message du club. À défaut, par la référence `[AKFC-0042]` de l'objet. Puis trois contrôles avant d'ajouter le message :
+D’abord par les en-têtes de réponse (`In-Reply-To`, `References`), qui citent le `Message-ID` d’un message du club. À défaut, par la référence `[AKFC-0042]` de l’objet. Puis trois contrôles avant d’ajouter le message :
 
-- **l'expéditeur doit être le demandeur** : un message d'une autre adresse qui cite la référence n'est pas ajouté à la demande ;
+- **l’expéditeur doit être le demandeur** : un message d’une autre adresse qui cite la référence n’est pas ajouté à la demande ;
 - **les réponses automatiques et les avis de non-remise** ne sont jamais ajoutés ;
-- **un même `Message-ID` n'est importé qu'une fois** : la colonne est unique, et une relève rejouée ne crée pas de doublon.
+- **un même `Message-ID` n’est importé qu’une fois** : la colonne est unique, et une relève rejouée ne crée pas de doublon.
 
-Ce qui ne passe pas ces contrôles est rangé dans un dossier « à vérifier » de la boîte, pour un humain. Le texte cité de l'e-mail précédent (« Le … a écrit : », lignes en `>`) est retiré, pour ne garder que la réponse. Un message du demandeur sur une demande close la rouvre.
+Ce qui ne passe pas ces contrôles est rangé dans un dossier « à vérifier » de la boîte, pour un humain. Le texte cité de l’e-mail précédent (« Le … a écrit : », lignes en `>`) est retiré, pour ne garder que la réponse. Un message du demandeur sur une demande close la rouvre.
 
 <Callout type="info">
-Le club répond depuis le site, le demandeur répond depuis sa messagerie : aucun des deux ne voit l'adresse personnelle de l'autre. Les e-mails partent de `noreply@`, et les réponses y reviennent.
+Le club répond depuis le site, le demandeur répond depuis sa messagerie : aucun des deux ne voit l’adresse personnelle de l’autre. Les e-mails partent de `noreply@`, et les réponses y reviennent.
 </Callout>
 
 ## Le récapitulatif quotidien
 
-Chaque matin à 8 heures (heure de Paris, réglable par `TICKET_RECAP_HOUR`), chaque adresse de catégorie reçoit un récapitulatif. En tête, les demandes **en retard** et celles dont l'échéance tombe dans les 48 heures. Puis les autres demandes qui attendent le club. Les demandes « répondues », où la balle est chez le demandeur, ne sont que comptées. Quand le club n'a rien à faire, aucun e-mail ne part.
+Chaque matin à 8 heures (heure de Paris, réglable par `TICKET_RECAP_HOUR`), chaque adresse de catégorie reçoit un récapitulatif. En tête, les demandes **en retard** et celles dont l’échéance tombe dans les 48 heures. Puis les autres demandes qui attendent le club. Les demandes « répondues », où la balle est chez le demandeur, ne sont que comptées. Quand le club n’a rien à faire, aucun e-mail ne part.
 
 Le récapitulatif va aux adresses du club (`admin@`, `support@`), jamais aux boîtes personnelles : il sert aussi de relance, sans multiplier les e-mails dans les boîtes de chacun.
 
@@ -268,8 +268,8 @@ Le récapitulatif va aux adresses du club (`admin@`, `support@`), jamais aux bo�
 
 ## À suivre
 
-Les membres reçoivent les documents du club, partagent leurs fichiers et s'adressent au club par des demandes suivies. Tout cela repose sur des données personnelles : comptes, adresses, photos, échanges. Les pages légales disent ce que le site en fait ; il doit maintenant le faire : garder chaque donnée le temps annoncé, permettre à chacun de récupérer les siennes, et respecter ce que chacun accepte de son image.
+Les membres reçoivent les documents du club, partagent leurs fichiers et s’adressent au club par des demandes suivies. Tout cela repose sur des données personnelles : comptes, adresses, photos, échanges. Les pages légales disent ce que le site en fait ; il doit maintenant le faire : garder chaque donnée le temps annoncé, permettre à chacun de récupérer les siennes, et respecter ce que chacun accepte de son image.
 
 <Callout type="tip">
-**Partie suivante : les données et l’image des membres.** Les durées de conservation appliquées par une purge, l'export des données d'un membre, le droit à l'image, le consentement en ligne et les tags de personnes.
+**Partie suivante : les données et l’image des membres.** Les durées de conservation appliquées par une purge, l’export des données d’un membre, le droit à l’image, le consentement en ligne et les tags de personnes.
 </Callout>

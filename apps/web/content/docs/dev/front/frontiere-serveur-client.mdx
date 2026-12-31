@@ -1,6 +1,6 @@
 ---
 title: "La frontière serveur / client"
-description: "Ce que « use client » change réellement, ce qui peut passer d'un composant serveur à un composant client et sous quelle forme, comment les deux s'imbriquent, et comment le projet s'assure qu'aucune donnée sensible ne traverse."
+description: "Ce que « use client » change réellement, ce qui peut passer d’un composant serveur à un composant client et sous quelle forme, comment les deux s’imbriquent, et comment le projet s’assure qu’aucune donnée sensible ne traverse."
 section: "Fondations front"
 order: 2
 prerequis:
@@ -10,21 +10,21 @@ prerequis:
 import { Callout } from "#features/docs/ui/Callout.tsx"
 import DocsTable from "#features/docs/ui/DocsTable.tsx"
 
-> **Précédemment.** Le proxy ne vérifie pas les rôles parce qu'il n'a pas accès à la base. La vérification des rôles vit au-dessus du panneau de contrôle parce que celui-ci est un composant client. Le header lit une session fournie par le serveur parce que le store client y est vide. Trois décisions, une même frontière.
+> **Précédemment.** Le proxy ne vérifie pas les rôles parce qu’il n’a pas accès à la base. La vérification des rôles vit au-dessus du panneau de contrôle parce que celui-ci est un composant client. Le header lit une session fournie par le serveur parce que le store client y est vide. Trois décisions, une même frontière.
 
 ## Deux mondes dans le même dépôt
 
-Dans l'App Router, un composant est **serveur par défaut** : c'est un *Server Component*. Il s'exécute sur le serveur, peut être `async`, lire la base avec Prisma, lire les cookies, utiliser des secrets d'environnement. Son code n'est jamais envoyé au navigateur : seul son **résultat** l'est.
+Dans l’App Router, un composant est **serveur par défaut** : c’est un *Server Component*. Il s’exécute sur le serveur, peut être `async`, lire la base avec Prisma, lire les cookies, utiliser des secrets d’environnement. Son code n’est jamais envoyé au navigateur : seul son **résultat** l’est.
 
-Un composant **client** (*Client Component*) est envoyé au navigateur, où il s'exécute aussi. Il peut garder un état (`useState`), réagir aux événements, utiliser les API du navigateur. Il ne peut ni lire la base, ni lire un secret.
+Un composant **client** (*Client Component*) est envoyé au navigateur, où il s’exécute aussi. Il peut garder un état (`useState`), réagir aux événements, utiliser les API du navigateur. Il ne peut ni lire la base, ni lire un secret.
 
 <DocsTable columnsJson='["","Composant serveur","Composant client"]' rowsJson='[["S’exécute","sur le serveur, à chaque requête (ou au build)","sur le serveur pour le premier HTML, puis dans le navigateur"],["Peut être async, lire Prisma, les cookies, les secrets","oui","non"],["Peut utiliser useState, useEffect, des gestionnaires d’événements","non","oui"],["Son code part dans le JavaScript du navigateur","non","oui"],["Dans le projet","les pages publiques, les layouts racine, public et (admin)","le header, les formulaires, le finder, le panneau de contrôle : environ 300 fichiers"]]' />
 
-Le choix par défaut sert le site public : une page serveur arrive complète, sans JavaScript à télécharger pour l'afficher, et sans aller-retour pour charger ses données. Le JavaScript n'est envoyé que pour ce qui doit être interactif.
+Le choix par défaut sert le site public : une page serveur arrive complète, sans JavaScript à télécharger pour l’afficher, et sans aller-retour pour charger ses données. Le JavaScript n’est envoyé que pour ce qui doit être interactif.
 
 ## Ce que déclare « use client »
 
-`'use client'` ne marque pas un composant : il marque une **frontière de module**. Le fichier qui le porte, et tout ce qu'il importe, devient du code client.
+`'use client'` ne marque pas un composant : il marque une **frontière de module**. Le fichier qui le porte, et tout ce qu’il importe, devient du code client.
 
 <CodeExample
   language="tsx"
@@ -37,7 +37,7 @@ Le choix par défaut sert le site public : une page serveur arrive complète, sa
   fullFileTitle="Voir le fichier complet"
 />
 
-Une conséquence directe : **tout ce qu'exporte** un fichier marqué `'use client'` devient une référence client, y compris une simple fonction sans hook. Un composant serveur peut rendre un composant client, mais il ne peut pas **appeler** une fonction exportée par ce fichier : il ne reçoit qu'une référence, pas le code. Le projet range donc à part les fonctions pures dont les deux côtés ont besoin :
+Une conséquence directe : **tout ce qu’exporte** un fichier marqué `'use client'` devient une référence client, y compris une simple fonction sans hook. Un composant serveur peut rendre un composant client, mais il ne peut pas **appeler** une fonction exportée par ce fichier : il ne reçoit qu’une référence, pas le code. Le projet range donc à part les fonctions pures dont les deux côtés ont besoin :
 
 <CodeExample
   language="ts"
@@ -52,7 +52,7 @@ Une conséquence directe : **tout ce qu'exporte** un fichier marqué `'use clien
 />
 
 <Callout type="tip">
-On place `'use client'` le plus bas possible dans l'arbre : sur le composant qui a vraiment besoin d'interactivité, pas sur la page qui le contient. Une fonction utilitaire sans hook vit dans un fichier sans directive, utilisable des deux côtés.
+On place `'use client'` le plus bas possible dans l’arbre : sur le composant qui a vraiment besoin d’interactivité, pas sur la page qui le contient. Une fonction utilitaire sans hook vit dans un fichier sans directive, utilisable des deux côtés.
 </Callout>
 
 ## Ce qui traverse la frontière
@@ -63,11 +63,11 @@ Tout ne peut pas être sérialisé :
 
 <DocsTable columnsJson='["Valeur","Traverse ?","Remarque"]' rowsJson='[["Chaînes, nombres, booléens, null, undefined","oui",""],["Tableaux et objets simples","oui","Récursivement, si leur contenu traverse."],["Date, Map, Set, BigInt","oui","React les reconstruit à l’arrivée."],["Promesse","oui","Le composant client l’attend avec use()."],["Éléments JSX (children)","oui","Déjà rendus par le serveur ; voir plus bas."],["Server action","oui","Elle traverse comme une référence, pas comme du code."],["Fonction ordinaire","non","Erreur : « Functions cannot be passed directly to Client Components »."],["Instance de classe","non","Seuls les objets simples traversent."]]' />
 
-Un gestionnaire d'événement (`onClick`) ne peut donc pas venir d'un composant serveur : il se déclare dans le composant client lui-même.
+Un gestionnaire d’événement (`onClick`) ne peut donc pas venir d’un composant serveur : il se déclare dans le composant client lui-même.
 
 ## Imbriquer : le serveur peut contenir le client, et réciproquement par les children
 
-Un composant serveur peut rendre un composant client : c'est le cas courant. Le layout public, serveur, lit le logo en base et le passe au header, client, comme valeur initiale :
+Un composant serveur peut rendre un composant client : c’est le cas courant. Le layout public, serveur, lit le logo en base et le passe au header, client, comme valeur initiale :
 
 <CodeExample
   language="tsx"
@@ -80,9 +80,9 @@ Un composant serveur peut rendre un composant client : c'est le cas courant. Le 
   fullFileTitle="Voir le fichier complet"
 />
 
-L'inverse est impossible par import : un fichier importé par un composant client devient client à son tour. Un composant client ne peut pas importer une page qui lit la base.
+L’inverse est impossible par import : un fichier importé par un composant client devient client à son tour. Un composant client ne peut pas importer une page qui lit la base.
 
-Il peut en revanche **recevoir** du contenu serveur, déjà rendu, par une propriété, le plus souvent `children`. C'est exactement ce que fait le layout du panneau de contrôle : il est client (tiroir, clavier), mais chaque page qu'il enveloppe reste un composant serveur, rendu sur le serveur puis passé comme `children` :
+Il peut en revanche **recevoir** du contenu serveur, déjà rendu, par une propriété, le plus souvent `children`. C’est exactement ce que fait le layout du panneau de contrôle : il est client (tiroir, clavier), mais chaque page qu’il enveloppe reste un composant serveur, rendu sur le serveur puis passé comme `children` :
 
 <CodeExample
   language="tsx"
@@ -95,17 +95,17 @@ Il peut en revanche **recevoir** du contenu serveur, déjà rendu, par une propr
   fullFileTitle="Voir le fichier complet"
 />
 
-Le layout client ne sait rien de ces pages ; il place un contenu qu'il reçoit tout fait. C'est ce qui permet à une page du panneau de contrôle de lire la base elle-même, bien qu'elle s'affiche à l'intérieur d'un composant client.
+Le layout client ne sait rien de ces pages ; il place un contenu qu’il reçoit tout fait. C’est ce qui permet à une page du panneau de contrôle de lire la base elle-même, bien qu’elle s’affiche à l’intérieur d’un composant client.
 
 <Callout type="info">
-Pour mettre du serveur dans du client, on ne l'importe pas : on le **passe** (children, ou toute propriété qui reçoit du JSX).
+Pour mettre du serveur dans du client, on ne l’importe pas : on le **passe** (children, ou toute propriété qui reçoit du JSX).
 </Callout>
 
 ## Le code serveur ne part jamais dans le navigateur
 
 Ce que le navigateur ne doit jamais recevoir est protégé à quatre niveaux.
 
-**Le code du backend.** Le front n'importe du backend que des **types** : `import type` est effacé à la compilation.
+**Le code du backend.** Le front n’importe du backend que des **types** : `import type` est effacé à la compilation.
 
 <CodeExample
   language="ts"
@@ -118,11 +118,11 @@ Ce que le navigateur ne doit jamais recevoir est protégé à quatre niveaux.
   fullFileTitle="Voir le fichier complet"
 />
 
-Un import ordinaire de Prisma depuis un composant client ne donnerait de toute façon rien d'utilisable : le paquet ne fournit au navigateur qu'une version qui refuse de s'exécuter, puisqu'une base de données ne se joint pas depuis un navigateur.
+Un import ordinaire de Prisma depuis un composant client ne donnerait de toute façon rien d’utilisable : le paquet ne fournit au navigateur qu’une version qui refuse de s’exécuter, puisqu’une base de données ne se joint pas depuis un navigateur.
 
-**Les secrets.** Dans un composant client, `process.env.JWT_SECRET` vaut `undefined` : Next ne transmet au navigateur que les variables dont le nom commence par `NEXT_PUBLIC_`, et il les **inscrit en clair** dans le JavaScript au moment du build. Le projet n'en a que deux, publiques par nature : le nom court du site (`NEXT_PUBLIC_APP_SHORT_NAME`, racine du stockage) et l'adresse du site (`NEXT_PUBLIC_SITE_URL`). Un secret ne porte jamais ce préfixe.
+**Les secrets.** Dans un composant client, `process.env.JWT_SECRET` vaut `undefined` : Next ne transmet au navigateur que les variables dont le nom commence par `NEXT_PUBLIC_`, et il les **inscrit en clair** dans le JavaScript au moment du build. Le projet n’en a que deux, publiques par nature : le nom court du site (`NEXT_PUBLIC_APP_SHORT_NAME`, racine du stockage) et l’adresse du site (`NEXT_PUBLIC_SITE_URL`). Un secret ne porte jamais ce préfixe.
 
-**Les modules serveur, marqués.** Un fichier qui lit la base et qu'un composant client ne doit jamais importer commence par `import "server-only"`. Le paquet ne contient rien d'utile ; il fait échouer le **build** si un composant client l'importe, directement ou par un intermédiaire. L'erreur arrive avant la mise en ligne, au lieu d'un backend envoyé au navigateur ou d'une page qui casse :
+**Les modules serveur, marqués.** Un fichier qui lit la base et qu’un composant client ne doit jamais importer commence par `import "server-only"`. Le paquet ne contient rien d’utile ; il fait échouer le **build** si un composant client l’importe, directement ou par un intermédiaire. L’erreur arrive avant la mise en ligne, au lieu d’un backend envoyé au navigateur ou d’une page qui casse :
 
 <CodeExample
   language="tsx"
@@ -131,19 +131,19 @@ Un import ordinaire de Prisma depuis un composant client ne donnerait de toute f
   snippetStart="// Composant SERVEUR (base, médias)"
   snippetLines="3"
   snippetHighlight="3"
-  snippetTitle="server-only : l'erreur au build plutôt qu'en production"
+  snippetTitle="server-only : l’erreur au build plutôt qu’en production"
   fullFileTitle="Voir le fichier complet"
 />
 
-**Les données.** C'est le seul niveau qui ne soit pas automatique, et le plus important : il fait l'objet de la section suivante.
+**Les données.** C’est le seul niveau qui ne soit pas automatique, et le plus important : il fait l’objet de la section suivante.
 
 ## Ce qui part dans la page : choisir champ par champ
 
-Tout objet passé à un composant client finit dans la page. Tout ce que renvoie une procédure publique est lisible par n'importe qui. Le compilateur ne voit pas la différence entre un champ affiché et un champ seulement transmis : si un objet contient une adresse e-mail, elle part avec lui, même si aucun composant ne l'affiche.
+Tout objet passé à un composant client finit dans la page. Tout ce que renvoie une procédure publique est lisible par n’importe qui. Le compilateur ne voit pas la différence entre un champ affiché et un champ seulement transmis : si un objet contient une adresse e-mail, elle part avec lui, même si aucun composant ne l’affiche.
 
 La règle du projet est donc de **choisir chaque champ** de ce qui sort du serveur, avec un `select` explicite, et de décrire ce qui sort par un type de projection plutôt que par le type complet de la table.
 
-La session en est l'exemple central : elle va dans toutes les pages, et `getSessionFromRequest` ne demande à la base que les champs utiles, sans jamais lire la ligne `User` entière, qui contient le hash du mot de passe :
+La session en est l’exemple central : elle va dans toutes les pages, et `getSessionFromRequest` ne demande à la base que les champs utiles, sans jamais lire la ligne `User` entière, qui contient le hash du mot de passe :
 
 <CodeExample
   language="ts"
@@ -156,7 +156,7 @@ La session en est l'exemple central : elle va dans toutes les pages, et `getSess
   fullFileTitle="Voir le fichier complet"
 />
 
-Les données publiques sur les membres (auteur d'un commentaire, membre qui a réagi, instructeur présenté sur le site) suivent la même règle, plus stricte encore : **pas d'adresse e-mail**. Le type d'affichage la rend facultative, et les `select` publics ne la demandent pas :
+Les données publiques sur les membres (auteur d’un commentaire, membre qui a réagi, instructeur présenté sur le site) suivent la même règle, plus stricte encore : **pas d’adresse e-mail**. Le type d’affichage la rend facultative, et les `select` publics ne la demandent pas :
 
 <CodeExample
   language="ts"
@@ -169,12 +169,12 @@ Les données publiques sur les membres (auteur d'un commentaire, membre qui a r�
   fullFileTitle="Voir le fichier complet"
 />
 
-Entre membres, la règle est la même : l'adresse personnelle d'un membre n'est lisible que par les administrateurs (et par l'intéressé). Un membre qui traite des demandes voit le nom du demandeur, pas son adresse ; les listes de fichiers d'un espace de groupe nomment l'expéditeur sans jamais retomber sur son adresse. La seule adresse montrée aux membres connectés est l'**adresse du club** d'un instructeur (`User.clubEmail`, un alias @akfc.fr de contact@ attribué par un administrateur), affichée sur la page des instructeurs : c'est précisément l'adresse faite pour être donnée.
+Entre membres, la règle est la même : l’adresse personnelle d’un membre n’est lisible que par les administrateurs (et par l’intéressé). Un membre qui traite des demandes voit le nom du demandeur, pas son adresse ; les listes de fichiers d’un espace de groupe nomment l’expéditeur sans jamais retomber sur son adresse. La seule adresse montrée aux membres connectés est l’**adresse du club** d’un instructeur (`User.clubEmail`, un alias @akfc.fr de contact@ attribué par un administrateur), affichée sur la page des instructeurs : c’est précisément l’adresse faite pour être donnée.
 
-Cette règle a été appliquée en relisant toutes les données qui traversent vers le public. La relecture a trouvé trois sorties de trop : les commentaires et les réactions, publics, renvoyaient l'adresse e-mail de leurs auteurs ; la page des instructeurs passait l'adresse de chaque instructeur au composant client `UserPortrait`, qui ne s'en servait que comme nom de secours, si bien que toutes les adresses figuraient dans la source de la page ; et une ancienne route `/api/session`, plus utilisée, renvoyait la session avec la ligne `User` complète, hash du mot de passe comprise. Les deux premières ne renvoient plus d'adresse, la troisième a été supprimée.
+Cette règle a été appliquée en relisant toutes les données qui traversent vers le public. La relecture a trouvé trois sorties de trop : les commentaires et les réactions, publics, renvoyaient l’adresse e-mail de leurs auteurs ; la page des instructeurs passait l’adresse de chaque instructeur au composant client `UserPortrait`, qui ne s’en servait que comme nom de secours, si bien que toutes les adresses figuraient dans la source de la page ; et une ancienne route `/api/session`, plus utilisée, renvoyait la session avec la ligne `User` complète, hash du mot de passe comprise. Les deux premières ne renvoient plus d’adresse, la troisième a été supprimée.
 
 <Callout type="warning">
-Avant de passer un objet à un composant client, ou de le renvoyer d'une procédure publique, on se demande : **que lirait un inconnu qui affiche la source de la page ?** Un `select` explicite et un type de projection (`SessionClient`, `DisplayUser`) répondent à cette question une fois pour toutes.
+Avant de passer un objet à un composant client, ou de le renvoyer d’une procédure publique, on se demande : **que lirait un inconnu qui affiche la source de la page ?** Un `select` explicite et un type de projection (`SessionClient`, `DisplayUser`) répondent à cette question une fois pour toutes.
 </Callout>
 
 <Promesse vers="dev/auth/le-modele-et-le-contrat" section="Le contrat partagé : `SessionClient`">
@@ -183,26 +183,26 @@ Un **select** dit à la base quels champs lire ; un **type de projection** décr
 
 ## Ni site classique, ni application monopage
 
-Un site **classique** renvoie, à chaque clic, une nouvelle page HTML complète : le navigateur la recharge entièrement. Une **application monopage** (*SPA*) fait l'inverse : elle charge une seule fois une page presque vide et du JavaScript, puis tout se passe dans le navigateur <Cf vers="dev/formulaires/du-html-a-react" section="🌐 Puis le serveur s’éloigne" />. Chacune a son défaut : le site classique recharge tout à chaque action, l'application monopage n'affiche rien tant que son JavaScript n'est pas chargé, et un moteur de recherche n'y trouve qu'une page vide.
+Un site **classique** renvoie, à chaque clic, une nouvelle page HTML complète : le navigateur la recharge entièrement. Une **application monopage** (*SPA*) fait l’inverse : elle charge une seule fois une page presque vide et du JavaScript, puis tout se passe dans le navigateur <Cf vers="dev/formulaires/du-html-a-react" section="🌐 Puis le serveur s’éloigne" />. Chacune a son défaut : le site classique recharge tout à chaque action, l’application monopage n’affiche rien tant que son JavaScript n’est pas chargé, et un moteur de recherche n’y trouve qu’une page vide.
 
-L'App Router prend le meilleur des deux :
+L’App Router prend le meilleur des deux :
 
-- **Le premier accès** à une adresse renvoie une page HTML complète, rendue par le serveur. Elle s'affiche aussitôt, avant même que le JavaScript soit chargé, et les moteurs de recherche y lisent tout le contenu.
-- **Ensuite**, un clic sur un lien (`<Link>`) ne recharge plus la page. Next.js demande au serveur le seul résultat des composants serveur de la nouvelle page, et React l'intègre à l'écran en ne retouchant que ce qui change. Les layouts communs à l'ancienne et à la nouvelle page restent en place, avec l'état de leurs composants clients : le header ne se recharge pas.
+- **Le premier accès** à une adresse renvoie une page HTML complète, rendue par le serveur. Elle s’affiche aussitôt, avant même que le JavaScript soit chargé, et les moteurs de recherche y lisent tout le contenu.
+- **Ensuite**, un clic sur un lien (`<Link>`) ne recharge plus la page. Next.js demande au serveur le seul résultat des composants serveur de la nouvelle page, et React l’intègre à l’écran en ne retouchant que ce qui change. Les layouts communs à l’ancienne et à la nouvelle page restent en place, avec l’état de leurs composants clients : le header ne se recharge pas.
 
 <DocsTable columnsJson='["","Site classique","Application monopage","App Router (le projet)"]' rowsJson='[["Premier affichage","HTML complet","page vide, puis le JavaScript","HTML complet"],["Navigation","rechargement complet","dans le navigateur, sans rechargement","dans le navigateur, sans rechargement"],["Moteurs de recherche","lisent tout","ne voient qu’une page vide","lisent tout"],["Ce qu’il faut gérer","rien de particulier","l’orchestration côté client","la frontière entre serveur et client"]]' />
 
-Ce compromis a un prix : deux mondes à faire cohabiter dans la même application. C'est l'objet de ce chapitre, avec « use client », ce qui traverse la frontière et, pour finir, le moment où le navigateur reprend le HTML du serveur.
+Ce compromis a un prix : deux mondes à faire cohabiter dans la même application. C’est l’objet de ce chapitre, avec « use client », ce qui traverse la frontière et, pour finir, le moment où le navigateur reprend le HTML du serveur.
 
-## L'hydratation : le même rendu des deux côtés
+## L’hydratation : le même rendu des deux côtés
 
-Un composant client est rendu deux fois : sur le serveur, pour le premier HTML, puis dans le navigateur, où React reprend ce HTML et y attache les événements. C'est l'**hydratation** (*hydration*). Le premier rendu, fait sur le serveur, est le **rendu serveur** (*server-side rendering*, *SSR*). Pour qu'elle réussisse, les deux rendus doivent produire le même résultat. Sinon React signale une erreur et refait le rendu côté client, avec un clignement visible.
+Un composant client est rendu deux fois : sur le serveur, pour le premier HTML, puis dans le navigateur, où React reprend ce HTML et y attache les événements. C’est l’**hydratation** (*hydration*). Le premier rendu, fait sur le serveur, est le **rendu serveur** (*server-side rendering*, *SSR*). Pour qu’elle réussisse, les deux rendus doivent produire le même résultat. Sinon React signale une erreur et refait le rendu côté client, avec un clignement visible.
 
 Trois sources de différence reviennent souvent :
 
 <DocsTable columnsJson='["Source","Exemple","Réponse du projet"]' rowsJson='[["Un état connu seulement du navigateur","La session dans un store vide sur le serveur.","La valeur du serveur est passée par un contexte (useCurrentUser, chapitre sur le routage)."],["Une valeur qui change d’un rendu à l’autre","Date.now(), un nombre aléatoire, une date formatée selon le fuseau du navigateur.","Calculer la valeur côté serveur et la passer en propriété, ou l’afficher après le montage."],["Un réglage de l’utilisateur","Le thème clair ou sombre.","Décidé par le layout racine (compte du membre, sinon cookie, sinon sombre) : la classe est posée dès le HTML serveur."]]' />
 
-Le thème illustre le dernier cas. Le layout racine lit la préférence du membre ou le cookie, et pose la classe `dark` dès le HTML ; l'interrupteur change ensuite cette classe directement dans le navigateur, sans nouveau rendu serveur :
+Le thème illustre le dernier cas. Le layout racine lit la préférence du membre ou le cookie, et pose la classe `dark` dès le HTML ; l’interrupteur change ensuite cette classe directement dans le navigateur, sans nouveau rendu serveur :
 
 <CodeExample
   language="tsx"
@@ -215,7 +215,7 @@ Le thème illustre le dernier cas. Le layout racine lit la préférence du membr
   fullFileTitle="Voir le fichier complet"
 />
 
-`suppressHydrationWarning` ne s'applique qu'à l'élément qui le porte, et seulement à ses attributs : il ne masque rien d'autre.
+`suppressHydrationWarning` ne s’applique qu’à l’élément qui le porte, et seulement à ses attributs : il ne masque rien d’autre.
 
 ## Récapitulatif
 
@@ -223,8 +223,8 @@ Le thème illustre le dernier cas. Le layout racine lit la préférence du membr
 
 ## À suivre
 
-Les composants savent désormais où ils s'exécutent et ce qu'ils peuvent se transmettre. Reste ce que voit le visiteur : la mise en forme. Le projet utilise Tailwind CSS 4, un thème clair et sombre, et un style que les administrateurs règlent eux-mêmes, sans toucher au code, depuis un laboratoire de rendu.
+Les composants savent désormais où ils s’exécutent et ce qu’ils peuvent se transmettre. Reste ce que voit le visiteur : la mise en forme. Le projet utilise Tailwind CSS 4, un thème clair et sombre, et un style que les administrateurs règlent eux-mêmes, sans toucher au code, depuis un laboratoire de rendu.
 
 <Callout type="tip">
-**Chapitre suivant : les styles.** Tailwind 4 et ses variables, le thème clair et sombre, les anciennes couleurs codées en dur, et le style réglable du site, de la base de données jusqu'à la feuille de style.
+**Chapitre suivant : les styles.** Tailwind 4 et ses variables, le thème clair et sombre, les anciennes couleurs codées en dur, et le style réglable du site, de la base de données jusqu’à la feuille de style.
 </Callout>

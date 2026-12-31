@@ -61,7 +61,7 @@ Et surtout : elle ne doit pas être transformée en pseudo-succès.
 
 <CodeSnippet
   language="ts"
-  title="Anti-pattern : masquer l'erreur"
+  title="Anti-pattern : masquer l’erreur"
   kind="anti-pattern"
   codeJson='"try {\n  const user = await service.createUser(ctx, input)\n  return { success: true, user }\n} catch (e) {\n  return { success: false, message: \"Une erreur est survenue\" }\n}"'
 />
@@ -129,7 +129,7 @@ Voyons comment elles vivent dans du code réel, celui qui crée les membres. C�
 
 ---
 
-## Lecture guidée — anatomie d'une erreur métier
+## Lecture guidée — anatomie d’une erreur métier
 
 <CodeWalkthrough
   language="ts"
