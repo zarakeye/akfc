@@ -1,4 +1,4 @@
-import { CROP_QUALITY } from "@akfc/contracts/media/cropOutput.ts";
+import { CROP_QUALITY } from "#features/gallery-crop/lib/cropOutput.ts";
 
 /**
  * Encode le canvas dans le premier format demandé que le navigateur sait écrire.

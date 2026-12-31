@@ -7,8 +7,8 @@ prerequis:
   - dev/recadrage/un-etabli-carre
 ---
 
-import { Callout } from "#features/docs/ui/Callout.tsx"
-import DocsTable from "#features/docs/ui/DocsTable.tsx"
+import { Callout } from "#features/docs/ui/Callout.tsx";
+import DocsTable from "#features/docs/ui/DocsTable.tsx";
 
 > **Précédemment.** L’établi montre la portion gardée, et `drawCrop` sait la redessiner dans un canvas, de la taille qu’on lui demande.
 
@@ -18,12 +18,17 @@ L’erreur cachait une perte plus discrète. Même accepté, le fichier aurait f
 
 ## Deux défauts, une cause
 
-<DocsTable columnsJson='["", "Avant", "Maintenant"]' rowsJson='[["Format", "Toujours PNG.", "Le premier que le navigateur sait écrire parmi AVIF, WebP, JPEG (WebP ou PNG pour l’avatar)."], ["Nom", "Celui d’origine : photo.jpg pour un PNG.", "Il suit le format : photo.webp."], ["Taille", "Le cadre à l’écran : 200 px dans la bibliothèque, environ 300 px pour l’avatar.", "La résolution réelle de la portion gardée, plafonnée à 4096 px (1024 pour l’avatar)."]]' />
+<DocsTable
+  columnsJson='["", "Avant", "Maintenant"]'
+  rowsJson='[["Format", "Toujours PNG.", "Le premier que le navigateur sait écrire parmi AVIF, WebP, JPEG (WebP ou PNG pour l’avatar)."], ["Nom", "Celui d’origine : photo.jpg pour un PNG.", "Il suit le format : photo.webp."], ["Taille", "Le cadre à l’écran : 200 px dans la bibliothèque, environ 300 px pour l’avatar.", "La résolution réelle de la portion gardée, plafonnée à 4096 px (1024 pour l’avatar)."]]'
+/>
 
 La cause commune est d’avoir écrit le fichier comme on écrit l’aperçu. L’aperçu est une image d’écran ; le fichier est une photo. Le premier défaut n’apparaissait pas tant que le serveur ne vérifiait pas la concordance entre extension et type ; il l’a vérifiée le jour où la liste des formats autorisés a été resserrée <Cf vers="dev/stockage/signer-un-envoi" />. L’avatar y échappait : son serveur choisit l’extension d’après le type annoncé, et ignore le nom.
 
 <Callout type="insight">
-Un contrôle ajouté côté serveur révèle les mensonges des clients qui passaient jusque-là. C’est le signe qu’il fallait l’ajouter, et une raison de tester le parcours complet, du navigateur au stockage, et pas seulement la procédure.
+  Un contrôle ajouté côté serveur révèle les mensonges des clients qui passaient
+  jusque-là. C’est le signe qu’il fallait l’ajouter, et une raison de tester le
+  parcours complet, du navigateur au stockage, et pas seulement la procédure.
 </Callout>
 
 ## La résolution réelle
@@ -32,7 +37,7 @@ Le cadre est mesuré en pixels de l’établi. Combien de pixels de la photo cou
 
 <CodeExample
   language="ts"
-  filepath="packages/contracts/src/media/cropOutput.ts"
+  filepath="apps/web/src/features/gallery-crop/lib/cropOutput.ts"
   filename="cropOutput.ts"
   snippetStart="export function outputSide(params: {"
   snippetEnd="(fin du bloc)"
@@ -43,7 +48,7 @@ Le cadre est mesuré en pixels de l’établi. Combien de pixels de la photo cou
 
 Une photo de 4000 × 3000, dans un établi de 500 px : `containScale` vaut 0,125, un pixel d’établi couvre 8 pixels de photo, et un cadre de 200 px rend un fichier de 1600 px. Zoomer deux fois resserre le cadre sur la photo : 800 px. Le calcul n’agrandit jamais au-delà de ce que la photo contient, et s’arrête au plafond : 4096 px de côté, assez pour une photo de galerie plein écran, et un canvas que les téléphones savent encore allouer.
 
-Ces règles vivent dans `packages/contracts`, sans React ni DOM : `e2e/recadrage.spec.ts` les teste directement, avec ces mêmes chiffres.
+Ces règles vivent dans `gallery-crop/lib`, sans React ni DOM : `e2e/recadrage.spec.ts` les teste directement, avec ces mêmes chiffres.
 
 ## Le format : demander, puis vérifier
 
@@ -86,12 +91,18 @@ Encoder une photo de 4096 px en AVIF ou en WebP peut prendre plusieurs secondes 
 👉 un geste qui peut échouer le dit, et un geste qui prend du temps se montre en cours
 
 <Callout type="warning">
-**Le nom du fichier est une donnée, pas une étiquette.** Le serveur range, sert et filtre d’après lui. Tout code qui transforme un fichier dans le navigateur (conversion HEIC, recadrage, compression) doit rendre un nom dont l’extension correspond au contenu.
+  **Le nom du fichier est une donnée, pas une étiquette.** Le serveur range,
+  sert et filtre d’après lui. Tout code qui transforme un fichier dans le
+  navigateur (conversion HEIC, recadrage, compression) doit rendre un nom dont
+  l’extension correspond au contenu.
 </Callout>
 
 ## Ce que reçoit chaque formulaire
 
-<DocsTable columnsJson='["Formulaire", "Formats essayés", "Côté le plus long"]' rowsJson='[["Bibliothèque (DragNDropForm)", "AVIF, WebP, JPEG", "4096 px"], ["Dépôt des membres (CommonRepositoryUpload)", "AVIF, WebP, JPEG", "4096 px"], ["Avatar (AvatarUploader)", "WebP, PNG : les formats qu’avatar.createUpload accepte, transparence gardée", "1024 px : assez pour un portrait affiché en 128 px, et léger"]]' />
+<DocsTable
+  columnsJson='["Formulaire", "Formats essayés", "Côté le plus long"]'
+  rowsJson='[["Bibliothèque (DragNDropForm)", "AVIF, WebP, JPEG", "4096 px"], ["Dépôt des membres (CommonRepositoryUpload)", "AVIF, WebP, JPEG", "4096 px"], ["Avatar (AvatarUploader)", "WebP, PNG : les formats qu’avatar.createUpload accepte, transparence gardée", "1024 px : assez pour un portrait affiché en 128 px, et léger"]]'
+/>
 
 Les deux premiers formulaires n’ont rien eu à changer : ils reçoivent un `File` et l’envoient. L’avatar passe deux réglages au cropper. Dans la bibliothèque, « Réinitialiser » rend toujours l’original, intact, puisque le recadrage s’applique à une copie.
 
@@ -99,7 +110,10 @@ Un test de bout en bout couvre le parcours qui cassait : une photo JPEG fabriqu�
 
 ## Récapitulatif
 
-<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Pourquoi le recadrage était-il refusé ?", "Un PNG portait le nom d’origine (.jpg) ; le serveur exige que l’extension et le type concordent."], ["Quelle taille rend un recadrage ?", "La résolution réelle de la portion gardée : cadre ÷ (containScale × zoom), plafonnée à 4096 px (1024 pour l’avatar)."], ["Quel format ?", "Le premier que le navigateur sait écrire parmi ceux demandés ; on lit le type obtenu, car toBlob rend du PNG sans prévenir."], ["Et le nom ?", "Il suit le type obtenu."], ["Pourquoi un fond blanc ?", "Le JPEG n’a pas de transparence ; le fond est le même quel que soit le format obtenu."], ["Et si l’encodage échoue ou traîne ?", "Le bouton se désactive pendant l’encodage ; un échec affiche un message au lieu de ne rien faire."], ["Où sont les règles ?", "Dans packages/contracts/src/media/cropOutput.ts, testées sans navigateur ; l’encodage est dans gallery-crop/lib/encodeCanvas.ts."]]' />
+<DocsTable
+  columnsJson='["Question", "Réponse du projet"]'
+  rowsJson='[["Pourquoi le recadrage était-il refusé ?", "Un PNG portait le nom d’origine (.jpg) ; le serveur exige que l’extension et le type concordent."], ["Quelle taille rend un recadrage ?", "La résolution réelle de la portion gardée : cadre ÷ (containScale × zoom), plafonnée à 4096 px (1024 pour l’avatar)."], ["Quel format ?", "Le premier que le navigateur sait écrire parmi ceux demandés ; on lit le type obtenu, car toBlob rend du PNG sans prévenir."], ["Et le nom ?", "Il suit le type obtenu."], ["Pourquoi un fond blanc ?", "Le JPEG n’a pas de transparence ; le fond est le même quel que soit le format obtenu."], ["Et si l’encodage échoue ou traîne ?", "Le bouton se désactive pendant l’encodage ; un échec affiche un message au lieu de ne rien faire."], ["Où sont les règles ?", "Dans gallery-crop/lib/cropOutput.ts, testées sans navigateur ; l’encodage est dans gallery-crop/lib/encodeCanvas.ts."]]'
+/>
 
 ## Ce que nous devons savoir expliquer
 
@@ -110,7 +124,7 @@ Avant de passer au contenu éditorial, nous devrions pouvoir expliquer :
 - pourquoi `toBlob` oblige à lire le type obtenu plutôt que de croire le type demandé ;
 - pourquoi un fond blanc est peint quand le JPEG fait partie des recours ;
 - pourquoi le nom d’un fichier doit suivre son contenu ;
-- pourquoi ces règles vivent dans les contrats, testées sans navigateur ;
+- pourquoi ces règles sont à part, testées sans navigateur ;
 - ce que fait le cropper quand l’encodage échoue ou prend du temps.
 
 ## À suivre
@@ -118,5 +132,7 @@ Avant de passer au contenu éditorial, nous devrions pouvoir expliquer :
 Les fichiers entrent maintenant justes : au bon format, à la bonne taille, rangés et contrôlés. Un média validé n’est pourtant visible de personne tant qu’il n’est posé nulle part : la route publique exige qu’il soit **placé** dans une page ou une galerie publique. Commençons par la plus simple des deux : une galerie, qui ne fait que choisir des fichiers et les mettre en ordre.
 
 <Callout type="tip">
-**Partie suivante : les galeries.** Une sélection ordonnée de fichiers de la bibliothèque, sa visibilité, ses rattachements, le carrousel d’accueil, et ce que le site public en montre.
+  **Partie suivante : les galeries.** Une sélection ordonnée de fichiers de la
+  bibliothèque, sa visibilité, ses rattachements, le carrousel d’accueil, et ce
+  que le site public en montre.
 </Callout>

@@ -10,7 +10,7 @@ import CropGridOverlay from "#features/gallery-crop/components/cropGridOverlay.t
 import CropMaskOverlay from "#features/gallery-crop/components/cropMaskOverlay.tsx";
 import { useTransformWithUndo } from "#features/gallery-crop/hooks/useTransformWithUndo.ts";
 import { useCropperTheme } from "#lib/stores/useCropperTheme.ts";
-import { MAX_OUTPUT_SIDE, outputSide, PHOTO_OUTPUT_TYPES, renameForType } from "@akfc/contracts/media/cropOutput.ts";
+import { MAX_OUTPUT_SIDE, outputSide, PHOTO_OUTPUT_TYPES, renameForType } from "#features/gallery-crop/lib/cropOutput.ts";
 import { encodeCanvas } from "#features/gallery-crop/lib/encodeCanvas.ts";
 
 const WORKSPACE = 500; // px : taille de l'établi (carré) pour le calcul du cadre initial, avant que le ResizeObserver ne mesure la largeur réelle.

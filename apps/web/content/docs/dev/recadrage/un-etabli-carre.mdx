@@ -7,22 +7,33 @@ prerequis:
   - dev/envois/un-fichier-un-usage
 ---
 
-import { Callout } from "#features/docs/ui/Callout.tsx"
-import DocsTable from "#features/docs/ui/DocsTable.tsx"
+import { Callout } from "#features/docs/ui/Callout.tsx";
+import DocsTable from "#features/docs/ui/DocsTable.tsx";
 
 > **Précédemment.** Trois formulaires d’envoi proposent de recadrer une image avant de l’envoyer : la bibliothèque, le dépôt des membres et l’avatar. Le chapitre <Chapitre vers="dev/envois/un-fichier-un-usage" /> s’est arrêté à la porte du recadrage, avec sa recette.
 
 Recadrer, c’est répondre à trois questions : quelle partie de l’image garder, à quel zoom, sous quel angle. Il existe d’excellentes bibliothèques pour cela, et le projet en avait installé une (Cropper.js 2, et son adaptateur React), avant de s’en passer : le composant `Cropper` du site (le « cropper », dans la suite) est écrit à la main, en environ quatre cents lignes. Cette partie le démonte en deux chapitres : ici, comment on voit et règle un recadrage ; ensuite, comment on en sort un fichier juste.
 
 <Callout type="insight">
-Les dépendances de ce premier essai (`cropperjs`, `@cropper/elements`, `react-cropper`) sont restées déclarées longtemps après qu’aucun fichier ne les importait plus, avec `cropper-elements.d.ts`, qui déclarait leurs balises pour TypeScript. Elles ont été retirées, et le fichier de verrouillage avec elles. Une dépendance inutilisée n’est pas gratuite : elle s’installe sur chaque machine et dans chaque image Docker, se met à jour, et déclenche des alertes de sécurité pour du code que rien n’exécute. Avant de la retirer, on vérifie qu’aucun fichier ne l’importe : une recherche du nom du paquet dans le dépôt, puis `pnpm check`.
+  Les dépendances de ce premier essai (`cropperjs`, `@cropper/elements`,
+  `react-cropper`) sont restées déclarées longtemps après qu’aucun fichier ne
+  les importait plus, avec `cropper-elements.d.ts`, qui déclarait leurs balises
+  pour TypeScript. Elles ont été retirées, et le fichier de verrouillage avec
+  elles. Une dépendance inutilisée n’est pas gratuite : elle s’installe sur
+  chaque machine et dans chaque image Docker, se met à jour, et déclenche des
+  alertes de sécurité pour du code que rien n’exécute. Avant de la retirer, on
+  vérifie qu’aucun fichier ne l’importe : une recherche du nom du paquet dans le
+  dépôt, puis `pnpm check`.
 </Callout>
 
 ## Quatre fichiers 🖼️
 
-<DocsTable columnsJson='["Fichier", "Rôle"]' rowsJson='[["components/Cropper.tsx", "Le composant : l’établi, les curseurs, l’aperçu, la production du fichier."], ["components/cropGridOverlay.tsx", "Le cadre, qu’on déplace au pointeur, avec sa grille des tiers."], ["components/cropMaskOverlay.tsx", "Le voile sombre autour du cadre, découpé en rectangle ou en cercle."], ["hooks/useTransformWithUndo.ts", "Une valeur (zoom ou rotation) et son historique, pour le bouton Défaire."]]' />
+<DocsTable
+  columnsJson='["Fichier", "Rôle"]'
+  rowsJson='[["components/Cropper.tsx", "Le composant : l’établi, les curseurs, l’aperçu, la production du fichier."], ["components/cropGridOverlay.tsx", "Le cadre, qu’on déplace au pointeur, avec sa grille des tiers."], ["components/cropMaskOverlay.tsx", "Le voile sombre autour du cadre, découpé en rectangle ou en cercle."], ["hooks/useTransformWithUndo.ts", "Une valeur (zoom ou rotation) et son historique, pour le bouton Défaire."]]'
+/>
 
-Tout vit dans `apps/web/src/features/gallery-crop`. Les règles qui décident du fichier produit (sa taille, son nom) sont à part, dans les contrats ; le chapitre suivant les détaille <Cf vers="dev/recadrage/sortir-le-bon-fichier" />.
+Tout vit dans `apps/web/src/features/gallery-crop`. Les règles qui décident du fichier produit (sa taille, son nom) sont à part, dans `lib/cropOutput.ts` ; le chapitre suivant les détaille <Cf vers="dev/recadrage/sortir-le-bon-fichier" />.
 
 ## L’établi
 
@@ -89,7 +100,9 @@ Dans un masque SVG, le blanc laisse voir et le noir cache. Le voile est blanc pa
 />
 
 <Callout type="insight">
-Une seule fonction pour l’aperçu et pour le fichier : ce que l’on voit dans la vignette est ce que l’on enverra. Deux fonctions finiraient par diverger, et le bug serait invisible tant que personne ne comparerait.
+  Une seule fonction pour l’aperçu et pour le fichier : ce que l’on voit dans la
+  vignette est ce que l’on enverra. Deux fonctions finiraient par diverger, et
+  le bug serait invisible tant que personne ne comparerait.
 </Callout>
 
 L’image source est chargée une fois dans un objet `Image` gardé dans un ref : React ne l’affiche pas, le canvas la lit. Un compteur d’état, incrémenté à son chargement, signale à l’effet de dessin qu’elle est prête.
@@ -115,7 +128,10 @@ Le début et la fin du geste étaient jusqu’ici écoutés à la souris (`mouse
 
 ## Un composant, deux recadrages
 
-<DocsTable columnsJson='["Réglage", "Galerie (par défaut)", "Avatar"]' rowsJson='[["controls", "horizontal : les curseurs sous l’établi.", "responsive : curseurs verticaux à droite si le panneau fait 620 px ou plus, sous l’aperçu sinon (ResizeObserver)."], ["Cadre de départ", "40 % de l’établi, centré.", "60 % de l’établi, centré."], ["shape / onShapeChange", "Rectangle, sans choix.", "Cercle ou carré, avec deux boutons."], ["enableTheme", "Non.", "Thème sombre ou clair, mémorisé dans le navigateur (useCropperTheme)."], ["initialTransform", "Non.", "La recette d’un recadrage précédent : zoom, rotation et cadre en fractions de l’établi."], ["outputTypes, maxOutputSide", "AVIF, WebP ou JPEG ; 4096 px.", "WebP ou PNG (les formats que l’avatar accepte) ; 1024 px."]]' />
+<DocsTable
+  columnsJson='["Réglage", "Galerie (par défaut)", "Avatar"]'
+  rowsJson='[["controls", "horizontal : les curseurs sous l’établi.", "responsive : curseurs verticaux à droite si le panneau fait 620 px ou plus, sous l’aperçu sinon (ResizeObserver)."], ["Cadre de départ", "40 % de l’établi, centré.", "60 % de l’établi, centré."], ["shape / onShapeChange", "Rectangle, sans choix.", "Cercle ou carré, avec deux boutons."], ["enableTheme", "Non.", "Thème sombre ou clair, mémorisé dans le navigateur (useCropperTheme)."], ["initialTransform", "Non.", "La recette d’un recadrage précédent : zoom, rotation et cadre en fractions de l’établi."], ["outputTypes, maxOutputSide", "AVIF, WebP ou JPEG ; 4096 px.", "WebP ou PNG (les formats que l’avatar accepte) ; 1024 px."]]'
+/>
 
 Le cadre de départ de la galerie a longtemps été écrit en pixels fixes, 200 × 200 à 150 px du coin : centré sur l’établi de 500 px d’un ordinateur, collé au bord droit sur un téléphone, où l’établi fait 350 px. Il est maintenant calculé comme celui de l’avatar, en proportion de l’établi mesuré : 40 %, soit les mêmes 200 px sur ordinateur, et un cadre centré sur toutes les largeurs. Une position écrite en pixels ne vaut que pour la taille d’écran à laquelle on l’a choisie.
 
@@ -127,7 +143,10 @@ Une image que le navigateur ne sait pas décoder ne laisse pas un aperçu vide e
 
 ## Récapitulatif
 
-<DocsTable columnsJson='["Question", "Réponse du projet"]' rowsJson='[["Pourquoi pas une bibliothèque ?", "Le besoin tient en un cadre, un zoom et une rotation ; le composant maison fait un peu plus de 400 lignes. Les dépendances installées pour un premier essai ne servent plus."], ["Comment l’établi transforme-t-il l’image ?", "En CSS (scale puis rotate, autour du centre) : rien n’est recalculé pendant le geste."], ["Et le cadre ?", "Il se déplace, il ne se redimensionne pas ; le zoom règle la portion gardée."], ["Comment l’aperçu reste-t-il juste ?", "Il est redessiné par drawCrop, la fonction qui produit aussi le fichier, avec les mêmes transformations dans le même ordre."], ["Que défait « Défaire » ?", "Un geste entier, s’il a duré au moins 250 ms."], ["Qu’est-ce qui a changé ?", "Les gestes des curseurs sont écoutés au pointeur (« Défaire » marche au doigt) ; le cadre suit l’établi quand il change de taille, et se lâche si le geste est interrompu."]]' />
+<DocsTable
+  columnsJson='["Question", "Réponse du projet"]'
+  rowsJson='[["Pourquoi pas une bibliothèque ?", "Le besoin tient en un cadre, un zoom et une rotation ; le composant maison fait un peu plus de 400 lignes. Les dépendances installées pour un premier essai ne servent plus."], ["Comment l’établi transforme-t-il l’image ?", "En CSS (scale puis rotate, autour du centre) : rien n’est recalculé pendant le geste."], ["Et le cadre ?", "Il se déplace, il ne se redimensionne pas ; le zoom règle la portion gardée."], ["Comment l’aperçu reste-t-il juste ?", "Il est redessiné par drawCrop, la fonction qui produit aussi le fichier, avec les mêmes transformations dans le même ordre."], ["Que défait « Défaire » ?", "Un geste entier, s’il a duré au moins 250 ms."], ["Qu’est-ce qui a changé ?", "Les gestes des curseurs sont écoutés au pointeur (« Défaire » marche au doigt) ; le cadre suit l’établi quand il change de taille, et se lâche si le geste est interrompu."]]'
+/>
 
 ## Ce que nous devons savoir expliquer
 
@@ -147,5 +166,7 @@ Avant de sortir un fichier du recadrage, nous devrions pouvoir expliquer :
 L’aperçu est juste. Le fichier, lui, ne l’était pas : envoyé depuis la bibliothèque, un JPEG recadré était refusé par le serveur, et une photo de 4000 pixels en ressortait à 200.
 
 <Callout type="tip">
-**Chapitre suivant : sortir le bon fichier.** La résolution réelle d’un recadrage, un format choisi parmi ceux que le navigateur sait écrire, et un nom qui dit la vérité sur son contenu.
+  **Chapitre suivant : sortir le bon fichier.** La résolution réelle d’un
+  recadrage, un format choisi parmi ceux que le navigateur sait écrire, et un
+  nom qui dit la vérité sur son contenu.
 </Callout>
