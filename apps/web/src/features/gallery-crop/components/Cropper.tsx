@@ -85,7 +85,6 @@ interface SliderFieldProps {
   decimals: number;
   unit?: string;
   vertical: boolean;
-  dark: boolean;
 }
 
 /** Curseur + champ éditable + Undo + Reset (avatar). Vertical ou horizontal.
@@ -98,12 +97,11 @@ interface SliderFieldProps {
  * @param decimals - Le nombre de décimales à afficher.
  * @param unit - L'unité de mesure.
  * @param vertical - Indique si le curseur est vertical.
- * @param dark - Indique si le champ est en mode sombre.
  * 
  * @returns {JSX.Element} Le composant SliderField.
  */
 function SliderField({
-  label, control, min, max, step, decimals, unit, vertical, dark,
+  label, control, min, max, step, decimals, unit, vertical,
 }: SliderFieldProps): JSX.Element {
   // Le champ affiche la valeur du curseur, sauf pendant la saisie : `draft` garde alors le texte
   // tapé. Pas d'effet qui recopie la valeur dans un état (règle react-hooks/set-state-in-effect) :
@@ -115,10 +113,6 @@ function SliderField({
     if (!Number.isNaN(n)) control.set(Math.min(max, Math.max(min, n)));
     setDraft(null);
   };
-  const fld = dark
-    ? "border-zinc-700 bg-zinc-800 text-zinc-100 focus:border-brand"
-    : "border-border bg-card text-foreground focus:border-brand";
-  const btn = dark ? "text-muted-foreground hover:bg-zinc-800" : "text-muted-foreground hover:bg-muted";
   const range = (
     <input
       type="range" min={min} max={max} step={step} value={control.value}
@@ -141,7 +135,7 @@ function SliderField({
         onChange={(e) => setDraft(e.target.value)}
         onBlur={(e) => commitText(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Enter") commitText((e.target as HTMLInputElement).value); }}
-        className={`w-16 rounded-md border px-1.5 py-1 text-center text-xs outline-none ${fld}`}
+        className="w-16 rounded-md border px-1.5 py-1 text-center text-xs outline-none border-border bg-card text-foreground focus:border-brand"
       />
       {unit && <span className="text-xs text-muted-foreground">{unit}</span>}
     </div>
@@ -149,8 +143,12 @@ function SliderField({
 
   const actions = (
     <div className="flex gap-1">
-      <button type="button" onClick={control.undo} title="Défaire" className={`inline-flex items-center rounded-md px-2 py-1 text-xs transition-colors ${btn}`}><Undo2 className="h-3.5 w-3.5" /></button>
-      <button type="button" onClick={control.reset} title="Réinitialiser" className={`inline-flex items-center rounded-md px-2 py-1 text-xs transition-colors ${btn}`}><RotateCcw className="h-3.5 w-3.5" /></button>
+      <button type="button" onClick={control.undo} title="Défaire" className="inline-flex items-center rounded-md px-2 py-1 text-xs transition-colors text-muted-foreground hover:bg-muted">
+        <Undo2 className="h-3.5 w-3.5" />
+      </button>
+      <button type="button" onClick={control.reset} title="Réinitialiser" className="inline-flex items-center rounded-md px-2 py-1 text-xs transition-colors text-muted-foreground hover:bg-muted">
+        <RotateCcw className="h-3.5 w-3.5" />
+      </button>
     </div>
   );
 
@@ -326,21 +324,13 @@ export default function Cropper({
     rotation.reset();
   };
 
-  // ---- thème ----
-  const overlayCls = dark ? "bg-black/80" : "bg-black/70";
-  const panelCls = dark ? "bg-zinc-900 text-zinc-100" : "bg-card";
-  const surface = dark ? "bg-zinc-900" : "bg-card";
-  const border = dark ? "border-zinc-700" : "border-border";
-  const cancelCls = dark ? "text-zinc-300 hover:bg-zinc-800" : "text-foreground hover:bg-muted";
   const rounded = shape === "circle" ? "rounded-full" : "";
 
   const toolbarButtonClass = (active: boolean) =>
     `inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${
       active
         ? "border-brand bg-brand/15 text-success"
-        : dark
-          ? "border-zinc-700 text-muted-foreground hover:bg-zinc-800"
-          : "border-border text-muted-foreground hover:bg-muted"
+        : "border-border text-muted-foreground hover:bg-muted"
     }`;
 
   const preview = (
@@ -348,14 +338,14 @@ export default function Cropper({
       {responsive && <span className="text-[11px] uppercase tracking-wide text-muted-foreground">Aperçu</span>}
       <canvas
         ref={previewCanvasRef}
-        className={`object-contain border ${responsive ? `h-28 w-28 ${border} ${surface} overflow-hidden ${rounded}` : "h-32 w-32"}`}
+        className={`object-contain border ${responsive ? `h-28 w-28 border-border bg-card overflow-hidden ${rounded}` : "h-32 w-32"}`}
       />
     </div>
   );
 
   return (
-    <div className={`fixed inset-0 ${overlayCls} flex items-start justify-center z-50 p-4 overflow-auto`}>
-      <div ref={panelRef} className={`${panelCls} p-4 rounded shadow w-full sm:w-auto max-w-full max-h-[92dvh] overflow-auto`}>
+    <div className="fixed inset-0 bg-black/70 flex items-start justify-center z-50 p-4 overflow-auto">
+      <div ref={panelRef} className={`${theme} bg-card text-foreground p-4 rounded shadow w-full sm:w-auto max-w-full max-h-[92dvh] overflow-auto`}>
         {/* Barre d'outils : formes (avatar) et thème */}
         <div className="mb-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -393,8 +383,8 @@ export default function Cropper({
             isWidePanel ? (
               <div className="flex flex-row items-start gap-5">
                 <div className="flex gap-4">
-                  <SliderField label="Zoom" control={zoom} min={ZOOM_RANGE.min} max={ZOOM_RANGE.max} step={ZOOM_RANGE.step} decimals={2} vertical dark={dark} />
-                  <SliderField label="Rotation" control={rotation} min={ROTATION_RANGE.min} max={ROTATION_RANGE.max} step={ROTATION_RANGE.step} decimals={0} unit="°" vertical dark={dark} />
+                  <SliderField label="Zoom" control={zoom} min={ZOOM_RANGE.min} max={ZOOM_RANGE.max} step={ZOOM_RANGE.step} decimals={2} vertical />
+                  <SliderField label="Rotation" control={rotation} min={ROTATION_RANGE.min} max={ROTATION_RANGE.max} step={ROTATION_RANGE.step} decimals={0} unit="°" vertical />
                 </div>
                 {preview}
               </div>
@@ -402,8 +392,8 @@ export default function Cropper({
               <div className="flex flex-col items-center gap-4">
                 {preview}
                 <div className="flex flex-col gap-3">
-                  <SliderField label="Zoom" control={zoom} min={ZOOM_RANGE.min} max={ZOOM_RANGE.max} step={ZOOM_RANGE.step} decimals={2} vertical={false} dark={dark} />
-                  <SliderField label="Rotation" control={rotation} min={ROTATION_RANGE.min} max={ROTATION_RANGE.max} step={ROTATION_RANGE.step} decimals={0} unit="°" vertical={false} dark={dark} />
+                  <SliderField label="Zoom" control={zoom} min={ZOOM_RANGE.min} max={ZOOM_RANGE.max} step={ZOOM_RANGE.step} decimals={2} vertical={false} />
+                  <SliderField label="Rotation" control={rotation} min={ROTATION_RANGE.min} max={ROTATION_RANGE.max} step={ROTATION_RANGE.step} decimals={0} unit="°" vertical={false} />
                 </div>
               </div>
             )
@@ -441,7 +431,7 @@ export default function Cropper({
 
         <div className="flex justify-end gap-2 mt-4">
           {errorMessage && <p role="alert" className="mr-auto self-center text-sm text-destructive">{errorMessage}</p>}
-          <button type="button" onClick={onCancel} className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${cancelCls}`}>Annuler</button>
+          <button type="button" onClick={onCancel} className="rounded-full px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted">Annuler</button>
           <button type="button" onClick={() => void handleCrop()} disabled={encoding} data-tour="cropper.crop" className="rounded-full bg-brand px-4 py-2 text-sm font-medium text-brand-foreground transition-colors hover:bg-brand/90 disabled:opacity-60">{encoding ? "Recadrage…" : "Recadrer"}</button>
         </div>
       </div>
