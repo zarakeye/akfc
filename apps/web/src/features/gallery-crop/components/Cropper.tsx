@@ -13,19 +13,19 @@ import { useCropperTheme } from "#lib/stores/useCropperTheme.ts";
 import { MAX_OUTPUT_SIDE, outputSide, PHOTO_OUTPUT_TYPES, renameForType } from "@akfc/contracts/media/cropOutput.ts";
 import { encodeCanvas } from "#features/gallery-crop/lib/encodeCanvas.ts";
 
-const WORKSPACE = 500;
+const WORKSPACE = 500; // px : taille de l'établi (carré) pour le calcul du cadre initial, avant que le ResizeObserver ne mesure la largeur réelle.
 const WIDE = 620; // px : au-delà → curseurs verticaux à droite
-const ZOOM = { min: 0.1, max: 3, step: 0.01 };
-const ROT = { min: -180, max: 180, step: 1 };
+const ZOOM = { min: 0.1, max: 3, step: 0.01 }; // curseur zoom : 10 % → 300 %
+const ROT = { min: -180, max: 180, step: 1 }; // curseur rotation : -180° → +180° (par pas de 1°)
 
-type Ctrl = ReturnType<typeof useTransformWithUndo<number>>;
+type Ctrl = ReturnType<typeof useTransformWithUndo<number>>; /** Valeur + Undo + Reset. */
 
 /**
  * Draws the cropped image onto the provided canvas based on the specified crop grid, zoom, rotation, and workspace size.
- * @param {HTMLCanvasElement} canvas - The canvas element to draw on.
- * @param {HTMLImageElement} img - The image element to crop.
- * @param {CropGrid} grid - The crop grid state (position and size).
- * @param {number} zoom - The zoom level.
+ * @param {HTMLCanvasElement} canvas - The canvas element to draw on. L'élément canvas sur lequel dessiner le crop.
+ * @param {HTMLImageElement} img - The image element to crop. L'image source à recadrer.
+ * @param {CropGrid} grid - The crop grid state (position and size). L'état de la grille de crop (position et taille).
+ * @param {number} zoom - The zoom level. Le niveau de zoom.
  */ 
 function drawCrop(
   canvas: HTMLCanvasElement,
