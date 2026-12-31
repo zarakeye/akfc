@@ -1,7 +1,7 @@
 /**
  * Le fichier que produit un recadrage : sa taille en pixels, son format, son nom.
  *
- * Règles pures, sans React ni DOM : elles vivent dans les contrats pour se tester seules
+ * Règles pures, sans React ni DOM : elles se testent seules (cropOutput.test.ts)
  * (e2e/recadrage.spec.ts). L'encodage lui-même, qui demande au navigateur, est dans
  * apps/web/src/features/gallery-crop/lib/encodeCanvas.ts.
  */

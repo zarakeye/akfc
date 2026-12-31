@@ -48,7 +48,7 @@ Le cadre est mesuré en pixels de l’établi. Combien de pixels de la photo cou
 
 Une photo de 4000 × 3000, dans un établi de 500 px : `containScale` vaut 0,125, un pixel d’établi couvre 8 pixels de photo, et un cadre de 200 px rend un fichier de 1600 px. Zoomer deux fois resserre le cadre sur la photo : 800 px. Le calcul n’agrandit jamais au-delà de ce que la photo contient, et s’arrête au plafond : 4096 px de côté, assez pour une photo de galerie plein écran, et un canvas que les téléphones savent encore allouer.
 
-Ces règles vivent dans `gallery-crop/lib`, sans React ni DOM : `e2e/recadrage.spec.ts` les teste directement, avec ces mêmes chiffres.
+Ces règles vivent dans `gallery-crop/lib`, sans React ni DOM : `cropOutput.test.ts` les teste directement, avec ces mêmes chiffres.
 
 ## Le format : demander, puis vérifier
 
