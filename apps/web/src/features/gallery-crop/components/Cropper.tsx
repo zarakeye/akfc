@@ -12,12 +12,12 @@ import { useTransformWithUndo } from "#features/gallery-crop/hooks/useTransformW
 import { MAX_OUTPUT_SIDE, outputSide, PHOTO_OUTPUT_TYPES, renameForType } from "#features/gallery-crop/lib/cropOutput.ts";
 import { encodeCanvas } from "#features/gallery-crop/lib/encodeCanvas.ts";
 
-const WORKSPACE = 500; // px : taille de l'établi (carré) pour le calcul du cadre initial, avant que le ResizeObserver ne mesure la largeur réelle.
-const WIDE = 620; // px : au-delà → curseurs verticaux à droite
-const ZOOM = { min: 0.1, max: 3, step: 0.01 }; // curseur zoom : 10 % → 300 %
-const ROT = { min: -180, max: 180, step: 1 }; // curseur rotation : -180° → +180° (par pas de 1°)
+const DEFAULT_WORKSPACE_WIDTH = 500; // px : taille de l'établi (carré) pour le calcul du cadre initial, avant que le ResizeObserver ne mesure la largeur réelle.
+const WIDE_PANEL_MIN_WIDTH = 620; // px : au-delà → curseurs verticaux à droite
+const ZOOM_RANGE = { min: 0.1, max: 3, step: 0.01 }; // curseur zoom : 10 % → 300 %
+const ROTATION_RANGE = { min: -180, max: 180, step: 1 }; // curseur rotation : -180° → +180° (par pas de 1°)
 
-type Ctrl = ReturnType<typeof useTransformWithUndo<number>>; /** Valeur + Undo + Reset. */
+type SliderControl = ReturnType<typeof useTransformWithUndo<number>>; /** Valeur + Undo + Reset. */
 
 /**
  * Draws the cropped image onto the provided canvas based on the specified crop grid, zoom, rotation, and workspace size.
@@ -73,12 +73,12 @@ function drawCrop(
  * @returns {number} The width of the workspace element, or a default value if the element is null.
  */
 function measureWorkspace(el: HTMLDivElement | null): number {
-  return el?.getBoundingClientRect().width || WORKSPACE;
+  return el?.getBoundingClientRect().width || DEFAULT_WORKSPACE_WIDTH;
 }
 
 interface SliderFieldProps {
   label: string;
-  ctrl: Ctrl;
+  control: SliderControl;
   min: number;
   max: number;
   step: number;
@@ -91,7 +91,7 @@ interface SliderFieldProps {
 /** Curseur + champ éditable + Undo + Reset (avatar). Vertical ou horizontal.
  *
  * @param label - Le libellé du curseur.
- * @param ctrl - Le contrôleur de valeur (zoom ou rotation).
+ * @param control - Le contrôleur de valeur (zoom ou rotation).
  * @param min - La valeur minimale.
  * @param max - La valeur maximale.
  * @param step - Le pas de variation.
@@ -103,16 +103,16 @@ interface SliderFieldProps {
  * @returns {JSX.Element} Le composant SliderField.
  */
 function SliderField({
-  label, ctrl, min, max, step, decimals, unit, vertical, dark,
+  label, control, min, max, step, decimals, unit, vertical, dark,
 }: SliderFieldProps): JSX.Element {
   // Le champ affiche la valeur du curseur, sauf pendant la saisie : `draft` garde alors le texte
   // tapé. Pas d'effet qui recopie la valeur dans un état (règle react-hooks/set-state-in-effect) :
   // l'affichage se DÉDUIT de `draft ?? valeur`, et valider ou annuler la saisie remet `draft` à null.
   const [draft, setDraft] = useState<string | null>(null);
-  const text = draft ?? (decimals ? ctrl.value.toFixed(decimals) : String(Math.round(ctrl.value)));
+  const text = draft ?? (decimals ? control.value.toFixed(decimals) : String(Math.round(control.value)));
   const commitText = (raw: string) => {
     const n = Number(raw);
-    if (!Number.isNaN(n)) ctrl.set(Math.min(max, Math.max(min, n)));
+    if (!Number.isNaN(n)) control.set(Math.min(max, Math.max(min, n)));
     setDraft(null);
   };
   const fld = dark
@@ -121,10 +121,10 @@ function SliderField({
   const btn = dark ? "text-muted-foreground hover:bg-zinc-800" : "text-muted-foreground hover:bg-muted";
   const range = (
     <input
-      type="range" min={min} max={max} step={step} value={ctrl.value}
-      onPointerDown={ctrl.startInteraction}
-      onPointerUp={ctrl.endInteraction}
-      onChange={(e) => ctrl.set(Number(e.target.value))}
+      type="range" min={min} max={max} step={step} value={control.value}
+      onPointerDown={control.startInteraction}
+      onPointerUp={control.endInteraction}
+      onChange={(e) => control.set(Number(e.target.value))}
       aria-label={label}
       className={vertical ? "h-36" : "w-40"}
       style={vertical
@@ -149,8 +149,8 @@ function SliderField({
 
   const actions = (
     <div className="flex gap-1">
-      <button type="button" onClick={ctrl.undo} title="Défaire" className={`inline-flex items-center rounded-md px-2 py-1 text-xs transition-colors ${btn}`}><Undo2 className="h-3.5 w-3.5" /></button>
-      <button type="button" onClick={ctrl.reset} title="Réinitialiser" className={`inline-flex items-center rounded-md px-2 py-1 text-xs transition-colors ${btn}`}><RotateCcw className="h-3.5 w-3.5" /></button>
+      <button type="button" onClick={control.undo} title="Défaire" className={`inline-flex items-center rounded-md px-2 py-1 text-xs transition-colors ${btn}`}><Undo2 className="h-3.5 w-3.5" /></button>
+      <button type="button" onClick={control.reset} title="Réinitialiser" className={`inline-flex items-center rounded-md px-2 py-1 text-xs transition-colors ${btn}`}><RotateCcw className="h-3.5 w-3.5" /></button>
     </div>
   );
 
@@ -203,7 +203,7 @@ export default function Cropper({
   const rotation = useTransformWithUndo(initialTransform?.rotation ?? 0, { commitDelay: 250 });
 
   const [grid, setGrid] = useState<CropGrid>({ x: 150, y: 150, width: 200, height: 200 });
-  const [wide, setWide] = useState(true);
+  const [isWidePanel, setIsWidePanel] = useState(true);
 
   // Responsive : largeur dispo du panneau.
   useEffect(() => {
@@ -211,7 +211,7 @@ export default function Cropper({
     const el = panelRef.current;
     if (!el) return;
     const ro = new ResizeObserver((entries) => {
-      setWide(entries[0].contentRect.width >= WIDE);
+      setIsWidePanel(entries[0].contentRect.width >= WIDE_PANEL_MIN_WIDTH);
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -261,7 +261,7 @@ export default function Cropper({
   // signale son arrivée à l'effet de dessin. Le setState est dans le rappel `onload`, pas dans le
   // corps de l'effet.
   const [imgVersion, setImgVersion] = useState(0);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [encoding, setEncoding] = useState(false);
   useEffect(() => {
     const img = new Image();
@@ -272,7 +272,7 @@ export default function Cropper({
     };
     // Un fichier que le navigateur ne sait pas décoder : on le dit, au lieu d'un aperçu vide
     // et d'un bouton « Recadrer » qui ne fait rien.
-    img.onerror = () => setProblem("Le navigateur ne sait pas lire cette image : elle ne peut pas être recadrée.");
+    img.onerror = () => setErrorMessage("Le navigateur ne sait pas lire cette image : elle ne peut pas être recadrée.");
   }, [picture.previewUrl]);
 
   // Aperçu redessiné quand la grille, le zoom, la rotation ou l'image changent. Les valeurs sont
@@ -289,26 +289,26 @@ export default function Cropper({
   const handleCrop = async () => {
     const img = imgRef.current;
     if (!img || encoding) return; // un second clic pendant l'encodage ne produit pas un second fichier
-    const ws = measureWorkspace(workspaceRef.current);
+    const workspaceWidth = measureWorkspace(workspaceRef.current);
     // À la résolution de la photo, pas à celle de l'écran (plafonnée par maxOutputSide).
     const side = outputSide({
       gridWidth: grid.width, gridHeight: grid.height,
       imageWidth: img.naturalWidth, imageHeight: img.naturalHeight,
-      workspaceSize: ws, zoom: zoom.value, maxSide: maxOutputSide,
+      workspaceSize: workspaceWidth, zoom: zoom.value, maxSide: maxOutputSide,
     });
     // Un format sans transparence peut être le dernier recours : on peint alors un fond blanc, pour
     // que les marges (image dézoomée ou tournée) aient la même couleur quel que soit le format obtenu.
     const opaque = outputTypes.includes("image/jpeg");
     const canvas = document.createElement("canvas");
-    drawCrop(canvas, img, grid, zoom.value, rotation.value, ws, side, opaque ? "#ffffff" : undefined);
-    setProblem(null);
+    drawCrop(canvas, img, grid, zoom.value, rotation.value, workspaceWidth, side, opaque ? "#ffffff" : undefined);
+    setErrorMessage(null);
     setEncoding(true);
     const blob = await encodeCanvas(canvas, outputTypes).finally(() => setEncoding(false));
     // Aucun format n'a pu être écrit (mémoire du navigateur épuisée par une photo immense, par
     // exemple) : on le dit, au lieu d'un bouton qui ne fait rien.
-    if (!blob) return setProblem("L'image recadrée n'a pas pu être produite. Réessayez avec un cadre plus petit ou une photo plus légère.");
+    if (!blob) return setErrorMessage("L'image recadrée n'a pas pu être produite. Réessayez avec un cadre plus petit ou une photo plus légère.");
     const gridFrac = {
-      x: grid.x / ws, y: grid.y / ws, width: grid.width / ws, height: grid.height / ws,
+      x: grid.x / workspaceWidth, y: grid.y / workspaceWidth, width: grid.width / workspaceWidth, height: grid.height / workspaceWidth,
     };
     onCrop({
       pictureId: picture.id,
@@ -334,7 +334,7 @@ export default function Cropper({
   const cancelCls = dark ? "text-zinc-300 hover:bg-zinc-800" : "text-foreground hover:bg-muted";
   const rounded = shape === "circle" ? "rounded-full" : "";
 
-  const tbBtn = (active: boolean) =>
+  const toolbarButtonClass = (active: boolean) =>
     `inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${
       active
         ? "border-brand bg-brand/15 text-success"
@@ -343,7 +343,7 @@ export default function Cropper({
           : "border-border text-muted-foreground hover:bg-muted"
     }`;
 
-  const previewBox = (
+  const preview = (
     <div className="flex flex-col items-center gap-2">
       {responsive && <span className="text-[11px] uppercase tracking-wide text-muted-foreground">Aperçu</span>}
       <canvas
@@ -362,18 +362,18 @@ export default function Cropper({
             {onShapeChange && (
               <>
                 <span className="mr-1 text-[11px] uppercase tracking-wide text-muted-foreground">Forme</span>
-                <button type="button" onClick={() => onShapeChange("circle")} className={tbBtn(shape === "circle")} aria-label="Cercle" aria-pressed={shape === "circle"}><Circle className="h-5 w-5" /></button>
-                <button type="button" onClick={() => onShapeChange("rect")} className={tbBtn(shape === "rect")} aria-label="Carré" aria-pressed={shape === "rect"} data-tour="cropper.square"><Square className="h-5 w-5" /></button>
+                <button type="button" onClick={() => onShapeChange("circle")} className={toolbarButtonClass(shape === "circle")} aria-label="Cercle" aria-pressed={shape === "circle"}><Circle className="h-5 w-5" /></button>
+                <button type="button" onClick={() => onShapeChange("rect")} className={toolbarButtonClass(shape === "rect")} aria-label="Carré" aria-pressed={shape === "rect"} data-tour="cropper.square"><Square className="h-5 w-5" /></button>
               </>
             )}
           </div>
-            <button type="button" onClick={() => setTheme(dark ? "light" : "dark")} className={tbBtn(false)} title={dark ? "Thème clair" : "Thème sombre"} aria-label="Basculer le thème">
-              {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            </button>
+          <button type="button" onClick={() => setTheme(dark ? "light" : "dark")} className={toolbarButtonClass(false)} title={dark ? "Thème clair" : "Thème sombre"} aria-label="Basculer le thème">
+            {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          </button>
         </div>
 
         {/* Établi + (responsive : curseurs + aperçu) */}
-        <div className={`flex gap-4 ${responsive && wide ? "flex-row items-start" : "flex-col items-center sm:items-start"} ${responsive && !wide ? "sm:flex-col" : "sm:flex-row"}`}>
+        <div className={`flex gap-4 ${responsive && isWidePanel ? "flex-row items-start" : "flex-col items-center sm:items-start"} ${responsive && !isWidePanel ? "sm:flex-col" : "sm:flex-row"}`}>
           <div
             ref={workspaceRef}
             className="relative w-full max-w-125 aspect-square overflow-hidden bg-checkerboard"
@@ -390,25 +390,25 @@ export default function Cropper({
           </div>
 
           {responsive ? (
-            wide ? (
+            isWidePanel ? (
               <div className="flex flex-row items-start gap-5">
                 <div className="flex gap-4">
-                  <SliderField label="Zoom" ctrl={zoom} min={ZOOM.min} max={ZOOM.max} step={ZOOM.step} decimals={2} vertical dark={dark} />
-                  <SliderField label="Rotation" ctrl={rotation} min={ROT.min} max={ROT.max} step={ROT.step} decimals={0} unit="°" vertical dark={dark} />
+                  <SliderField label="Zoom" control={zoom} min={ZOOM_RANGE.min} max={ZOOM_RANGE.max} step={ZOOM_RANGE.step} decimals={2} vertical dark={dark} />
+                  <SliderField label="Rotation" control={rotation} min={ROTATION_RANGE.min} max={ROTATION_RANGE.max} step={ROTATION_RANGE.step} decimals={0} unit="°" vertical dark={dark} />
                 </div>
-                {previewBox}
+                {preview}
               </div>
             ) : (
               <div className="flex flex-col items-center gap-4">
-                {previewBox}
+                {preview}
                 <div className="flex flex-col gap-3">
-                  <SliderField label="Zoom" ctrl={zoom} min={ZOOM.min} max={ZOOM.max} step={ZOOM.step} decimals={2} vertical={false} dark={dark} />
-                  <SliderField label="Rotation" ctrl={rotation} min={ROT.min} max={ROT.max} step={ROT.step} decimals={0} unit="°" vertical={false} dark={dark} />
+                  <SliderField label="Zoom" control={zoom} min={ZOOM_RANGE.min} max={ZOOM_RANGE.max} step={ZOOM_RANGE.step} decimals={2} vertical={false} dark={dark} />
+                  <SliderField label="Rotation" control={rotation} min={ROTATION_RANGE.min} max={ROTATION_RANGE.max} step={ROTATION_RANGE.step} decimals={0} unit="°" vertical={false} dark={dark} />
                 </div>
               </div>
             )
           ) : (
-            previewBox
+            preview
           )}
         </div>
 
@@ -417,7 +417,8 @@ export default function Cropper({
           <div className="flex flex-wrap gap-4 mt-4">
             <div className="flex items-center gap-2">
               <span className="w-14 shrink-0 text-xs font-medium text-muted-foreground">Zoom</span>
-              <input type="range" min={0.1} max={3} step={0.01} value={zoom.value}
+              <input type="range" min={ZOOM_RANGE.min} max={ZOOM_RANGE.max} step={ZOOM_RANGE.step} value={zoom.value}
+                aria-label="Zoom"
                 onPointerDown={zoom.startInteraction} onPointerUp={zoom.endInteraction}
                 onChange={(e) => zoom.set(Number(e.target.value))}
                 className="h-1.5 w-36 cursor-pointer accent-emerald-600" />
@@ -426,7 +427,8 @@ export default function Cropper({
             </div>
             <div className="flex items-center gap-2">
               <span className="w-14 shrink-0 text-xs font-medium text-muted-foreground">Rotation</span>
-              <input type="range" min={-180} max={180} step={1} value={rotation.value}
+              <input type="range" min={ROTATION_RANGE.min} max={ROTATION_RANGE.max} step={ROTATION_RANGE.step} value={rotation.value}
+                aria-label="Rotation"
                 onPointerDown={rotation.startInteraction} onPointerUp={rotation.endInteraction}
                 onChange={(e) => rotation.set(Number(e.target.value))}
                 className="h-1.5 w-36 cursor-pointer accent-emerald-600" />
@@ -438,7 +440,7 @@ export default function Cropper({
         )}
 
         <div className="flex justify-end gap-2 mt-4">
-          {problem && <p role="alert" className="mr-auto self-center text-sm text-destructive">{problem}</p>}
+          {errorMessage && <p role="alert" className="mr-auto self-center text-sm text-destructive">{errorMessage}</p>}
           <button type="button" onClick={onCancel} className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${cancelCls}`}>Annuler</button>
           <button type="button" onClick={() => void handleCrop()} disabled={encoding} data-tour="cropper.crop" className="rounded-full bg-brand px-4 py-2 text-sm font-medium text-brand-foreground transition-colors hover:bg-brand/90 disabled:opacity-60">{encoding ? "Recadrage…" : "Recadrer"}</button>
         </div>
