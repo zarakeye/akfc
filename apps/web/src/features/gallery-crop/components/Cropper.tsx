@@ -32,48 +32,48 @@ function drawCrop(
   grid: CropGrid,
   zoom: number,
   rotationDeg: number,
-  workspaceSize: number,
-  outSize: number,
+  workspaceWidth: number,
+  outputSize: number,
   /** Fond opaque (pour un format sans transparence, JPEG) ; sans lui, les marges restent transparentes. */
   background?: string,
 ): void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const containScale = Math.min(workspaceSize / img.width, workspaceSize / img.height);
-  const drawnW = img.width * containScale;
-  const drawnH = img.height * containScale;
-  const imgLeft = (workspaceSize - drawnW) / 2;
-  const imgTop = (workspaceSize - drawnH) / 2;
-  const scaleOut = outSize / Math.max(grid.width, grid.height);
-  const outW = Math.max(1, Math.round(grid.width * scaleOut));
-  const outH = Math.max(1, Math.round(grid.height * scaleOut));
+  const containScale = Math.min(workspaceWidth / img.width, workspaceWidth / img.height);
+  const drawnWidth = img.width * containScale;
+  const drawnHeight = img.height * containScale;
+  const imgLeft = (workspaceWidth - drawnWidth) / 2;
+  const imgTop = (workspaceWidth - drawnHeight) / 2;
+  const outputScale = outputSize / Math.max(grid.width, grid.height);
+  const outputWidth = Math.max(1, Math.round(grid.width * outputScale));
+  const outputHeight = Math.max(1, Math.round(grid.height * outputScale));
   // Changer la taille d'un canvas l'efface et remet ses transformations à zéro.
-  canvas.width = outW;
-  canvas.height = outH;
+  canvas.width = outputWidth;
+  canvas.height = outputHeight;
   // Superflu en théorie, mais sans lui Chrome ne lisse pas pareil une image retournée à 180°.
-  ctx.clearRect(0, 0, outW, outH);
+  ctx.clearRect(0, 0, outputWidth, outputHeight);
   if (background) {
     ctx.fillStyle = background;
-    ctx.fillRect(0, 0, outW, outH);
+    ctx.fillRect(0, 0, outputWidth, outputHeight);
   }
-  ctx.scale(scaleOut, scaleOut);
+  ctx.scale(outputScale, outputScale);
   ctx.translate(-grid.x, -grid.y);
-  const cx = workspaceSize / 2;
-  const cy = workspaceSize / 2;
-  ctx.translate(cx, cy);
+  const centerX = workspaceWidth / 2;
+  const centerY = workspaceWidth / 2;
+  ctx.translate(centerX, centerY);
   ctx.scale(zoom, zoom);
   ctx.rotate((rotationDeg * Math.PI) / 180);
-  ctx.translate(-cx, -cy);
-  ctx.drawImage(img, imgLeft, imgTop, drawnW, drawnH);
+  ctx.translate(-centerX, -centerY);
+  ctx.drawImage(img, imgLeft, imgTop, drawnWidth, drawnHeight);
 }
 
 /**
  * Measures the width of the workspace element.
- * @param {HTMLDivElement | null} el - The workspace element to measure.
+ * @param {HTMLDivElement | null} workspace - The workspace element to measure.
  * @returns {number} The width of the workspace element, or a default value if the element is null.
  */
-function measureWorkspace(el: HTMLDivElement | null): number {
-  return el?.getBoundingClientRect().width || DEFAULT_WORKSPACE_WIDTH;
+function measureWorkspace(workspace: HTMLDivElement | null): number {
+  return workspace?.getBoundingClientRect().width || DEFAULT_WORKSPACE_WIDTH;
 }
 
 interface SliderFieldProps {
@@ -108,9 +108,9 @@ function SliderField({
   // l'affichage se DÉDUIT de `draft ?? valeur`, et valider ou annuler la saisie remet `draft` à null.
   const [draft, setDraft] = useState<string | null>(null);
   const text = draft ?? (decimals ? control.value.toFixed(decimals) : String(Math.round(control.value)));
-  const commitText = (raw: string) => {
-    const n = Number(raw);
-    if (!Number.isNaN(n)) control.set(Math.min(max, Math.max(min, n)));
+  const commitText = (typedText: string) => {
+    const typedValue = Number(typedText);
+    if (!Number.isNaN(typedValue)) control.set(Math.min(max, Math.max(min, typedValue)));
     setDraft(null);
   };
   const range = (
@@ -195,7 +195,7 @@ export default function Cropper({
   const workspaceRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
-  const seededGrid = useRef(false);
+  const isGridPlaced = useRef(false);
 
   const zoom = useTransformWithUndo(initialTransform?.zoom ?? 1, { commitDelay: 250 });
   const rotation = useTransformWithUndo(initialTransform?.rotation ?? 0, { commitDelay: 250 });
@@ -206,52 +206,49 @@ export default function Cropper({
   // Responsive : largeur dispo du panneau.
   useEffect(() => {
     if (!responsive) return;
-    const el = panelRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver((entries) => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    const resizeObserver = new ResizeObserver((entries) => {
       setIsWidePanel(entries[0].contentRect.width >= WIDE_PANEL_MIN_WIDTH);
     });
-    ro.observe(el);
-    return () => ro.disconnect();
+    resizeObserver.observe(panel);
+    return () => resizeObserver.disconnect();
   }, [responsive]);
 
-  // Seed de la GRILLE dès que le workspace a une largeur réelle, via
-  // ResizeObserver — indépendant du timing de chargement de l'image (marche
-  // donc pour un fichier disque ET une capture caméra décodée instantanément).
-  // Ensuite, si l'établi change de taille (téléphone tourné, fenêtre redimensionnée),
-  // le cadre suit dans la même proportion : il garde la même portion de l'image.
+  // Le ResizeObserver mesure la largeur de l'établi (workspace) et calcule le cadre initial en proportion.
+  // Ensuite, il suit (fitGridToWorkspace) les changements de largeur et adapte le cadre en proportion.
   useEffect(() => {
-    const el = workspaceRef.current;
-    if (!el) return;
-    let lastWidth = 0;
-    const seed = (w: number) => {
-      if (!w || seededGrid.current) return;
-      seededGrid.current = true;
-      lastWidth = w;
+    const workspace = workspaceRef.current;
+    if (!workspace) return;
+    let lastWorkspaceWidth = 0;
+    const placeInitialGrid = (workspaceWidth: number) => {
+      if (!workspaceWidth || isGridPlaced.current) return;
+      isGridPlaced.current = true;
+      lastWorkspaceWidth = workspaceWidth;
       if (initialTransform) {
-        const gf = initialTransform.gridFrac;
-        setGrid({ x: gf.x * w, y: gf.y * w, width: gf.width * w, height: gf.height * w });
+        const gridFrac = initialTransform.gridFrac;
+        setGrid({ x: gridFrac.x * workspaceWidth, y: gridFrac.y * workspaceWidth, width: gridFrac.width * workspaceWidth, height: gridFrac.height * workspaceWidth });
       } else {
         // Un carré centré, en proportion de l'établi : 60 % pour l'avatar, 40 % pour la
         // galerie (200 px sur l'établi de 500 px, comme l'ancien cadre fixe). En pixels
         // fixes, le cadre de la galerie n'était centré que sur un établi de 500 px.
-        const side = w * (responsive ? 0.6 : 0.4);
-        const off = (w - side) / 2;
-        setGrid({ x: off, y: off, width: side, height: side });
+        const gridSide = workspaceWidth * (responsive ? 0.6 : 0.4);
+        const margin = (workspaceWidth - gridSide) / 2;
+        setGrid({ x: margin, y: margin, width: gridSide, height: gridSide });
       }
     };
-    const follow = () => {
-      const w = el.getBoundingClientRect().width;
-      if (!seededGrid.current) return seed(w);
-      if (!w || !lastWidth || w === lastWidth) return;
-      const k = w / lastWidth;
-      lastWidth = w;
-      setGrid((g) => ({ x: g.x * k, y: g.y * k, width: g.width * k, height: g.height * k }));
+    const fitGridToWorkspace = () => {
+      const workspaceWidth = workspace.getBoundingClientRect().width;
+      if (!isGridPlaced.current) return placeInitialGrid(workspaceWidth);
+      if (!workspaceWidth || !lastWorkspaceWidth || workspaceWidth === lastWorkspaceWidth) return;
+      const ratio = workspaceWidth / lastWorkspaceWidth;
+      lastWorkspaceWidth = workspaceWidth;
+      setGrid((previousGrid) => ({ x: previousGrid.x * ratio, y: previousGrid.y * ratio, width: previousGrid.width * ratio, height: previousGrid.height * ratio }));
     };
-    follow();
-    const ro = new ResizeObserver(follow);
-    ro.observe(el);
-    return () => ro.disconnect();
+    fitGridToWorkspace();
+    const resizeObserver = new ResizeObserver(fitGridToWorkspace);
+    resizeObserver.observe(workspace);
+    return () => resizeObserver.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -266,7 +263,7 @@ export default function Cropper({
     img.src = picture.previewUrl;
     img.onload = () => {
       imgRef.current = img;
-      setImgVersion((v) => v + 1);
+      setImgVersion((previousVersion) => previousVersion + 1);
     };
     // Un fichier que le navigateur ne sait pas décoder : on le dit, au lieu d'un aperçu vide
     // et d'un bouton « Recadrer » qui ne fait rien.
@@ -289,16 +286,16 @@ export default function Cropper({
     if (!img || encoding) return; // un second clic pendant l'encodage ne produit pas un second fichier
     const workspaceWidth = measureWorkspace(workspaceRef.current);
     // À la résolution de la photo, pas à celle de l'écran (plafonnée par maxOutputSide).
-    const side = outputSide({
+    const outputSize = outputSide({
       gridWidth: grid.width, gridHeight: grid.height,
       imageWidth: img.naturalWidth, imageHeight: img.naturalHeight,
-      workspaceSize: workspaceWidth, zoom: zoom.value, maxSide: maxOutputSide,
+      workspaceWidth, zoom: zoom.value, maxSide: maxOutputSide,
     });
     // Un format sans transparence peut être le dernier recours : on peint alors un fond blanc, pour
     // que les marges (image dézoomée ou tournée) aient la même couleur quel que soit le format obtenu.
     const opaque = outputTypes.includes("image/jpeg");
     const canvas = document.createElement("canvas");
-    drawCrop(canvas, img, grid, zoom.value, rotation.value, workspaceWidth, side, opaque ? "#ffffff" : undefined);
+    drawCrop(canvas, img, grid, zoom.value, rotation.value, workspaceWidth, outputSize, opaque ? "#ffffff" : undefined);
     setErrorMessage(null);
     setEncoding(true);
     const blob = await encodeCanvas(canvas, outputTypes).finally(() => setEncoding(false));

@@ -36,11 +36,11 @@ export default function CropGridOverlay({ grid, setGrid, workspaceRef, shape = '
       if (!start || !workspace) return;
       const dx = e.clientX - start.mouseX;
       const dy = e.clientY - start.mouseY;
-      const rect = workspace.getBoundingClientRect();
-      setGrid((prev) => ({
-        ...prev,
-        x: Math.min(Math.max(start.gridX + dx, 0), rect.width - prev.width),
-        y: Math.min(Math.max(start.gridY + dy, 0), rect.height - prev.height),
+      const workspaceRect = workspace.getBoundingClientRect();
+      setGrid((previousGrid) => ({
+        ...previousGrid,
+        x: Math.min(Math.max(start.gridX + dx, 0), workspaceRect.width - previousGrid.width),
+        y: Math.min(Math.max(start.gridY + dy, 0), workspaceRect.height - previousGrid.height),
       }));
     };
     const onPointerUp = () => { dragStart.current = null; };

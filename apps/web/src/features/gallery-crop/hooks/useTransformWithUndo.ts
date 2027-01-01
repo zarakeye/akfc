@@ -52,7 +52,7 @@ export function useTransformWithUndo<T>(
   };
 
   /** ⚡ Appelé à chaque changement */
-  const update = (nextValue: T) => {
+  const set = (nextValue: T) => {
     setValue(nextValue);
   };
 
@@ -65,7 +65,7 @@ export function useTransformWithUndo<T>(
       const duration = Date.now() - startTime;
 
       if (duration >= commitDelay) {
-        setHistory((h) => [...h, startValue]);
+        setHistory((previousHistory) => [...previousHistory, startValue]);
       }
     }
 
@@ -79,13 +79,13 @@ export function useTransformWithUndo<T>(
    * @returns {void}
    */
   const undo = () => {
-    setHistory((h) => {
-      const last = h[h.length - 1];
-      if (last !== undefined) {
-        setValue(last);
-        return h.slice(0, -1);
+    setHistory((previousHistory) => {
+      const lastValue = previousHistory[previousHistory.length - 1];
+      if (lastValue !== undefined) {
+        setValue(lastValue);
+        return previousHistory.slice(0, -1);
       }
-      return h;
+      return previousHistory;
     });
   };
 
@@ -98,7 +98,7 @@ export function useTransformWithUndo<T>(
 
   return {
     value,
-    set: update,
+    set,
     undo,
     reset,
     startInteraction,

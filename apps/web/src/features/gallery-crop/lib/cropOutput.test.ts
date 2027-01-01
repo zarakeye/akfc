@@ -5,7 +5,7 @@ import { outputSide, renameForType } from "./cropOutput";
 describe("Le fichier produit par un recadrage", () => {
   test("rend la résolution de la photo, sans l'agrandir ni dépasser le plafond", () => {
     // Photo 4000 × 3000 dans un établi de 500 px : un pixel d'établi vaut 8 pixels de photo.
-    const base = { imageWidth: 4000, imageHeight: 3000, workspaceSize: 500 };
+    const base = { imageWidth: 4000, imageHeight: 3000, workspaceWidth: 500 };
     expect(outputSide({ ...base, gridWidth: 200, gridHeight: 200, zoom: 1 })).toBe(1600);
     // Zoomer resserre le cadre sur la photo : moins de pixels réels.
     expect(outputSide({ ...base, gridWidth: 200, gridHeight: 200, zoom: 2 })).toBe(800);

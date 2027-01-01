@@ -1,8 +1,8 @@
 /**
  * Le fichier que produit un recadrage : sa taille en pixels, son format, son nom.
  *
- * Règles pures, sans React ni DOM : elles se testent seules (cropOutput.test.ts)
- * (e2e/recadrage.spec.ts). L'encodage lui-même, qui demande au navigateur, est dans
+ * Règles pures, sans React ni DOM : elles se testent seules (cropOutput.test.ts).
+ * L'encodage lui-même, qui demande au navigateur, est dans
  * apps/web/src/features/gallery-crop/lib/encodeCanvas.ts.
  */
 
@@ -35,20 +35,20 @@ export function outputSide(params: {
   gridHeight: number;
   imageWidth: number;
   imageHeight: number;
-  workspaceSize: number;
+  workspaceWidth: number;
   zoom: number;
   maxSide?: number;
 }): number {
-  const { gridWidth, gridHeight, imageWidth, imageHeight, workspaceSize, zoom, maxSide = MAX_OUTPUT_SIDE } = params;
-  const containScale = Math.min(workspaceSize / imageWidth, workspaceSize / imageHeight);
-  const native = Math.max(gridWidth, gridHeight) / (containScale * zoom);
-  return Math.max(1, Math.round(Math.min(maxSide, native)));
+  const { gridWidth, gridHeight, imageWidth, imageHeight, workspaceWidth, zoom, maxSide = MAX_OUTPUT_SIDE } = params;
+  const containScale = Math.min(workspaceWidth / imageWidth, workspaceWidth / imageHeight);
+  const nativeSide = Math.max(gridWidth, gridHeight) / (containScale * zoom);
+  return Math.max(1, Math.round(Math.min(maxSide, nativeSide)));
 }
 
 /** Le nom suit le format : « photo.jpg » encodé en WebP devient « photo.webp ». */
 export function renameForType(fileName: string, mimeType: string): string {
-  const ext = EXT_BY_TYPE[mimeType] ?? "png";
-  const dot = fileName.lastIndexOf(".");
-  const base = dot > 0 ? fileName.slice(0, dot) : fileName;
-  return `${base}.${ext}`;
+  const extension = EXT_BY_TYPE[mimeType] ?? "png";
+  const dotIndex = fileName.lastIndexOf(".");
+  const baseName = dotIndex > 0 ? fileName.slice(0, dotIndex) : fileName;
+  return `${baseName}.${extension}`;
 }
