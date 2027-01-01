@@ -42,7 +42,6 @@ const EXCEPTIONS = {
   "features/app-shell/HomeCarousel.tsx": "légendes et chevrons sur les photos",
   "features/gallery-public/GalleryLightbox.tsx": "visionneuse plein écran sur fond noir",
   "features/gallery-public/GalleryGrid.tsx": "icône lecture sur les vignettes vidéo",
-  "features/gallery-crop/components/Cropper.tsx": "outil de recadrage sur fond noir",
   "features/avatar/CameraCapture.tsx": "flash blanc réel et boutons sur la vidéo",
   "features/avatar/AvatarUploader.tsx": "indicateur de chargement sur la photo",
   "features/media/PersoPhotoUploader.tsx": "bandeau d'état sur les vignettes",
