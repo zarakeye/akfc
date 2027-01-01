@@ -87,7 +87,7 @@ interface SliderFieldProps {
   vertical: boolean;
 }
 
-/** Curseur + champ éditable + Undo + Reset (avatar). Vertical ou horizontal.
+/** Curseur + champ éditable + Undo + Reset (avatar et galerie). Vertical ou horizontal.
  *
  * @param label - Le libellé du curseur.
  * @param control - Le contrôleur de valeur (zoom ou rotation).
@@ -110,7 +110,7 @@ function SliderField({
   const text = draft ?? (decimals ? control.value.toFixed(decimals) : String(Math.round(control.value)));
   const commitText = (typedText: string) => {
     const typedValue = Number(typedText);
-    if (!Number.isNaN(typedValue)) control.set(Math.min(max, Math.max(min, typedValue)));
+    if (!Number.isNaN(typedValue) && typedText !== '') control.set(Math.min(max, Math.max(min, typedValue)));
     setDraft(null);
   };
   const range = (
@@ -129,7 +129,7 @@ function SliderField({
 
   // Le champ éditable est un `<input type="number">` pour la saisie au clavier, avec un bouton Undo et un bouton Reset.
   const field = (
-    <div className="flex items-center gap-1">
+    <div className={`flex items-center gap-1 aria-label={label}`}>
       <input
         type="number" value={text} min={min} max={max} step={step}
         onChange={(e) => setDraft(e.target.value)}
@@ -250,9 +250,6 @@ export default function Cropper({
     return () => resizeObserver.disconnect();
   }, [initialTransform, responsive]);
 
-  // Quand la photo change, on recharge l'image et on redessine l'aperçu.
-  // Le redessin de l'aperçu est déclenché par le changement de `imgVersion` (incrémenté à chaque chargement).
-  // Le redessin est aussi déclenché par le changement de la grille, du zoom ou de la rotation.
   // Quand la photo change, on la recharge dans `imgRef`. Changer une ref ne redessine rien :
   // `imgVersion`, augmenté à chaque chargement, prévient l'effet qui dessine l'aperçu.
   const [imgVersion, setImgVersion] = useState(0);
@@ -402,26 +399,8 @@ export default function Cropper({
         {/* Curseurs GALERIE (horizontal) */}
         {!responsive && (
           <div className="flex flex-wrap gap-4 mt-4">
-            <div className="flex items-center gap-2">
-              <span className="w-14 shrink-0 text-xs font-medium text-muted-foreground">Zoom</span>
-              <input type="range" min={ZOOM_RANGE.min} max={ZOOM_RANGE.max} step={ZOOM_RANGE.step} value={zoom.value}
-                aria-label="Zoom"
-                onPointerDown={zoom.startInteraction} onPointerUp={zoom.endInteraction}
-                onChange={(e) => zoom.set(Number(e.target.value))}
-                className="h-1.5 w-36 cursor-pointer accent-emerald-600" />
-              <button type="button" onClick={zoom.undo} className="rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted">Défaire</button>
-              <button type="button" onClick={zoom.reset} className="rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted">Réinit.</button>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-14 shrink-0 text-xs font-medium text-muted-foreground">Rotation</span>
-              <input type="range" min={ROTATION_RANGE.min} max={ROTATION_RANGE.max} step={ROTATION_RANGE.step} value={rotation.value}
-                aria-label="Rotation"
-                onPointerDown={rotation.startInteraction} onPointerUp={rotation.endInteraction}
-                onChange={(e) => rotation.set(Number(e.target.value))}
-                className="h-1.5 w-36 cursor-pointer accent-emerald-600" />
-              <button type="button" onClick={rotation.undo} className="rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted">Défaire</button>
-              <button type="button" onClick={rotation.reset} className="rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted">Réinit.</button>
-            </div>
+            <SliderField label="Zoom" control={zoom} min={ZOOM_RANGE.min} max={ZOOM_RANGE.max} step={ZOOM_RANGE.step} decimals={2} vertical={false} />
+            <SliderField label="Rotation" control={rotation} min={ROTATION_RANGE.min} max={ROTATION_RANGE.max} step={ROTATION_RANGE.step} decimals={0} unit="°" vertical={false} />
             <button type="button" onClick={resetAll} className="rounded-full px-3 py-1.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive-muted">Tout réinitialiser</button>
           </div>
         )}
