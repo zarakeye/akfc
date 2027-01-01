@@ -129,13 +129,14 @@ function SliderField({
 
   // Le champ éditable est un `<input type="number">` pour la saisie au clavier, avec un bouton Undo et un bouton Reset.
   const field = (
-    <div className={`flex items-center gap-1 aria-label={label}`}>
+    <div className="flex items-center gap-1">
       <input
         type="number" value={text} min={min} max={max} step={step}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={(e) => commitText(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Enter") commitText((e.target as HTMLInputElement).value); }}
         className="w-16 rounded-md border px-1.5 py-1 text-center text-xs outline-none border-border bg-card text-foreground focus:border-brand"
+        aria-label={`${label}, valeur`}
       />
       {unit && <span className="text-xs text-muted-foreground">{unit}</span>}
     </div>
@@ -161,7 +162,7 @@ function SliderField({
     );
   }
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <span className="w-16 shrink-0 text-xs font-medium text-muted-foreground">{label}</span>
       {range}{field}{actions}
     </div>
@@ -337,6 +338,13 @@ export default function Cropper({
     </div>
   );
 
+  const renderSliders = (vertical: boolean) => (
+    <>
+      <SliderField label="Zoom" control={zoom} min={ZOOM_RANGE.min} max={ZOOM_RANGE.max} step={ZOOM_RANGE.step} decimals={2} vertical={vertical} />
+      <SliderField label="Rotation" control={rotation} min={ROTATION_RANGE.min} max={ROTATION_RANGE.max} step={ROTATION_RANGE.step} decimals={0} unit="°" vertical={vertical} />
+    </>
+  );
+
   return (
     <div className="fixed inset-0 bg-black/70 flex items-start justify-center z-50 p-4 overflow-auto">
       <div ref={panelRef} className={`${theme} bg-card text-foreground p-4 rounded shadow w-full sm:w-auto max-w-full max-h-[92dvh] overflow-auto`}>
@@ -377,8 +385,7 @@ export default function Cropper({
             isWidePanel ? (
               <div className="flex flex-row items-start gap-5">
                 <div className="flex gap-4">
-                  <SliderField label="Zoom" control={zoom} min={ZOOM_RANGE.min} max={ZOOM_RANGE.max} step={ZOOM_RANGE.step} decimals={2} vertical />
-                  <SliderField label="Rotation" control={rotation} min={ROTATION_RANGE.min} max={ROTATION_RANGE.max} step={ROTATION_RANGE.step} decimals={0} unit="°" vertical />
+                  {renderSliders(true)}
                 </div>
                 {preview}
               </div>
@@ -386,8 +393,7 @@ export default function Cropper({
               <div className="flex flex-col items-center gap-4">
                 {preview}
                 <div className="flex flex-col gap-3">
-                  <SliderField label="Zoom" control={zoom} min={ZOOM_RANGE.min} max={ZOOM_RANGE.max} step={ZOOM_RANGE.step} decimals={2} vertical={false} />
-                  <SliderField label="Rotation" control={rotation} min={ROTATION_RANGE.min} max={ROTATION_RANGE.max} step={ROTATION_RANGE.step} decimals={0} unit="°" vertical={false} />
+                  {renderSliders(false)}
                 </div>
               </div>
             )
@@ -399,8 +405,7 @@ export default function Cropper({
         {/* Curseurs GALERIE (horizontal) */}
         {!responsive && (
           <div className="flex flex-wrap gap-4 mt-4">
-            <SliderField label="Zoom" control={zoom} min={ZOOM_RANGE.min} max={ZOOM_RANGE.max} step={ZOOM_RANGE.step} decimals={2} vertical={false} />
-            <SliderField label="Rotation" control={rotation} min={ROTATION_RANGE.min} max={ROTATION_RANGE.max} step={ROTATION_RANGE.step} decimals={0} unit="°" vertical={false} />
+            {renderSliders(false)}
             <button type="button" onClick={resetAll} className="rounded-full px-3 py-1.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive-muted">Tout réinitialiser</button>
           </div>
         )}
