@@ -253,8 +253,8 @@ export default function Cropper({
   // Quand la photo change, on recharge l'image et on redessine l'aperçu.
   // Le redessin de l'aperçu est déclenché par le changement de `imgVersion` (incrémenté à chaque chargement).
   // Le redessin est aussi déclenché par le changement de la grille, du zoom ou de la rotation.
-  // Le redessin de l'aperçu est fait à la résolution de l'image, pas à celle de l'écran.
-  // Le redessin de l'aperçu est fait dans un canvas, pour que le navigateur ne fasse pas de lissage sur l'image affichée.
+  // Quand la photo change, on la recharge dans `imgRef`. Changer une ref ne redessine rien :
+  // `imgVersion`, augmenté à chaque chargement, prévient l'effet qui dessine l'aperçu.
   const [imgVersion, setImgVersion] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [encoding, setEncoding] = useState(false);

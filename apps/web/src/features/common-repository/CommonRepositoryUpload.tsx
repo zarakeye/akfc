@@ -5,7 +5,7 @@ import { countHeic, heicFailureMessage, heicProgressMessage, toBrowserImages } f
 import { trpc } from "#core/trpc/trpcClient.ts";
 import Cropper from "#features/gallery-crop/components/Cropper.tsx";
 import { PdfThumbnail } from "#features/common-repository/PdfThumbnailClient.tsx";
-import type { PictureWithOriginal } from "#features/media/types/picture.types.ts";
+import type { PictureItem } from "#features/gallery-crop/types/picture.types.ts";
 import type { CropResult } from "#features/gallery-crop/types/cropper.types.ts";
 import { uploadToR2 } from "#features/media/uploadToR2.ts";
 
@@ -35,8 +35,8 @@ function iconForMime(mime: string): string {
 export function CommonRepositoryUpload(): JSX.Element {
   const [destKind, setDestKind] = useState<DestKind>("common_repository");
   const [entityId, setEntityId] = useState<number | "">("");
-  const [items, setItems] = useState<PictureWithOriginal[]>([]);
-  const [itemToCrop, setItemToCrop] = useState<PictureWithOriginal | null>(null);
+  const [items, setItems] = useState<PictureItem[]>([]);
+  const [itemToCrop, setItemToCrop] = useState<PictureItem | null>(null);
   const [containerName, setContainerName] = useState<string>("");
   const [state, setState] = useState<UploadState>("idle");
   const [message, setMessage] = useState<string | null>(null);
@@ -115,7 +115,6 @@ export function CommonRepositoryUpload(): JSX.Element {
         files.map((f) => ({
           id: crypto.randomUUID(),
           file: f,
-          originalFile: f,
           previewUrl: URL.createObjectURL(f),
         })),
       );
@@ -137,7 +136,7 @@ export function CommonRepositoryUpload(): JSX.Element {
     setItemToCrop(null);
   };
 
-  const uploadR2 = async (item: PictureWithOriginal): Promise<void> => {
+  const uploadR2 = async (item: PictureItem): Promise<void> => {
     await uploadToR2({
       file: item.file,
       destination,
