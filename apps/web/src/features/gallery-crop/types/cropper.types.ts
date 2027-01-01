@@ -1,4 +1,5 @@
 import { PictureItem } from "#features/gallery-crop/types/picture.types.ts";
+import { CropperLabels } from "#features/gallery-crop/labels/default_labels.ts";
 
 export type Shape = "rect" | "circle";
 
@@ -52,4 +53,6 @@ export type CropperProps = {
   outputTypes?: readonly string[];
   /** Côté le plus long du fichier produit, en pixels. Défaut : 4096. */
   maxOutputSide?: number;
+  /** Libellés personnalisés. Défaut : DEFAULT_LABELS. */
+  labels?: Partial<CropperLabels>;
 };
