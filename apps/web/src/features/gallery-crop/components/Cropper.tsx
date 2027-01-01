@@ -195,7 +195,7 @@ export default function Cropper({
   const workspaceRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
-  const isGridPlaced = useRef(false);
+  const lastWorkspaceWidth = useRef(0);
 
   const zoom = useTransformWithUndo(initialTransform?.zoom ?? 1, { commitDelay: 250 });
   const rotation = useTransformWithUndo(initialTransform?.rotation ?? 0, { commitDelay: 250 });
@@ -220,11 +220,10 @@ export default function Cropper({
   useEffect(() => {
     const workspace = workspaceRef.current;
     if (!workspace) return;
-    let lastWorkspaceWidth = 0;
+
     const placeInitialGrid = (workspaceWidth: number) => {
-      if (!workspaceWidth || isGridPlaced.current) return;
-      isGridPlaced.current = true;
-      lastWorkspaceWidth = workspaceWidth;
+      if (!workspaceWidth) return;
+      lastWorkspaceWidth.current = workspaceWidth;
       if (initialTransform) {
         const gridFrac = initialTransform.gridFrac;
         setGrid({ x: gridFrac.x * workspaceWidth, y: gridFrac.y * workspaceWidth, width: gridFrac.width * workspaceWidth, height: gridFrac.height * workspaceWidth });
@@ -239,18 +238,17 @@ export default function Cropper({
     };
     const fitGridToWorkspace = () => {
       const workspaceWidth = workspace.getBoundingClientRect().width;
-      if (!isGridPlaced.current) return placeInitialGrid(workspaceWidth);
-      if (!workspaceWidth || !lastWorkspaceWidth || workspaceWidth === lastWorkspaceWidth) return;
-      const ratio = workspaceWidth / lastWorkspaceWidth;
-      lastWorkspaceWidth = workspaceWidth;
+      if (!lastWorkspaceWidth.current) return placeInitialGrid(workspaceWidth);
+      if (!workspaceWidth || workspaceWidth === lastWorkspaceWidth.current) return;
+      const ratio = workspaceWidth / lastWorkspaceWidth.current;
+      lastWorkspaceWidth.current = workspaceWidth;
       setGrid((previousGrid) => ({ x: previousGrid.x * ratio, y: previousGrid.y * ratio, width: previousGrid.width * ratio, height: previousGrid.height * ratio }));
     };
     fitGridToWorkspace();
     const resizeObserver = new ResizeObserver(fitGridToWorkspace);
     resizeObserver.observe(workspace);
     return () => resizeObserver.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [initialTransform, responsive]);
 
   // L'image chargée vit dans un ref (le canvas la redessine, React ne l'affiche pas) ; `imgVersion`
   // signale son arrivée à l'effet de dessin. Le setState est dans le rappel `onload`, pas dans le

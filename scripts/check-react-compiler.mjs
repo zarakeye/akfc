@@ -52,9 +52,6 @@ const ACCEPTED = {
   "Une écriture que le Compiler ne connaît pas encore (un compteur dans une fonction interne)": [
     "features/docs/entities/SchemaDiagram.tsx › SchemaDiagram",
   ],
-  "À alléger": [
-    "features/gallery-crop/components/Cropper.tsx › Cropper",
-  ],
 };
 
 // Babel est celui que Next.js embarque et utilise pour le Compiler : rien de plus à installer.
