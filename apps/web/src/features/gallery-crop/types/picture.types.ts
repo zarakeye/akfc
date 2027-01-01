@@ -6,8 +6,6 @@ export type PictureItem = {
   id: string;
   /** The current version of the file to be submitted. */
   file: File;
-  /** The original version of the file for reset purposes. */
-  originalFile: File;
   /** A preview URL generated using URL.createObjectURL(file) for displaying the image. */
   previewUrl: string;
 };

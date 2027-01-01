@@ -12,7 +12,7 @@ import { useSessionStore } from '#lib/stores/useSessionStore.ts';
 import { useFinderStore } from '#features/finder-core/state/useFinderStore.ts';
 import { HEIC_ACCEPT, countHeic, heicFailureMessage, heicProgressMessage, toBrowserImages } from '#features/media/heic/browserImages.ts';
 
-import type { PictureItem } from '#features/gallery-crop/types/picture.types.ts';
+import type { PictureWithOriginal } from '#features/media/types/picture.types.ts';
 import type { CropResult } from '#features/gallery-crop/types/cropper.types.ts';
 import Cropper from '#features/gallery-crop/components/Cropper.tsx';
 import { PdfThumbnail } from '#features/common-repository/PdfThumbnailClient.tsx';
@@ -150,7 +150,7 @@ type Destination =
 
 type UploadStatus = 'pending' | 'uploading' | 'done' | 'error';
 
-type EnrichedItem = PictureItem & {
+type EnrichedItem = PictureWithOriginal & {
   status: UploadStatus;
   errorMessage?: string;
 };
@@ -307,7 +307,7 @@ export default function DragNDropForm(): JSX.Element {
   // État items (hors form RHF)
   // -------------------------------
   const [items, setItems] = useState<EnrichedItem[]>([]);
-  const [itemToCrop, setItemToCrop] = useState<PictureItem | null>(null);
+  const [itemToCrop, setItemToCrop] = useState<PictureWithOriginal | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   const [filesError, setFilesError] = useState<string | null>(null);

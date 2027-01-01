@@ -1,6 +1,7 @@
 'use client';
 
 import type { CropGrid, Shape } from '#features/gallery-crop/types/cropper.types.ts';
+import { useId } from 'react';
 import { JSX } from 'react/jsx-runtime';
 
 type Props = {
@@ -18,10 +19,11 @@ type Props = {
  * @returns {JSX.Element} The rendered CropMaskOverlay component.
  */
 export default function CropMaskOverlay({ grid, shape = 'rect' }: Props): JSX.Element {
+  const maskId = useId(); // Unique ID for the mask to avoid conflicts if multiple instances are rendered
   return (
     <svg className="absolute inset-0 pointer-events-none" width="100%" height="100%">
       <defs>
-        <mask id="crop-mask">
+        <mask id={maskId}>
           <rect x="0" y="0" width="100%" height="100%" fill="white" />
           {shape === 'circle' ? (
             <circle
@@ -35,7 +37,7 @@ export default function CropMaskOverlay({ grid, shape = 'rect' }: Props): JSX.El
           )}
         </mask>
       </defs>
-      <rect x="0" y="0" width="100%" height="100%" fill="rgba(0,0,0,0.6)" mask="url(#crop-mask)" />
+      <rect x="0" y="0" width="100%" height="100%" fill="rgba(0,0,0,0.6)" mask="url(#${maskId})" />
     </svg>
   );
 }

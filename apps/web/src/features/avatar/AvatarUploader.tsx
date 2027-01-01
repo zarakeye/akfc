@@ -13,7 +13,7 @@ import { useSessionStore } from "#lib/stores/useSessionStore.ts";
 import { putToSignedUrl } from "#features/media/uploadToR2.ts";
 import { avatarUrlFor } from "#features/social/userDisplay.ts";
 import Cropper from "#features/gallery-crop/components/Cropper.tsx";
-import type { PictureItem } from "#features/gallery-crop/types/picture.types.ts";
+import type { PictureWithOriginal } from "#features/media/types/picture.types.ts";
 import type {
   CropResult,
   CropRecipe,
@@ -56,7 +56,7 @@ export function AvatarUploader({
     userId ? (s.versions[userId] ?? 0) : 0,
   );
 
-  const [itemToCrop, setItemToCrop] = useState<PictureItem | null>(null);
+  const [itemToCrop, setItemToCrop] = useState<PictureWithOriginal | null>(null);
   const [cropSeed, setCropSeed] = useState<CropRecipe | null>(null);
   const [shape, setShape] = useState<Shape>("circle");
 
