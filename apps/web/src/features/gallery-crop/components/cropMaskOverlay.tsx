@@ -37,7 +37,7 @@ export default function CropMaskOverlay({ grid, shape = 'rect' }: Props): JSX.El
           )}
         </mask>
       </defs>
-      <rect x="0" y="0" width="100%" height="100%" fill="rgba(0,0,0,0.6)" mask="url(#${maskId})" />
+      <rect x="0" y="0" width="100%" height="100%" fill="rgba(0,0,0,0.6)" mask={`url(#${maskId})`} />
     </svg>
   );
 }
